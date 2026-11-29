@@ -31,7 +31,10 @@ screen finds the likely ones and leaves the choice to the person.
      and *Utilities*; `similarCategory`). Not listed: the same name under two
      groups (*Gifts* of the wife and of the children, on purpose), a group and
      what is inside it, archived categories, income against expense. A tap
-     opens Categories, where *Merge into…* does it. Also listed: the same
+     opens Categories, where *Merge into…* does it. **The app's own default
+     categories, in their own places, are not compared with each other**
+     (*Food* and *Baby food*, *Rent* and *Parents* hold each other's letters but
+     are not a mistake); a category the person made is still compared with all. Also listed: the same
      name twice under the same group (a real duplicate), and known overlaps
      left from older defaults (`knownCategoryOverlaps`: *Shopping > Clothing >
      Kids wear* with *Family & gifts > Children > Clothes & shoes*). Rows show

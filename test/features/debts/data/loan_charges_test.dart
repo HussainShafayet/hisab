@@ -37,6 +37,38 @@ void main() {
     return accounts.firstWhere((a) => a.account.id == id).balance;
   }
 
+  group('putting a charge back', () {
+    test('restores the rows as they were, edits and all', () async {
+      final id = await borrowed();
+      final chargeId = await repo.addCharge(
+        id,
+        amount: 5000,
+        chargedOn: _charged,
+        kind: DebtChargeKind.lateFee,
+        accountId: cash,
+      );
+      // The person changed the expense by hand, then archived the account.
+      final charge = (await db.debtsDao.getCharge(chargeId))!;
+      final expense = (await db.transactionsDao.getById(charge.expenseId!))!;
+      await db.transactionsDao.updateTransaction(
+        expense.copyWith(note: 'My note'),
+      );
+      final edited = await db.transactionsDao.getById(expense.id);
+      await AccountsRepository(db).archiveAccount(cash);
+
+      final gone = await repo.deleteCharge(chargeId);
+      expect(await db.transactionsDao.getById(expense.id), isNull);
+      await repo.restoreCharge(gone);
+
+      expect(await db.debtsDao.getCharge(chargeId), charge);
+      expect(await db.transactionsDao.getById(expense.id), edited);
+      expect(
+        await db.transactionsDao.getById(charge.transactionId!),
+        isNotNull,
+      );
+    });
+  });
+
   group('a charge on a loan I took', () {
     test('adds to what is owed, not to the amount borrowed', () async {
       final id = await borrowed();

@@ -47,6 +47,49 @@ void main() {
     ];
   }
 
+  group('putting a payment back', () {
+    test('restores the rows as they were, edits and all', () async {
+      final id = await borrowed(account: cash);
+      final paymentId = await repo.addPayment(
+        id,
+        amount: 40000,
+        paidOn: _paid,
+        accountId: cash,
+        fee: 1500,
+      );
+      // The person changed the charge by hand, then archived the account.
+      final fee = (await expenses()).single;
+      await db.transactionsDao.updateTransaction(fee.copyWith(note: 'My note'));
+      final edited = (await expenses()).single;
+      final payment = (await db.debtsDao.getPayment(paymentId))!;
+      await AccountsRepository(db).archiveAccount(cash);
+
+      final gone = await repo.deletePayment(paymentId);
+      expect(await expenses(), isEmpty);
+      await repo.restorePayment(gone);
+
+      expect(await db.debtsDao.getPayment(paymentId), payment);
+      expect(await expenses(), [edited]);
+      expect(
+        await db.transactionsDao.getById(payment.transactionId!),
+        isNotNull,
+      );
+    });
+
+    test('is refused when what is left has no room for it', () async {
+      final id = await borrowed();
+      final paymentId = await repo.addPayment(id, amount: 40000, paidOn: _paid);
+      final gone = await repo.deletePayment(paymentId);
+      await repo.addPayment(id, amount: 100000, paidOn: _paid);
+
+      await expectLater(
+        repo.restorePayment(gone),
+        throwsValidation('more than what is left'),
+      );
+      expect(await db.debtsDao.getAllPayments(), hasLength(1));
+    });
+  });
+
   group('a transfer charge paid with a payment', () {
     test('is an expense on the account, on top of the payment', () async {
       final id = await borrowed(account: cash);

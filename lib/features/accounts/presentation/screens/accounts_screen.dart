@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/theme/hero_gradient.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -112,7 +113,6 @@ class _TotalCard extends ConsumerWidget {
     final counted = accounts
         .where((a) => a.account.includeInTotal && !a.account.isArchived)
         .length;
-    final primary = theme.colorScheme.primary;
 
     return Container(
       key: const ValueKey('total-card'),
@@ -120,11 +120,7 @@ class _TotalCard extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primary, Color.lerp(primary, Colors.black, 0.45)!],
-        ),
+        gradient: heroGradient(theme),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

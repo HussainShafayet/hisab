@@ -75,6 +75,7 @@ class FestivalTile extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     days,
                     key: ValueKey('festival-days-${item.festival.name}'),

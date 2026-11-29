@@ -48,9 +48,29 @@ open is a failure too.
   not below the date and note; "Another charge" is "Other" on the chips.
 - 18 error screens had no Retry.
 
+## Visual review (2026-11-22)
+`test/screenshots/visual_review_test.dart` draws 39 screens with sample data in
+light, dark and Bangla (`SCREENSHOTS=1 flutter test
+test/screenshots/visual_review_test.dart`, pictures in
+`build/screenshots/review/`). Found and fixed:
+- Dark theme: the white text on the Home and Accounts total cards sat on a light
+  teal. The cards keep the brand teal in both themes (`heroGradient`).
+- Data check listed the app's own categories against each other on a fresh
+  install (*Food* and *Baby food*, *Rent* and *Parents*).
+- Goals: the festival name touched "N days to go". Add form in Bangla: the Save
+  button broke into two lines (the two buttons share the width now). Tags: the
+  dates of a row had one line.
+
+## Fewer taps
+See docs/specs/debts/loans.md: Date and Note behind More details, Undo instead
+of a question for deleting a payment or a charge, All paid without a question
+when there is no account.
+
 ## Not done
-- A look at every screen's picture (light, dark, Bangla) by a person.
+- A look at the pictures by a person after the fixes (the screens that could not
+  be opened by the script, such as one goal's page, were not drawn).
 - Screen reader order and the wording of labels on custom widgets (only the
   presence of a label is checked).
 - Tablet and landscape.
-- Fewer taps: optional fields folded away, Undo instead of questions.
+- More tap saving: Undo instead of a question for deleting an account, a goal or
+  a recurring item (payments and charges are done).

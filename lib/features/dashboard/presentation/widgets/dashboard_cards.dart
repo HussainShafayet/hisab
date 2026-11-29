@@ -5,6 +5,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/hero_gradient.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/percent.dart';
@@ -31,18 +32,12 @@ class TotalBalanceCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final hidden = ref.watch(preferencesProvider.select((p) => p.hideBalances));
 
-    final primary = theme.colorScheme.primary;
-
     return Container(
       key: const ValueKey('total-balance'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primary, Color.lerp(primary, Colors.black, 0.45)!],
-        ),
+        gradient: heroGradient(theme),
       ),
       child: Material(
         color: Colors.transparent,

@@ -28,9 +28,10 @@ account balance, and it would not be an expense.
   (`is_adjustment`, in *Loans*) cancels it on that account, the way a bill paid
   for me is kept. Reports and budgets count the expense, not the correction.
 - **The list on the loan screen**: *Charges*, newest first, each with kind, date
-  and note; the bin asks "Delete this charge?" and takes the charge and both
-  entries away. It is refused when the payments made are more than would then be
-  owed (*The payments made already cover this charge.*).
+  and note; the bin takes the charge and both entries away **at once** (*Charge
+  deleted.* with an **Undo** for 8 seconds, which puts the charge and both
+  entries back as they were). It is refused when the payments made are more than
+  would then be owed (*The payments made already cover this charge.*).
 - **Rules**: deleting a loan deletes its charges and their entries. A loan with
   charges cannot become a loan I gave; its amount can go down only while amount
   + charges still covers what was paid. Set-off, totals, reminders and people

@@ -1,5 +1,6 @@
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/backup/domain/import_plan.dart';
+import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
@@ -284,10 +285,26 @@ List<SimilarCategories> _similarCategories(List<Category> categories) {
     if (first != null && second != null) add(first, second);
   }
 
+  // The app's own categories, in their own places, are not a mistake even when
+  // one name holds another ("Food" and "Baby food", "Rent" and "Parents"):
+  // only what the person made is compared with them.
+  final defaultPaths = {
+    for (final roots in [defaultExpenseCategories, defaultIncomeCategories])
+      for (final entry in flattenDefaults(roots))
+        entry.path.map(normalizeName).join('>'),
+  };
+  final defaultIds = {
+    for (final category in active)
+      if (defaultPaths.contains(pathKeyOf(category))) category.id,
+  };
+
   for (final category in active) {
+    final isDefault = defaultIds.contains(category.id);
     final match = similarCategory(category.name, category.type, [
       for (final other in existing)
-        if (other.id != category.id) other,
+        if (other.id != category.id &&
+            !(isDefault && defaultIds.contains(other.id)))
+          other,
     ]);
     if (match == null) continue;
     final other = byId[match.id]!;

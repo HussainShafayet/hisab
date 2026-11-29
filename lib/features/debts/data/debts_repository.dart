@@ -11,6 +11,17 @@ import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
+/// A payment that was taken back, as it was: its row and the entries that
+/// went with it, so an Undo can put them back
+/// ([DebtsRepository.restorePayment]).
+typedef DeletedPayment = ({
+  DebtPaymentRow payment,
+  List<TransactionRow> entries,
+});
+
+/// The same for a charge ([DebtsRepository.restoreCharge]).
+typedef DeletedCharge = ({DebtChargeRow charge, List<TransactionRow> entries});
+
 /// Loans: money lent to or borrowed from people, and what has been paid back.
 ///
 /// When an account is given, its balance moves too, through a transaction
@@ -356,8 +367,9 @@ class DebtsRepository {
   }
 
   /// Takes a charge back, and the expense it made. It cannot go while the
-  /// payments made are more than what would then be owed.
-  Future<void> deleteCharge(int id) {
+  /// payments made are more than what would then be owed. Returns what was
+  /// taken, for [restoreCharge].
+  Future<DeletedCharge> deleteCharge(int id) {
     return _db.transaction(() async {
       final charge = await _db.debtsDao.getCharge(id);
       if (charge == null) throw ValidationException(tr('Charge not found.'));
@@ -368,8 +380,26 @@ class DebtsRepository {
         );
       }
       await _db.debtsDao.deleteCharge(id);
-      await _deleteTransaction(charge.transactionId);
-      await _deleteTransaction(charge.expenseId);
+      final entries = await _takeEntries([
+        charge.transactionId,
+        charge.expenseId,
+      ]);
+      return (charge: charge, entries: entries);
+    });
+  }
+
+  /// Puts back a charge that [deleteCharge] took, exactly as it was. Nothing
+  /// is entered anew, so an account archived since then is no obstacle.
+  Future<void> restoreCharge(DeletedCharge gone) {
+    return _db.transaction(() async {
+      final debt = await _requireDebt(gone.charge.debtId);
+      if (debt.direction != DebtDirection.borrowed) {
+        throw ValidationException(
+          tr('A charge can only be added to money you took.'),
+        );
+      }
+      await _putBack(gone.entries);
+      await _db.debtsDao.insertCharge(gone.charge.toCompanion(true));
     });
   }
 
@@ -418,15 +448,33 @@ class DebtsRepository {
   }
 
   /// Takes a payment back, and the balance change and transfer charge it made.
-  Future<void> deletePayment(int id) {
+  /// Returns what was taken, for [restorePayment].
+  Future<DeletedPayment> deletePayment(int id) {
     return _db.transaction(() async {
       final payment = await _db.debtsDao.getPayment(id);
       if (payment == null) {
         throw ValidationException(tr('Payment not found.'));
       }
       await _db.debtsDao.deletePayment(id);
-      await _deleteTransaction(payment.transactionId);
-      await _deleteTransaction(payment.feeTransactionId);
+      final entries = await _takeEntries([
+        payment.transactionId,
+        payment.feeTransactionId,
+      ]);
+      return (payment: payment, entries: entries);
+    });
+  }
+
+  /// Puts back a payment that [deletePayment] took, exactly as it was. It is
+  /// refused when what is left to pay no longer has room for it.
+  Future<void> restorePayment(DeletedPayment gone) {
+    return _db.transaction(() async {
+      final item = await getDebt(gone.payment.debtId);
+      if (item == null) throw ValidationException(tr('Loan not found.'));
+      if (gone.payment.amount > item.remaining) {
+        throw ValidationException(tr('That is more than what is left to pay.'));
+      }
+      await _putBack(gone.entries);
+      await _db.debtsDao.insertPayment(gone.payment.toCompanion(true));
     });
   }
 
@@ -505,6 +553,26 @@ class DebtsRepository {
 
   Future<void> _deleteTransaction(int? id) async {
     if (id != null) await _db.transactionsDao.deleteTransaction(id);
+  }
+
+  /// Deletes the entries [ids] that are still there, and returns them.
+  Future<List<TransactionRow>> _takeEntries(Iterable<int?> ids) async {
+    final taken = <TransactionRow>[];
+    for (final id in ids) {
+      if (id == null) continue;
+      final row = await _db.transactionsDao.getById(id);
+      if (row == null) continue;
+      await _db.transactionsDao.deleteTransaction(id);
+      taken.add(row);
+    }
+    return taken;
+  }
+
+  /// Inserts [entries] again, with the ids they had.
+  Future<void> _putBack(List<TransactionRow> entries) async {
+    for (final entry in entries) {
+      await _db.transactionsDao.insertTransaction(entry.toCompanion(true));
+    }
   }
 
   Future<DebtRow> _requireDebt(int id) async {

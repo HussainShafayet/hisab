@@ -134,3 +134,21 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 - `test/core/database/migration_test.dart`
 - `test/features/transactions/presentation/small_screen_test.dart` (the loan
   and card screens at 360 dp, text x1.0 and x1.5)
+
+## Fewer taps (2026-11-22)
+- **Add a payment** and **Add a late fee or charge** ask for what matters first:
+  the amount, the account and (for a loan I took) the transfer charge or the
+  expense switch. The date and the note are under **More details**
+  (`payment-more`, `charge-more`); they start as today and empty.
+- **Delete a payment** or a charge no longer asks: it goes at once with
+  *Payment deleted.* / *Charge deleted.* and an **Undo** for 8 seconds. Undo
+  puts back the very rows that were removed, with their ids, so an account
+  archived since then is no obstacle and an entry edited by hand (category,
+  note, trip) stays edited (`DebtsRepository.restorePayment` / `restoreCharge`,
+  given what `deletePayment` / `deleteCharge` return). Undo of a payment is
+  refused when what is left to pay no longer has room for it. A charge that the
+  payments already cover cannot be deleted. A second deletion replaces the
+  message, so only the latest one can be undone.
+- **All paid** pays at once when there is no account that can be used (nothing
+  to choose); otherwise it asks, as before.
+

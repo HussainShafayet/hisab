@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/data_check/domain/data_check.dart';
@@ -445,6 +446,38 @@ void main() {
           {2, 4},
         ],
       );
+    });
+
+    test('the app\'s own default categories are not listed against each other', () {
+      // Food holds "food", Baby food holds "food", Parents holds "rent": all
+      // in their own places, as the app made them.
+      var id = 0;
+      final ids = <String, int>{};
+      final all = <Category>[];
+      void addAll(List<DefaultCategory> roots, CategoryType type) {
+        for (final entry in flattenDefaults(roots)) {
+          final key = '${type.name}|${entry.path.join('>')}';
+          ids[key] = ++id;
+          final parent = entry.path.length == 1
+              ? null
+              : ids['${type.name}|${entry.path.sublist(0, entry.path.length - 1).join('>')}'];
+          all.add(category(id, entry.name, parentId: parent, type: type));
+        }
+      }
+
+      addAll(defaultExpenseCategories, CategoryType.expense);
+      addAll(defaultIncomeCategories, CategoryType.income);
+
+      expect(check([], categories: all).similarCategories, isEmpty);
+    });
+
+    test('a category the person made is still compared with a default', () {
+      final food = category(1, 'Food');
+      final mine = category(2, 'Foods');
+
+      final result = check([], categories: [food, mine]);
+
+      expect(result.similarCategories, hasLength(1));
     });
 
     test('a combined name alone is not listed', () {
