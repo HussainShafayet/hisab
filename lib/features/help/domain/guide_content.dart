@@ -53,7 +53,7 @@ const guideTopics = <GuideTopic>[
     summary: 'Where you stand today, on one screen.',
     sections: [
       GuideSection('What the cards show', [
-        'The order is: total balance and wallets, what needs you (a bill, an account below zero, a backup), shortcuts, what you can spend today, this month, plans and loans, top spending and recent entries.',
+        'The order is: total balance and wallets, this month, what you can spend today, what needs you, shortcuts, the budget, today and this week, plans and loans, top spending and recent entries. When more than one thing needs you (a bill, an account below zero, a backup), one bar holds them: tap it to open them.',
         'Habits, tips and fun is closed until you open it: Takka, your streak, how the month felt and tips. Tap its bar to open or close it. Home remembers.',
         'Takka, the coin, lives under Habits, tips and fun at the bottom. It says something short and sometimes funny. Tap it for another line.',
         'Total balance is the sum of your accounts. Accounts marked Not in total are left out.',
@@ -89,7 +89,7 @@ const guideTopics = <GuideTopic>[
         'If an SMS is already in your records, or an entry with the same amount, day and account is there, you are told and can open that entry instead of adding it again.',
         'Is my data backed up? Open Backup & export: the card at the top says when Google Drive and this phone last saved a copy. Back up now saves one this second, and Check Drive looks in Drive and tells you what is there and whether it matches this phone.',
         'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. Under the summary you see how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
-        'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card: it shows the balance and what is left after this.',
+        'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card right under the amount: it shows the balance and what is left after this.',
         'On Accounts, each card says what came in and went out this month. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card still has Edit, Adjust balance and Archive.',
         'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the pie or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
         'On Loans, the top says how you stand (you will get more than you give, or the other way round), and Coming up lists the next loans to fall due. Use the search and sort buttons to find a person or put the biggest amount first. Open a loan and Pay it off in parts shows what to pay each month to finish in 3, 6 or 12 months.',
@@ -173,7 +173,7 @@ const guideTopics = <GuideTopic>[
         'Open the Budget tab and set the overall limit for the month.',
         'Optionally set limits for single categories, like Food. Copy last month\'s budget to save time.',
         'Bars turn amber near the limit and red once it is crossed.',
-        'The budget also tells you where the month is heading (at this pace you will spend...), how much of it is planned in categories, and the spending that has no budget yet, with a button to give it one.',
+        'The budget also tells you where the month is heading (at this pace you will spend...), how much of it is planned in categories, and the spending that has no budget yet, with a button to give it one. For the pace only everyday spending is repeated: a bill, or one spend of a tenth of the budget or more, is counted once, and recurring bills still to come are added.',
         'A category budget counts everything inside the category too. The card shows where the category sits, says when a bigger budget also counts it, and warns when the budgets inside ask for more than its limit. The list button shows what was spent this month.',
       ]),
       GuideSection('Carrying over what is left', [
