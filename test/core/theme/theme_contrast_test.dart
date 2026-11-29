@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/hero_gradient.dart';
 
 double _luminance(Color c) {
   double channel(double v) =>
@@ -75,6 +76,17 @@ void main() {
         };
         for (final pair in pairs.entries) {
           expect(pair.value, greaterThanOrEqualTo(4.5), reason: pair.key);
+        }
+      });
+
+      test('white text is readable on the big cards (the whole gradient)', () {
+        final gradient = heroGradient(entry.value);
+        for (final color in gradient.colors) {
+          expect(
+            _ratio(Colors.white, color),
+            greaterThanOrEqualTo(4.5),
+            reason: 'white on $color',
+          );
         }
       });
 

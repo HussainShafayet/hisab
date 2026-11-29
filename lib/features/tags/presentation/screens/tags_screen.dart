@@ -98,7 +98,7 @@ class TagsScreen extends ConsumerWidget {
                       plural(item.count, '1 transaction', '{n} transactions'),
                       if (tagDatesText(item).isNotEmpty) tagDatesText(item),
                     ].join(' · '),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: ConstrainedBox(

@@ -1300,7 +1300,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             : Row(
                 children: [
                   Expanded(
-                    flex: 3,
                     child: OutlinedButton(
                       key: const ValueKey('save-and-new'),
                       onPressed: _saving ? null : _saveAndAddAnother,
@@ -1309,7 +1308,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    flex: 2,
                     child: FilledButton(
                       onPressed: _saving ? null : _saveAndClose,
                       child: Text(tr('Save')),
