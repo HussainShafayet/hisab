@@ -81,11 +81,17 @@ BudgetPace? budgetPace({
   required int spent,
   required DateTime month,
   required DateTime today,
+  int spentOnce = 0,
+  int billsToCome = 0,
 }) {
   if (limit <= 0) return null;
   if (monthStart(month) != monthStart(today)) return null;
   if (today.day < 3) return null;
-  final used = spent / limit;
+  // What the budget leaves for everyday spending, and how much of that is
+  // used.
+  final room = limit - spentOnce - billsToCome;
+  if (room <= 0) return BudgetPace.fast;
+  final used = (spent - spentOnce) / room;
   final gone = today.day / daysInMonth(today);
   if (used > gone + 0.1) return BudgetPace.fast;
   if (used < gone - 0.1) return BudgetPace.slow;

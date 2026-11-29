@@ -48,6 +48,8 @@ class OverallBudgetCard extends StatelessWidget {
     required this.month,
     required this.today,
     required this.onTap,
+    this.spentOnce = 0,
+    this.billsToCome = 0,
     super.key,
   });
 
@@ -55,6 +57,12 @@ class OverallBudgetCard extends StatelessWidget {
   final DateTime month;
   final DateTime today;
   final VoidCallback onTap;
+
+  /// Spent on bills and big things, which the pace does not repeat.
+  final int spentOnce;
+
+  /// Recurring expenses still to come this month.
+  final int billsToCome;
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +75,18 @@ class OverallBudgetCard extends StatelessWidget {
       spent: progress.spent,
       month: month,
       today: today,
+      spentOnce: spentOnce,
+      billsToCome: billsToCome,
     );
     // Only while the month is going: after it, the total is already known.
     final projected = today.isBefore(addMonths(monthStart(month), 1))
-        ? projectedSpend(spent: progress.spent, month: month, today: today)
+        ? projectedSpend(
+            spent: progress.spent,
+            month: month,
+            today: today,
+            spentOnce: spentOnce,
+            billsToCome: billsToCome,
+          )
         : null;
 
     return Card(

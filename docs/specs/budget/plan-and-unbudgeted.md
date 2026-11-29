@@ -5,11 +5,19 @@ kora jay".
 
 ## Behaviour (Budget tab)
 - **Projection** under the monthly budget (`overall-projection`): *At this pace
-  you will spend ৳X, ৳Y over the budget* (red) or *..., within the budget*. The
-  pace is the spending so far divided by the days gone, carried to the end of
-  the month (`projectedSpend`). Nothing in the first two days of the month (one
-  big bill would make the guess silly), before the month, or for a month that is
-  over.
+  you will spend ৳X, ৳Y over the budget* (red) or *..., within the budget*.
+  `projectedSpend`: only the **everyday** spending goes on at the pace so far
+  (divided by the days gone, carried to the end of the month). **Counted once**
+  (`onceOnlySpend`): an expense with the category of a recurring expense and its
+  amount or name (a bill), and any single expense of 10% of the budget or more
+  (`oneOffSharePercent`). The recurring expenses still to come this month are
+  added once (`upcomingBillsThisMonth`, the same figure Home uses). Nothing in
+  the first two days of the month, before the month, or for a month that is
+  over. Insights (*At this pace…*) uses the same figure.
+- **Faster or slower** (`overall-pace`) compares the everyday spending with the
+  room the budget leaves for it (the limit less what is counted once and the
+  bills to come); no room left reads as faster.
+  Why: rent paid on the 1st used to be multiplied by the days of the month.
 - **Planned in categories** (`budget-plan`, shown when there is a monthly budget
   and at least one category budget): a bar and *৳A of ৳B is planned*, then
   *৳C is not planned yet* or, in red, *The categories ask for ৳C more than the

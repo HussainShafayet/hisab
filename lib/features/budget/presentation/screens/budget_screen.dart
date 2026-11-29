@@ -24,6 +24,8 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+import 'package:hishab/features/budget/domain/safe_to_spend.dart';
+import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 
@@ -277,6 +279,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       noCategoryName: tr('No category'),
     );
 
+    final rules = ref.watch(recurringRulesProvider).value ?? const [];
+
     return ListView(
       // Room below the last row so the add button never covers it.
       padding: const EdgeInsets.only(bottom: 96),
@@ -288,6 +292,12 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               item: overall,
               month: _month,
               today: now,
+              spentOnce: onceOnlySpend(
+                monthItems,
+                rules: rules,
+                limit: overall.progress.limit,
+              ),
+              billsToCome: upcomingBillsThisMonth(rules, dateOnly(now)),
               onTap: () => _editOverall(overall),
             ),
           )

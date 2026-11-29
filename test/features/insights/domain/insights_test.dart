@@ -95,7 +95,7 @@ void main() {
 
       expect(kinds(list), [InsightKind.withinBudgetPace]);
       expect(list.single.tone, InsightTone.good);
-      expect(list.single.args['projected'], 56363);
+      expect(list.single.args['projected'], 56364);
     });
 
     test(

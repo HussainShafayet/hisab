@@ -1,3 +1,4 @@
+import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/reports/domain/category_total.dart';
 
@@ -104,6 +105,8 @@ class InsightInput {
     required this.categoriesLastPeriod,
     this.budgetLimit,
     this.budgetSpent = 0,
+    this.budgetSpentOnce = 0,
+    this.billsToCome = 0,
     this.recurring,
     this.income = 0,
     this.noSpendDays = 0,
@@ -154,6 +157,11 @@ class InsightInput {
   /// The overall budget of this month and what is spent against it.
   final int? budgetLimit;
   final int budgetSpent;
+
+  /// Of [budgetSpent], what the pace does not repeat (bills and big things),
+  /// and the recurring expenses still to come this month.
+  final int budgetSpentOnce;
+  final int billsToCome;
 
   /// The next recurring item coming up, if any.
   final UpcomingRecurring? recurring;
@@ -220,8 +228,13 @@ List<Insight> buildInsights(InsightInput input, {int max = 4}) {
       limit > 0 &&
       input.budgetSpent > 0 &&
       input.today.day >= paceFromDay) {
-    final projected =
-        input.budgetSpent * daysInMonth(input.today) ~/ input.today.day;
+    final projected = projectedSpend(
+      spent: input.budgetSpent,
+      month: monthStart(input.today),
+      today: input.today,
+      spentOnce: input.budgetSpentOnce,
+      billsToCome: input.billsToCome,
+    )!;
     found.add(
       projected > limit
           ? Insight(InsightKind.overBudgetPace, InsightTone.warning, {

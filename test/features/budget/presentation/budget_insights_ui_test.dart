@@ -13,7 +13,10 @@ void main() {
       final b = await seedBasics(db);
       await setBudget(db, '2026-10', 100000);
       // ৳550 in 11 days: ৳1,550 for the month, ৳550 over.
-      await spend(db, b, b.food, 55000, DateTime(2026, 10, 5));
+      // Everyday amounts, each under a tenth of the budget.
+      for (var day = 1; day <= 11; day++) {
+        await spend(db, b, b.food, 5000, DateTime(2026, 10, day));
+      }
       await pumpAppWithDatabase(tester, db);
       await openBudget(tester);
 

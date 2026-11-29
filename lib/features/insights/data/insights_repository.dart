@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/budget/data/budgets_repository.dart';
+import 'package:hishab/features/budget/domain/budget_insights.dart';
+import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/debts/data/debts_repository.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/insights/domain/habits.dart';
@@ -132,6 +134,12 @@ class InsightsRepository {
         categoriesLastPeriod: await _reports.expenseByCategory(lastPeriod),
         budgetLimit: budget?.limit,
         budgetSpent: budget?.spent ?? 0,
+        budgetSpentOnce: onceOnlySpend(
+          month,
+          rules: rules,
+          limit: budget?.limit ?? 0,
+        ),
+        billsToCome: upcomingBillsThisMonth(rules, today),
         recurring: upcoming,
       ),
       max: 12,

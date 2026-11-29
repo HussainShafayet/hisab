@@ -1,17 +1,53 @@
+import 'dart:math' as math;
+
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
-/// What the month would come to if spending went on at the pace so far, in
-/// poisha. Null before the month starts and in its first days, when one big
-/// bill would make a guess meaningless; the real total once the month is over.
+/// One spend of this share of the budget (in percent), or more, is not
+/// everyday spending: it is not expected again before the month ends.
+const oneOffSharePercent = 10;
+
+/// What of the month's spending is counted once, in poisha: the bills (an
+/// expense with the category of a recurring expense, and its amount or its
+/// name) and every single spend of [oneOffSharePercent] of [limit] or more.
+int onceOnlySpend(
+  Iterable<TransactionItem> items, {
+  required Iterable<RecurringRule> rules,
+  required int limit,
+}) {
+  final bills = [
+    for (final rule in rules)
+      if (rule.type == TransactionType.expense) rule,
+  ];
+  var total = 0;
+  for (final item in items) {
+    if (item.isAdjustment || item.type != TransactionType.expense) continue;
+    final isBig = limit > 0 && item.amount * 100 >= limit * oneOffSharePercent;
+    final isBill = bills.any(
+      (rule) =>
+          rule.categoryId == item.categoryId &&
+          (rule.amount == item.amount || rule.title == item.note),
+    );
+    if (isBig || isBill) total += item.amount;
+  }
+  return total;
+}
+
+/// What the month would come to, in poisha: the everyday spending goes on at
+/// the pace so far, [spentOnce] (part of [spent]) is not repeated, and
+/// [billsToCome] are added. Null before the month starts and in its first
+/// days; the real total once the month is over.
 int? projectedSpend({
   required int spent,
   required DateTime month,
   required DateTime today,
+  int spentOnce = 0,
+  int billsToCome = 0,
 }) {
   final start = monthStart(month);
   final end = addMonths(start, 1);
@@ -20,7 +56,11 @@ int? projectedSpend({
   final elapsed = dateOnly(today).difference(start).inDays + 1;
   if (elapsed < 3) return null;
   final totalDays = end.difference(start).inDays;
-  return (spent * totalDays / elapsed).round();
+  final everyday = math.max(0, spent - spentOnce);
+  return spent -
+      everyday +
+      (everyday * totalDays / elapsed).round() +
+      billsToCome;
 }
 
 /// How much of the monthly budget the category budgets plan for.
