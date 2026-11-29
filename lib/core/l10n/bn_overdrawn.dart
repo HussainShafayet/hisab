@@ -5,4 +5,5 @@ const bnOverdrawn = <String, String>{
   'A spend or a payment may be missing. Check the entries.':
       'কোনো খরচ বা পেমেন্ট বাদ পড়তে পারে। এন্ট্রিগুলো দেখে নিন।',
   'Below zero': 'শূন্যের নিচে',
+  '{n} things need a look': '{n}টি বিষয় দেখা দরকার',
 };
