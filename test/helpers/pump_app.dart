@@ -137,3 +137,12 @@ void useTallScreen(WidgetTester tester) {
 /// is closed until it is tapped. Call it before the app is pumped.
 Future<void> showHomeExtras(AppDatabase db) =>
     db.settingsDao.put('home_more_open', 'true');
+
+/// Opens Home's bar of things that need a look, when there is one (it takes
+/// two or more of them).
+Future<void> openAttention(WidgetTester tester) async {
+  final bar = find.byKey(const ValueKey('attention'));
+  if (bar.evaluate().isEmpty) return;
+  await tester.tap(bar);
+  await tester.pumpAndSettle();
+}

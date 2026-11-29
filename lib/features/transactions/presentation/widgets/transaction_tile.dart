@@ -228,14 +228,19 @@ class TransactionSummary extends ConsumerWidget {
   const TransactionSummary({
     required this.income,
     required this.expense,
+    this.hideAmounts = false,
     super.key,
   });
 
   final int income;
   final int expense;
 
+  /// Shows dots instead of all three, for Home while balances are hidden.
+  final bool hideAmounts;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final masked = hideAmounts ? const Text(hiddenAmountText) : null;
     final incomeHidden = ref.watch(incomeHiddenProvider);
     final colors = context.financeColors;
     final balance = income - expense;
@@ -250,23 +255,26 @@ class TransactionSummary extends ConsumerWidget {
               label: tr('Income'),
               amount: income,
               color: colors.income,
-              hidden: incomeHidden
-                  ? HiddenIncome(
-                      spent: spentShare(income: income, expense: expense),
-                    )
-                  : null,
+              hidden:
+                  masked ??
+                  (incomeHidden
+                      ? HiddenIncome(
+                          spent: spentShare(income: income, expense: expense),
+                        )
+                      : null),
             ),
             _SummaryCell(
               label: tr('Expense'),
               amount: expense,
               color: colors.expense,
+              hidden: masked,
             ),
             // The balance of the period would give the income away.
             _SummaryCell(
               label: tr('Balance'),
               amount: balance,
               color: balance < 0 ? colors.expense : null,
-              hidden: incomeHidden ? const HiddenIncome() : null,
+              hidden: masked ?? (incomeHidden ? const HiddenIncome() : null),
             ),
           ],
         ),

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
-import 'package:hishab/features/backup/presentation/widgets/backup_reminder_card.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_home_card.dart';
 import 'package:hishab/features/fun/presentation/widgets/takka_card.dart';
 import 'package:hishab/features/fun/domain/quips.dart';
@@ -15,11 +14,11 @@ import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
-import 'package:hishab/features/accounts/presentation/widgets/overdrawn_card.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/dashboard/domain/dashboard_data.dart';
 import 'package:hishab/features/dashboard/domain/home_layout.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/attention_section.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/customize_home_sheet.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/setup_checklist_card.dart';
 import 'package:hishab/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -36,7 +35,7 @@ import 'package:hishab/features/insights/presentation/widgets/insights_card.dart
 import 'package:hishab/features/investments/presentation/widgets/investments_home_card.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
-import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/help/presentation/widgets/welcome_card.dart';
@@ -116,25 +115,30 @@ class _DashboardContent extends ConsumerWidget {
       // Room below the last row so the add button never covers it.
       padding: const EdgeInsets.only(bottom: 96),
       children: _arriving([
-        // What matters first: where the money stands, and what needs doing.
+        // What matters first: where the money stands, how the month goes and
+        // what can be spent. What needs doing comes right after.
         TotalBalanceCard(balance: data.totalBalance),
         const WalletStrip(),
-        const OverdrawnCard(),
-        const DueRecurringCard(),
-        const BackupReminderCard(),
-        const WelcomeCard(),
-        const SetupChecklistCard(),
-        const WrappedHomeCard(),
-        if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
+        DashboardHeading(
+          tr('This month · {month}', {'month': monthLabel(data.month)}),
+        ),
+        TransactionSummary(
+          income: totals.income,
+          expense: totals.expense,
+          hideAmounts: ref.watch(
+            preferencesProvider.select((p) => p.hideBalances),
+          ),
+        ),
         if (shows(HomeSection.safeToSpend))
           SafeToSpendCard(
             figures: safeToSpend,
             totalBalance: data.totalBalance,
           ),
-        DashboardHeading(
-          tr('This month · {month}', {'month': monthLabel(data.month)}),
-        ),
-        TransactionSummary(income: totals.income, expense: totals.expense),
+        const AttentionSection(),
+        const WelcomeCard(),
+        const SetupChecklistCard(),
+        const WrappedHomeCard(),
+        if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
         BudgetRingCard(
           budget: data.overallBudget,
           month: data.month,

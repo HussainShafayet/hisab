@@ -20,6 +20,7 @@ class AccountCard extends StatelessWidget {
     this.trailing,
     this.compact = false,
     this.stacked = false,
+    this.slim = false,
     this.hideBalance = false,
     super.key,
   });
@@ -49,6 +50,11 @@ class AccountCard extends StatelessWidget {
   /// in half the width of the screen.
   final bool stacked;
 
+  /// The least height, for the add form, where the card sits right under the
+  /// amount so the keypad never covers it: a small badge, the name, the
+  /// balance and "After this". No credit limit.
+  final bool slim;
+
   /// Shows dots instead of the balance (Settings > Privacy).
   final bool hideBalance;
 
@@ -72,8 +78,9 @@ class AccountCard extends StatelessWidget {
         trailing ??
         (selected ? const Icon(Icons.check_circle, color: _white) : null);
     // "Cash" under an account called "Cash" says nothing.
-    final notes = [
+    final notes = <String>[
       if (!compact &&
+          !slim &&
           account.name.trim().toLowerCase() != account.type.label.toLowerCase())
         account.type.label,
       if (account.isArchived) tr('Archived'),
@@ -147,7 +154,9 @@ class AccountCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: compact
+              padding: slim
+                  ? const EdgeInsets.fromLTRB(12, 6, 8, 6)
+                  : compact
                   ? const EdgeInsets.fromLTRB(14, 8, 14, 8)
                   : const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
@@ -165,7 +174,7 @@ class AccountCard extends StatelessWidget {
                     ),
                   Row(
                     children: [
-                      _Badge(icon: account.type.icon),
+                      _Badge(icon: account.type.icon, radius: slim ? 14 : 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -213,7 +222,7 @@ class AccountCard extends StatelessWidget {
                       Alignment.centerLeft,
                     ),
                   ],
-                  if (card && account.usdLimit != null) ...[
+                  if (!slim && card && account.usdLimit != null) ...[
                     const SizedBox(height: 8),
                     Text(
                       limit == null
@@ -229,14 +238,21 @@ class AccountCard extends StatelessWidget {
                         color: _whiteSoft,
                       ),
                     ),
-                  ] else if (card && limit != null && balance != null) ...[
+                  ] else if (!slim &&
+                      card &&
+                      limit != null &&
+                      balance != null) ...[
                     const SizedBox(height: 10),
                     _LimitBar(owed: balance! < 0 ? -balance! : 0, limit: limit),
                   ],
                   if (after != null) ...[
-                    const SizedBox(height: 8),
-                    const Divider(height: 1, color: Color(0x55FFFFFF)),
-                    const SizedBox(height: 8),
+                    if (slim)
+                      const SizedBox(height: 2)
+                    else ...[
+                      const SizedBox(height: 8),
+                      const Divider(height: 1, color: Color(0x55FFFFFF)),
+                      const SizedBox(height: 8),
+                    ],
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -311,16 +327,17 @@ class AccountCard extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge({required this.icon});
+  const _Badge({required this.icon, this.radius = 20});
 
   final IconData icon;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
     return CircleAvatar(
-      radius: 20,
+      radius: radius,
       backgroundColor: const Color(0x33FFFFFF),
-      child: Icon(icon, color: Colors.white),
+      child: Icon(icon, color: Colors.white, size: radius < 20 ? 18 : null),
     );
   }
 }

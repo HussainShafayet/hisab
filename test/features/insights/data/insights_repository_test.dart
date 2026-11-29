@@ -85,7 +85,10 @@ void main() {
   test('works out the pace of the overall budget', () async {
     await BudgetsRepository(db)
         .setBudget(month: DateTime(2026, 10), amount: 100000);
-    await spend(food, 40000, DateTime(2026, 10, 4));
+    // Everyday amounts, each under a tenth of the budget.
+    for (var day = 1; day <= 5; day++) {
+      await spend(food, 8000, DateTime(2026, 10, day));
+    }
 
     final over = (await repo.load(now))
         .firstWhere((i) => i.kind == InsightKind.overBudgetPace);

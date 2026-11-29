@@ -31,6 +31,12 @@ void main() {
       }
       await pumpAppWithDatabase(tester, db);
 
+      // Cash is below zero too, so the two share one bar.
+      expect(find.text('2 things need a look'), findsOneWidget);
+      expect(find.text('Time to back up'), findsNothing);
+      await openAttention(tester);
+      expect(find.byKey(const ValueKey('overdrawn-card')), findsOneWidget);
+
       expect(find.text('Time to back up'), findsOneWidget);
       expect(
         top(tester, find.text('Total balance')),
@@ -58,22 +64,22 @@ void main() {
       },
     );
 
-    testWithDatabase(
-      'the shortcuts and what you can spend come before the month',
-      (tester, db) async {
-        useTallScreen(tester);
-        await seedBasics(db);
-        await pumpAppWithDatabase(tester, db);
+    testWithDatabase('the month comes before the shortcuts', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      await pumpAppWithDatabase(tester, db);
 
-        final shortcuts = top(
-          tester,
-          find.byKey(const ValueKey('shortcut-loans')),
-        );
-        final month = top(tester, find.textContaining('This month'));
+      final shortcuts = top(
+        tester,
+        find.byKey(const ValueKey('shortcut-loans')),
+      );
+      final month = top(tester, find.textContaining('This month'));
 
-        expect(shortcuts, lessThan(month));
-      },
-    );
+      expect(month, lessThan(shortcuts));
+    });
   });
 
   group('habits, tips and fun', () {

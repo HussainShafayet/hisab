@@ -1045,6 +1045,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     required VoidCallback onTap,
     required Map<int, int> balances,
     bool stacked = false,
+    bool slim = false,
   }) {
     final account = _account(accountId);
     if (account == null) {
@@ -1061,6 +1062,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       key: key,
       child: AccountCard(
         compact: true,
+        slim: slim,
         stacked: stacked,
         account: account,
         caption: caption,
@@ -1121,6 +1123,28 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     ref.watch(accountsProvider(true));
     final balances = _balances();
 
+    // Under the amount where there is room, so the keypad never covers which
+    // wallet it is. On a small phone, or with big letters, it stays below the
+    // categories, which would be pushed behind the keypad otherwise.
+    final accountOnTop =
+        MediaQuery.sizeOf(context).height >=
+        700 * MediaQuery.textScalerOf(context).scale(1);
+    final account = _type == TransactionType.transfer
+        ? null
+        : _accountCard(
+            key: const ValueKey('account-field'),
+            accountId: _accountId,
+            caption: null,
+            placeholder: tr('Choose account'),
+            balances: balances,
+            slim: accountOnTop,
+            onTap: () => _chooseAccount(
+              title: tr('Account'),
+              selected: _accountId,
+              onChosen: (id) => _accountId = id,
+            ),
+          );
+
     final header = <Widget>[
       if (_isAdding && widget.payCardId == null)
         Padding(
@@ -1166,6 +1190,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         onChanged: _onAmountChanged,
         onSubmitted: _onAmountSubmitted,
       ),
+      if (accountOnTop && account != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: account,
+        ),
       if (_error != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1209,19 +1238,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       else ...[
         _categoryArea(context),
         _standingNote(),
-        const SizedBox(height: 12),
-        _accountCard(
-          key: const ValueKey('account-field'),
-          accountId: _accountId,
-          caption: null,
-          placeholder: tr('Choose account'),
-          balances: balances,
-          onTap: () => _chooseAccount(
-            title: tr('Account'),
-            selected: _accountId,
-            onChosen: (id) => _accountId = id,
-          ),
-        ),
+        if (!accountOnTop && account != null) ...[
+          const SizedBox(height: 12),
+          account,
+        ],
       ],
       if (_dollarCard != null) ...[
         const SizedBox(height: 16),
@@ -1510,12 +1530,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               avatar,
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 label,
-                maxLines: 1,
+                maxLines: 2,
+                textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium,
+                style: theme.textTheme.labelSmall,
               ),
             ],
           ),
@@ -1523,21 +1544,19 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       ),
     );
 
+    // Room for two lines of a name, also with big letters.
+    final tileHeight = 44 + MediaQuery.textScalerOf(context).scale(32);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionLabel(
-          _type == TransactionType.income
-              ? tr('Income category')
-              : tr('Expense category'),
-        ),
         GridView(
           key: const ValueKey('quick-categories'),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            mainAxisExtent: 76,
+            mainAxisExtent: tileHeight,
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
           ),

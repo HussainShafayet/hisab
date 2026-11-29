@@ -36,6 +36,7 @@ void main() {
       useTallScreen(tester);
       await tenEntries(db);
       await pumpAppWithDatabase(tester, db);
+      await openAttention(tester);
 
       expect(card, findsOneWidget);
       expect(find.text('Send a copy'), findsOneWidget);
@@ -54,6 +55,7 @@ void main() {
         db,
         overrides: [fileGatewayProvider.overrideWithValue(gateway)],
       );
+      await openAttention(tester);
 
       await tester.tap(sendNow);
       await tester.pumpAndSettle();
@@ -72,6 +74,7 @@ void main() {
         db,
         overrides: [fileGatewayProvider.overrideWithValue(FakeFileGateway())],
       );
+      await openAttention(tester);
 
       await tester.tap(sendNow);
       await tester.pumpAndSettle();
@@ -91,6 +94,7 @@ void main() {
         db,
         overrides: [fileGatewayProvider.overrideWithValue(gateway)],
       );
+      await openAttention(tester);
 
       await tester.tap(sendNow);
       await tester.pumpAndSettle();
@@ -105,6 +109,7 @@ void main() {
       await tenEntries(db);
       await SettingsRepository(db).update((p) => p.copyWith(autoBackup: false));
       await pumpAppWithDatabase(tester, db);
+      await openAttention(tester);
 
       expect(find.text('Back up now'), findsOneWidget);
       expect(find.text('Send a copy'), findsNothing);

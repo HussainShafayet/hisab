@@ -12,6 +12,20 @@ BudgetPace? pace(int spent, {int limit = 100000, int day = 16}) => budgetPace(
 );
 
 void main() {
+  test('is not thrown off by a bill paid early', () {
+    // Day 16 of 31: 60,000 of rent and 20,000 everyday out of 100,000.
+    expect(
+      budgetPace(
+        limit: 100000,
+        spent: 80000,
+        spentOnce: 60000,
+        month: DateTime(2026, 10),
+        today: DateTime(2026, 10, 16),
+      ),
+      BudgetPace.onTrack,
+    );
+  });
+
   test(
     'is on track when the share used matches the share of the month gone',
     () {

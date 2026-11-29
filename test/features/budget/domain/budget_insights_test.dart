@@ -4,6 +4,7 @@ import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -40,8 +41,80 @@ BudgetItem _budget(int id, int limit) =>
     BudgetItem(id: id, categoryId: id, limit: limit, spent: 0);
 
 void main() {
+  group('onceOnlySpend', () {
+    RecurringRule rule({
+      int category = 1,
+      int amount = 5000,
+      String title = 'Internet',
+      TransactionType type = TransactionType.expense,
+    }) => RecurringRule(
+      id: 1,
+      title: title,
+      type: type,
+      amount: amount,
+      accountId: 1,
+      categoryId: category,
+      frequency: RecurrenceFrequency.monthly,
+      startDate: DateTime(2026, 10, 20),
+      nextDue: DateTime(2026, 10, 20),
+      autoAdd: false,
+      remind: false,
+      isPaused: false,
+    );
+
+    test('takes a spend of a tenth of the budget or more', () {
+      expect(
+        onceOnlySpend(
+          [_tx(9999), _tx(10000), _tx(40000)],
+          rules: const [],
+          limit: 100000,
+        ),
+        50000,
+      );
+    });
+
+    test('takes a bill, found by its category and amount', () {
+      expect(
+        onceOnlySpend(
+          [_tx(5000, category: 1), _tx(5000, category: 2)],
+          rules: [rule()],
+          limit: 1000000,
+        ),
+        5000,
+      );
+    });
+
+    test('leaves out income and balance corrections', () {
+      expect(
+        onceOnlySpend(
+          [
+            _tx(50000, type: TransactionType.income),
+            _tx(60000, adjustment: true),
+          ],
+          rules: const [],
+          limit: 100000,
+        ),
+        0,
+      );
+    });
+  });
+
   group('projectedSpend', () {
     final october = DateTime(2026, 10);
+
+    test('counts bills and big spends once and adds the bills to come', () {
+      // 11 days gone. 12,000 rent once, 1,100 everyday: 3,100 for the month.
+      expect(
+        projectedSpend(
+          spent: 1310000,
+          spentOnce: 1200000,
+          billsToCome: 50000,
+          month: october,
+          today: DateTime(2026, 10, 11),
+        ),
+        1200000 + 310000 + 50000,
+      );
+    });
 
     test('carries the pace so far to the end of the month', () {
       // 10 days gone, ৳1,000 spent: ৳3,100 for 31 days.

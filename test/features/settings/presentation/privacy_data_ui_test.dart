@@ -217,10 +217,13 @@ void main() {
     });
 
     testWithDatabase('asks when no backup was ever made', (tester, db) async {
+      useTallScreen(tester);
       final b = await seedBasics(db);
       await tenEntries(db, b);
 
       await pumpAppWithDatabase(tester, db);
+
+      await openAttention(tester);
 
       expect(card(), findsOneWidget);
       expect(
@@ -236,6 +239,7 @@ void main() {
       tester,
       db,
     ) async {
+      useTallScreen(tester);
       final b = await seedBasics(db);
       await tenEntries(db, b);
       await db.settingsDao.put(
@@ -244,6 +248,7 @@ void main() {
       );
 
       await pumpAppWithDatabase(tester, db);
+      await openAttention(tester);
 
       expect(
         find.text(
@@ -259,6 +264,7 @@ void main() {
       tester,
       db,
     ) async {
+      useTallScreen(tester);
       final b = await seedBasics(db);
       await tenEntries(db, b);
       await db.settingsDao.put(
@@ -267,10 +273,14 @@ void main() {
       );
 
       await pumpAppWithDatabase(tester, db);
+
+      await openAttention(tester);
       expect(card(), findsNothing);
 
       await db.settingsDao.put(lastBackupKey, null);
       await tester.pumpAndSettle();
+      // A second warning came, so the two share the bar now.
+      await openAttention(tester);
       expect(card(), findsOneWidget);
 
       await db.settingsDao.put(PreferenceKeys.backupReminder, 'false');
@@ -279,9 +289,11 @@ void main() {
     });
 
     testWithDatabase('Later puts it off for three days', (tester, db) async {
+      useTallScreen(tester);
       final b = await seedBasics(db);
       await tenEntries(db, b);
       await pumpAppWithDatabase(tester, db);
+      await openAttention(tester);
 
       await tester.tap(find.byKey(const ValueKey('backup-later')));
       await tester.pumpAndSettle();
@@ -294,11 +306,13 @@ void main() {
     });
 
     testWithDatabase('Back up now opens the backup screen', (tester, db) async {
+      useTallScreen(tester);
       final b = await seedBasics(db);
       await tenEntries(db, b);
       // With the automatic backup on, the card sends a copy instead.
       await SettingsRepository(db).update((p) => p.copyWith(autoBackup: false));
       await pumpAppWithDatabase(tester, db);
+      await openAttention(tester);
 
       await tester.tap(find.byKey(const ValueKey('backup-now')));
       await tester.pumpAndSettle();

@@ -18,8 +18,12 @@ number by default; the calculator is there when wanted.
   yet, opens the category picker.
 - **Category** (income / expense): one tile with the chosen category's path, or
   "Choose a category"; opens the [category picker](../categories/category-picker.md).
-- **Account** (income / expense): a [wallet card](../accounts/wallet-cards.md)
-  with its balance and "After this"; tap to choose another.
+- **Account** (income / expense): a slim [wallet card](../accounts/wallet-cards.md)
+  (`AccountCard(slim: true)`) **right under the amount**, so the keypad never
+  covers it: the name, the balance and "After this"; tap to choose another. No
+  credit limit line there. On a short window or with big letters (height under
+  700 dp per text scale) the card is the compact one **below the categories**,
+  which would be pushed behind the keypad otherwise.
 - **Transfer**: "From" and "To" wallet cards, a swap button between them, a
   fee field, no category. With nothing chosen the cards ask "Where does the
   money come from?" and "Where does the money go?".
@@ -72,6 +76,8 @@ Design: the canvas "Hishab add transaction redesign" (artboards 4 and 5).
   *All* tile (`category-field`) that opens the full list; one tap chooses. Once
   a category is chosen, or when nothing was used yet, the single category tile
   is shown as before.
+- (2026-11-29) The quick grid has no heading (Expense / Income above already
+  says it) and its names may take two lines.
 - **Slimmer account cards** (`AccountCard(compact: true)`): less padding, no
   account kind under the name; the balance and *After this* lines are the same.
 - **More details.** The trip or event and the feeling are folded under a

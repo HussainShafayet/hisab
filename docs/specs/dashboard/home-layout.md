@@ -7,14 +7,19 @@ the money first, what needs doing next, the rest further down.
 ## Behaviour
 - **The order**, top to bottom:
   1. *Total balance* and the *wallets*;
-  2. what needs the person, each only when there is something: an account
-     below zero (*Overdrawn*), a bill that is due, the *Time to back up* card,
-     the welcome card of a new install, *Month wrapped* at the turn of the
-     month;
-  3. the shortcuts (Loans, Bazar list, Split a bill, Savings goals);
-  4. *You can spend today*;
-  5. **This month**: income, expense and balance; the budget ring; today and
-     this week;
+  2. **This month**: income, expense and balance;
+  3. *You can spend today*;
+  4. what needs the person, each only when there is something: an account below
+     zero (*Overdrawn*), a bill that is due, the *Time to back up* card. One of
+     them is shown as it is; more than one share a bar (`attention`): *N things
+     need a look*, with their names, closed until tapped (it starts closed
+     again when the app starts; but when the one card in view was touched, for
+     example *Add* on a bill, and that brings a second warning, the bar starts
+     open). With **Hide balances** on, the month's three amounts show dots too.
+     Then the welcome card of a new install and
+     *Month wrapped* at the turn of the month;
+  5. the shortcuts (Loans, Bazar list, Split a bill, Savings goals), then the
+     budget ring and today and this week;
   6. **Plans and loans**: Loans (always, with its own empty state), a
      challenge that runs, investments, the next festival fund;
   7. **Top spending** and **Recent**;
@@ -26,6 +31,8 @@ the money first, what needs doing next, the rest further down.
 - Before this, Takka, the streak, the backup card and the wrapped card were
   above the total balance, so the balance was nearly a screen down.
 - Each card still hides by itself when it has nothing to say.
+- (2026-11-29) The month and *You can spend today* moved above the warnings,
+  which had pushed them off the first screen.
 
 ## Tests
 - `test/features/dashboard/presentation/home_layout_test.dart`
