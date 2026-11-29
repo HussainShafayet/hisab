@@ -334,7 +334,6 @@ void main() {
 
       await longPressLoan(tester, id);
       await tapKey(tester, 'loan-action-paid');
-      await tapKey(tester, 'pay-all-confirm');
 
       expect(find.text('All paid.'), findsOneWidget);
       expect((await DebtsRepository(db).getDebt(id))!.isSettled, isTrue);
@@ -374,7 +373,6 @@ void main() {
       await openLoans(tester);
 
       await swipeLoan(tester, id, const Offset(-500, 0));
-      await tapKey(tester, 'pay-all-confirm');
 
       expect(find.text('All paid.'), findsOneWidget);
       expect((await DebtsRepository(db).getDebt(id))!.isSettled, isTrue);
@@ -1530,7 +1528,6 @@ void main() {
       await openDetail(tester, id);
 
       await tapKey(tester, 'mark-paid');
-      await tapKey(tester, 'pay-all-confirm');
 
       expect(find.text('All paid.'), findsOneWidget);
       expect(textOf(tester, 'remaining'), '৳0.00');
@@ -1622,24 +1619,7 @@ void main() {
       expect(find.byKey(const ValueKey('see-person')), findsNothing);
     });
 
-    testWithDatabase('takes a payment back after asking', (tester, db) async {
-      useTallScreen(tester);
-      final id = await make(db, amount: 100000, paid: 40000);
-      await pumpAppWithDatabase(tester, db);
-      await openLoans(tester);
-      await openDetail(tester, id);
-      final payment = (await db.debtsDao.getAllPayments()).single;
-
-      await tapKey(tester, 'delete-payment-${payment.id}');
-      expect(find.text('Delete this payment?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(ValueKey('payment-${payment.id}')), findsNothing);
-      expect(textOf(tester, 'remaining'), '৳1,000.00');
-    });
-
-    testWithDatabase('keeps the payment when the question is cancelled', (
+    testWithDatabase('takes a payment back at once, and Undo makes it again', (
       tester,
       db,
     ) async {
@@ -1651,10 +1631,89 @@ void main() {
       final payment = (await db.debtsDao.getAllPayments()).single;
 
       await tapKey(tester, 'delete-payment-${payment.id}');
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+
+      // No question: it is gone, and the message offers Undo.
+      expect(find.text('Delete this payment?'), findsNothing);
+      expect(find.text('Payment deleted.'), findsOneWidget);
+      expect(find.byKey(ValueKey('payment-${payment.id}')), findsNothing);
+      expect(textOf(tester, 'remaining'), '৳1,000.00');
+
+      await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(ValueKey('payment-${payment.id}')), findsOneWidget);
+      expect(textOf(tester, 'remaining'), '৳600.00');
+      expect(await db.debtsDao.getAllPayments(), hasLength(1));
+    });
+
+    testWithDatabase(
+      'Undo of a payment brings its account change and charge back',
+      (tester, db) async {
+        useTallScreen(tester);
+        final cash = await insertTestAccount(db, name: 'Cash');
+        final id = await make(
+          db,
+          direction: DebtDirection.borrowed,
+          amount: 100000,
+          accountId: cash,
+        );
+        await DebtsRepository(db).addPayment(
+          id,
+          amount: 40000,
+          paidOn: DateTime(2026, 10, 5, 9),
+          accountId: cash,
+          fee: 1500,
+        );
+        await pumpAppWithDatabase(tester, db);
+        await openLoans(tester);
+        await showGive(tester);
+        await openDetail(tester, id);
+        final payment = (await db.debtsDao.getAllPayments()).single;
+        expect(await balanceOf(db, cash), 100000 - 40000 - 1500);
+
+        await tapKey(tester, 'delete-payment-${payment.id}');
+        expect(await balanceOf(db, cash), 100000);
+
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+
+        expect(await balanceOf(db, cash), 100000 - 40000 - 1500);
+        final back = (await db.debtsDao.getAllPayments()).single;
+        expect(back.amount, 40000);
+        expect(back.feeTransactionId, isNotNull);
+      },
+    );
+
+    testWithDatabase('Undo works when the account was archived since', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final cash = await insertTestAccount(db, name: 'Cash');
+      final id = await make(
+        db,
+        direction: DebtDirection.borrowed,
+        amount: 100000,
+        accountId: cash,
+      );
+      await DebtsRepository(db).addPayment(
+        id,
+        amount: 40000,
+        paidOn: DateTime(2026, 10, 5, 9),
+        accountId: cash,
+      );
+      await AccountsRepository(db).archiveAccount(cash);
+      await pumpAppWithDatabase(tester, db);
+      await openLoans(tester);
+      await showGive(tester);
+      await openDetail(tester, id);
+      final payment = (await db.debtsDao.getAllPayments()).single;
+
+      await tapKey(tester, 'delete-payment-${payment.id}');
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(await db.debtsDao.getAllPayments(), [payment]);
+      expect(textOf(tester, 'remaining'), '৳600.00');
     });
 
     testWithDatabase('is deleted with its balance changes, after asking', (

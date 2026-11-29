@@ -3,7 +3,6 @@ const bnDebts = <String, String>{
   'Add loan': 'ধার যোগ করুন',
   'Clear': 'মুছুন',
   'Delete this loan?': 'এই ধার মুছবেন?',
-  'Delete this payment?': 'এই শোধ মুছবেন?',
   'Due today': 'আজ শোধের দিন',
   'Due {date}': 'শোধের দিন {date}',
   'Edit loan': 'ধার সম্পাদনা',
@@ -38,14 +37,15 @@ const bnDebts = <String, String>{
       'এটি খরচ ও রিপোর্টে দেখা যাবে। কোনো অ্যাকাউন্টের ব্যালেন্স বদলাবে না।',
   'Written on': 'যে অ্যাকাউন্টে লেখা হবে',
   'Charge added.': 'চার্জ যোগ হয়েছে।',
+  'Charge deleted.': 'চার্জ মুছে গেছে।',
+  'Payment deleted.': 'শোধ মুছে গেছে।',
   'Transfer charge': 'ট্রান্সফার চার্জ',
   'Other': 'অন্যান্য',
-  'Taken by the bank or bKash when you send. It is an expense on this account.': 'টাকা পাঠালে ব্যাংক বা বিকাশ যা কেটে নেয়। এটি এই অ্যাকাউন্টের খরচ হবে।',
-  'Choose an account for the transfer charge.': 'ট্রান্সফার চার্জের জন্য একটি অ্যাকাউন্ট বেছে নিন।',
+  'Taken by the bank or bKash when you send. It is an expense on this account.':
+      'টাকা পাঠালে ব্যাংক বা বিকাশ যা কেটে নেয়। এটি এই অ্যাকাউন্টের খরচ হবে।',
+  'Choose an account for the transfer charge.':
+      'ট্রান্সফার চার্জের জন্য একটি অ্যাকাউন্ট বেছে নিন।',
   'Charges': 'চার্জ',
-  'Delete this charge?': 'এই চার্জ মুছবেন?',
-  'It is taken off what you owe, and the expense it made is removed.':
-      'এটি আপনার দেনা থেকে বাদ যাবে, আর এর খরচটিও মুছে যাবে।',
   'Includes {amount} of charges': '{amount} চার্জ ধরা আছে',
   'This pays the {amount} that is left.': 'বাকি {amount} শোধ হবে।',
   '{note} · not in your totals': '{note} · মোটে ধরা হয়নি',
@@ -111,7 +111,6 @@ const bnDebts = <String, String>{
   'Show paid ones': 'শোধ হওয়াগুলোও দেখান',
   'The amount cannot be less than the {paid} already paid.':
       'যা শোধ হয়েছে সেই {paid}-এর চেয়ে কম হতে পারে না।',
-  'The amount goes back to what is left.': 'টাকাটি আবার বাকির সঙ্গে যোগ হবে।',
   'The bill day must be from 1 to 31.':
       'বিল দেওয়ার দিন 1 থেকে 31-এর মধ্যে হতে হবে।',
   'The credit limit must be above zero.': 'লিমিট শূন্যের বেশি হতে হবে।',

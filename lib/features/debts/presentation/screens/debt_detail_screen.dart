@@ -26,38 +26,61 @@ class DebtDetailScreen extends ConsumerWidget {
 
   final int debtId;
 
+  /// Takes a payment back at once; the message has an Undo that puts it
+  /// back.
   Future<void> _deletePayment(
     BuildContext context,
     WidgetRef ref,
     DebtPayment payment,
   ) async {
-    final ok = await confirmLoanAction(
-      context,
-      title: tr('Delete this payment?'),
-      body: tr('The amount goes back to what is left.'),
-      action: tr('Delete'),
-    );
-    if (!ok || !context.mounted) return;
-    await ref.read(debtsRepositoryProvider).deletePayment(payment.id);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(debtsRepositoryProvider);
+    try {
+      final gone = await repository.deletePayment(payment.id);
+      messenger.showMessage(
+        tr('Payment deleted.'),
+        duration: undoDuration,
+        action: SnackBarAction(
+          label: tr('Undo'),
+          onPressed: () async {
+            try {
+              await repository.restorePayment(gone);
+            } on Object catch (e) {
+              messenger.showError(describeError(e));
+            }
+          },
+        ),
+      );
+    } on Object catch (e) {
+      messenger.showError(describeError(e));
+    }
   }
 
+  /// Takes a charge back at once (and the expense it made); the message has an
+  /// Undo. Refused when the payments already cover it.
   Future<void> _deleteCharge(
     BuildContext context,
     WidgetRef ref,
     DebtCharge charge,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final ok = await confirmLoanAction(
-      context,
-      title: tr('Delete this charge?'),
-      body: tr(
-        'It is taken off what you owe, and the expense it made is removed.',
-      ),
-      action: tr('Delete'),
-    );
-    if (!ok || !context.mounted) return;
+    final repository = ref.read(debtsRepositoryProvider);
     try {
-      await ref.read(debtsRepositoryProvider).deleteCharge(charge.id);
+      final gone = await repository.deleteCharge(charge.id);
+      messenger.showMessage(
+        tr('Charge deleted.'),
+        duration: undoDuration,
+        action: SnackBarAction(
+          label: tr('Undo'),
+          onPressed: () async {
+            try {
+              await repository.restoreCharge(gone);
+            } on Object catch (e) {
+              messenger.showError(describeError(e));
+            }
+          },
+        ),
+      );
     } on Object catch (e) {
       messenger.showError(describeError(e));
     }

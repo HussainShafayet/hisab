@@ -36,6 +36,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   late DateTime _day = dateOnly(ref.read(clockProvider)());
   late int? _accountId = widget.item.debt.accountId;
   bool _saving = false;
+  bool _more = false;
   String? _error;
 
   @override
@@ -123,28 +124,6 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
               ),
-              const SizedBox(height: 12),
-              DayField(
-                label: tr('Date'),
-                value: _day,
-                onPick: () async {
-                  final today = dateOnly(ref.read(clockProvider)());
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _day.isAfter(today) ? today : _day,
-                    firstDate: DateTime(2000),
-                    lastDate: today,
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _day = dateOnly(picked));
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _note,
-                decoration: InputDecoration(labelText: tr('Note')),
-              ),
               const SizedBox(height: 4),
               LoanAccountField(
                 switchKey: const ValueKey('payment-account-switch'),
@@ -171,6 +150,35 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                     'expense on this account.',
                   ),
                   onChanged: (_) => setState(() {}),
+                ),
+              ],
+              TextButton.icon(
+                key: const ValueKey('payment-more'),
+                onPressed: () => setState(() => _more = !_more),
+                icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
+                label: Text(tr('More details')),
+              ),
+              if (_more) ...[
+                DayField(
+                  label: tr('Date'),
+                  value: _day,
+                  onPick: () async {
+                    final today = dateOnly(ref.read(clockProvider)());
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _day.isAfter(today) ? today : _day,
+                      firstDate: DateTime(2000),
+                      lastDate: today,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _day = dateOnly(picked));
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _note,
+                  decoration: InputDecoration(labelText: tr('Note')),
                 ),
               ],
               if (_error != null) ...[

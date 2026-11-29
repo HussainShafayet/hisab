@@ -43,6 +43,7 @@ class _LoanChargeDialogState extends ConsumerState<LoanChargeDialog> {
   bool _expense = true;
   int? _accountId;
   bool _saving = false;
+  bool _more = false;
   String? _error;
 
   @override
@@ -193,29 +194,37 @@ class _LoanChargeDialogState extends ConsumerState<LoanChargeDialog> {
                     onTap: () => _pickAccount(usable),
                   ),
               ],
-              const SizedBox(height: 12),
-              DayField(
-                label: tr('Date'),
-                value: _day,
-                onPick: () async {
-                  final today = dateOnly(ref.read(clockProvider)());
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _day.isAfter(today) ? today : _day,
-                    firstDate: DateTime(2000),
-                    lastDate: today,
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _day = dateOnly(picked));
-                  }
-                },
+              TextButton.icon(
+                key: const ValueKey('charge-more'),
+                onPressed: () => setState(() => _more = !_more),
+                icon: Icon(_more ? Icons.expand_less : Icons.expand_more),
+                label: Text(tr('More details')),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const ValueKey('charge-note'),
-                controller: _note,
-                decoration: InputDecoration(labelText: tr('Note')),
-              ),
+              if (_more) ...[
+                const SizedBox(height: 12),
+                DayField(
+                  label: tr('Date'),
+                  value: _day,
+                  onPick: () async {
+                    final today = dateOnly(ref.read(clockProvider)());
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _day.isAfter(today) ? today : _day,
+                      firstDate: DateTime(2000),
+                      lastDate: today,
+                    );
+                    if (picked != null && mounted) {
+                      setState(() => _day = dateOnly(picked));
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('charge-note'),
+                  controller: _note,
+                  decoration: InputDecoration(labelText: tr('Note')),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(

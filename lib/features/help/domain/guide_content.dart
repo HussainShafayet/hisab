@@ -216,10 +216,10 @@ const guideTopics = <GuideTopic>[
       GuideSection('Using it', steps: true, [
         'Tap add and choose I lent (they will pay you) or I borrowed (you will pay them). Enter the person, the amount and, if you like, a pay back day.',
         'The add button starts a loan the way of the tab that is open: on I\'ll give it starts as I borrowed, on the other tabs as I lent. You can still change it in the form.',
-        'Open a loan to record a payment. A progress bar shows how much is paid. All paid asks which account the money moves (or none), then closes the loan.',
+        'Open a loan to record a payment: type the amount, and open More details for the date and a note. A progress bar shows how much is paid. All paid asks which account the money moves (or none), then closes the loan; with no account it closes the loan at once. A payment taken back is gone at once, and Undo stays for 8 seconds.',
         'Choose an account if the money really moved a wallet, and its balance changes with the loan.',
         'If someone paid a shop or a bill for you, choose I borrowed and turn on They paid a bill for me. Pick the category: it counts as your expense, you owe them, and your balance stays the same.',
-        'If money you took gets a late fee, interest or another charge, open the loan and tap Add a late fee or charge. Choose what it was for and the amount: it is added to what you owe, and the loan shows it under Charges. Leave Count it as my expense on to see it in your spending and reports; no account balance changes. A charge added by mistake can be deleted from the list.',
+        'If money you took gets a late fee, interest or another charge, open the loan and tap Add a late fee or charge. Choose what it was for and the amount: it is added to what you owe, and the loan shows it under Charges. Leave Count it as my expense on to see it in your spending and reports; no account balance changes. A charge added by mistake can be deleted from the list at once; Undo stays for 8 seconds.',
         'When you pay back money you took with a bank or bKash transfer and it takes a charge, choose the account in Add a payment or All paid and type the amount in Transfer charge. It is an expense on that account, on top of the payment, and it goes if you take the payment back.',
       ]),
       GuideSection('Reading the screen', [
@@ -461,7 +461,7 @@ const guideTopics = <GuideTopic>[
         'Dated in the future: often a wrong year, or a day and month the wrong way round.',
         'Far above the usual: at least 10 times the usual amount of its category and ৳1,000 or more, like a slip of a zero.',
         'In Other: spending that has no real category yet.',
-        'Categories that look alike, like Utility and Utilities, or the same name twice in one place. Merge them from the Categories screen.',
+        'Categories that look alike, like Utility and Utilities, or the same name twice in one place. The categories Hishab made are not listed against each other, only the ones you made. Merge them from the Categories screen.',
       ]),
       GuideSection('Good to know', [
         'Nothing is changed unless you say so. Tap an entry to open and fix it.',

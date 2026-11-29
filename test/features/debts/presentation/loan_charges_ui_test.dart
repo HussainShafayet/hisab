@@ -260,67 +260,54 @@ void main() {
   });
 
   group('taking a charge back', () {
-    testWithDatabase('a charge is deleted after asking, with its expense', (
-      tester,
-      db,
-    ) async {
-      useTallScreen(tester);
-      final cash = await insertTestAccount(db, name: 'Cash');
-      final id = await make(
-        db,
-        direction: DebtDirection.borrowed,
-        amount: 100000,
-      );
-      final chargeId = await DebtsRepository(db).addCharge(
-        id,
-        amount: 5000,
-        chargedOn: DateTime(2026, 10, 10),
-        kind: DebtChargeKind.lateFee,
-        accountId: cash,
-      );
-      await pumpAppWithDatabase(tester, db);
-      await openLoans(tester);
-      await showGive(tester);
-      await openDetail(tester, id);
-      expect(textOf(tester, 'remaining'), '৳1,050.00');
+    testWithDatabase(
+      'a charge is deleted at once with its expense, and Undo makes it again',
+      (tester, db) async {
+        useTallScreen(tester);
+        final cash = await insertTestAccount(db, name: 'Cash');
+        final id = await make(
+          db,
+          direction: DebtDirection.borrowed,
+          amount: 100000,
+        );
+        final chargeId = await DebtsRepository(db).addCharge(
+          id,
+          amount: 5000,
+          chargedOn: DateTime(2026, 10, 10),
+          kind: DebtChargeKind.lateFee,
+          accountId: cash,
+        );
+        await pumpAppWithDatabase(tester, db);
+        await openLoans(tester);
+        await showGive(tester);
+        await openDetail(tester, id);
+        expect(textOf(tester, 'remaining'), '৳1,050.00');
 
-      await tapKey(tester, 'delete-charge-$chargeId');
-      expect(find.text('Delete this charge?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
+        await tapKey(tester, 'delete-charge-$chargeId');
 
-      expect(textOf(tester, 'remaining'), '৳1,000.00');
-      expect(find.byKey(ValueKey('charge-$chargeId')), findsNothing);
-      expect(
-        await db.transactionsDao.getBetween(DateTime(2000), DateTime(2100)),
-        isEmpty,
-      );
-    });
+        // No question; the charge and its expense are gone.
+        expect(find.text('Delete this charge?'), findsNothing);
+        expect(find.text('Charge deleted.'), findsOneWidget);
+        expect(textOf(tester, 'remaining'), '৳1,000.00');
+        expect(find.byKey(ValueKey('charge-$chargeId')), findsNothing);
+        expect(
+          await db.transactionsDao.getBetween(DateTime(2000), DateTime(2100)),
+          isEmpty,
+        );
 
-    testWithDatabase('asking and then saying no keeps the charge', (
-      tester,
-      db,
-    ) async {
-      useTallScreen(tester);
-      final id = await make(db, direction: DebtDirection.borrowed);
-      final chargeId = await DebtsRepository(db).addCharge(
-        id,
-        amount: 5000,
-        chargedOn: DateTime(2026, 10, 10),
-        kind: DebtChargeKind.lateFee,
-      );
-      await pumpAppWithDatabase(tester, db);
-      await openLoans(tester);
-      await showGive(tester);
-      await openDetail(tester, id);
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
 
-      await tapKey(tester, 'delete-charge-$chargeId');
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(ValueKey('charge-$chargeId')), findsOneWidget);
-      expect(await db.debtsDao.getCharges(id), hasLength(1));
-    });
+        // The same charge, with its expense on the same account.
+        expect(textOf(tester, 'remaining'), '৳1,050.00');
+        final charge = (await db.debtsDao.getCharges(id)).single;
+        expect(charge.amount, 5000);
+        expect(charge.kind, DebtChargeKind.lateFee);
+        expect(charge.expenseId, isNotNull);
+        final expense = (await db.transactionsDao.getById(charge.expenseId!))!;
+        expect(expense.accountId, cash);
+      },
+    );
 
     testWithDatabase('a charge the payments already cover says so', (
       tester,
@@ -348,8 +335,6 @@ void main() {
       await openDetail(tester, id);
 
       await tapKey(tester, 'delete-charge-$chargeId');
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
 
       expect(
         find.text('The payments made already cover this charge.'),
@@ -549,6 +534,84 @@ void main() {
       await tapKey(tester, 'mark-paid');
 
       expect(find.byKey(const ValueKey('pay-all-fee')), findsNothing);
+    });
+  });
+
+  group('fewer taps', () {
+    testWithDatabase(
+      'a payment asks for the amount first; date and note are one tap away',
+      (tester, db) async {
+        useTallScreen(tester);
+        final id = await make(db, amount: 100000);
+        await pumpAppWithDatabase(tester, db);
+        await openLoans(tester);
+        await openDetail(tester, id);
+
+        await tapKey(tester, 'add-payment');
+        expect(find.widgetWithText(TextField, 'Note'), findsNothing);
+        expect(find.text('Date'), findsNothing);
+
+        await tapKey(tester, 'payment-more');
+        expect(find.widgetWithText(TextField, 'Note'), findsOneWidget);
+        expect(find.text('Date'), findsOneWidget);
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Note'),
+          'first part',
+        );
+        await enterField(tester, 'Amount', '400');
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        await tester.pumpAndSettle();
+
+        final payment = (await db.debtsDao.getAllPayments()).single;
+        expect(payment.note, 'first part');
+        expect(payment.amount, 40000);
+      },
+    );
+
+    testWithDatabase(
+      'a charge asks for the kind, amount and expense; date and note are one tap away',
+      (tester, db) async {
+        useTallScreen(tester);
+        final id = await make(db, direction: DebtDirection.borrowed);
+        await pumpAppWithDatabase(tester, db);
+        await openLoans(tester);
+        await showGive(tester);
+        await openDetail(tester, id);
+
+        await tapKey(tester, 'add-charge');
+        expect(find.byKey(const ValueKey('charge-note')), findsNothing);
+        expect(find.text('Date'), findsNothing);
+
+        await tapKey(tester, 'charge-more');
+        expect(find.byKey(const ValueKey('charge-note')), findsOneWidget);
+        expect(find.text('Date'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('charge-note')),
+          'one week late',
+        );
+        await enterField(tester, 'Amount', '50');
+        await tapKey(tester, 'charge-save');
+
+        expect((await db.debtsDao.getCharges(id)).single.note, 'one week late');
+      },
+    );
+
+    testWithDatabase('All paid pays at once when there is no account to move', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final id = await make(db, amount: 100000);
+      await pumpAppWithDatabase(tester, db);
+      await openLoans(tester);
+      await openDetail(tester, id);
+
+      await tapKey(tester, 'mark-paid');
+
+      // No question, because there is nothing to choose.
+      expect(find.byKey(const ValueKey('pay-all-confirm')), findsNothing);
+      expect(find.text('All paid.'), findsOneWidget);
+      expect((await DebtsRepository(db).getDebt(id))!.isSettled, isTrue);
     });
   });
 }

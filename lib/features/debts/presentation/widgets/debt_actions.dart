@@ -9,6 +9,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
@@ -54,10 +55,24 @@ Future<void> markLoanPaid(
   final messenger = ScaffoldMessenger.of(context);
   final repository = ref.read(debtsRepositoryProvider);
   final now = ref.read(clockProvider)();
-  final choice = await showDialog<PayAllChoice>(
-    context: context,
-    builder: (context) => PayAllDialog(item: item),
-  );
+  // With no account to move there is nothing to ask: pay it at once.
+  var hasAccount = true;
+  try {
+    final accounts = await ref
+        .read(accountsRepositoryProvider)
+        .watchAccounts()
+        .first;
+    hasAccount = accounts.isNotEmpty;
+  } on Object {
+    // The accounts could not be read: ask, as usual.
+  }
+  if (!context.mounted) return;
+  final PayAllChoice? choice = hasAccount
+      ? await showDialog<PayAllChoice>(
+          context: context,
+          builder: (context) => PayAllDialog(item: item),
+        )
+      : (accountId: null, fee: 0);
   if (choice == null || !context.mounted) return;
   try {
     final paymentId = await repository.addPayment(
