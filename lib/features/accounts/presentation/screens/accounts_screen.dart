@@ -306,7 +306,12 @@ class _AccountCardTile extends ConsumerWidget {
           PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
           PopupMenuItem(
             value: _AccountAction.adjust,
-            child: Text(tr('Adjust balance')),
+            // A card owes money, so there is nothing to count on it.
+            child: Text(
+              _account.isCreditCard
+                  ? tr('Adjust balance')
+                  : tr('Balance audit'),
+            ),
           ),
           if (_account.isArchived)
             PopupMenuItem(
@@ -362,7 +367,11 @@ class _AccountCardTile extends ConsumerWidget {
       case _AccountAction.edit:
         await context.push(AppRoutes.editAccount(_account.id));
       case _AccountAction.adjust:
-        await _adjust(context);
+        if (_account.isCreditCard) {
+          await _adjust(context);
+        } else {
+          await context.push(AppRoutes.auditAccount(_account.id));
+        }
       case _AccountAction.archive:
         await _archive(context, ref);
       case _AccountAction.restore:

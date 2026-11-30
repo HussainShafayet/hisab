@@ -159,6 +159,8 @@ class _BalanceAuditScreenState extends ConsumerState<BalanceAuditScreen> {
                   controller: _amount,
                   label: tr('What you have'),
                   isRequired: false,
+                  // A bank account can be overdrawn; a wallet cannot.
+                  allowNegative: item.account.type != AccountType.cash,
                   onChanged: (_) => setState(() {}),
                 ),
               ],

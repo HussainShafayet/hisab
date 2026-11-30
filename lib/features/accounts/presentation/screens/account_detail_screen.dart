@@ -196,8 +196,19 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                     label: Text(tr('Transfer')),
                   ),
                 ],
-                // A card owes money; there is nothing to count.
-                if (!account.isArchived && !account.isCreditCard)
+                // One way to make a balance right: counting for money that can
+                // be counted, the plain correction for a card, which owes.
+                if (account.isCreditCard)
+                  OutlinedButton.icon(
+                    key: const ValueKey('detail-adjust'),
+                    onPressed: () => showDialog<BalanceAdjustment>(
+                      context: context,
+                      builder: (context) => AdjustBalanceDialog(item: item),
+                    ),
+                    icon: const Icon(Icons.tune),
+                    label: Text(tr('Adjust balance')),
+                  )
+                else
                   OutlinedButton.icon(
                     key: const ValueKey('detail-audit'),
                     onPressed: () =>
@@ -205,15 +216,6 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                     icon: const Icon(Icons.fact_check_outlined),
                     label: Text(tr('Balance audit')),
                   ),
-                OutlinedButton.icon(
-                  key: const ValueKey('detail-adjust'),
-                  onPressed: () => showDialog<BalanceAdjustment>(
-                    context: context,
-                    builder: (context) => AdjustBalanceDialog(item: item),
-                  ),
-                  icon: const Icon(Icons.tune),
-                  label: Text(tr('Adjust balance')),
-                ),
               ],
             ),
           ),

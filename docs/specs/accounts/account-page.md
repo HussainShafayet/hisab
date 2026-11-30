@@ -15,7 +15,9 @@ Phone feedback (2026-11-05): "accounts route ta aro improve kora jay and UI also
   - The card (a credit card also shows its bill, limit and dollars).
   - **Add to this account**: *Expense*, *Income*, *Transfer* (`detail-expense`,
     `detail-income`, `detail-transfer`) open the add form already on this account
-    and type (`/add?account=<id>&type=<name>`); *Adjust balance* (`detail-adjust`).
+    and type (`/add?account=<id>&type=<name>`). Then one button to make the
+    balance right: [Balance audit](balance-audit.md) (`detail-audit`), or for a
+    credit card *Adjust balance* (`detail-adjust`).
     Not for an archived account.
   - A **month switcher** and a card with *In*, *Out* and *Net* of that month
     (`detail-summary`).

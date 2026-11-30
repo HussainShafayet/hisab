@@ -5,11 +5,14 @@ Asked 2026-11-30: the money in a wallet did not match, and finding why was a
 nuisance.
 
 ## Behaviour
-- Account page: **Balance audit** (`detail-audit`), not for a credit card or an
-  archived account. Below the buttons, when checked before: *Checked 5 days
-  ago, it matched.* (`audit-last`).
+- Account page and the card menu on Accounts: **Balance audit**
+  (`detail-audit`). It takes the place of *Adjust balance* (asked 2026-11-30:
+  two buttons did the same). A credit card keeps *Adjust balance* and has no
+  audit. Below the buttons, when checked before: *Checked 5 days ago, it
+  matched.* (`audit-last`).
 - The screen (`/more/accounts/<id>/audit`):
-  - **What you have** (`audit-amount`). A cash account can **Count the notes**
+  - **What you have** (`audit-amount`; below zero allowed except for cash, a
+    bank account can be overdrawn). A cash account can **Count the notes**
     (`audit-notes`: 1000 to 1; the total fills the amount).
   - **Result** (`audit-result`): written, counted, and *It matches*, *৳X is
     missing* or *৳X more than written*.

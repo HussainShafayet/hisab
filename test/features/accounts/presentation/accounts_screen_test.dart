@@ -546,21 +546,28 @@ void main() {
     });
   });
 
-  group('adjusting the balance', () {
+  group('adjusting the balance of a credit card', () {
+    Future<void> addCard(AppDatabase db) => addAccount(
+      db,
+      'Visa',
+      type: AccountType.creditCard,
+      openingBalance: -100000,
+    );
+
     testWithDatabase('records the difference and updates the balance', (
       tester,
       db,
     ) async {
       useTallScreen(tester);
-      await addAccount(db, 'Cash', openingBalance: 100000);
+      await addCard(db);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Accounts');
 
-      await openCardMenu(tester, 'Cash');
+      await openCardMenu(tester, 'Visa');
       await tester.tap(find.text('Adjust balance'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('currently shows ৳1,000.00'), findsOneWidget);
+      expect(find.textContaining('currently shows -৳1,000.00'), findsOneWidget);
       // Nothing typed yet, so there is nothing to record.
       expect(
         tester
@@ -569,7 +576,7 @@ void main() {
         isNull,
       );
 
-      await tester.enterText(find.byType(TextFormField), '1500.50');
+      await tester.enterText(find.byType(TextFormField), '-499.50');
       await tester.pump();
       expect(find.text('Records ৳500.50 as income.'), findsOneWidget);
 
@@ -577,8 +584,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Adjust balance'), findsNothing);
-      expect(find.text('Recorded ৳500.50 income on Cash'), findsOneWidget);
-      expect(inCard('Cash', '৳1,500.50'), findsOneWidget);
+      expect(find.text('Recorded ৳500.50 income on Visa'), findsOneWidget);
+      expect(inCard('Visa', '৳499.50'), findsOneWidget);
     });
 
     testWithDatabase('previews an expense and a matching balance', (
@@ -586,18 +593,18 @@ void main() {
       db,
     ) async {
       useTallScreen(tester);
-      await addAccount(db, 'Cash', openingBalance: 100000);
+      await addCard(db);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Accounts');
-      await openCardMenu(tester, 'Cash');
+      await openCardMenu(tester, 'Visa');
       await tester.tap(find.text('Adjust balance'));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextFormField), '400');
+      await tester.enterText(find.byType(TextFormField), '-1600');
       await tester.pump();
       expect(find.text('Records ৳600.00 as an expense.'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextFormField), '1000');
+      await tester.enterText(find.byType(TextFormField), '-1000');
       await tester.pump();
       expect(find.text('The balance already matches.'), findsOneWidget);
       expect(
@@ -610,10 +617,10 @@ void main() {
 
     testWithDatabase('cancel records nothing', (tester, db) async {
       useTallScreen(tester);
-      await addAccount(db, 'Cash', openingBalance: 100000);
+      await addCard(db);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Accounts');
-      await openCardMenu(tester, 'Cash');
+      await openCardMenu(tester, 'Visa');
       await tester.tap(find.text('Adjust balance'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '1');
@@ -625,5 +632,22 @@ void main() {
         isEmpty,
       );
     });
+  });
+
+  testWithDatabase('a wallet offers the balance audit instead', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await addAccount(db, 'Cash', openingBalance: 100000);
+    await pumpAppWithDatabase(tester, db);
+    await openFromMore(tester, 'Accounts');
+    await openCardMenu(tester, 'Cash');
+
+    expect(find.text('Adjust balance'), findsNothing);
+    await tester.tap(find.text('Balance audit'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('audit-amount')), findsOneWidget);
   });
 }
