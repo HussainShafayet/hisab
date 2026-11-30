@@ -192,7 +192,10 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
                     ),
                   ),
                   Text(
-                    formatPoisha(totals.value),
+                    // Nothing can be worked out yet: a dash, not "0".
+                    missingPrice.isNotEmpty && totals.value == 0
+                        ? '—'
+                        : formatPoisha(totals.value),
                     key: const ValueKey('metals-total'),
                     style: theme.textTheme.headlineMedium?.tabular.copyWith(
                       fontWeight: FontWeight.w700,
@@ -200,20 +203,32 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
                   ),
                   metalLine(Metal.gold),
                   metalLine(Metal.silver),
-                  if (missingPrice.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        tr(
-                          'Set the price of a bhori below to see what it is '
-                          'worth.',
-                        ),
-                        key: const ValueKey('metals-needs-price'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
+                  if (missingPrice.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      tr(
+                        'Set the price of a bhori below to see what it is '
+                        'worth.',
+                      ),
+                      key: const ValueKey('metals-needs-price'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      key: const ValueKey('metals-fetch'),
+                      onPressed: _fetching ? null : _fetch,
+                      icon: _fetching
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.cloud_download_outlined),
+                      label: Text(tr("Today's price")),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -238,21 +253,23 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
                   isRequired: false,
                   onChanged: (text) => _typed(Metal.silver, text, prices),
                 ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton.icon(
-                    key: const ValueKey('metals-fetch'),
-                    onPressed: _fetching ? null : _fetch,
-                    icon: _fetching
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.cloud_download_outlined),
-                    label: Text(tr("Today's price")),
+                // While a price is missing the button is in the card above.
+                if (missingPrice.isEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('metals-fetch'),
+                      onPressed: _fetching ? null : _fetch,
+                      icon: _fetching
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.cloud_download_outlined),
+                      label: Text(tr("Today's price")),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
