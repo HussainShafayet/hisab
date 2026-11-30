@@ -67,6 +67,7 @@ Future<void> pumpWith(
 
 Future<void> openSettingsAtDrive(WidgetTester tester) async {
   await openFromMore(tester, 'Settings');
+  await openSettingsPage(tester, 'data');
   await tester.scrollUntilVisible(
     driveSwitch,
     200,

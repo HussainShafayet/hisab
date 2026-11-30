@@ -66,8 +66,8 @@ class TypeFilterChips extends StatelessWidget {
   }
 }
 
-/// A line of facts under the summary: how many entries, what is spent a day,
-/// the biggest expense and where most of the money went.
+/// A line of facts inside the summary card: how many entries, what is spent a
+/// day, the biggest expense and where most of the money went.
 class TransactionStatsRow extends StatelessWidget {
   const TransactionStatsRow({required this.stats, super.key});
 
@@ -80,18 +80,33 @@ class TransactionStatsRow extends StatelessWidget {
     final biggest = stats.biggestExpense;
     final top = stats.topCategory;
 
-    Widget fact(Key key, IconData icon, String text, {Color? color}) => Chip(
+    Widget fact(Key key, IconData icon, String text, {Color? color}) => Row(
       key: key,
-      visualDensity: VisualDensity.compact,
-      avatar: Icon(icon, size: 16, color: color),
-      label: Text(text, style: theme.textTheme.labelMedium),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 14,
+          color: color ?? theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            text,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Wrap(
-        spacing: 8,
-        runSpacing: 0,
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 4,
         children: [
           fact(
             const ValueKey('stat-count'),

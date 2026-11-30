@@ -29,7 +29,8 @@ const bnPrivacyPolicy = <String, String>{
   'Link copied.': 'লিংক কপি হয়েছে।',
   'Copy link': 'লিংক কপি করুন',
   'Last updated: {date}': 'শেষ হালনাগাদ: {date}',
-  "Asks for your phone's lock (fingerprint, PIN or pattern) when Hishab opens. Also hides it in recent apps and blocks screenshots.": 'হিসাব খুললে ফোনের লক (আঙুলের ছাপ, পিন বা প্যাটার্ন) চায়। সাম্প্রতিক অ্যাপের তালিকায় স্ক্রিন লুকায় এবং স্ক্রিনশট বন্ধ রাখে।',
+  "Opens with your phone's lock. Hidden in recent apps, no screenshots.":
+      'ফোনের লক দিয়ে খোলে। সাম্প্রতিক অ্যাপে লুকানো থাকে, স্ক্রিনশট হয় না।',
   'Set a screen lock on your phone first.':
       'আগে আপনার ফোনে একটি স্ক্রিন লক দিন।',
   'Unlock Hishab': 'হিসাব আনলক করুন',

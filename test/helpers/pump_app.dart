@@ -140,6 +140,20 @@ void useTallScreen(WidgetTester tester) {
 Future<void> showHomeExtras(AppDatabase db) =>
     db.settingsDao.put('home_more_open', 'true');
 
+/// Opens a page of Settings from its menu ([page] is a `SettingsPage` name).
+Future<void> openSettingsPage(WidgetTester tester, String page) async {
+  final row = find.byKey(ValueKey('settings-$page'));
+  await tester.scrollUntilVisible(
+    row,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 /// Opens Home's bar of things that need a look, when there is one (it takes
 /// two or more of them).
 Future<void> openAttention(WidgetTester tester) async {

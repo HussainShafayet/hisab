@@ -115,4 +115,21 @@ void main() {
       expect(find.text('Eid Mubarak!'), findsOneWidget);
     });
   });
+
+  testWithDatabase('own goals come above the festivals on Savings goals', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await GoalsRepository(db).createGoal(name: 'Laptop', target: 5000000);
+    await pumpAppWithDatabase(tester, db);
+    await openFromMore(tester, 'Savings goals');
+
+    expect(
+      tester.getTopLeft(find.text('Laptop')).dy,
+      lessThan(tester.getTopLeft(find.text('Coming up')).dy),
+    );
+    // The short row has no question under it.
+    expect(find.textContaining('How much will you need'), findsNothing);
+  });
 }

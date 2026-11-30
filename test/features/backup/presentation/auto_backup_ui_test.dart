@@ -151,6 +151,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Settings');
+      await openSettingsPage(tester, 'data');
       final toggle = find.byKey(const ValueKey('auto-backup'));
       await tester.scrollUntilVisible(
         toggle,
@@ -192,6 +193,7 @@ void main() {
       await returnToApp(tester);
 
       await openFromMore(tester, 'Settings');
+      await openSettingsPage(tester, 'data');
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('auto-backup-status')),
         200,

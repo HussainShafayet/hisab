@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/reports/presentation/report_links.dart';
+import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -20,6 +21,7 @@ class CategoryTreeCard extends ConsumerStatefulWidget {
     required this.expense,
     required this.income,
     this.range,
+    this.showSwitch = true,
     super.key,
   });
 
@@ -29,18 +31,21 @@ class CategoryTreeCard extends ConsumerStatefulWidget {
   final List<CategoryBranch> expense;
   final List<CategoryBranch> income;
 
+  /// Whether the card has its own Expense / Income switch. Reports has one
+  /// on the card above, for both.
+  final bool showSwitch;
+
   @override
   ConsumerState<CategoryTreeCard> createState() => _CategoryTreeCardState();
 }
 
 class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
-  var _showIncome = false;
-
   /// The ids of the groups that are open.
   final Set<int> _open = {};
 
   /// Income is not offered while it is hidden.
-  bool get _income => _showIncome && !ref.read(incomeHiddenProvider);
+  bool get _income =>
+      ref.read(reportShowsIncomeProvider) && !ref.read(incomeHiddenProvider);
 
   List<CategoryBranch> get _branches =>
       _income ? widget.income : widget.expense;
@@ -73,6 +78,7 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final incomeHidden = ref.watch(incomeHiddenProvider);
+    final showIncome = ref.watch(reportShowsIncomeProvider);
     final branches = _branches;
     final grand = branches.fold<int>(0, (sum, b) => sum + b.total);
     final groups = [
@@ -114,7 +120,7 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
               ],
             ),
             const SizedBox(height: 8),
-            if (!incomeHidden) ...[
+            if (!incomeHidden && widget.showSwitch) ...[
               SegmentedButton<bool>(
                 key: const ValueKey('tree-type'),
                 showSelectedIcon: false,
@@ -122,9 +128,10 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
                   ButtonSegment(value: false, label: Text(tr('Expense'))),
                   ButtonSegment(value: true, label: Text(tr('Income'))),
                 ],
-                selected: {_showIncome},
-                onSelectionChanged: (selection) =>
-                    setState(() => _showIncome = selection.first),
+                selected: {showIncome},
+                onSelectionChanged: (selection) => ref
+                    .read(reportShowsIncomeProvider.notifier)
+                    .show(income: selection.first),
               ),
               const SizedBox(height: 8),
             ],

@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_tile.dart';
@@ -107,9 +108,16 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                 'Dare yourself: a week without rickshaw, or a month under a '
                 'limit. Takka will be watching.',
               ),
-              action: FilledButton(
-                onPressed: () => context.push(AppRoutes.newChallenge),
-                child: Text(tr('New challenge')),
+              action: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    onPressed: () => context.push(AppRoutes.newChallenge),
+                    child: Text(tr('New challenge')),
+                  ),
+                  const SizedBox(height: 8),
+                  const _Suggestions(),
+                ],
               ),
             );
           }
@@ -126,10 +134,13 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             ),
           ];
 
+          // Nothing running or coming: offer a fresh start above the past.
+          final idle = sections[0].$2.isEmpty && sections[1].$2.isEmpty;
           var arrived = 0;
           return ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 96),
             children: [
+              if (idle) const _Suggestions(),
               for (final (title, group) in sections)
                 if (group.isNotEmpty) ...[
                   Padding(
@@ -155,6 +166,47 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Ready challenges, one tap from the filled in form.
+class _Suggestions extends ConsumerWidget {
+  const _Suggestions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = {
+      for (final c in ref.watch(categoriesProvider(false)).value ?? const [])
+        c.name.toLowerCase(),
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(tr('Try one'), style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final preset in challengePresets(ref.read(clockProvider)()))
+                // A preset about a category needs that category.
+                if (preset.categoryName == null ||
+                    names.contains(preset.categoryName!.toLowerCase()))
+                  ActionChip(
+                    key: ValueKey('suggest-${preset.id.name}'),
+                    avatar: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text(preset.label),
+                    onPressed: () => context.push(
+                      AppRoutes.newChallengeFrom(preset.id.name),
+                    ),
+                  ),
+            ],
+          ),
+        ],
       ),
     );
   }

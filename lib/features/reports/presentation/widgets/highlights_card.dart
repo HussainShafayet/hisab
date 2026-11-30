@@ -171,7 +171,15 @@ class HighlightsCard extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(names[i], style: theme.textTheme.labelSmall),
+                          // One line in its narrow column, also in big letters.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              names[i],
+                              maxLines: 1,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                          ),
                         ],
                       ),
                     ),

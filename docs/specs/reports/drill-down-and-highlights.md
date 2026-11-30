@@ -34,3 +34,7 @@ ja ase oigulo click kore kono view or details e jawar kisu rakhte hobe?".
 ## Tests
 `test/features/reports/domain/report_highlights_test.dart`,
 `test/features/reports/presentation/report_links_test.dart`.
+
+## Comparison (2026-11-30)
+*Compared with …* is left out when the period before has neither income nor
+expense.

@@ -473,10 +473,12 @@ Future<void> _variant(
   await review.attempt('settings', () async {
     await review.more('Settings');
     await review.shot('settings');
-    await review.scroll(-700);
-    await review.shot('settings_scrolled');
-    await review.scroll(-700);
-    await review.shot('settings_end');
+    await openSettingsPage(review.tester, 'privacy');
+    await review.shot('settings_privacy');
+    await review.tester.binding.handlePopRoute();
+    await review.tester.pumpAndSettle();
+    await openSettingsPage(review.tester, 'data');
+    await review.shot('settings_data');
   });
 }
 

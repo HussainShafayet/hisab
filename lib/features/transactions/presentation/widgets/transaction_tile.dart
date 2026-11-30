@@ -229,6 +229,7 @@ class TransactionSummary extends ConsumerWidget {
     required this.income,
     required this.expense,
     this.hideAmounts = false,
+    this.footer,
     super.key,
   });
 
@@ -237,6 +238,9 @@ class TransactionSummary extends ConsumerWidget {
 
   /// Shows dots instead of all three, for Home while balances are hidden.
   final bool hideAmounts;
+
+  /// More about the same entries, inside the card under the figures.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -249,33 +253,42 @@ class TransactionSummary extends ConsumerWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Row(
+        child: Column(
           children: [
-            _SummaryCell(
-              label: tr('Income'),
-              amount: income,
-              color: colors.income,
-              hidden:
-                  masked ??
-                  (incomeHidden
-                      ? HiddenIncome(
-                          spent: spentShare(income: income, expense: expense),
-                        )
-                      : null),
+            Row(
+              children: [
+                _SummaryCell(
+                  label: tr('Income'),
+                  amount: income,
+                  color: colors.income,
+                  hidden:
+                      masked ??
+                      (incomeHidden
+                          ? HiddenIncome(
+                              spent: spentShare(
+                                income: income,
+                                expense: expense,
+                              ),
+                            )
+                          : null),
+                ),
+                _SummaryCell(
+                  label: tr('Expense'),
+                  amount: expense,
+                  color: colors.expense,
+                  hidden: masked,
+                ),
+                // The balance of the period would give the income away.
+                _SummaryCell(
+                  label: tr('Balance'),
+                  amount: balance,
+                  color: balance < 0 ? colors.expense : null,
+                  hidden:
+                      masked ?? (incomeHidden ? const HiddenIncome() : null),
+                ),
+              ],
             ),
-            _SummaryCell(
-              label: tr('Expense'),
-              amount: expense,
-              color: colors.expense,
-              hidden: masked,
-            ),
-            // The balance of the period would give the income away.
-            _SummaryCell(
-              label: tr('Balance'),
-              amount: balance,
-              color: balance < 0 ? colors.expense : null,
-              hidden: masked ?? (incomeHidden ? const HiddenIncome() : null),
-            ),
+            if (footer != null) ...[const Divider(height: 20), footer!],
           ],
         ),
       ),

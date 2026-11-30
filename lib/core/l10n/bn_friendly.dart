@@ -10,7 +10,7 @@ const bnFriendly = <String, String>{
   'Not saved yet. It saves when you leave the app.':
       'এখনও সেভ হয়নি। অ্যাপ ছেড়ে গেলে সেভ হবে।',
   'Saved {when}.': 'সেভ হয়েছে {when}।',
-  'Saves a copy of your data in Downloads/Hishab whenever you leave the app, so it is still there if the app is removed. The file is not locked: anyone who opens Files can read it. To get it back, use Backup & export and choose Restore.': 'অ্যাপ ছেড়ে যাওয়ার সময় আপনার তথ্যের একটি কপি Downloads/Hishab-এ রাখে, তাই অ্যাপ মুছে গেলেও থাকবে। ফাইলটি তালাবদ্ধ নয়: ফাইল অ্যাপ খুললে যে কেউ পড়তে পারবেন। ফিরিয়ে আনতে ব্যাকআপ ও এক্সপোর্টে গিয়ে "ফিরিয়ে আনুন" বেছে নিন।',
+  'A copy in Downloads/Hishab when you leave the app. It stays if the app is removed. The file is not locked.': 'অ্যাপ থেকে বের হলে Downloads/Hishab-এ একটি কপি। অ্যাপ মুছলেও থাকে। ফাইলটি লক করা নয়।',
   'The phone did not let the file be saved.': 'ফোন ফাইলটি সেভ করতে দেয়নি।',
   'Nothing matches "{query}".': '"{query}" দিয়ে কিছু পাওয়া গেল না।',
   'Search: zakat, loans, backup': 'খুঁজুন: যাকাত, ধার, ব্যাকআপ',
@@ -22,6 +22,7 @@ const bnFriendly = <String, String>{
   'Keep editing': 'লেখা চালিয়ে যান',
   'Leave': 'বেরিয়ে যান',
   'Leave without saving?': 'সেভ না করেই বেরিয়ে যাবেন?',
-  'Shows dots and a bar instead of your income. The bar says how much of it is spent, which only you will understand. Tap the dots to see the amount for a few seconds.': 'আয়ের জায়গায় ডট আর একটি বার দেখায়। বারটি বলে আয়ের কতটা খরচ হয়েছে, যা শুধু আপনিই বুঝবেন। কয়েক সেকেন্ডের জন্য অঙ্কটি দেখতে ডটে ট্যাপ করুন।',
+  'Dots and a spending bar instead of your income. Tap the dots to peek.':
+      'আয়ের বদলে বিন্দু আর খরচের একটি বার। দেখতে বিন্দুতে চাপ দিন।',
   'What you typed here will be lost.': 'এখানে যা লিখেছেন তা হারিয়ে যাবে।',
 };

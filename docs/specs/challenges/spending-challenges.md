@@ -70,3 +70,8 @@ written, and Home shows how it is going.
 - `test/features/challenges/data/challenges_backup_test.dart`
 - `test/features/challenges/presentation/challenges_ui_test.dart`
 - `test/core/database/migration_test.dart` (schema 15)
+
+## Try one (2026-11-30)
+With nothing running or coming (also on the empty screen), *Try one* lists the
+ready challenges (`suggest-<preset>`); a tap opens the new form filled from it
+(`/more/challenges/new?preset=…`). Rickshaw only with that category.

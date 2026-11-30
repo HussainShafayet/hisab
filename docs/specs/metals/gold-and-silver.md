@@ -52,3 +52,8 @@ bhori / ana / roti, see what it is worth today, and let zakat count it.
 - `test/features/metals/data/metals_repository_test.dart` (rules, prices, backup)
 - `test/features/metals/presentation/metals_screen_test.dart` (screen, zakat)
 - `test/core/database/migration_test.dart` (version 10 to 11)
+
+## Without a price (2026-11-30)
+While a held metal has no price and nothing can be valued, *Total worth* shows
+a dash. The card says what to do, with the *Today's price* button inside it;
+the one under the prices is then left out (both are `metals-fetch`).

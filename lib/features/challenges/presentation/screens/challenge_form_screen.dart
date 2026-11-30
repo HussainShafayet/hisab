@@ -23,7 +23,10 @@ const _lengths = [3, 7, 14, 30];
 
 /// Starts a spending challenge, or changes one.
 class ChallengeFormScreen extends ConsumerWidget {
-  const ChallengeFormScreen({this.challengeId, super.key});
+  const ChallengeFormScreen({this.challengeId, this.preset, super.key});
+
+  /// The name of a ready challenge a new one starts as, if any.
+  final String? preset;
 
   /// Null to start a new one.
   final int? challengeId;
@@ -31,7 +34,7 @@ class ChallengeFormScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = challengeId;
-    if (id == null) return const _ChallengeForm();
+    if (id == null) return _ChallengeForm(preset: preset);
 
     final items = ref.watch(challengesProvider);
     return items.when(
@@ -58,9 +61,10 @@ class ChallengeFormScreen extends ConsumerWidget {
 }
 
 class _ChallengeForm extends ConsumerStatefulWidget {
-  const _ChallengeForm({this.initial});
+  const _ChallengeForm({this.preset, this.initial});
 
   final Challenge? initial;
+  final String? preset;
 
   @override
   ConsumerState<_ChallengeForm> createState() => _ChallengeFormState();
@@ -90,6 +94,18 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   List<({int id, String label, String name})> _choices = const [];
 
   bool get _isEditing => widget.initial != null;
+
+  /// The ready challenge still to be filled in, once the categories are read.
+  late String? _pendingPreset = widget.preset;
+
+  void _applyPreset(String name) {
+    final preset = challengePresets(dateOnly(ref.read(clockProvider)()))
+        .where((preset) => preset.id.name == name)
+        .firstOrNull;
+    if (preset == null) return;
+    final category = preset.categoryName;
+    _usePreset(preset, category == null ? null : _choiceNamed(category)?.id);
+  }
 
   int get _days => daysBetween(_start, _end) + 1;
 
@@ -253,6 +269,13 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
         for (final c in categories)
           if (!c.isArchived || c.id == _categoryId) c,
       ]);
+      final pending = _pendingPreset;
+      if (pending != null) {
+        _pendingPreset = null;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _applyPreset(pending);
+        });
+      }
     }
 
     return Scaffold(

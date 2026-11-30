@@ -88,7 +88,7 @@ const guideTopics = <GuideTopic>[
         'After you paste an SMS, the notice tells you the type it read and which account it chose, and how sure it is. If it could not tell the account, choose it yourself: the app remembers your choice for the next SMS of the same kind. Bangla SMS work too.',
         'If an SMS is already in your records, or an entry with the same amount, day and account is there, you are told and can open that entry instead of adding it again.',
         'Is my data backed up? Open Backup & export: the card at the top says when Google Drive and this phone last saved a copy. Back up now saves one this second, and Check Drive looks in Drive and tells you what is there and whether it matches this phone.',
-        'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. Under the summary you see how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
+        'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. The summary card also shows how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
         'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card right under the amount: it shows the balance and what is left after this.',
         'On Accounts, each card says what came in and went out this month. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card still has Edit, Adjust balance and Archive.',
         'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the pie or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
@@ -197,7 +197,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('What you can see', [
         'Pick a month at the top, or a custom date range with the calendar button. You get income, expense and what you kept.',
-        'A pie chart shows spending by category, a bar chart compares income and expense over the last months, and a list shows the biggest expenses.',
+        'A pie chart shows spending by category, a bar chart compares income and expense over the last months, and a list shows the biggest expenses. The Expense / Income choice on the pie card also changes the list of categories below it. With nothing in the period before, no comparison is shown.',
         'The category tree card shows each group with everything inside it added up.',
         'Tap Year, above the date, to see a whole year. A bar chart shows each month, and a list gives every month its income, expense and what was left. Tap a month in the list to open it.',
         'Under the list: your average per month, the month you spent most and the month you kept most. Averages count only the months that have entries, so a year you began in October is not pulled down by empty months. The year is compared with the year before.',
@@ -260,7 +260,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Good to know', [
         'Goal money is set aside inside the app only. Your account balances and reports do not change.',
         'Eid, Qurbani and Pohela Boishakh funds start with one tap, and Home counts down the days.',
-        'Each festival card and each goal has a three-dot menu. On a festival: Change the date once the moon is seen (Eid is only a guess until then), Hide this festival if you do not keep it, and Edit or Delete its fund. Hidden festivals come back with Show hidden festivals. On a goal: Edit or Delete.',
+        'Each festival card and each goal has a three-dot menu. On a festival: Change the date once the moon is seen (Eid is only a guess until then), Hide this festival if you do not keep it, and Edit or Delete its fund. Hidden festivals come back with Show hidden festivals. On a goal: Edit or Delete. Your own goals come first; the festivals follow as short rows.',
       ]),
     ],
   ),
@@ -377,7 +377,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Using it', steps: true, [
         'Tap Add piece: choose gold or silver, a name like Necklace, how pure it is, and the weight in bhori, ana and roti (or in grams).',
-        'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more.',
+        'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more. Until a price is set, the total shows a dash.',
         'The total shows the worth. Zakat counts it for you.',
       ]),
     ],
@@ -409,7 +409,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Starting one', steps: true, [
         'Open More > Challenges and press New challenge.',
         'Choose Spend nothing or Stay under a limit, what it is about (all spending, or a category like Rickshaw), and how long.',
-        'The Quick start buttons fill it for you: a no-spend day, weekend or week.',
+        'The Quick start buttons fill it for you: a no-spend day, weekend or week. When nothing is running, Try one on the Challenges screen opens the form already filled.',
         'The name is made for you. Change it if you like. Start again when it ends repeats the same challenge.',
       ]),
       GuideSection('How it is decided', [
@@ -516,7 +516,7 @@ const guideTopics = <GuideTopic>[
     route: AppRoutes.settings,
     sections: [
       GuideSection('What you can change', [
-        'Language switches between English and Bangla at any time, with Bengali digits in Bangla.',
+        'Language switches between English and Bangla at any time, with Bengali digits in Bangla. Settings is a menu of pages: Appearance, Entries and budget, Privacy, Alerts and fun, Data and About.',
         'Theme follows the phone, or stays light or dark.',
         'Amount entry chooses a plain number keyboard or the calculator keypad for new transactions.',
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',

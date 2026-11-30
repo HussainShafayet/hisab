@@ -6,6 +6,10 @@ Pohela Boishakh) were there for everybody, could not be changed and could not
 be taken away, and a goal in the list could only be edited from inside it.
 
 ## Behaviour
+- **On Savings goals** the person's own goals come first; the festivals follow,
+  each a short row (`FestivalTile(compact: true)`): name, date, days to go,
+  *Start a fund* beside it, or the fund's progress below. Home keeps the full
+  card.
 - **Each festival card has a three-dot menu** (`festival-menu-<name>`):
   - **Change the date**: a date picker, from today to two years on. Eid is only
     a guess until the moon is seen, so the real day can be set. The day is kept

@@ -10,7 +10,7 @@ const bnDrive = <String, String>{
   'Google Drive did not take the file.': 'গুগল ড্রাইভ ফাইলটি নেয়নি।',
   'Hishab has not saved a backup in this Google account yet.':
       'এই গুগল অ্যাকাউন্টে হিসাব এখনও কোনো ব্যাকআপ রাখেনি।',
-  'Keeps a copy of your data in your own Google Drive whenever you leave the app, so it is still there if the phone is lost or reset. Hishab sees only the file it makes. To get it back, use Backup & export and choose Restore from Google Drive.': 'অ্যাপ ছেড়ে যাওয়ার সময় আপনার নিজের গুগল ড্রাইভে তথ্যের একটি কপি রাখে, তাই ফোন হারালে বা রিসেট হলেও থাকবে। হিসাব শুধু নিজের তৈরি ফাইলটিই দেখতে পায়। ফিরিয়ে আনতে ব্যাকআপ ও এক্সপোর্টে গিয়ে "গুগল ড্রাইভ থেকে ফিরিয়ে আনুন" বেছে নিন।',
+  'A copy in your own Google Drive when you leave the app. Hishab sees only the file it makes.': 'অ্যাপ থেকে বের হলে আপনার নিজের গুগল ড্রাইভে একটি কপি। হিসাব শুধু নিজের বানানো ফাইলটি দেখে।',
   'No backup in Google Drive': 'গুগল ড্রাইভে কোনো ব্যাকআপ নেই',
   'Restore from Google Drive': 'গুগল ড্রাইভ থেকে ফিরিয়ে আনুন',
   'Sign in to Google again.': 'আবার গুগলে সাইন ইন করুন।',
