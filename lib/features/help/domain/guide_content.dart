@@ -53,9 +53,9 @@ const guideTopics = <GuideTopic>[
     summary: 'Where you stand today, on one screen.',
     sections: [
       GuideSection('What the cards show', [
-        'The order is: total balance and wallets, this month, what you can spend today, what needs you, shortcuts, the budget, today and this week, plans and loans, top spending and recent entries. When more than one thing needs you (a bill, an account below zero, a backup), one bar holds them: tap it to open them.',
-        'Habits, tips and fun is closed until you open it: Takka, your streak, how the month felt and tips. Tap its bar to open or close it. Home remembers.',
-        'Takka, the coin, lives under Habits, tips and fun at the bottom. It says something short and sometimes funny. Tap it for another line.',
+        'The top card shows the total balance, what came and went this month, the budget ring (tap it for Budget) and a line of each day\'s spending. Below it: Takka, the wallets, One tap, what you can spend today, what needs you, shortcuts, today and this week, plans and loans, top spending and recent entries. When more than one thing needs you, one bar holds them: tap it to open them. One tap lists what you write again and again (three times or more): a tap writes it today, with an Undo.',
+        'Habits, tips and fun is closed until you open it: your streak, how the month felt and tips. Tap its bar to open or close it. Home remembers.',
+        'Takka, the coin, sits under the top card of Home while Fun mode is on. It says something short and sometimes funny. Tap it for another line.',
         'Total balance is the sum of your accounts. Accounts marked Not in total are left out.',
         'Safe to spend today divides what is left of the month\'s budget by the days left, after the bills still to come. It needs a budget.',
         'Can I afford it? on that card checks a price you type before you buy.',
@@ -64,7 +64,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Shortcuts', [
         'The row under the wallets jumps to Loans, credit card bills and Savings goals.',
-        'The + button adds a transaction. In its form, the Add several button at the top adds many at once.',
+        'The + button adds a transaction. In its form, the Add several button at the top adds many at once; what you had typed comes along as the first row.',
       ]),
     ],
   ),
@@ -90,7 +90,7 @@ const guideTopics = <GuideTopic>[
         'Is my data backed up? Open Backup & export: the card at the top says when Google Drive and this phone last saved a copy. Back up now saves one this second, and Check Drive looks in Drive and tells you what is there and whether it matches this phone.',
         'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. The summary card also shows how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
         'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card right under the amount: it shows the balance and what is left after this.',
-        'On Accounts, each card says what came in and went out this month. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card still has Edit, Adjust balance and Archive.',
+        'On Accounts, each card says what came in and went out this month. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Balance audit and Archive (a credit card has Adjust balance instead of Balance audit).',
         'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the pie or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
         'On Loans, the top says how you stand (you will get more than you give, or the other way round), and Coming up lists the next loans to fall due. Use the search and sort buttons to find a person or put the biggest amount first. Open a loan and Pay it off in parts shows what to pay each month to finish in 3, 6 or 12 months.',
         'Home has a Get started list until the first steps are done (an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows.',
@@ -122,7 +122,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Using accounts', [
         'Add an account with the kind (cash, mobile banking, bank, card), a name and the balance it holds now.',
-        'Tap a card to edit it. Its menu has Adjust balance, which fixes the balance when it does not match your real wallet.',
+        'Tap a card to open it. When it does not match your real wallet, use Balance audit from its page or menu (a credit card has Adjust balance).',
         "Balance audit, on an account's page, helps when the money there does not match: type what you have, or count the notes. It shows the difference, the entries since the last check and the ones to look at first.",
         'When it differs, write the forgotten entry, or Adjust to what you have. Every saved check keeps its date, and the account page says when it was last checked.',
         'Archive hides an account you no longer use without losing its old transactions. Show archived brings it back.',
@@ -523,8 +523,8 @@ const guideTopics = <GuideTopic>[
         'Amount entry chooses a plain number keyboard or the calculator keypad for new transactions.',
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',
         'Text size makes the letters bigger or smaller, on top of your phone\'s own setting.',
-        'Hide balances shows dots instead of your balances on Home and on Accounts when someone is looking. The eye on Home does the same.',
-        'Hide income shows dots instead of every income amount: in Transactions, Reports, trips, repeating entries and Month wrapped. Where it can, a bar says how much of the income is spent, which only you will understand. Tap the dots to see the amount for five seconds. Hide balances too, because a balance can give the income away.',
+        'Hide balances shows dots instead of your balances when someone is looking: on Home, Accounts, the add form and where an account is chosen. The eye on Home does the same. Balance audit and Adjust balance still show them, since you open them to check.',
+        'Hide income shows dots instead of every income amount: in Transactions, Reports, trips, repeating entries and Month wrapped. Where it can, a bar says how much of the income is spent, which only you will understand. Tap the dots to see the amount for five seconds. An income opened to change or copy is covered too, with an eye to show it. Hide balances too, because a balance can give the income away.',
         'Fun mode and the Alerts section are here too.',
       ]),
       GuideSection('Your data', [
@@ -544,9 +544,9 @@ const guideTopics = <GuideTopic>[
     summary: 'Quick answers to the things people wonder about.',
     sections: [
       GuideSection('Why does…', [
-        'Why is an account in red? It holds less than nothing. An entry is probably missing or sits on the wrong wallet. Add it, or use Adjust balance.',
+        'Why is an account in red? It holds less than nothing. An entry is probably missing or sits on the wrong wallet. Add it, or use Balance audit.',
         'Why is a loan not in my expenses? Lending money is not spending it. Loans and investment capital stay out of income and expense on purpose.',
-        'Why is my total different from my wallet? Some account may be marked Not in total, or an entry is missing. Use Adjust balance to match the real money.',
+        'Why is my total different from my wallet? Some account may be marked Not in total, or an entry is missing. Use Balance audit to match the real money.',
         'Can I use it without the internet? Yes. Only the price fetch in Zakat and Gold & silver needs it, and you can type the price instead.',
       ]),
       GuideSection('Words used in Hishab', [
