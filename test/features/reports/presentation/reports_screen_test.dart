@@ -187,28 +187,25 @@ void main() {
       );
     });
 
-    testWithDatabase(
-      'a month with nothing before it says the figures are new',
-      (tester, db) async {
-        useTallScreen(tester);
-        await seedReports(db);
-        await pumpAppWithDatabase(tester, db);
-        await openReports(tester);
+    testWithDatabase('a month with nothing before it has no comparison', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedReports(db);
+      await pumpAppWithDatabase(tester, db);
+      await openReports(tester);
 
-        await tester.tap(find.byTooltip('Previous month'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('September 2026'), findsOneWidget);
-        expect(find.text('Compared with August 2026'), findsOneWidget);
-        expect(inside('compare-income', 'New, nothing before'), findsOneWidget);
-        expect(
-          inside('compare-expense', 'New, nothing before'),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(find.text('September 2026'), findsOneWidget);
+      // August has nothing: there is nothing to compare with.
+      expect(find.textContaining('Compared with'), findsNothing);
+      expect(find.byKey(const ValueKey('compare-income')), findsNothing);
+    });
 
-    testWithDatabase('says when nothing changed or nothing is there', (
+    testWithDatabase('compares nothing when both periods are empty', (
       tester,
       db,
     ) async {
@@ -223,10 +220,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('August 2026'), findsOneWidget);
-      expect(
-        inside('compare-income', 'Nothing in either period'),
-        findsOneWidget,
-      );
+      // The report says so itself; there is no comparison to make.
+      expect(find.byKey(const ValueKey('report-nothing')), findsOneWidget);
+      expect(find.textContaining('Compared with'), findsNothing);
     });
 
     testWithDatabase('cannot go past the current month', (tester, db) async {

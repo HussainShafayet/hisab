@@ -52,3 +52,16 @@ final categoryMonthTotalsProvider = FutureProvider.autoDispose<Map<int, int>>((
   }
   return totals;
 });
+
+/// Whether the category cards of Reports show income instead of expense. One
+/// choice for both, so they never disagree.
+final reportShowsIncomeProvider = NotifierProvider<ReportShowsIncome, bool>(
+  ReportShowsIncome.new,
+);
+
+class ReportShowsIncome extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void show({required bool income}) => state = income;
+}

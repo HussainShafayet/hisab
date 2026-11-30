@@ -224,6 +224,7 @@ class _ReportContent extends StatelessWidget {
             range: data.range,
           ),
           CategoryTreeCard(
+            showSwitch: false,
             expense: data.expenseBranches,
             income: data.incomeBranches,
             range: data.range,

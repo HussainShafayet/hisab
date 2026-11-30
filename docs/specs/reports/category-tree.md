@@ -32,3 +32,8 @@ everything inside it: Food = Food itself + Kacha bazar + Fish + the rest.
 - `test/features/reports/domain/category_branch_test.dart`
 - `test/features/reports/data/category_branches_test.dart`
 - `test/features/reports/presentation/category_tree_card_test.dart`
+
+## One switch (2026-11-30)
+On Reports the Expense / Income choice is made on the pie card only; this card
+follows it (`reportShowsIncomeProvider`, `showSwitch: false`). On its own the
+card still has its switch.

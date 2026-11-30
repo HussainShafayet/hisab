@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/reports/presentation/report_links.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -116,27 +117,32 @@ class ReportSummaryCard extends ConsumerWidget {
               ],
             ),
             const Divider(height: 28),
-            _CardTitle(tr('Compared with {period}', {'period': previousLabel})),
-            const SizedBox(height: 8),
-            ComparisonLine(
-              key: const ValueKey('compare-income'),
-              label: tr('Income'),
-              comparison: Comparison(
-                current: totals.income,
-                previous: previousTotals.income,
+            // With nothing in the period before, there is nothing to compare.
+            if (previousTotals.income != 0 || previousTotals.expense != 0) ...[
+              _CardTitle(
+                tr('Compared with {period}', {'period': previousLabel}),
               ),
-              higherIsBetter: true,
-            ),
-            const SizedBox(height: 4),
-            ComparisonLine(
-              key: const ValueKey('compare-expense'),
-              label: tr('Expense'),
-              comparison: Comparison(
-                current: totals.expense,
-                previous: previousTotals.expense,
+              const SizedBox(height: 8),
+              ComparisonLine(
+                key: const ValueKey('compare-income'),
+                label: tr('Income'),
+                comparison: Comparison(
+                  current: totals.income,
+                  previous: previousTotals.income,
+                ),
+                higherIsBetter: true,
               ),
-              higherIsBetter: false,
-            ),
+              const SizedBox(height: 4),
+              ComparisonLine(
+                key: const ValueKey('compare-expense'),
+                label: tr('Expense'),
+                comparison: Comparison(
+                  current: totals.expense,
+                  previous: previousTotals.expense,
+                ),
+                higherIsBetter: false,
+              ),
+            ],
             // "Kept 40% of income" and the expense above it would give the
             // income away.
             if (totals.income > 0 && !incomeHidden) ...[
@@ -347,13 +353,14 @@ class CategoryPieCard extends ConsumerStatefulWidget {
 }
 
 class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
-  bool _income = false;
+  void _show({required bool income}) =>
+      ref.read(reportShowsIncomeProvider.notifier).show(income: income);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final incomeHidden = ref.watch(incomeHiddenProvider);
-    final showIncome = _income && !incomeHidden;
+    final showIncome = ref.watch(reportShowsIncomeProvider) && !incomeHidden;
     final slices = buildPieSlices(
       showIncome ? widget.incomeCategories : widget.categories,
     );
@@ -381,7 +388,7 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
                   showCheckmark: false,
                   label: Text(tr('Expense')),
                   selected: !showIncome,
-                  onSelected: (_) => setState(() => _income = false),
+                  onSelected: (_) => _show(income: false),
                 ),
                 if (!incomeHidden)
                   ChoiceChip(
@@ -389,7 +396,7 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
                     showCheckmark: false,
                     label: Text(tr('Income')),
                     selected: showIncome,
-                    onSelected: (_) => setState(() => _income = true),
+                    onSelected: (_) => _show(income: true),
                   ),
               ],
             ),
@@ -522,9 +529,18 @@ class _LegendRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              formatPoisha(slice.amount),
-              style: theme.textTheme.bodyMedium?.tabular,
+            // A long amount in big letters shrinks, so the row still fits.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatPoisha(slice.amount),
+                  style: theme.textTheme.bodyMedium?.tabular,
+                ),
+              ),
             ),
             if (onTap != null)
               Icon(

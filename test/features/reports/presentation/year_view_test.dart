@@ -59,10 +59,7 @@ void main() {
       expect(inRow(3, '–'), findsOneWidget);
     });
 
-    testWithDatabase('the year adds up, and is compared with the year before', (
-      tester,
-      db,
-    ) async {
+    testWithDatabase('the year adds up', (tester, db) async {
       useTallScreen(tester);
       await seedReports(db);
       await pumpAppWithDatabase(tester, db);
@@ -70,7 +67,8 @@ void main() {
 
       await showYear(tester);
 
-      expect(find.text('Compared with 2025'), findsOneWidget);
+      // 2025 has nothing, so there is nothing to compare with.
+      expect(find.textContaining('Compared with'), findsNothing);
       // Income 80,000 and expense 11,000 in all.
       expect(
         find.descendant(
@@ -128,7 +126,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(yearLabel(tester), '2025');
-        expect(find.text('Compared with 2024'), findsOneWidget);
+        // Nothing before it, so no comparison.
+        expect(find.textContaining('Compared with'), findsNothing);
         // A past year lists all twelve months.
         expect(find.byKey(const ValueKey('month-row-12')), findsOneWidget);
         expect(nextEnabled(), isTrue);
@@ -153,7 +152,8 @@ void main() {
 
       expect(find.text('September 2026'), findsOneWidget);
       expect(find.byKey(const ValueKey('year-label')), findsNothing);
-      expect(find.text('Compared with August 2026'), findsOneWidget);
+      // Nothing before it, so no comparison.
+      expect(find.textContaining('Compared with'), findsNothing);
     });
 
     testWithDatabase('Month brings back the month view', (tester, db) async {
