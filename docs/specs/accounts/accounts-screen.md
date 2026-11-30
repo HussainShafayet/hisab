@@ -12,7 +12,8 @@ for icons.
   are hidden, not deleted, so old transactions keep their account; the chip
   brings them back, greyed, so they can be restored.
 - One [wallet card](wallet-cards.md) per account. Tap a card to edit it. The
-  three dots on a card open Edit, Adjust balance, and Archive (Restore for an
+  three dots on a card open Edit, Balance audit (Adjust balance for a credit
+  card), and Archive (Restore for an
   archived one). Archiving asks first and can be undone from the snack bar.
 - "Add account" button (always visible). With no accounts: "No accounts yet"
   and an Add account button; the Show archived chip stays, so archived

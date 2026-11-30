@@ -24,7 +24,9 @@ import 'package:hishab/features/dashboard/presentation/widgets/setup_checklist_c
 import 'package:hishab/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/dashboard_cards.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/safe_to_spend_card.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_more_section.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/quick_entry_row.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_shortcuts.dart';
 import 'package:hishab/features/fun/presentation/widgets/regret_meter_card.dart';
 import 'package:hishab/features/fun/presentation/widgets/streak_card.dart';
@@ -35,8 +37,6 @@ import 'package:hishab/features/insights/presentation/widgets/insights_card.dart
 import 'package:hishab/features/investments/presentation/widgets/investments_home_card.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
-import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/help/presentation/widgets/welcome_card.dart';
 
@@ -115,20 +115,19 @@ class _DashboardContent extends ConsumerWidget {
       // Room below the last row so the add button never covers it.
       padding: const EdgeInsets.only(bottom: 96),
       children: _arriving([
-        // What matters first: where the money stands, how the month goes and
-        // what can be spent. What needs doing comes right after.
-        TotalBalanceCard(balance: data.totalBalance),
+        // What matters first: where the money stands, how the month goes, and
+        // what can be spent. What needs doing comes after.
+        HomeHeroCard(
+          balance: data.totalBalance,
+          totals: totals,
+          budget: data.overallBudget,
+          dailyExpense: data.dailyExpense,
+          month: data.month,
+        ),
+        TakkaCard(inputs: quipInputs),
         const WalletStrip(),
-        DashboardHeading(
-          tr('This month · {month}', {'month': monthLabel(data.month)}),
-        ),
-        TransactionSummary(
-          income: totals.income,
-          expense: totals.expense,
-          hideAmounts: ref.watch(
-            preferencesProvider.select((p) => p.hideBalances),
-          ),
-        ),
+        // Above the long card, so a tap reaches them without scrolling.
+        if (shows(HomeSection.quick)) const QuickEntryRow(),
         if (shows(HomeSection.safeToSpend))
           SafeToSpendCard(
             figures: safeToSpend,
@@ -139,10 +138,8 @@ class _DashboardContent extends ConsumerWidget {
         const SetupChecklistCard(),
         const WrappedHomeCard(),
         if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
-        BudgetRingCard(
-          budget: data.overallBudget,
-          month: data.month,
-          today: now,
+        DashboardHeading(
+          tr('This month · {month}', {'month': monthLabel(data.month)}),
         ),
         SpendingTiles(today: data.todayExpense, week: data.weekExpense),
         if (shows(HomeSection.plans)) ...[
@@ -173,7 +170,6 @@ class _DashboardContent extends ConsumerWidget {
         if (shows(HomeSection.extras))
           HomeMoreSection(
             children: [
-              TakkaCard(inputs: quipInputs),
               const StreakCard(),
               const RegretMeterCard(),
               const InsightsCard(),

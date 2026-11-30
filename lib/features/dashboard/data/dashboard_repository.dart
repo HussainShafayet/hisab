@@ -4,17 +4,21 @@ import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/budget/data/budgets_repository.dart';
 import 'package:hishab/features/dashboard/domain/dashboard_data.dart';
 import 'package:hishab/features/reports/data/reports_repository.dart';
+import 'package:hishab/features/transactions/data/transactions_repository.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 /// Gathers what the Home screen shows.
 class DashboardRepository {
   DashboardRepository(AppDatabase db)
     : _reports = ReportsRepository(db),
       _accounts = AccountsRepository(db),
-      _budgets = BudgetsRepository(db);
+      _budgets = BudgetsRepository(db),
+      _transactions = TransactionsRepository(db);
 
   final ReportsRepository _reports;
   final AccountsRepository _accounts;
   final BudgetsRepository _budgets;
+  final TransactionsRepository _transactions;
 
   /// The dashboard as of [now]: this month, today, and this week, which
   /// starts on [firstWeekday] (a `DateTime.weekday`, Sunday by default).
@@ -32,6 +36,16 @@ class DashboardRepository {
     );
 
     final topCategories = await _reports.expenseByCategory(month);
+    // What each day of the month cost, for the line on the top card.
+    final daily = List.filled(today.day, 0);
+    final items = await _transactions.getBetween(
+      month.start,
+      DateTime(today.year, today.month, today.day + 1),
+    );
+    for (final item in items) {
+      if (item.isAdjustment || item.type != TransactionType.expense) continue;
+      daily[item.date.toLocal().day - 1] += item.amount;
+    }
     return DashboardData(
       month: month.start,
       monthTotals: await _reports.totals(month),
@@ -41,6 +55,7 @@ class DashboardRepository {
       weekExpense: (await _reports.totals(days(weekStart, 7))).expense,
       topCategories: topCategories.take(3).toList(),
       recent: await _reports.recentTransactions(),
+      dailyExpense: daily,
     );
   }
 }

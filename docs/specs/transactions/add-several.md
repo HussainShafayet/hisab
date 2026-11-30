@@ -74,3 +74,11 @@ and save them with one tap, instead of walking through the form once for each.
   one by one, a bad row not stopping the rest.
 - `test/features/transactions/presentation/add_several_test.dart` - the
   screen: rows, dynamic texts, partial save, closing.
+
+## Coming from the add form (2026-11-30)
+What the single form held (type, amount, accounts, category, note, date and
+time) is the first row (`AddSeveralStart`). A fee, dollars, trip or feeling
+have no place in a row: a note says they stay on the single form. Saving that
+row empties the form underneath, so it is not saved twice. Back asks before
+rows typed here are thrown away (not for the first row left as the form has
+it, which the form still holds).

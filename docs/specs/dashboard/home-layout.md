@@ -5,27 +5,25 @@ Home has a lot on it. It should keep all of it and still read at a glance:
 the money first, what needs doing next, the rest further down.
 
 ## Behaviour
-- **The order**, top to bottom:
-  1. *Total balance* and the *wallets*;
-  2. **This month**: income, expense and balance;
-  3. *You can spend today*;
-  4. what needs the person, each only when there is something: an account below
-     zero (*Overdrawn*), a bill that is due, the *Time to back up* card. One of
-     them is shown as it is; more than one share a bar (`attention`): *N things
-     need a look*, with their names, closed until tapped (it starts closed
-     again when the app starts; but when the one card in view was touched, for
-     example *Add* on a bill, and that brings a second warning, the bar starts
-     open). With **Hide balances** on, the month's three amounts show dots too.
-     Then the welcome card of a new install and
-     *Month wrapped* at the turn of the month;
-  5. the shortcuts (Loans, Bazar list, Split a bill, Savings goals), then the
-     budget ring and today and this week;
-  6. **Plans and loans**: Loans (always, with its own empty state), a
-     challenge that runs, investments, the next festival fund;
-  7. **Top spending** and **Recent**;
-  8. **Habits, tips and fun**: a bar that is closed until it is tapped (it
-     says *Your streak, how the month felt, tips*). Open, it holds Takka the
-     coin, the streak card, the regret meter and the insights.
+- **The top card** (`total-balance`, design A chosen 2026-11-30): total balance
+  with the eye (`toggle-balances`), *In* and *Out* of the month, the budget as a
+  ring (`budget-ring`, opens Budget; *No monthly budget* without one) and a line
+  of each day's spending (`hero-line`, left out while nothing is spent). A tap
+  elsewhere opens Accounts. With *Hide balances*, balance, In and Out show dots;
+  with *Hide income*, In shows the hidden-income dots and bar.
+- **The order**, top to bottom: the top card; **Takka** (while Fun mode is on);
+  the wallets; **One tap, written**; *You can spend today*; what needs the
+  person (one bar for two or more, see below); welcome and *Month wrapped*; the
+  shortcuts; **This month**: today and this week; plans and loans; top spending;
+  recent; **Habits, tips and fun** (streak, regret, insights; closed until
+  tapped).
+- **One tap, written** (`quick-entry-<n>`, can be hidden in Customize Home):
+  up to three expenses written three times or more in 60 days with the same
+  amount, account, category and note (`quickEntriesOf`). A tap writes it today;
+  *… written.* has an Undo for 8 seconds. A second tap on the same one within
+  two seconds is ignored.
+- Several warnings share a bar (`attention`): *N things need a look*, closed
+  until tapped (it starts open if the one card in view was just used).
 - The bar remembers its state (`home_more_open` in the app settings, off by
   default; it travels in a backup like the other settings).
 - Before this, Takka, the streak, the backup card and the wrapped card were

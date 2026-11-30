@@ -328,7 +328,6 @@ const bnCore = <String, String>{
   'Sunday': 'রবিবার',
   'Swap From and To': 'যেখান থেকে ও যেখানে অদলবদল করুন',
   'Tap + to add one.': 'প্রথমটি যোগ করতে + চাপুন।',
-  'Tap to set one': 'ঠিক করতে চাপুন',
   'That is not a valid {what}.': 'এটি সঠিক {what} নয়।',
   'The account "{name}" is archived.': '"{name}" অ্যাকাউন্টটি আর্কাইভ করা আছে।',
   'The account used last': 'সবশেষ যে অ্যাকাউন্ট ব্যবহার হয়েছে',

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
@@ -98,14 +100,19 @@ class LoanAccountField extends StatelessWidget {
         ),
         if (chosen != null) ...[
           const SizedBox(height: 4),
-          AccountCard(
-            key: ValueKey('loan-account-${chosen.account.id}'),
-            account: chosen.account,
-            balance: chosen.balance,
-            balanceAfter: after,
-            caption: moneyIn ? tr('Goes into') : tr('Comes out of'),
-            trailing: const Icon(Icons.expand_more, color: Colors.white),
-            onTap: () => _pick(context),
+          Consumer(
+            builder: (context, ref, _) => AccountCard(
+              hideBalance: ref.watch(
+                preferencesProvider.select((p) => p.hideBalances),
+              ),
+              key: ValueKey('loan-account-${chosen.account.id}'),
+              account: chosen.account,
+              balance: chosen.balance,
+              balanceAfter: after,
+              caption: moneyIn ? tr('Goes into') : tr('Comes out of'),
+              trailing: const Icon(Icons.expand_more, color: Colors.white),
+              onTap: () => _pick(context),
+            ),
           ),
         ],
       ],

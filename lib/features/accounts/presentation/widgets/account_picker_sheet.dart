@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 
@@ -43,13 +45,18 @@ Future<int?> showAccountPicker(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Opacity(
                         opacity: account.id == disabledId ? 0.4 : 1,
-                        child: AccountCard(
-                          account: account,
-                          balance: balances[account.id],
-                          selected: account.id == selectedId,
-                          onTap: account.id == disabledId
-                              ? null
-                              : () => Navigator.of(context).pop(account.id),
+                        child: Consumer(
+                          builder: (context, ref, _) => AccountCard(
+                            account: account,
+                            balance: balances[account.id],
+                            hideBalance: ref.watch(
+                              preferencesProvider.select((p) => p.hideBalances),
+                            ),
+                            selected: account.id == selectedId,
+                            onTap: account.id == disabledId
+                                ? null
+                                : () => Navigator.of(context).pop(account.id),
+                          ),
                         ),
                       ),
                     ),

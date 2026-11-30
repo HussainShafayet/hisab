@@ -64,7 +64,7 @@ void main() {
       },
     );
 
-    testWithDatabase('the month comes before the shortcuts', (
+    testWithDatabase('the top card comes before the shortcuts', (
       tester,
       db,
     ) async {
@@ -76,9 +76,9 @@ void main() {
         tester,
         find.byKey(const ValueKey('shortcut-loans')),
       );
-      final month = top(tester, find.textContaining('This month'));
+      final card = top(tester, find.byKey(const ValueKey('total-balance')));
 
-      expect(month, lessThan(shortcuts));
+      expect(card, lessThan(shortcuts));
     });
   });
 
@@ -90,7 +90,12 @@ void main() {
 
       expect(find.byKey(const ValueKey('home-more')), findsOneWidget);
       expect(find.text('Habits, tips and fun'), findsOneWidget);
-      expect(find.byType(TakkaCard), findsNothing);
+      // Takka sits near the top now, outside this bar.
+      expect(find.byType(TakkaCard), findsOneWidget);
+      expect(
+        find.text('Your streak, how the month felt, tips'),
+        findsOneWidget,
+      );
     });
 
     testWithDatabase('opens with a tap, and the choice is kept', (
@@ -104,13 +109,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('home-more')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(TakkaCard), findsOneWidget);
+      expect(find.text('Your streak, how the month felt, tips'), findsNothing);
       expect((await db.settingsDao.getAll())['home_more_open'], 'true');
 
       await tester.tap(find.byKey(const ValueKey('home-more')));
       await tester.pumpAndSettle();
 
-      expect(find.byType(TakkaCard), findsNothing);
+      expect(
+        find.text('Your streak, how the month felt, tips'),
+        findsOneWidget,
+      );
       expect((await db.settingsDao.getAll())['home_more_open'], 'false');
     });
 
@@ -120,7 +128,7 @@ void main() {
       await db.settingsDao.put('home_more_open', 'true');
       await pumpAppWithDatabase(tester, db);
 
-      expect(find.byType(TakkaCard), findsOneWidget);
+      expect(find.text('Your streak, how the month felt, tips'), findsNothing);
     });
 
     testWithDatabase('is the last thing on Home', (tester, db) async {

@@ -13,6 +13,14 @@ const bnOverdrawn = <String, String>{
   'Sounds, reminders, Fun mode': 'শব্দ, রিমাইন্ডার, মজার মোড',
   'Backup, export, delete': 'ব্যাকআপ, এক্সপোর্ট, মুছে ফেলা',
   'Version, privacy policy, contact': 'সংস্করণ, গোপনীয়তা নীতি, যোগাযোগ',
+  'The fee, dollars, trip and feeling stay on the single form.':
+      'ফি, ডলার, ভ্রমণ আর অনুভূতি একক ফর্মেই থাকে।',
+  'Show the amount': 'পরিমাণ দেখান',
+  'Spending of each day this month': 'এ মাসের প্রতিদিনের খরচ',
+  'Spending each day': 'প্রতিদিনের খরচ',
+  'One tap, written': 'এক চাপে লেখা',
+  '{name} {amount} written.': '{name} {amount} লেখা হলো।',
+  'Streak and insights': 'ধারা ও পরামর্শ',
   'Try one': 'একটা দিয়ে শুরু করুন',
   '{n} things need a look': '{n}টি বিষয় দেখা দরকার',
 };

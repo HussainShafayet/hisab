@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/core/utils/clock.dart';
@@ -94,6 +96,12 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   String? _error;
 
   bool get _isEditing => widget.initial != null;
+
+  /// An income opened while income is hidden: its amount stays covered until
+  /// the eye is tapped.
+  late bool _masked =
+      widget.initial?.type == TransactionType.income &&
+      ref.read(preferencesProvider).hideIncome;
 
   @override
   void initState() {
@@ -293,7 +301,10 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                         : null,
                   ),
                   const SizedBox(height: 16),
-                  MoneyFormField(controller: _amount, label: tr('Amount')),
+                  if (_masked)
+                    MaskedAmount(onShow: () => setState(() => _masked = false))
+                  else
+                    MoneyFormField(controller: _amount, label: tr('Amount')),
                   const SizedBox(height: 16),
                   InkWell(
                     key: const ValueKey('recurring-category'),

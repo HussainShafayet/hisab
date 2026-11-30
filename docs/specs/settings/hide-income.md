@@ -30,8 +30,13 @@ income is not on screen, but its meaning is still there for the owner.
   work the income out, so the bar is a hint for the owner, not a lock.
 - **Tap** the dots and every hidden income shows for 5 seconds, then hides
   again.
-- Not covered: an income opened for editing (the owner is editing it), and the
-  balance of an account: *Hide balances* is separate (Home and Accounts), and
+- **Edit forms** (2026-11-30): an income opened to change or copy, and an
+  income recurring item, show dots (`masked-amount`) with an eye
+  (`show-amount`); the amount is kept as it is until shown. While covered there
+  is also no *After this*, no this-month line of the category and no dollar
+  field, and *Save & new* says dots.
+- Not covered: the
+  balance of an account: *Hide balances* is separate (see settings.md), and
   should be on too, since a balance can give the income away.
 
 ## Rules
