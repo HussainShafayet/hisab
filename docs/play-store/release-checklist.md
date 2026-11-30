@@ -40,10 +40,12 @@ database).
    made after November 2023 must run a **closed test with at least 12 testers for
    14 days** before it can apply for production access.
 2. **Create app**: name, default language, App, Free, accept the declarations.
-3. **Set up your app** (Dashboard): privacy policy URL (put `privacy-policy.md`
-   online first, with your contact email filled in: for example GitHub Pages or a
-   public page), app access, ads, content rating, target audience, data safety
-   and financial features: answers in `data-safety.md`.
+3. **Set up your app** (Dashboard): privacy policy URL
+   (https://github.com/HussainShafayet/hisab/blob/main/docs/play-store/privacy-policy.md,
+   which works once the file is on `main` and the repository is public), app
+   access, ads, content rating, target audience, data safety and financial
+   features: answers in `data-safety.md`. The store listing also asks for a
+   developer contact email, which Play shows to everyone.
 4. **Store listing**: `store-listing.md` and `assets/`; add 2 to 8 phone
    screenshots from your phone.
 5. **Release**: Testing, Closed testing (or Internal testing first), Create new
