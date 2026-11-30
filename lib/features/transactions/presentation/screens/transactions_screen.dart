@@ -573,9 +573,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       children: [
         arriving(
           0,
-          TransactionSummary(income: totals.income, expense: totals.expense),
+          TransactionSummary(
+            income: totals.income,
+            expense: totals.expense,
+            footer: TransactionStatsRow(stats: stats),
+          ),
         ),
-        TransactionStatsRow(stats: stats),
         for (final group in groupByDay(shown)) ...[
           DayHeader(group: group, label: dayLabel(group.day, now)),
           for (final item in group.items)

@@ -10,7 +10,7 @@ korle kemon hobe?".
   the list to that kind. The counts are for the list with everything else (month,
   search, other filters) applied but the type, so a chip says what a tap would
   show. They set the same type filter as the filter sheet (`withType`).
-- **Facts line** under the summary card: *N entries*, *৳X a day* (what was
+- **Facts line** inside the summary card, under the figures: *N entries*, *৳X a day* (what was
   spent divided by the days of the month so far), *Biggest ৳Y* and *Most on
   {category}*. It follows the filters. Balance fixes and transfers are never
   spending. (`statsOf` in `transaction_stats.dart`; `stat-count`, `stat-per-day`,
