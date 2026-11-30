@@ -134,6 +134,12 @@ Future<void> _seed(AppDatabase db) async {
     note: 'Weekly bazar for the whole family and the guests',
   );
   await add(expense, 6000, 'Cash', 11, 'Bus & rickshaw', note: 'Rickshaw');
+  // Written again and again, so Home offers them with one tap.
+  for (var day = 5; day <= 7; day++) {
+    await add(expense, 3000, 'Cash', day, 'Bus & rickshaw', note: 'Rickshaw');
+    await add(expense, 2000, 'Cash', day, 'Groceries', note: 'Tea');
+    await add(expense, 12000, 'bKash', day, 'Restaurants', note: 'Lunch');
+  }
   await add(
     expense,
     35000,

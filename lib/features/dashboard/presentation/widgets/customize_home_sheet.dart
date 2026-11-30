@@ -7,11 +7,12 @@ import 'package:hishab/features/dashboard/presentation/providers/home_layout_pro
 /// What a part of Home is called in the sheet.
 String homeSectionLabel(HomeSection section) => switch (section) {
   HomeSection.shortcuts => tr('Quick buttons'),
+  HomeSection.quick => tr('One tap, written'),
   HomeSection.safeToSpend => tr('Safe to spend today'),
   HomeSection.plans => tr('Plans and loans'),
   HomeSection.topSpending => tr('Top spending'),
   HomeSection.recent => tr('Recent'),
-  HomeSection.extras => tr('Takka, streak and insights'),
+  HomeSection.extras => tr('Streak and insights'),
 };
 
 /// Lets the person choose which parts of Home are shown.

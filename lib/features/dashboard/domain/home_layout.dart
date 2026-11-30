@@ -4,6 +4,9 @@ enum HomeSection {
   /// The row of quick buttons.
   shortcuts,
 
+  /// The expenses written again and again, one tap each.
+  quick,
+
   /// "Safe to spend today".
   safeToSpend,
 
@@ -16,7 +19,7 @@ enum HomeSection {
   /// The latest transactions.
   recent,
 
-  /// The closed section with Takka, the streak, regret and insights.
+  /// The closed section with the streak, regret and insights.
   extras,
 }
 

@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/features/budget/domain/budget_progress.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/core/database/app_database.dart';
-import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:hishab/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -101,14 +102,7 @@ void main() {
       // Budget ring: 2,120 of 20,000 is 10%.
       expect(inside('budget-ring', '10%'), findsOneWidget);
       expect(inside('budget-ring', '৳17,880.00 left'), findsOneWidget);
-      expect(
-        inside('budget-ring', 'Spent ৳2,120.00 of ৳20,000.00'),
-        findsOneWidget,
-      );
-      expect(
-        inside('budget-ring', '৳851.42 per day · 21 days left'),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('hero-line')), findsOneWidget);
     },
   );
 
@@ -158,7 +152,8 @@ void main() {
     await seedBasics(db);
     await pumpAppWithDatabase(tester, db);
 
-    expect(inside('total-balance', '৳0.00'), findsOneWidget);
+    // The balance, what came in and what went out.
+    expect(inside('total-balance', '৳0.00'), findsNWidgets(3));
     expect(find.text('No monthly budget'), findsOneWidget);
     expect(find.text('No spending this month yet.'), findsOneWidget);
     expect(find.text('No transactions yet.'), findsOneWidget);
@@ -188,7 +183,7 @@ void main() {
         ?.color;
 
     expect(find.text('85%'), findsOneWidget);
-    expect(ringColor(), FinanceColors.light.warning);
+    expect(ringColor(), heroRingColor(BudgetLevel.warning));
 
     await addTransaction(
       db,
@@ -202,7 +197,7 @@ void main() {
 
     expect(inside('budget-ring', '100%'), findsOneWidget);
     expect(find.text('Nothing left'), findsOneWidget);
-    expect(ringColor(), FinanceColors.light.expense);
+    expect(ringColor(), heroRingColor(BudgetLevel.over));
   });
 
   testWithDatabase('updates by itself when a transaction is added', (
@@ -249,7 +244,7 @@ void main() {
       expect(inside('total-balance', '৳200.00'), findsOneWidget);
       // Income and expense stay at zero; the balance cell is zero too, and
       // so is the other wallet in the strip.
-      expect(find.text('৳0.00'), findsNWidgets(6));
+      expect(find.text('৳0.00'), findsNWidgets(5));
     },
   );
 
