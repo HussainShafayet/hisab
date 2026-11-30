@@ -7,4 +7,8 @@
     <string name="shortcut_add_income_long">Add income</string>
     <string name="shortcut_search">Search</string>
     <string name="shortcut_search_long">Search everything</string>
+    <string name="widget_expense">Expense</string>
+    <string name="widget_income">Income</string>
+    <string name="widget_accounts">Accounts</string>
+    <string name="widget_description">Write an expense or income, or open your accounts, in one tap.</string>
 </resources>

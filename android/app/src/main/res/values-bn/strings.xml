@@ -7,4 +7,8 @@
     <string name="shortcut_add_income_long">আয় যোগ করুন</string>
     <string name="shortcut_search">খুঁজুন</string>
     <string name="shortcut_search_long">সবকিছুতে খুঁজুন</string>
+    <string name="widget_expense">খরচ</string>
+    <string name="widget_income">আয়</string>
+    <string name="widget_accounts">অ্যাকাউন্ট</string>
+    <string name="widget_description">এক চাপে খরচ বা আয় লিখুন, কিংবা অ্যাকাউন্ট খুলুন।</string>
 </resources>
