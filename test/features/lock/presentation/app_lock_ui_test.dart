@@ -124,6 +124,7 @@ void main() {
         overrides: [lockGatewayProvider.overrideWithValue(lock)],
       );
       await openFromMore(tester, 'Settings');
+      await openSettingsPage(tester, 'privacy');
     }
 
     Future<void> flip(WidgetTester tester) async {

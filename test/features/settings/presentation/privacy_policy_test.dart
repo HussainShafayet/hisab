@@ -31,6 +31,7 @@ void main() {
     useTallScreen(tester);
     await pumpAppWithDatabase(tester, db);
     await openFromMore(tester, 'Settings');
+    await openSettingsPage(tester, 'about');
 
     // The list builds only the rows near the screen, so scroll down to About.
     await tester.scrollUntilVisible(

@@ -8,6 +8,7 @@ import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+import 'package:hishab/features/settings/presentation/screens/settings_screen.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -20,8 +21,17 @@ import '../../../helpers/pump_app.dart';
 Finder appBarTitle(String title) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
-Future<void> openSettings(WidgetTester tester) =>
-    openFromMore(tester, 'Settings');
+/// Settings, and the given page of it.
+Future<void> openSettings(WidgetTester tester, [String? page]) async {
+  await openFromMore(tester, 'Settings');
+  if (page != null) await openSettingsPage(tester, page);
+}
+
+/// One page back.
+Future<void> back(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+}
 
 Future<void> tapChip(WidgetTester tester, String key) async {
   final chip = find.byKey(ValueKey(key));
@@ -52,36 +62,35 @@ Future<void> pumpWithPreferences(
 
 void main() {
   group('the screen', () {
-    testWithDatabase('opens from More with its sections', (tester, db) async {
+    testWithDatabase('opens from More as a menu of pages', (tester, db) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
 
       expect(appBarTitle('Settings'), findsOneWidget);
-      for (final title in [
-        'Appearance',
-        'New transactions',
-        'Calendar',
-        'About',
-      ]) {
-        await tester.scrollUntilVisible(
-          find.text(title),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text(title), findsOneWidget, reason: title);
+      for (final page in SettingsPage.values) {
+        expect(find.byKey(ValueKey('settings-${page.name}')), findsOneWidget);
       }
+
+      await openSettingsPage(tester, 'entries');
+
+      expect(appBarTitle('Entries and budget'), findsOneWidget);
+      expect(find.text('New transactions'), findsOneWidget);
+      expect(find.text('Calendar'), findsOneWidget);
+      expect(find.text('Appearance'), findsNothing);
     });
 
     testWithDatabase('starts on the defaults', (tester, db) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'appearance');
 
       bool selected(String key) =>
           tester.widget<ChoiceChip>(find.byKey(ValueKey(key))).selected;
       expect(selected('language-english'), isTrue);
       expect(selected('theme-system'), isTrue);
+      await back(tester);
+      await openSettingsPage(tester, 'entries');
       expect(selected('amount-entry-calculator'), isTrue);
       expect(selected('week-start-sunday'), isTrue);
       expect(
@@ -95,7 +104,7 @@ void main() {
     testWithDatabase('says which version of the app it is', (tester, db) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'about');
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('app-version')),
         200,
@@ -123,7 +132,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'appearance');
 
       await tapChip(tester, 'theme-dark');
       expect(materialApp(tester).themeMode, ThemeMode.dark);
@@ -156,19 +165,19 @@ void main() {
       useTallScreen(tester);
       await loadBangla(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'appearance');
 
       await tapChip(tester, 'language-bangla');
 
       // The screen itself, and then the tabs behind it.
-      expect(appBarTitle('সেটিংস'), findsOneWidget);
-      expect(appBarTitle('Settings'), findsNothing);
+      expect(appBarTitle('চেহারা'), findsOneWidget);
+      expect(appBarTitle('Appearance'), findsNothing);
       expect(isBangla, isTrue);
       expect(materialApp(tester).locale, const Locale('bn'));
 
       await tapChip(tester, 'language-english');
 
-      expect(appBarTitle('Settings'), findsOneWidget);
+      expect(appBarTitle('Appearance'), findsOneWidget);
       expect(isBangla, isFalse);
       expect(materialApp(tester).locale, const Locale('en'));
     });
@@ -177,7 +186,7 @@ void main() {
       useTallScreen(tester);
       await loadBangla(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'appearance');
 
       await tapChip(tester, 'language-bangla');
 
@@ -190,7 +199,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'appearance');
 
       expect(find.text('English'), findsOneWidget);
       expect(find.text('বাংলা'), findsOneWidget);
@@ -319,7 +328,7 @@ void main() {
         date: DateTime(2026, 10, 5),
       );
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'entries');
 
       await tester.tap(find.byKey(const ValueKey('default-account')));
       await tester.pumpAndSettle();
@@ -335,8 +344,8 @@ void main() {
       expect((await saved(db)).defaultAccountId, b.bkash);
 
       // Back to Home, and a new transaction: bKash, not the last used Cash.
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
+      await back(tester);
+      await back(tester);
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       expect(
@@ -354,7 +363,7 @@ void main() {
       await SettingsRepository(db)
           .save(AppPreferences(defaultAccountId: b.bkash));
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'entries');
 
       await tester.tap(find.byKey(const ValueKey('default-account')));
       await tester.pumpAndSettle();
@@ -378,7 +387,7 @@ void main() {
       final b = await seedBasics(db);
       await db.accountsDao.setArchived(b.bkash, archived: true);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'entries');
 
       await tester.tap(find.byKey(const ValueKey('default-account')));
       await tester.pumpAndSettle();
@@ -400,12 +409,12 @@ void main() {
       useTallScreen(tester);
       await seedBasics(db);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'entries');
       await tapChip(tester, 'amount-entry-keyboard');
       expect((await saved(db)).amountEntry, AmountEntry.keyboard);
 
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
+      await back(tester);
+      await back(tester);
       await openAddForm(tester);
 
       expect(find.byType(AmountKeypad), findsNothing);
@@ -455,7 +464,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
       Finder fun() => find.byKey(const ValueKey('fun-mode'));
 
       expect(tester.widget<SwitchListTile>(fun()).value, isTrue);
@@ -483,7 +492,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
       await tester.ensureVisible(tile('fun-sounds'));
 
       for (final key in [
@@ -504,7 +513,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
 
       for (final key in [
         'fun-sounds',
@@ -536,7 +545,7 @@ void main() {
         db,
         overrides: [reminderSchedulerProvider.overrideWithValue(scheduler)],
       );
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
 
       await tester.ensureVisible(tile('daily-reminder'));
       await tester.tap(tile('daily-reminder'));
@@ -567,7 +576,7 @@ void main() {
         db,
         overrides: [reminderSchedulerProvider.overrideWithValue(scheduler)],
       );
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
 
       await tester.ensureVisible(tile('budget-alerts'));
       await tester.tap(tile('budget-alerts'));
@@ -581,7 +590,7 @@ void main() {
       useTallScreen(tester);
       await db.settingsDao.put(PreferenceKeys.dailyReminder, 'true');
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'alerts');
 
       await tester.ensureVisible(tile('daily-reminder-time'));
       await tester.tap(tile('daily-reminder-time'));
@@ -602,7 +611,7 @@ void main() {
     ) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
-      await openSettings(tester);
+      await openSettings(tester, 'entries');
 
       await tapChip(tester, 'week-start-monday');
       expect((await saved(db)).weekStart, WeekStart.monday);
@@ -644,9 +653,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(listRow('Settings'));
       await tester.pumpAndSettle();
+      await openSettingsPage(tester, 'entries');
       await tapChip(tester, 'week-start-monday');
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
+      await back(tester);
+      await back(tester);
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationBar),

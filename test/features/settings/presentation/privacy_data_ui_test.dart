@@ -13,6 +13,12 @@ import '../../../helpers/pump_app.dart';
 // testNow is Sunday 11 October 2026, 2:30 pm.
 Future<AppPreferences> saved(AppDatabase db) => SettingsRepository(db).load();
 
+/// One page back.
+Future<void> back(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+}
+
 Future<void> openSettings(WidgetTester tester) =>
     openFromMore(tester, 'Settings');
 
@@ -56,6 +62,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
+      await openSettingsPage(tester, 'appearance');
       double scale() =>
           MediaQuery.textScalerOf(tester.element(find.byType(Scaffold).first))
               .scale(10) /
@@ -87,13 +94,16 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
+      await openSettingsPage(tester, 'privacy');
 
       expect(switchOn(tester, 'hide-balances'), isFalse);
-      expect(switchOn(tester, 'settings-rollover'), isFalse);
-      expect(switchOn(tester, 'backup-reminder'), isTrue);
 
       await tapKey(tester, 'hide-balances');
+      await back(tester);
+      await openSettingsPage(tester, 'entries');
       await tapKey(tester, 'settings-rollover');
+      await back(tester);
+      await openSettingsPage(tester, 'data');
       await tapKey(tester, 'backup-reminder');
 
       final prefs = await saved(db);
@@ -109,6 +119,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
+      await openSettingsPage(tester, 'data');
 
       await tapKey(tester, 'open-backup');
 
@@ -125,6 +136,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
+      await openSettingsPage(tester, 'about');
 
       await tapKey(tester, 'licenses');
 
@@ -142,6 +154,7 @@ void main() {
       await db.settingsDao.put('theme', 'dark');
       await pumpAppWithDatabase(tester, db);
       await openSettings(tester);
+      await openSettingsPage(tester, 'data');
 
       // Backing out keeps everything.
       await tapKey(tester, 'erase-all');

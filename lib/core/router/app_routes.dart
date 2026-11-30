@@ -15,6 +15,9 @@ abstract final class AppRoutes {
   static const backup = '/more/backup';
   static const importCsv = '/more/backup/import-csv';
   static const settings = '/more/settings';
+
+  /// One page of Settings (a `SettingsPage`).
+  static String settingsPage(String name) => '$settings/page/$name';
   static const alertSounds = '/more/settings/alerts';
   static const dataCheck = '/more/data-check';
   static const debts = '/more/debts';
@@ -23,6 +26,10 @@ abstract final class AppRoutes {
   static const notifications = '/more/notifications';
   static const challenges = '/more/challenges';
   static const newChallenge = '/more/challenges/new';
+
+  /// The new challenge form filled from a ready one (a `ChallengePresetId`).
+  static String newChallengeFrom(String preset) =>
+      '$newChallenge?preset=$preset';
   static String editChallenge(int id) => '/more/challenges/$id/edit';
   static const investments = '/more/investments';
   static const newInvestment = '/more/investments/new';

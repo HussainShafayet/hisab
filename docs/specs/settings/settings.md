@@ -60,3 +60,11 @@ More → Settings, in four cards. A change applies at once and is saved.
 - `test/features/dashboard/data/dashboard_repository_test.dart` (week start)
 - `test/features/transactions/data/transactions_repository_test.dart`
   (account to start with)
+
+## Pages (2026-11-30)
+Settings opens as a menu (`settings-<page>`): Appearance (language, theme, text
+size), Entries and budget (new transactions, week start, carry over), Privacy,
+Alerts and fun, Data, About (`SettingsPage`, `/more/settings/page/<name>`).
+Descriptions under *Hide balances*, *Hide income*, *App lock*, *Automatic
+backup* and *Back up to Google Drive* are short; how to restore is in the
+guide.

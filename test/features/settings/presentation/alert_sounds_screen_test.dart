@@ -20,6 +20,7 @@ Future<FakeReminderScheduler> openAlertSounds(
     overrides: [reminderSchedulerProvider.overrideWithValue(scheduler)],
   );
   await openFromMore(tester, 'Settings');
+  await openSettingsPage(tester, 'alerts');
   final tile = find.byKey(const ValueKey('alert-sounds'));
   await tester.scrollUntilVisible(
     tile,

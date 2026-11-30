@@ -245,8 +245,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
-                        builder: (context, state) =>
-                            const ChallengeFormScreen(),
+                        builder: (context, state) => ChallengeFormScreen(
+                          preset: state.uri.queryParameters['preset'],
+                        ),
                       ),
                       GoRoute(
                         path: ':id/edit',
@@ -476,6 +477,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'alerts',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const AlertSoundsScreen(),
+                      ),
+                      GoRoute(
+                        path: 'page/:page',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => SettingsScreen(
+                          // An unknown name shows the menu.
+                          page: SettingsPage.values
+                              .asNameMap()[state.pathParameters['page']],
+                        ),
                       ),
                     ],
                   ),

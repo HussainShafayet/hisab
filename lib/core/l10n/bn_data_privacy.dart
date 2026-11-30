@@ -22,7 +22,8 @@ const bnDataPrivacy = <String, String>{
   'Privacy': 'গোপনীয়তা',
   'Remind me to back up': 'ব্যাকআপের কথা মনে করান',
   'Show balances': 'ব্যালেন্স দেখান',
-  'Shows dots instead of your balances on Home and on Accounts, for when someone is looking. The eye on Home switches it too.': 'কেউ দেখলে হোম আর অ্যাকাউন্টে ব্যালেন্সের জায়গায় বিন্দু দেখায়। হোমের চোখের চিহ্নও এটি বদলায়।',
+  'Dots instead of balances. The eye on Home does the same.':
+      'ব্যালান্সের বদলে বিন্দু দেখায়। হোমের চোখ চিহ্নও তাই করে।',
   'Small': 'ছোট',
   'Start again, empty, like a new install.':
       'একদম নতুন করে, খালি অবস্থা থেকে শুরু।',

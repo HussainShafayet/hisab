@@ -125,6 +125,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Settings');
+      await openSettingsPage(tester, 'privacy');
       final toggle = find.byKey(const ValueKey('hide-income'));
       await tester.ensureVisible(toggle);
       await tester.pumpAndSettle();

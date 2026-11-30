@@ -447,4 +447,19 @@ void main() {
       expect(find.text('+1 more'), findsOneWidget);
     });
   });
+
+  testWithDatabase('Try one opens the form filled from a ready challenge', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openChallenges(tester);
+
+    await tester.tap(find.byKey(const ValueKey('suggest-week')));
+    await tester.pumpAndSettle();
+
+    expect(titleField(tester), 'No spending for 7 days');
+  });
 }
