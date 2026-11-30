@@ -47,6 +47,7 @@ import 'package:hishab/features/fun/presentation/screens/badges_screen.dart';
 import 'package:hishab/features/insights/presentation/screens/insights_screen.dart';
 import 'package:hishab/features/fun/presentation/screens/wrapped_screen.dart';
 import 'package:hishab/features/metals/presentation/screens/metals_screen.dart';
+import 'package:hishab/features/whats_new/presentation/whats_new_screen.dart';
 import 'package:hishab/features/zakat/presentation/screens/zakat_screen.dart';
 import 'package:hishab/features/tags/presentation/screens/tags_screen.dart';
 import 'package:hishab/features/recurring/presentation/screens/recurring_screen.dart';
@@ -229,6 +230,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ],
                       ),
                     ],
+                  ),
+                  _Route(
+                    path: 'whats-new',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const WhatsNewScreen(),
                   ),
                   _Route(
                     path: 'zakat',

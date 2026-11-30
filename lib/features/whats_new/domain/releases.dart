@@ -1,0 +1,33 @@
+import 'package:hishab/core/l10n/translator.dart';
+
+/// What one version brought, in the words of the person using the app.
+class Release {
+  const Release(this.version, this.news);
+
+  final String version;
+  final List<String> news;
+}
+
+/// The versions worth telling about, newest first. Every new version adds its
+/// entry at the top (a test checks that the first one is the app's version).
+List<Release> releases() => [
+  Release('1.15.1', [
+    tr('A new look for Accounts, Transactions, Budget and Reports.'),
+    tr('A home screen widget to write an expense or income in one tap.'),
+    tr('Get started asks what your wallets hold now.'),
+    tr(
+      'Each wallet shows when its money was last counted, with a weekly '
+      'reminder if you want one.',
+    ),
+    tr('Hidden income can ask for your phone lock before it is shown.'),
+    tr('Clearer Bangla letters, the same on every phone.'),
+    tr('Two columns on a tablet held sideways.'),
+    tr('A tick when something is saved, and smooth movement between screens.'),
+    tr('After an update, Home tells you what is new.'),
+  ]),
+  Release('1.14.0', [
+    tr('A new top card on Home, with one tap entries.'),
+    tr('Hide balances and Hide income cover more places.'),
+    tr('One Balance audit button where there were two.'),
+  ]),
+];
