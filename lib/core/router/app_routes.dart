@@ -89,6 +89,17 @@ abstract final class AppRoutes {
 
   /// A new transaction that starts on [accountId], as an expense, income or
   /// transfer ([type] is the name of a transaction type).
+  /// The add form filled with the money a balance audit found missing.
+  static String addMissing(
+    int accountId, {
+    required String type,
+    required int amount,
+  }) => '/add?account=$accountId&type=$type&prefillAmount=$amount';
+
+  /// Counting what an account really holds.
+  static String auditAccount(int accountId) =>
+      '/more/accounts/$accountId/audit';
+
   static String addOnAccount(int accountId, {String? type}) =>
       '/add?account=$accountId${type == null ? '' : '&type=$type'}';
 

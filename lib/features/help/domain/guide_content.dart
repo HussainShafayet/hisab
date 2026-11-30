@@ -123,6 +123,8 @@ const guideTopics = <GuideTopic>[
       GuideSection('Using accounts', [
         'Add an account with the kind (cash, mobile banking, bank, card), a name and the balance it holds now.',
         'Tap a card to edit it. Its menu has Adjust balance, which fixes the balance when it does not match your real wallet.',
+        "Balance audit, on an account's page, helps when the money there does not match: type what you have, or count the notes. It shows the difference, the entries since the last check and the ones to look at first.",
+        'When it differs, write the forgotten entry, or Adjust to what you have. Every saved check keeps its date, and the account page says when it was last checked.',
         'Archive hides an account you no longer use without losing its old transactions. Show archived brings it back.',
         'Not in total keeps an account out of your total balance, for example money that is not really yours.',
       ]),

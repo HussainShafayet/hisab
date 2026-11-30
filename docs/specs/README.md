@@ -84,6 +84,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [core](core/) | [UI audit: tap size, labels, layout, contrast](core/ui-audit.md) | 39 |
 | [settings](settings/) | [App lock](settings/app-lock.md) | 42 |
 | [settings](settings/) | [Privacy policy and contact](settings/privacy-policy.md) | 42 |
+| [accounts](accounts/) | [Balance audit](accounts/balance-audit.md) | 44 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

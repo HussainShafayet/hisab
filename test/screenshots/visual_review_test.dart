@@ -409,6 +409,17 @@ Future<void> _variant(
     );
     await tester.pumpAndSettle();
     await review.shot('account_page');
+    await tester.tap(find.byKey(const ValueKey('detail-audit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('audit-amount')),
+        matching: find.byType(TextField),
+      ),
+      '246',
+    );
+    await tester.pumpAndSettle();
+    await review.shot('balance_audit');
   });
   await review.attempt('loans', () async {
     await review.more('Loans');
