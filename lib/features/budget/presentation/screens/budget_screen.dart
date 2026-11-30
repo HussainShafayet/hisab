@@ -9,7 +9,9 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/section_header.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
@@ -281,10 +283,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
     final rules = ref.watch(recurringRulesProvider).value ?? const [];
 
-    return ListView(
-      // Room below the last row so the add button never covers it.
-      padding: const EdgeInsets.only(bottom: 96),
-      children: [
+    return WideColumns(
+      lead: [
         if (overall != null)
           arriving(
             0,
@@ -313,6 +313,73 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               onTap: () => _editOverall(null),
             ),
           ),
+      ],
+      body: [
+        SectionHeader(
+          tr('By category'),
+          actionLabel: data.categories.isEmpty ? null : tr('Add'),
+          actionKey: const ValueKey('add-category-budget'),
+          onAction: () => _addCategory(data),
+        ),
+        if (data.categories.isEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: Text(
+              tr('No category budgets yet.'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => _addCategory(data),
+                icon: const Icon(Icons.add),
+                label: Text(tr('Add category budget')),
+              ),
+            ),
+          ),
+        ],
+        for (final (index, item) in data.categories.indexed)
+          arriving(
+            index + 1,
+            Card(
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              clipBehavior: Clip.antiAlias,
+              child: CategoryBudgetTile(
+                key: ValueKey('budget-${item.categoryId}'),
+                item: item,
+                month: _month,
+                today: now,
+                onTap: () => _editCategory(item),
+                onShowEntries: item.categoryId == null
+                    ? null
+                    : () => showBudgetEntries(
+                        context,
+                        name: byId[item.categoryId] == null
+                            ? (item.categoryName ?? '')
+                            : categoryPathLabel(byId[item.categoryId]!, byId),
+                        month: _month,
+                        categoryIds: categoryAndDescendantIds(
+                          item.categoryId!,
+                          byId.values,
+                        ),
+                      ),
+                placement:
+                    placements[item.categoryId] ?? const BudgetPlacement(),
+              ),
+            ),
+          ),
+        if (unbudgeted.total > 0)
+          UnbudgetedCard(
+            spending: unbudgeted,
+            onSetBudget: (id) => _addCategory(data, preselect: id),
+          ),
+      ],
+      tail: [
         if (overall != null && data.categories.isNotEmpty)
           BudgetPlanCard(
             allocation: allocationOf(
@@ -320,11 +387,6 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               items: data.categories,
               placements: placements,
             ),
-          ),
-        if (unbudgeted.total > 0)
-          UnbudgetedCard(
-            spending: unbudgeted,
-            onSetBudget: (id) => _addCategory(data, preselect: id),
           ),
         SwitchListTile(
           key: const ValueKey('rollover-switch'),
@@ -336,56 +398,6 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
             () => ref
                 .read(settingsRepositoryProvider)
                 .update((p) => p.copyWith(budgetRollover: value)),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(tr('By category'), style: theme.textTheme.titleSmall),
-        ),
-        if (data.categories.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              tr('No category budgets yet.'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        for (final (index, item) in data.categories.indexed)
-          arriving(
-            index + 1,
-            CategoryBudgetTile(
-              key: ValueKey('budget-${item.categoryId}'),
-              item: item,
-              month: _month,
-              today: now,
-              onTap: () => _editCategory(item),
-              onShowEntries: item.categoryId == null
-                  ? null
-                  : () => showBudgetEntries(
-                      context,
-                      name: byId[item.categoryId] == null
-                          ? (item.categoryName ?? '')
-                          : categoryPathLabel(byId[item.categoryId]!, byId),
-                      month: _month,
-                      categoryIds: categoryAndDescendantIds(
-                        item.categoryId!,
-                        byId.values,
-                      ),
-                    ),
-              placement: placements[item.categoryId] ?? const BudgetPlacement(),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: () => _addCategory(data),
-              icon: const Icon(Icons.add),
-              label: Text(tr('Add category budget')),
-            ),
           ),
         ),
       ],

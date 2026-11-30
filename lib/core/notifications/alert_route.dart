@@ -12,6 +12,7 @@ String routeForAlert(AlertKind kind) => switch (kind) {
   AlertKind.habit => AppRoutes.transactions,
   AlertKind.wrapped => AppRoutes.wrapped(),
   AlertKind.zakat => AppRoutes.zakat,
+  AlertKind.audit => AppRoutes.accounts,
 };
 
 /// The tabs of the bottom bar, which are gone to, not pushed on top.

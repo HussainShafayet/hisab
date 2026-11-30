@@ -248,4 +248,5 @@ IconData _iconOf(AlertKind kind) => switch (kind) {
   AlertKind.habit => Icons.repeat,
   AlertKind.wrapped => Icons.auto_awesome_outlined,
   AlertKind.zakat => Icons.volunteer_activism_outlined,
+  AlertKind.audit => Icons.fact_check_outlined,
 };

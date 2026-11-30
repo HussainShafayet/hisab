@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_home_card.dart';
 import 'package:hishab/features/fun/presentation/widgets/takka_card.dart';
 import 'package:hishab/features/fun/domain/quips.dart';
@@ -111,71 +112,72 @@ class _DashboardContent extends ConsumerWidget {
     final hidden = ref.watch(homeHiddenProvider).value ?? const <HomeSection>{};
     bool shows(HomeSection section) => !hidden.contains(section);
 
-    return ListView(
-      // Room below the last row so the add button never covers it.
-      padding: const EdgeInsets.only(bottom: 96),
-      children: _arriving([
-        // What matters first: where the money stands, how the month goes, and
-        // what can be spent. What needs doing comes after.
-        HomeHeroCard(
-          balance: data.totalBalance,
-          totals: totals,
-          budget: data.overallBudget,
-          dailyExpense: data.dailyExpense,
-          month: data.month,
+    // What matters first: where the money stands, how the month goes, and
+    // what can be spent. What needs doing comes after.
+    final first = <Widget>[
+      HomeHeroCard(
+        balance: data.totalBalance,
+        totals: totals,
+        budget: data.overallBudget,
+        dailyExpense: data.dailyExpense,
+        month: data.month,
+      ),
+      TakkaCard(inputs: quipInputs),
+      const WalletStrip(),
+      // Above the long card, so a tap reaches them without scrolling.
+      if (shows(HomeSection.quick)) const QuickEntryRow(),
+      if (shows(HomeSection.safeToSpend))
+        SafeToSpendCard(figures: safeToSpend, totalBalance: data.totalBalance),
+    ];
+    final cards = _arriving([
+      ...first,
+      const AttentionSection(),
+      const WelcomeCard(),
+      const SetupChecklistCard(),
+      const WrappedHomeCard(),
+      if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
+      DashboardHeading(
+        tr('This month · {month}', {'month': monthLabel(data.month)}),
+      ),
+      SpendingTiles(today: data.todayExpense, week: data.weekExpense),
+      if (shows(HomeSection.plans)) ...[
+        DashboardHeading(tr('Plans and loans')),
+        const LoansHomeCard(),
+        const ChallengeHomeCard(),
+        const InvestmentsHomeCard(),
+        const FestivalHomeCard(),
+      ],
+      if (shows(HomeSection.topSpending)) ...[
+        DashboardHeading(tr('Top spending')),
+        TopCategoriesCard(
+          categories: data.topCategories,
+          monthExpense: totals.expense,
         ),
-        TakkaCard(inputs: quipInputs),
-        const WalletStrip(),
-        // Above the long card, so a tap reaches them without scrolling.
-        if (shows(HomeSection.quick)) const QuickEntryRow(),
-        if (shows(HomeSection.safeToSpend))
-          SafeToSpendCard(
-            figures: safeToSpend,
-            totalBalance: data.totalBalance,
-          ),
-        const AttentionSection(),
-        const WelcomeCard(),
-        const SetupChecklistCard(),
-        const WrappedHomeCard(),
-        if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
+      ],
+      if (shows(HomeSection.recent)) ...[
         DashboardHeading(
-          tr('This month · {month}', {'month': monthLabel(data.month)}),
+          tr('Recent'),
+          trailing: TextButton(
+            onPressed: () => context.go(AppRoutes.transactions),
+            child: Text(tr('See all')),
+          ),
         ),
-        SpendingTiles(today: data.todayExpense, week: data.weekExpense),
-        if (shows(HomeSection.plans)) ...[
-          DashboardHeading(tr('Plans and loans')),
-          const LoansHomeCard(),
-          const ChallengeHomeCard(),
-          const InvestmentsHomeCard(),
-          const FestivalHomeCard(),
-        ],
-        if (shows(HomeSection.topSpending)) ...[
-          DashboardHeading(tr('Top spending')),
-          TopCategoriesCard(
-            categories: data.topCategories,
-            monthExpense: totals.expense,
-          ),
-        ],
-        if (shows(HomeSection.recent)) ...[
-          DashboardHeading(
-            tr('Recent'),
-            trailing: TextButton(
-              onPressed: () => context.go(AppRoutes.transactions),
-              child: Text(tr('See all')),
-            ),
-          ),
-          RecentTransactionsCard(items: data.recent),
-        ],
-        // Closed until opened: nice to have, not needed every day.
-        if (shows(HomeSection.extras))
-          HomeMoreSection(
-            children: [
-              const StreakCard(),
-              const RegretMeterCard(),
-              const InsightsCard(),
-            ],
-          ),
-      ]),
+        RecentTransactionsCard(items: data.recent),
+      ],
+      // Closed until opened: nice to have, not needed every day.
+      if (shows(HomeSection.extras))
+        HomeMoreSection(
+          children: [
+            const StreakCard(),
+            const RegretMeterCard(),
+            const InsightsCard(),
+          ],
+        ),
+    ]);
+    // On a tablet the figures stay on the left while the rest scrolls.
+    return WideColumns(
+      lead: cards.sublist(0, first.length),
+      body: cards.sublist(first.length),
     );
   }
 }

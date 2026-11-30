@@ -56,7 +56,10 @@ class BalanceAudit {
 const maxAuditsKept = 20;
 
 /// The name the checks of an account are saved under in the app settings.
-String balanceAuditKey(int accountId) => 'balance_audit_$accountId';
+String balanceAuditKey(int accountId) => '$balanceAuditPrefix$accountId';
+
+/// What every such name starts with.
+const balanceAuditPrefix = 'balance_audit_';
 
 /// The saved checks, newest first. Damaged text reads as none.
 List<BalanceAudit> parseAudits(String? saved) {

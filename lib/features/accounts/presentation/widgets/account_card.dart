@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -21,7 +22,9 @@ class AccountCard extends StatelessWidget {
     this.compact = false,
     this.stacked = false,
     this.slim = false,
+    this.plain = false,
     this.hideBalance = false,
+    this.footer,
     super.key,
   });
 
@@ -55,8 +58,15 @@ class AccountCard extends StatelessWidget {
   /// balance and "After this". No credit limit.
   final bool slim;
 
+  /// A quiet card on the screen's own ground with the account's color on its
+  /// icon, for the list on Accounts. Not for a credit card.
+  final bool plain;
+
   /// Shows dots instead of the balance (Settings > Privacy).
   final bool hideBalance;
+
+  /// More about the account, inside the card, under everything else.
+  final Widget? footer;
 
   static const _white = Colors.white;
   static const _whiteSoft = Color(0xCCFFFFFF);
@@ -81,43 +91,50 @@ class AccountCard extends StatelessWidget {
     final notes = <String>[
       if (!compact &&
           !slim &&
+          !plain &&
           account.name.trim().toLowerCase() != account.type.label.toLowerCase())
         account.type.label,
       if (account.isArchived) tr('Archived'),
       if (!account.includeInTotal) tr('Not in total'),
     ];
 
+    final scheme = theme.colorScheme;
+    final ink = plain ? scheme.onSurface : _white;
+    final soft = plain ? scheme.onSurfaceVariant : _whiteSoft;
+    final warn = plain
+        ? context.financeColors.expense
+        : const Color(0xFFFFE082);
+
+    // A plain card names only what is unusual about a balance.
+    final labelled = !plain || card || low;
     Widget balanceColumn(CrossAxisAlignment align, Alignment fit) => Column(
       crossAxisAlignment: align,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (low) ...[
-              const Icon(
-                Icons.warning_amber_rounded,
-                size: 14,
-                color: Color(0xFFFFE082),
-              ),
-              const SizedBox(width: 2),
-            ],
-            Flexible(
-              child: Text(
-                card
-                    ? (balance! > 0 ? tr('In credit') : tr('Owed'))
-                    : low
-                    ? tr('Below zero')
-                    : tr('Balance'),
-                key: ValueKey('balance-label-${account.id}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: low ? const Color(0xFFFFE082) : _whiteSoft,
+        if (labelled)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (low) ...[
+                Icon(Icons.warning_amber_rounded, size: 14, color: warn),
+                const SizedBox(width: 2),
+              ],
+              Flexible(
+                child: Text(
+                  card
+                      ? (balance! > 0 ? tr('In credit') : tr('Owed'))
+                      : low
+                      ? tr('Below zero')
+                      : tr('Balance'),
+                  key: ValueKey('balance-label-${account.id}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: low ? warn : soft,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: fit,
@@ -127,7 +144,7 @@ class AccountCard extends StatelessWidget {
                 : formatPoisha(card ? balance!.abs() : balance!),
             key: ValueKey('balance-${account.id}'),
             style: theme.textTheme.titleMedium?.tabular.copyWith(
-              color: low ? const Color(0xFFFFE082) : _white,
+              color: low ? warn : ink,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -144,12 +161,16 @@ class AccountCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [base, Color.lerp(base, Colors.black, 0.35)!],
-            ),
+            borderRadius: BorderRadius.circular(plain ? 20 : 16),
+            color: plain ? scheme.surfaceContainerLow : null,
+            border: plain ? Border.all(color: scheme.outlineVariant) : null,
+            gradient: plain
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [base, Color.lerp(base, Colors.black, 0.35)!],
+                  ),
           ),
           child: InkWell(
             onTap: onTap,
@@ -174,7 +195,10 @@ class AccountCard extends StatelessWidget {
                     ),
                   Row(
                     children: [
-                      _Badge(icon: account.type.icon, radius: slim ? 14 : 20),
+                      if (plain)
+                        _SquareBadge(icon: account.type.icon, color: base)
+                      else
+                        _Badge(icon: account.type.icon, radius: slim ? 14 : 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -185,7 +209,7 @@ class AccountCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleMedium?.copyWith(
-                                color: _white,
+                                color: ink,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -195,7 +219,7 @@ class AccountCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: _whiteSoft,
+                                  color: soft,
                                 ),
                               ),
                           ],
@@ -237,9 +261,7 @@ class AccountCard extends StatelessWidget {
                               'usd': formatUsd(account.usdLimit!),
                             }),
                       key: ValueKey('card-limits-${account.id}'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: _whiteSoft,
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(color: soft),
                     ),
                   ] else if (!slim &&
                       !hideBalance &&
@@ -247,8 +269,13 @@ class AccountCard extends StatelessWidget {
                       limit != null &&
                       balance != null) ...[
                     const SizedBox(height: 10),
-                    _LimitBar(owed: balance! < 0 ? -balance! : 0, limit: limit),
+                    _LimitBar(
+                      owed: balance! < 0 ? -balance! : 0,
+                      limit: limit,
+                      plain: plain,
+                    ),
                   ],
+                  ?footer,
                   if (after != null) ...[
                     if (slim)
                       const SizedBox(height: 2)
@@ -350,12 +377,40 @@ class _Badge extends StatelessWidget {
   }
 }
 
+/// The icon of a plain card, on the account's color.
+class _SquareBadge extends StatelessWidget {
+  const _SquareBadge({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, color: Colors.white),
+    );
+  }
+}
+
 /// How much of a credit card's limit is used, with what is still available.
 class _LimitBar extends StatelessWidget {
-  const _LimitBar({required this.owed, required this.limit});
+  const _LimitBar({
+    required this.owed,
+    required this.limit,
+    this.plain = false,
+  });
 
   final int owed;
   final int limit;
+
+  /// On the screen's own ground instead of a colored card.
+  final bool plain;
 
   static const _amber = Color(0xFFFFE082);
 
@@ -364,8 +419,13 @@ class _LimitBar extends StatelessWidget {
     final theme = Theme.of(context);
     final over = owed > limit;
     final left = limit - owed;
+    final warn = plain ? context.financeColors.expense : _amber;
     final style = theme.textTheme.bodySmall?.copyWith(
-      color: over ? _amber : const Color(0xCCFFFFFF),
+      color: over
+          ? warn
+          : plain
+          ? theme.colorScheme.onSurfaceVariant
+          : const Color(0xCCFFFFFF),
     );
 
     return Column(
@@ -376,8 +436,14 @@ class _LimitBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: (owed / limit).clamp(0.0, 1.0),
             minHeight: 5,
-            color: over ? _amber : Colors.white,
-            backgroundColor: const Color(0x33FFFFFF),
+            color: over
+                ? warn
+                : plain
+                ? context.financeColors.warning
+                : Colors.white,
+            backgroundColor: plain
+                ? theme.colorScheme.surfaceContainerHighest
+                : const Color(0x33FFFFFF),
           ),
         ),
         const SizedBox(height: 4),

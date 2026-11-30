@@ -20,11 +20,19 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openBudget(tester);
 
-      final text = tester
-          .widget<Text>(find.byKey(const ValueKey('overall-projection')))
-          .data!;
-      expect(text, contains('At this pace you will spend ৳1,550.00'));
-      expect(text, contains('৳550.00 over the budget'));
+      for (final text in [
+        'Month may end at',
+        '৳1,550.00',
+        '৳550.00 over the budget',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('overall-projection')),
+            matching: find.text(text),
+          ),
+          findsOneWidget,
+        );
+      }
     });
 
     testWithDatabase('a slow month stays within the budget', (
@@ -39,10 +47,11 @@ void main() {
       await openBudget(tester);
 
       expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('overall-projection')))
-            .data,
-        contains('within the budget'),
+        find.descendant(
+          of: find.byKey(const ValueKey('overall-projection')),
+          matching: find.text('Within the budget'),
+        ),
+        findsOneWidget,
       );
     });
 
@@ -109,8 +118,8 @@ void main() {
       );
       await tester.tap(find.byKey(ValueKey('set-budget-${b.transport}')));
       await tester.pumpAndSettle();
-      // The button on the screen behind, and the title of the dialog.
-      expect(find.text('Add category budget'), findsNWidgets(2));
+      // The title of the dialog.
+      expect(find.text('Add category budget'), findsOneWidget);
       // The dialog starts on that category.
       expect(find.text('Transport'), findsWidgets);
     });

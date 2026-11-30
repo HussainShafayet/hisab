@@ -33,8 +33,13 @@ No new table: `balance_audit_<account id>` in the app settings, a JSON list of
 `{at, counted, expected, adjusted}`, newest 20. In poisha. It travels in a
 backup with the other settings; damaged text reads as none.
 
-## Not done
-A weekly reminder to check; the date on the wallet cards of the Accounts screen.
+## Last check on Accounts, and a weekly reminder (2026-11-30)
+- Under an account's card on Accounts: *Checked 5 days ago, it matched.*
+  (`card-checked-<id>`), once it was checked.
+- Settings > Alerts and fun > **Weekly count reminder** (`count-reminder`, off,
+  `count_reminder`): Fridays at 8 PM, six weeks ahead (`countRemindersFor`),
+  leaving out a Friday within seven days of the latest check of any account.
+  Its own channel (`audit`); a tap opens Accounts.
 
 ## Tests
 - `test/features/accounts/domain/balance_audit_test.dart`

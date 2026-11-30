@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
 import 'package:hishab/features/transactions/domain/batch_rows.dart';
@@ -246,7 +247,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _masked =
         source != null &&
         source.type == TransactionType.income &&
-        ref.read(preferencesProvider).hideIncome;
+        ref.read(preferencesProvider).incomeCovered;
     _keypadOpen = _calculator && !_masked;
     _amount.text = source == null ? '' : poishaToInput(source.amount);
     _note.text = source?.note ?? '';
@@ -762,6 +763,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         await repository.addTransaction(input, fee: fee);
         await _rememberSmsAccount();
       }
+      if (mounted) showSaveTick(context);
       return true;
     } on Object catch (e) {
       if (mounted) {

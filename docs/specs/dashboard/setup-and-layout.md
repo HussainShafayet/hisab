@@ -5,11 +5,15 @@ jay". The user then said to do everything; these are the recommended items that
 were not already there.
 
 ## Behaviour
-- **Get started** (`setup-checklist`) on Home: *Get started: 2 of 4* with four
-  steps, each one tap from where it is done: write the first entry, set this
-  month's budget, make the first backup, turn on the Google Drive backup. A done
-  step has a tick and no tap. The card leaves when all are done, or for good with
-  its cross (`setup-dismiss`, device setting `setup_dismissed`).
+- **Get started** (`setup-checklist`) on Home: *Get started: 2 of 5* with five
+  steps, each one tap from where it is done: **say what your wallets hold**
+  (see [opening balances](../accounts/opening-balances.md)), write the first
+  entry, set this month's budget, make the first backup, turn on the Google
+  Drive backup. A done step has a tick and no tap. The card leaves when all are
+  done, or for good with its cross (`setup-dismiss`, device setting
+  `setup_dismissed`). The wallets step counts as done when it was saved
+  (`wallets_set`), any account has an opening balance, or there are 10 entries
+  already (`establishedEntries`).
 - **Choose what Home shows** (`home-customize`, the slider button in the app bar):
   a switch for quick buttons, safe to spend, plans and loans, top spending,
   recent, and the Takka/streak/insights section (`home-section-<name>`), saved as

@@ -21,6 +21,19 @@ class BalanceAuditRepository {
   Future<List<BalanceAudit>> getAll(int accountId) async =>
       parseAudits((await _db.settingsDao.getAll())[balanceAuditKey(accountId)]);
 
+  /// When any account was last checked, or null for never.
+  Future<DateTime?> lastCheck() async {
+    DateTime? latest;
+    for (final entry in (await _db.settingsDao.getAll()).entries) {
+      if (!entry.key.startsWith(balanceAuditPrefix)) {
+        continue;
+      }
+      final at = parseAudits(entry.value).firstOrNull?.at;
+      if (at != null && (latest == null || at.isAfter(latest))) latest = at;
+    }
+    return latest;
+  }
+
   /// Keeps a check of [accountId]: [counted] against what is written now. With
   /// [adjust] a difference is written as a correction first, in one step.
   Future<BalanceAudit> check(

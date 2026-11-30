@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/fonts.dart';
+import 'package:hishab/core/widgets/readable_width.dart';
 
 /// Material 3 light and dark themes generated from a single seed color.
 ///
@@ -41,7 +42,10 @@ abstract final class AppTheme {
       // Screens fade and drift in, instead of the plain zoom.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          // A page of one column stays readable on a tablet.
+          TargetPlatform.android: ReadablePageTransitions(
+            FadeForwardsPageTransitionsBuilder(),
+          ),
         },
       ),
       // Rounder than the default, to feel friendlier.
@@ -52,6 +56,9 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        // The coin's gold, so adding stands apart from the teal.
+        backgroundColor: const Color(0xFFFFD166),
+        foregroundColor: const Color(0xFF1D2A00),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       inputDecorationTheme: InputDecorationTheme(

@@ -1,5 +1,8 @@
 /// The first things worth doing in Hishab, in the order to do them.
 enum SetupStep {
+  /// Say what the wallets hold, so the balances are true from the start.
+  wallets,
+
   /// Write the first entry.
   firstEntry,
 
@@ -32,13 +35,19 @@ class SetupProgress {
   }
 }
 
+/// From this many entries on, an app is in use: asking what the wallets held
+/// at the start comes too late.
+const establishedEntries = 10;
+
 /// Works out the [SetupProgress] from what exists.
 SetupProgress setupProgressOf({
+  required bool walletsSet,
   required bool hasEntry,
   required bool hasBudget,
   required bool hasBackup,
   required bool driveOn,
 }) => SetupProgress({
+  if (walletsSet) SetupStep.wallets,
   if (hasEntry) SetupStep.firstEntry,
   if (hasBudget) SetupStep.budget,
   if (hasBackup) SetupStep.backup,

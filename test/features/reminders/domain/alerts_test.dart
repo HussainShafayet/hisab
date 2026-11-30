@@ -168,7 +168,7 @@ void main() {
 
   group('the kinds', () {
     test('each have a channel and a sound, and the channels differ', () {
-      expect(AlertKind.values.map((k) => k.channelId).toSet(), hasLength(8));
+      expect(AlertKind.values.map((k) => k.channelId).toSet(), hasLength(9));
       for (final kind in AlertKind.values) {
         expect(kind.sound, startsWith('alert_'));
         expect(kind.label, isNotEmpty);

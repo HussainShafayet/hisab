@@ -10,6 +10,7 @@ import 'package:hishab/features/dashboard/domain/setup_steps.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
 
 String _label(SetupStep step) => switch (step) {
+  SetupStep.wallets => tr('Say what your wallets hold'),
   SetupStep.firstEntry => tr('Write your first entry'),
   SetupStep.budget => tr('Set a budget for this month'),
   SetupStep.backup => tr('Make your first backup'),
@@ -23,6 +24,8 @@ class SetupChecklistCard extends ConsumerWidget {
 
   void _open(BuildContext context, SetupStep step) {
     switch (step) {
+      case SetupStep.wallets:
+        context.push(AppRoutes.openingBalances);
       case SetupStep.firstEntry:
         context.push(AppRoutes.addTransaction);
       case SetupStep.budget:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -522,6 +523,7 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
       if (failed > 0) _banner = _bannerFor(saved: saved, failed: failed);
     });
     if (failed == 0) {
+      showSaveTick(context);
       messenger.showMessage(
         plural(saved, '1 transaction saved', '{n} transactions saved'),
       );

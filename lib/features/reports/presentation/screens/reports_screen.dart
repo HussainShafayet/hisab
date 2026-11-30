@@ -12,6 +12,7 @@ import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/range_banner.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/core/widgets/year_switcher.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
 import 'package:hishab/features/reports/presentation/widgets/year_cards.dart';
@@ -88,6 +89,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: SegmentedButton<bool>(
                 key: const ValueKey('report-mode'),
                 showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: Theme.of(context)
+                      .colorScheme
+                      .primary,
+                  selectedForegroundColor: Theme.of(context)
+                      .colorScheme
+                      .onPrimary,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                ),
                 segments: [
                   ButtonSegment(value: false, label: Text(tr('Month'))),
                   ButtonSegment(value: true, label: Text(tr('Year'))),
@@ -138,7 +148,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
-class _ReportContent extends StatelessWidget {
+class _ReportContent extends StatefulWidget {
   const _ReportContent({
     required this.data,
     required this.isCustom,
@@ -158,84 +168,112 @@ class _ReportContent extends StatelessWidget {
   final ValueChanged<DateTime>? onOpenMonth;
 
   @override
+  State<_ReportContent> createState() => _ReportContentState();
+}
+
+class _ReportContentState extends State<_ReportContent> {
+  /// The category tree, which "See all" scrolls to.
+  final _tree = GlobalKey();
+
+  void _showTree() {
+    final target = _tree.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final months = yearMonths;
+    final data = widget.data;
+    final isCustom = widget.isCustom;
+    final now = widget.now;
+    final months = widget.yearMonths;
     final isYear = months != null;
     // This year is only as long as it has been.
     final tomorrow = dateOnly(now).add(const Duration(days: 1));
     final end = data.range.end.isAfter(tomorrow) ? tomorrow : data.range.end;
-    return ListView(
-      // Room below the last row so the add button never covers it.
-      padding: const EdgeInsets.only(bottom: 96),
-      children: [
-        for (final (index, card) in [
-          if (data.totals.income == 0 &&
-              data.totals.expense == 0 &&
-              data.accounts.isEmpty)
-            Card(
-              key: const ValueKey('report-nothing'),
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('Nothing recorded in this period.'),
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('Add an entry and its numbers show up here.'),
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    FilledButton.tonal(
-                      key: const ValueKey('report-add-entry'),
-                      onPressed: () => context.push(AppRoutes.addTransaction),
-                      child: Text(tr('Add transaction')),
-                    ),
-                  ],
+    final lead = <Widget>[
+      if (data.totals.income == 0 &&
+          data.totals.expense == 0 &&
+          data.accounts.isEmpty)
+        Card(
+          key: const ValueKey('report-nothing'),
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Nothing recorded in this period.'),
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  tr('Add an entry and its numbers show up here.'),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonal(
+                  key: const ValueKey('report-add-entry'),
+                  onPressed: () => context.push(AppRoutes.addTransaction),
+                  child: Text(tr('Add transaction')),
+                ),
+              ],
             ),
-          ReportSummaryCard(
-            totals: data.totals,
-            previousTotals: data.previousTotals,
-            previousLabel: isCustom
-                ? rangeLabel(data.previousRange)
-                : isYear
-                ? localizeDigits('${data.previousRange.start.year}')
-                : monthLabel(data.previousRange.start),
-            days: daysBetween(data.range.start, end),
-            range: data.range,
           ),
-          if (months != null) ...[
-            IncomeExpenseBarCard(months: months),
-            MonthByMonthCard(
-              months: months,
-              now: now,
-              onOpen: (month) => onOpenMonth?.call(month),
-            ),
-          ],
-          CategoryPieCard(
-            categories: data.categories,
-            incomeCategories: data.incomeCategories,
-            range: data.range,
+        ),
+      ReportSummaryCard(
+        totals: data.totals,
+        previousTotals: data.previousTotals,
+        previousLabel: isCustom
+            ? rangeLabel(data.previousRange)
+            : isYear
+            ? localizeDigits('${data.previousRange.start.year}')
+            : monthLabel(data.previousRange.start),
+        days: daysBetween(data.range.start, end),
+        range: data.range,
+      ),
+    ];
+    final cards = [
+      for (final (index, card) in [
+        ...lead,
+        if (months != null) ...[
+          IncomeExpenseBarCard(months: months),
+          MonthByMonthCard(
+            months: months,
+            now: now,
+            onOpen: (month) => widget.onOpenMonth?.call(month),
           ),
-          CategoryTreeCard(
-            showSwitch: false,
-            expense: data.expenseBranches,
-            income: data.incomeBranches,
-            range: data.range,
-          ),
-          HighlightsCard(range: data.range),
-          AccountBreakdownCard(accounts: data.accounts, range: data.range),
-          if (!isYear) IncomeExpenseBarCard(months: data.months),
-          TopExpensesCard(items: data.topExpenses),
-        ].indexed)
-          arriving(index, card),
-      ],
+        ],
+        CategoryPieCard(
+          categories: data.categories,
+          incomeCategories: data.incomeCategories,
+          range: data.range,
+          onSeeAll: _showTree,
+        ),
+        CategoryTreeCard(
+          key: _tree,
+          showSwitch: false,
+          expense: data.expenseBranches,
+          income: data.incomeBranches,
+          range: data.range,
+        ),
+        HighlightsCard(range: data.range),
+        AccountBreakdownCard(accounts: data.accounts, range: data.range),
+        if (!isYear) IncomeExpenseBarCard(months: data.months),
+        TopExpensesCard(items: data.topExpenses),
+      ].indexed)
+        arriving(index, card),
+    ];
+    // On a tablet the figures stay on the left while the cards scroll.
+    return WideColumns(
+      lead: cards.sublist(0, lead.length),
+      body: cards.sublist(lead.length),
     );
   }
 }

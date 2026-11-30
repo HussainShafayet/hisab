@@ -1,8 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
@@ -42,8 +40,6 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(transactionsRepositoryProvider);
     try {
-      // Not waited for: the entry must not hang on the phone's vibration.
-      unawaited(HapticFeedback.lightImpact());
       final id = await repository.addTransaction(
         TransactionInput(
           type: TransactionType.expense,
@@ -54,6 +50,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
           note: entry.note,
         ),
       );
+      if (mounted) showSaveTick(context);
       messenger.showMessage(
         tr('{name} {amount} written.', {
           'name': entry.label,
@@ -100,36 +97,40 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                       color: theme.colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(18),
                       clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        key: ValueKey('quick-entry-$index'),
-                        onTap: () => _write(entry),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 12,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                entry.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelLarge,
-                              ),
-                              const SizedBox(height: 2),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formatPoisha(entry.amount),
-                                  style: theme.textTheme.titleMedium?.tabular
-                                      .copyWith(
-                                        color: theme.colorScheme.primary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                      child: Tooltip(
+                        // Also what a screen reader says the tap does.
+                        message: tr('Writes this expense today'),
+                        child: InkWell(
+                          key: ValueKey('quick-entry-$index'),
+                          onTap: () => _write(entry),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 12,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  entry.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    formatPoisha(entry.amount),
+                                    style: theme.textTheme.titleMedium?.tabular
+                                        .copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

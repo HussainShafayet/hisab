@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/reminders/reminder_sync.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -73,7 +75,11 @@ class _BalanceAuditScreenState extends ConsumerState<BalanceAuditScreen> {
       messenger.showMessage(
         adjust ? tr('Balance adjusted and check saved.') : tr('Check saved.'),
       );
-      if (mounted) context.pop();
+      if (!mounted) return;
+      // The next count reminder moves with this check.
+      ref.invalidate(reminderSyncProvider);
+      showSaveTick(context);
+      context.pop();
     } on Object catch (e) {
       messenger.showError(describeError(e));
       if (mounted) setState(() => _saving = false);
@@ -390,13 +396,17 @@ class _Result extends StatelessWidget {
             line(tr('Written in Hishab'), written),
             line(tr('What you have'), counted),
             const Divider(height: 24),
-            Text(
-              matched ? tr('It matches') : _differenceText(difference),
-              key: const ValueKey('audit-difference'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: matched ? colors.income : colors.expense,
-                fontWeight: FontWeight.w700,
+            // Read out as soon as the count changes it.
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                matched ? tr('It matches') : _differenceText(difference),
+                key: const ValueKey('audit-difference'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: matched ? colors.income : colors.expense,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const SizedBox(height: 12),

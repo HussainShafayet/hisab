@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/readable_width.dart';
 import 'package:hishab/features/search/presentation/screens/global_search_screen.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/open_entries.dart';
@@ -13,6 +14,7 @@ import 'package:hishab/features/accounts/presentation/screens/account_form_scree
 import 'package:hishab/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/balance_audit_screen.dart';
+import 'package:hishab/features/accounts/presentation/screens/opening_balances_screen.dart';
 import 'package:hishab/features/backup/presentation/screens/backup_screen.dart';
 import 'package:hishab/features/backup/presentation/screens/csv_import_screen.dart';
 import 'package:hishab/features/data_check/presentation/screens/data_check_screen.dart';
@@ -78,6 +80,43 @@ class _InvalidIdScreen extends StatelessWidget {
   }
 }
 
+/// A screen as a Material page, so it moves as the theme says. A [wide] one
+/// takes the whole width of a tablet.
+///
+/// go_router looks for the `MaterialApp` of the material_ui package, does not
+/// see Flutter's, and would show every screen without a transition, so the
+/// page is made here.
+Page<void> _page(GoRouterState state, Widget screen, {bool wide = false}) {
+  final name = state.name ?? state.path;
+  final id = state.pageKey.value;
+  return wide
+      ? WidePage<void>(
+          key: state.pageKey,
+          name: name,
+          restorationId: id,
+          child: screen,
+        )
+      : MaterialPage<void>(
+          key: state.pageKey,
+          name: name,
+          restorationId: id,
+          child: screen,
+        );
+}
+
+class _Route extends GoRoute {
+  _Route({
+    required super.path,
+    required GoRouterWidgetBuilder builder,
+    super.parentNavigatorKey,
+    super.routes,
+    bool wide = false,
+  }) : super(
+         pageBuilder: (context, state) =>
+             _page(state, builder(context, state), wide: wide),
+       );
+}
+
 /// The app's [GoRouter], exposed as a Riverpod provider so tests can
 /// override it and so it is disposed together with the [ProviderScope].
 final routerProvider = Provider<GoRouter>((ref) {
@@ -87,62 +126,77 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       // The five bottom-navigation tabs. Each branch has its own back stack.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        pageBuilder: (context, state, navigationShell) => _page(
+          state,
+          AppShell(navigationShell: navigationShell),
+          wide: true,
+        ),
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              _Route(
                 path: AppRoutes.home,
+                wide: true,
                 builder: (context, state) => const DashboardScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              _Route(
                 path: AppRoutes.transactions,
+                wide: true,
                 builder: (context, state) => const TransactionsScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              _Route(
                 path: AppRoutes.budget,
+                wide: true,
                 builder: (context, state) => const BudgetScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              _Route(
                 path: AppRoutes.reports,
+                wide: true,
                 builder: (context, state) => const ReportsScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
+              _Route(
                 path: AppRoutes.more,
                 builder: (context, state) => const MoreScreen(),
                 routes: [
                   // Child paths are relative: 'accounts' => /more/accounts.
                   // These open on the root navigator, so they cover the
                   // bottom bar and the global "Add" button.
-                  GoRoute(
+                  _Route(
                     path: 'accounts',
                     parentNavigatorKey: _rootNavigatorKey,
+                    wide: true,
                     builder: (context, state) => const AccountsScreen(),
                     routes: [
-                      // 'new' comes before ':id' so it is not read as an id.
-                      GoRoute(
+                      // 'new' and 'start' come before ':id' so they are not read
+                      // as an id.
+                      _Route(
+                        path: 'start',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) =>
+                            const OpeningBalancesScreen(),
+                      ),
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const AccountFormScreen(),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -152,7 +206,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : AccountFormScreen(accountId: id);
                         },
                         routes: [
-                          GoRoute(
+                          _Route(
                             path: 'audit',
                             parentNavigatorKey: _rootNavigatorKey,
                             builder: (context, state) {
@@ -162,7 +216,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                                   : BalanceAuditScreen(accountId: id);
                             },
                           ),
-                          GoRoute(
+                          _Route(
                             path: 'details',
                             parentNavigatorKey: _rootNavigatorKey,
                             builder: (context, state) {
@@ -176,12 +230,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'zakat',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const ZakatScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'wrapped',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => WrappedScreen(
@@ -190,27 +244,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'insights',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const InsightsScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'badges',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const BadgesScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'metals',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const MetalsScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'help',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const HelpScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => GuideTopicScreen(
@@ -219,24 +273,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'bazar',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const BazarScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'prices',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const BazarPricesScreen(),
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'tags',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const TagsScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -248,19 +302,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'challenges',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const ChallengesScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => ChallengeFormScreen(
                           preset: state.uri.queryParameters['preset'],
                         ),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id/edit',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -272,23 +326,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'notifications',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const NotificationsScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'investments',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const InvestmentsScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) =>
                             const InvestmentFormScreen(),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -298,7 +352,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : InvestmentDetailScreen(investmentId: id);
                         },
                         routes: [
-                          GoRoute(
+                          _Route(
                             path: 'edit',
                             parentNavigatorKey: _rootNavigatorKey,
                             builder: (context, state) {
@@ -312,12 +366,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'goals',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const GoalsScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -330,7 +384,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           );
                         },
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -340,7 +394,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : GoalDetailScreen(goalId: id);
                         },
                         routes: [
-                          GoRoute(
+                          _Route(
                             path: 'edit',
                             parentNavigatorKey: _rootNavigatorKey,
                             builder: (context, state) {
@@ -354,18 +408,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'recurring',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const RecurringScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) =>
                             const RecurringFormScreen(),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -377,12 +431,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'debts',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const DebtsScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => DebtFormScreen(
@@ -397,20 +451,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                       // Before ':id', which would take "split" for an id.
-                      GoRoute(
+                      _Route(
                         path: 'split',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const SplitBillScreen(),
                       ),
                       // Before ':id', which would take "person" for an id.
-                      GoRoute(
+                      _Route(
                         path: 'person',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => PersonDebtsScreen(
                           name: state.uri.queryParameters['name'] ?? '',
                         ),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -420,7 +474,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : DebtDetailScreen(debtId: id);
                         },
                         routes: [
-                          GoRoute(
+                          _Route(
                             path: 'edit',
                             parentNavigatorKey: _rootNavigatorKey,
                             builder: (context, state) {
@@ -434,12 +488,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'categories',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const CategoriesScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => CategoryFormScreen(
@@ -450,7 +504,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                           ),
                         ),
                       ),
-                      GoRoute(
+                      _Route(
                         path: ':id',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) {
@@ -462,34 +516,34 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'backup',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const BackupScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'import-csv',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const CsvImportScreen(),
                       ),
                     ],
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'data-check',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const DataCheckScreen(),
                   ),
-                  GoRoute(
+                  _Route(
                     path: 'settings',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const SettingsScreen(),
                     routes: [
-                      GoRoute(
+                      _Route(
                         path: 'alerts',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => const AlertSoundsScreen(),
                       ),
-                      GoRoute(
+                      _Route(
                         path: 'page/:page',
                         parentNavigatorKey: _rootNavigatorKey,
                         builder: (context, state) => SettingsScreen(
@@ -507,7 +561,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Outside the shell, so they open full screen above the bottom bar.
-      GoRoute(
+      _Route(
         path: AppRoutes.addTransaction,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => TransactionFormScreen(
@@ -531,12 +585,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               .asNameMap()[state.uri.queryParameters['type']],
         ),
       ),
-      GoRoute(
+      _Route(
         path: AppRoutes.search,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const GlobalSearchScreen(),
       ),
-      GoRoute(
+      _Route(
         path: AppRoutes.entries,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
@@ -549,7 +603,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               : const TransactionsScreen();
         },
       ),
-      GoRoute(
+      _Route(
         path: AppRoutes.addSeveral,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
@@ -559,7 +613,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      GoRoute(
+      _Route(
         path: '/transaction/:id',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
