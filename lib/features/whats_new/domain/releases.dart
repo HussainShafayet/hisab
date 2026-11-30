@@ -11,7 +11,7 @@ class Release {
 /// The versions worth telling about, newest first. Every new version adds its
 /// entry at the top (a test checks that the first one is the app's version).
 List<Release> releases() => [
-  Release('1.15.0', [
+  Release('1.15.1', [
     tr('A new look for Accounts, Transactions, Budget and Reports.'),
     tr('A home screen widget to write an expense or income in one tap.'),
     tr('Get started asks what your wallets hold now.'),
