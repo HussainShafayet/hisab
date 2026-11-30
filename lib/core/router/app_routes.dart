@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   /// One page of Settings (a `SettingsPage`).
   static String settingsPage(String name) => '$settings/page/$name';
   static const alertSounds = '/more/settings/alerts';
+
+  /// What each version changed.
+  static const whatsNew = '/more/whats-new';
   static const dataCheck = '/more/data-check';
   static const debts = '/more/debts';
   static const tags = '/more/tags';

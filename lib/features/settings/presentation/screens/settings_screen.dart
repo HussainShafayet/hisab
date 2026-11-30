@@ -702,6 +702,14 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 ListTile(
+                  key: const ValueKey('whats-new'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.new_releases_outlined),
+                  title: Text(tr("What's new")),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.whatsNew),
+                ),
+                ListTile(
                   key: const ValueKey('privacy-policy'),
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.privacy_tip_outlined),

@@ -40,6 +40,7 @@ import 'package:hishab/features/notifications/presentation/widgets/notification_
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/help/presentation/widgets/welcome_card.dart';
+import 'package:hishab/features/whats_new/presentation/whats_new_card.dart';
 
 /// The Home tab: where the money stands this month at a glance.
 class DashboardScreen extends ConsumerWidget {
@@ -122,6 +123,7 @@ class _DashboardContent extends ConsumerWidget {
         dailyExpense: data.dailyExpense,
         month: data.month,
       ),
+      const WhatsNewCard(),
       TakkaCard(inputs: quipInputs),
       const WalletStrip(),
       // Above the long card, so a tap reaches them without scrolling.

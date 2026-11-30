@@ -11,6 +11,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+import 'package:hishab/features/whats_new/data/seen_version.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> main() async {
@@ -21,6 +22,8 @@ Future<void> main() async {
   // Open now so the schema is created and seeded on first launch, and a
   // migration error shows up at startup instead of on the first screen.
   await database.doWhenOpened((_) {});
+
+  await noteInstalledVersion(database);
 
   // The saved language and theme are read before the first frame, so the app
   // does not start in English and then switch.

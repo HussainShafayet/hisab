@@ -533,6 +533,7 @@ const guideTopics = <GuideTopic>[
         'Delete all data empties the app like a new install. Export a backup first if you may want anything back.',
         'Open-source licenses lists the libraries the app is built with.',
         "App lock asks for the phone's own lock (fingerprint, PIN or pattern) when Hishab opens and after a minute away, and hides it in recent apps. Switch it on under Settings, Privacy. Reminder notifications are not hidden by it.",
+        'What\'s new, under About, lists what each version changed. After an update, a card on Home leads there until you open it or put it away.',
         'Privacy policy, under About, says what stays on the phone and what uses the internet. Contact and feedback copies the link where you can report a problem or suggest something.',
       ]),
     ],

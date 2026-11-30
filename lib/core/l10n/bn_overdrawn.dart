@@ -63,4 +63,29 @@ const bnOverdrawn = <String, String>{
   'Cards': 'কার্ড',
   'Move money': 'টাকা সরান',
   'Not counted for {n} days': '{n} দিন ধরে গোনা হয়নি',
+  'A new look for Accounts, Transactions, Budget and Reports.':
+      'অ্যাকাউন্ট, লেনদেন, বাজেট আর রিপোর্টের নতুন চেহারা।',
+  'A home screen widget to write an expense or income in one tap.':
+      'ফোনের হোম স্ক্রিনে উইজেট: এক চাপে খরচ বা আয় লিখুন।',
+  'Get started asks what your wallets hold now.':
+      'শুরুতেই জিজ্ঞেস করা হয় আপনার ওয়ালেটে এখন কত আছে।',
+  'Each wallet shows when its money was last counted, with a weekly reminder if you want one.': 'প্রতিটি ওয়ালেটে দেখা যায় টাকা শেষ কবে গোনা হয়েছে; চাইলে সপ্তাহে একবার মনে করিয়ে দেবে।',
+  'Hidden income can ask for your phone lock before it is shown.':
+      'লুকানো আয় দেখানোর আগে চাইলে ফোনের লক চাইবে।',
+  'Clearer Bangla letters, the same on every phone.':
+      'আরও পরিষ্কার বাংলা অক্ষর, সব ফোনে একই রকম।',
+  'Two columns on a tablet held sideways.': 'ট্যাবলেট আড়াআড়ি ধরলে দুই কলাম।',
+  'A tick when something is saved, and smooth movement between screens.':
+      'কিছু সেভ হলে টিক চিহ্ন, আর এক পাতা থেকে আরেক পাতায় মসৃণ চলাচল।',
+  'After an update, Home tells you what is new.':
+      'আপডেটের পর হোমই জানিয়ে দেবে নতুন কী এল।',
+  'A new top card on Home, with one tap entries.':
+      'হোমের ওপরে নতুন কার্ড, সাথে এক চাপে খরচ লেখা।',
+  'Hide balances and Hide income cover more places.':
+      '"ব্যালেন্স লুকান" আর "আয় লুকান" এখন আরও বেশি জায়গা ঢাকে।',
+  'One Balance audit button where there were two.':
+      'দুটোর জায়গায় একটাই "হিসাব মেলান" বোতাম।',
+  'New in {version}': '{version}-এ নতুন',
+  'See what changed': 'কী বদলেছে দেখুন',
+  'What\'s new': 'নতুন কী',
 };

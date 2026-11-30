@@ -51,6 +51,9 @@ const formDetailKey = 'bazar_form_detail';
 /// screen lock, and a restore must not switch it off.
 const incomeLockKey = 'income_lock';
 
+/// The version whose news this phone has seen (see What's new).
+const seenVersionKey = 'seen_version';
+
 /// Settings that belong to this phone and its history, not to the person's
 /// choices: they stay out of a backup and a restore leaves them alone. These
 /// are the markers of alerts that were already shown, of challenges that were
@@ -62,6 +65,7 @@ bool isDeviceSetting(String key) =>
     key == setupDismissedKey ||
     key == walletsSetKey ||
     key == incomeLockKey ||
+    key == seenVersionKey ||
     key == lastAutoBackupKey ||
     key == autoBackupProblemKey ||
     key == driveEnabledKey ||
