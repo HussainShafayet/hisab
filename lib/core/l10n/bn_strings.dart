@@ -1,4 +1,5 @@
 import 'package:hishab/core/l10n/bn_add_several.dart';
+import 'package:hishab/core/l10n/bn_balance_audit.dart';
 import 'package:hishab/core/l10n/bn_privacy_policy.dart';
 import 'package:hishab/core/l10n/bn_alerts.dart';
 import 'package:hishab/core/l10n/bn_guide.dart';
@@ -94,6 +95,7 @@ const bnStrings = <String, String>{
   ...bnMetals,
   ...bnNotifications,
   ...bnOverdrawn,
+  ...bnBalanceAudit,
   ...bnPrivacyPolicy,
   ...bnQuick,
   ...bnRecurring,

@@ -13,6 +13,8 @@ import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account_activity.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
+import 'package:hishab/features/accounts/domain/balance_audit.dart';
+import 'package:hishab/features/accounts/presentation/providers/balance_audit_providers.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 import 'package:hishab/features/accounts/presentation/widgets/adjust_balance_dialog.dart';
@@ -23,6 +25,19 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
+
+/// "Checked 5 days ago, it matched."
+String lastCheckedText(BalanceAudit audit, DateTime now) {
+  final days = daysBetween(audit.at, now);
+  final when = days <= 0
+      ? tr('Checked today')
+      : days == 1
+      ? tr('Checked yesterday')
+      : tr('Checked {n} days ago', {'n': days});
+  return audit.matched
+      ? tr('{when}, it matched.', {'when': when})
+      : tr('{when}, then adjusted.', {'when': when});
+}
 
 /// One account's page: its card, quick ways to add to it, and a month of what
 /// came in and went out with every entry that touched it.
@@ -73,6 +88,10 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
     final entries = ref.watch(transactionsInRangeProvider(monthRange(month)));
     final mine = touching(entries.value ?? const [], account.id);
     final activity = activityByAccount(mine)[account.id];
+    final lastAudit = ref
+        .watch(balanceAuditsProvider(account.id))
+        .value
+        ?.firstOrNull;
     final theme = Theme.of(context);
     final colors = context.financeColors;
 
@@ -177,6 +196,15 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                     label: Text(tr('Transfer')),
                   ),
                 ],
+                // A card owes money; there is nothing to count.
+                if (!account.isArchived && !account.isCreditCard)
+                  OutlinedButton.icon(
+                    key: const ValueKey('detail-audit'),
+                    onPressed: () =>
+                        context.push(AppRoutes.auditAccount(account.id)),
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: Text(tr('Balance audit')),
+                  ),
                 OutlinedButton.icon(
                   key: const ValueKey('detail-adjust'),
                   onPressed: () => showDialog<BalanceAdjustment>(
@@ -189,6 +217,17 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
               ],
             ),
           ),
+          if (lastAudit != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(
+                lastCheckedText(lastAudit, now),
+                key: const ValueKey('audit-last'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           MonthSwitcher(
             month: month,
             canGoNext: month.isBefore(monthStart(now)),

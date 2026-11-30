@@ -12,6 +12,7 @@ import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/accounts_screen.dart';
+import 'package:hishab/features/accounts/presentation/screens/balance_audit_screen.dart';
 import 'package:hishab/features/backup/presentation/screens/backup_screen.dart';
 import 'package:hishab/features/backup/presentation/screens/csv_import_screen.dart';
 import 'package:hishab/features/data_check/presentation/screens/data_check_screen.dart';
@@ -151,6 +152,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                               : AccountFormScreen(accountId: id);
                         },
                         routes: [
+                          GoRoute(
+                            path: 'audit',
+                            parentNavigatorKey: _rootNavigatorKey,
+                            builder: (context, state) {
+                              final id = _idOf(state);
+                              return id == null
+                                  ? const _InvalidIdScreen('account')
+                                  : BalanceAuditScreen(accountId: id);
+                            },
+                          ),
                           GoRoute(
                             path: 'details',
                             parentNavigatorKey: _rootNavigatorKey,
