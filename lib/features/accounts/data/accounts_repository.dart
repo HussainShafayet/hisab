@@ -8,6 +8,7 @@ import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
+import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -143,6 +144,41 @@ class AccountsRepository {
         billDueDay: Value(card.dueDay),
       ),
     );
+  }
+
+  /// The accounts that have an entry, as either end of it.
+  Future<Set<int>> idsWithEntries() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT account_id AS id FROM transactions UNION '
+          'SELECT to_account_id FROM transactions '
+          'WHERE to_account_id IS NOT NULL',
+        )
+        .get();
+    return {for (final row in rows) row.read<int>('id')};
+  }
+
+  /// Sets what accounts held before their first entry ([amounts] by id, in
+  /// poisha), all or none. Only for accounts without entries, and not for a
+  /// credit card: changing the start of an account in use would hide what is
+  /// wrong in it.
+  Future<void> setOpeningBalances(Map<int, int> amounts) {
+    return _db.transaction(() async {
+      final used = await idsWithEntries();
+      for (final entry in amounts.entries) {
+        final current = await _requireRow(entry.key);
+        if (used.contains(entry.key) ||
+            current.type == AccountType.creditCard) {
+          throw ValidationException(
+            tr('"{name}" cannot be set here.', {'name': current.name}),
+          );
+        }
+        await _db.accountsDao.updateAccount(
+          current.copyWith(openingBalance: entry.value),
+        );
+      }
+      await _db.settingsDao.put(walletsSetKey, 'true');
+    });
   }
 
   /// The limit and bill day to save: only a credit card has them, and they

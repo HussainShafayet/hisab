@@ -6,6 +6,7 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
+import 'package:hishab/core/theme/fonts.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
@@ -14,6 +15,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicense();
 
   final database = AppDatabase();
   // Open now so the schema is created and seeded on first launch, and a

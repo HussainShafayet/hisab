@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
-import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/transactions/domain/transaction_stats.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -30,6 +30,11 @@ class TypeFilterChips extends StatelessWidget {
           child: ChoiceChip(
             key: key,
             showCheckmark: false,
+            shape: const StadiumBorder(),
+            selectedColor: Theme.of(context).colorScheme.primary,
+            labelStyle: selected == type
+                ? TextStyle(color: Theme.of(context).colorScheme.onPrimary)
+                : null,
             label: Text(localizeDigits('$label · $count')),
             selected: selected == type,
             onSelected: (_) => onSelected(type),
@@ -76,37 +81,41 @@ class TransactionStatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.financeColors;
     final biggest = stats.biggestExpense;
     final top = stats.topCategory;
 
-    Widget fact(Key key, IconData icon, String text, {Color? color}) => Row(
+    Widget fact(Key key, IconData icon, String text) => DecoratedBox(
       key: key,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 14,
-          color: color ?? theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            text,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+      decoration: BoxDecoration(
+        color: heroTile,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: heroSoft),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                text,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: Colors.white,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Wrap(
         alignment: WrapAlignment.center,
-        spacing: 12,
-        runSpacing: 4,
+        spacing: 6,
+        runSpacing: 6,
         children: [
           fact(
             const ValueKey('stat-count'),
@@ -120,7 +129,6 @@ class TransactionStatsRow extends StatelessWidget {
               tr('{amount} a day', {
                 'amount': formatPoisha(stats.expensePerDay),
               }),
-              color: colors.expense,
             ),
           if (biggest != null)
             fact(

@@ -114,7 +114,7 @@ void main() {
       expect(inCard('Cash', '৳1,500.00'), findsOneWidget);
       expect(inCard('bKash', '৳250.50'), findsOneWidget);
       expect(inCard('Savings', '৳9,000.00'), findsOneWidget);
-      expect(find.text('Bank · Not in total'), findsOneWidget);
+      expect(find.text('Not in total'), findsOneWidget);
     });
 
     testWithDatabase('shows the total, leaving out what is not counted', (
@@ -222,7 +222,7 @@ void main() {
 
       expect(find.text('New account'), findsNothing);
       expect(inCard('Savings', '৳2,500.50'), findsOneWidget);
-      expect(find.text('Bank · Not in total'), findsOneWidget);
+      expect(find.text('Not in total'), findsOneWidget);
       // Only Cash counts towards the total.
       expect(find.text('1 account included'), findsOneWidget);
       final saved = (await db.accountsDao.getAll()).last;

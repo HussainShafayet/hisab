@@ -1,3 +1,6 @@
+import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
+import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -68,8 +71,12 @@ class OverallBudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final progress = item.progress;
-    final color = budgetLevelColor(context, progress.level);
-    final perDay = budgetPerDayText(progress, month: month, today: today);
+    final days = daysLeftInMonth(month, today);
+    final daily = remainingPerDay(
+      remaining: progress.remaining,
+      month: month,
+      today: today,
+    );
     final pace = budgetPace(
       limit: progress.limit,
       spent: progress.spent,
@@ -89,142 +96,175 @@ class OverallBudgetCard extends StatelessWidget {
           )
         : null;
 
-    return Card(
+    final ring = heroRingColor(progress.level);
+    final small = theme.textTheme.bodySmall?.copyWith(color: heroSoft);
+
+    return HeroPanel(
       key: const ValueKey('overall-budget'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.pie_chart,
-                    size: 20,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      tr('Monthly budget'),
-                      style: theme.textTheme.labelLarge,
+              SizedBox(
+                width: 104,
+                height: 104,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: AnimatedFraction(
+                        value: progress.fraction,
+                        builder: (context, value) => CircularProgressIndicator(
+                          value: value,
+                          strokeWidth: 12,
+                          color: ring,
+                          backgroundColor: const Color(0x33FFFFFF),
+                        ),
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: 18,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  budgetRemainingText(progress),
-                  key: const ValueKey('overall-remaining'),
-                  style: theme.textTheme.headlineSmall?.tabular.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w600,
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          localizeDigits('${progress.percent}%'),
+                          style: theme.textTheme.headlineSmall?.tabular
+                              .copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              BudgetProgressBar(progress: progress),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            progress.remaining < 0
+                                ? tr('Over the budget by')
+                                : tr('Left to spend'),
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: heroSoft,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.edit_outlined,
+                          size: 16,
+                          color: heroSoft,
+                        ),
+                      ],
+                    ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        formatPoisha(progress.remaining.abs()),
+                        key: const ValueKey('overall-remaining'),
+                        style: theme.textTheme.headlineMedium?.tabular.copyWith(
+                          color: progress.level == BudgetLevel.ok
+                              ? Colors.white
+                              : ring,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Text(
                       tr('Spent {spent} of {limit}', {
                         'spent': formatPoisha(progress.spent),
                         'limit': formatPoisha(progress.limit),
                       }),
-                      style: theme.textTheme.bodySmall,
+                      style: small,
                     ),
-                  ),
-                  Text(
-                    localizeDigits('${progress.percent}%'),
-                    style: theme.textTheme.labelLarge?.tabular.copyWith(
-                      color: color,
-                    ),
-                  ),
-                ],
-              ),
-              if (item.carriedOver > 0) ...[
-                const SizedBox(height: 2),
-                Text(
-                  tr('Includes {amount} left over from last month', {
-                    'amount': formatPoisha(item.carriedOver),
-                  }),
-                  key: const ValueKey('overall-carried'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (pace != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  switch (pace) {
-                    BudgetPace.onTrack => tr('On track for the month'),
-                    BudgetPace.fast => tr(
-                      'Spending faster than the month goes',
-                    ),
-                    BudgetPace.slow => tr(
-                      'Spending slower than the month goes',
-                    ),
-                  },
-                  key: const ValueKey('overall-pace'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: pace == BudgetPace.fast
-                        ? context.financeColors.warning
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (projected != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  projected > progress.limit
-                      ? tr(
-                          'At this pace you will spend {amount}, {over} over '
-                          'the budget',
-                          {
-                            'amount': formatPoisha(projected),
-                            'over': formatPoisha(projected - progress.limit),
+                    if (pace != null) ...[
+                      const SizedBox(height: 6),
+                      HeroChip(
+                        Text(
+                          switch (pace) {
+                            BudgetPace.onTrack => tr('On track'),
+                            BudgetPace.fast => tr('A bit fast'),
+                            BudgetPace.slow => tr('Going easy'),
                           },
-                        )
-                      : tr(
-                          'At this pace you will spend {amount}, within the '
-                          'budget',
-                          {'amount': formatPoisha(projected)},
+                          key: const ValueKey('overall-pace'),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF3A2A00),
+                          ),
                         ),
-                  key: const ValueKey('overall-projection'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: projected > progress.limit
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant,
-                  ),
+                        background: pace == BudgetPace.fast
+                            ? heroAmber
+                            : heroIncome,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-              if (perDay != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  perDay,
-                  key: const ValueKey('overall-per-day'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+              ),
             ],
           ),
-        ),
+          if (item.carriedOver > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              tr('Includes {amount} left over from last month', {
+                'amount': formatPoisha(item.carriedOver),
+              }),
+              key: const ValueKey('overall-carried'),
+              style: small,
+            ),
+          ],
+          if (projected != null || (daily != null && daily != 0)) ...[
+            const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (days != null && daily != null && daily != 0)
+                    Expanded(
+                      child: HeroTile(
+                        key: const ValueKey('overall-per-day'),
+                        label: days == 1
+                            ? tr('A day, 1 day left')
+                            : tr('A day, {days} days left', {'days': days}),
+                        value: HeroFigure(formatPoisha(daily)),
+                      ),
+                    ),
+                  if (projected != null && daily != null && daily != 0)
+                    const SizedBox(width: 8),
+                  if (projected != null)
+                    Expanded(
+                      child: HeroTile(
+                        key: const ValueKey('overall-projection'),
+                        label: tr('Month may end at'),
+                        value: HeroFigure(
+                          formatPoisha(projected),
+                          color: projected > progress.limit
+                              ? heroExpense
+                              : Colors.white,
+                        ),
+                        note: projected > progress.limit
+                            ? tr('{over} over the budget', {
+                                'over': formatPoisha(
+                                  projected - progress.limit,
+                                ),
+                              })
+                            : tr('Within the budget'),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -259,18 +299,22 @@ class CategoryBudgetTile extends StatelessWidget {
     final progress = item.progress;
     final color = budgetLevelColor(context, progress.level);
     final perDay = budgetPerDayText(progress, month: month, today: today);
-    final left = [budgetRemainingText(progress), ?perDay].join(' · ');
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CategoryAvatar(
               icon: item.categoryIcon ?? 'category',
               color: item.categoryColor ?? 0xFF9E9E9E,
+              radius: 22,
+              square: true,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -284,22 +328,26 @@ class CategoryBudgetTile extends StatelessWidget {
                           item.categoryName ?? tr('Category'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      if (onShowEntries != null)
-                        IconButton(
-                          key: ValueKey('budget-entries-${item.categoryId}'),
-                          tooltip: tr('See what was spent'),
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.receipt_long, size: 20),
-                          onPressed: onShowEntries,
-                        ),
-                      Text(
-                        localizeDigits('${progress.percent}%'),
-                        style: theme.textTheme.labelLarge?.tabular.copyWith(
-                          color: color,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            budgetRemainingText(progress),
+                            key: ValueKey('budget-left-${item.categoryId}'),
+                            style: theme.textTheme.titleSmall?.tabular.copyWith(
+                              color: progress.level == BudgetLevel.ok
+                                  ? theme.colorScheme.onSurface
+                                  : color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -309,9 +357,7 @@ class CategoryBudgetTile extends StatelessWidget {
                       placement.parentPath!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: muted,
                     ),
                   if (placement.insideOver(progress.limit))
                     Text(
@@ -329,40 +375,49 @@ class CategoryBudgetTile extends StatelessWidget {
                       tr('Also counted in the {name} budget', {
                         'name': placement.countedIn,
                       }),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
+                      style: muted?.copyWith(fontStyle: FontStyle.italic),
                     ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tr('Spent {spent} of {limit}', {
-                      'spent': formatPoisha(progress.spent),
-                      'limit': formatPoisha(progress.limit),
-                    }),
-                    style: theme.textTheme.bodySmall,
-                  ),
                   if (item.carriedOver > 0)
                     Text(
                       tr('Includes {amount} left over from last month', {
                         'amount': formatPoisha(item.carriedOver),
                       }),
                       key: ValueKey('carried-${item.categoryId}'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style: muted,
                     ),
                   const SizedBox(height: 6),
                   BudgetProgressBar(progress: progress),
-                  const SizedBox(height: 4),
-                  Text(
-                    left,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: progress.level == BudgetLevel.over
-                          ? color
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Text(
+                            tr('Spent {spent} of {limit}', {
+                              'spent': formatPoisha(progress.spent),
+                              'limit': formatPoisha(progress.limit),
+                            }),
+                            style: muted,
+                          ),
+                        ),
+                      ),
+                      if (onShowEntries != null)
+                        IconButton(
+                          key: ValueKey('budget-entries-${item.categoryId}'),
+                          tooltip: tr('See what was spent'),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.receipt_long, size: 20),
+                          onPressed: onShowEntries,
+                        ),
+                      Text(
+                        localizeDigits('${progress.percent}%'),
+                        style: theme.textTheme.labelLarge?.tabular.copyWith(
+                          color: color,
+                        ),
+                      ),
+                    ],
                   ),
+                  if (perDay != null) Text(perDay, style: muted),
                 ],
               ),
             ),
@@ -458,9 +513,12 @@ class UnbudgetedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     return Card(
       key: const ValueKey('budget-unbudgeted'),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      // Amber, so it reads as something still to do.
+      color: dark ? const Color(0xFF3A2E14) : const Color(0xFFFFF4D6),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

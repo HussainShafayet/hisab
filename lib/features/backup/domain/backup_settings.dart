@@ -11,6 +11,10 @@ const moreRecentKey = 'more_recent';
 /// The Home setup checklist was put away. It belongs to this phone.
 const setupDismissedKey = 'setup_dismissed';
 
+/// What the wallets hold was saved from the setup screen. It belongs to this
+/// phone's setup.
+const walletsSetKey = 'wallets_set';
+
 /// The parts of Home the person put away (names, comma separated).
 const homeHiddenKey = 'home_hidden';
 
@@ -43,6 +47,10 @@ const lastFormSyncKey = 'last_form_sync_at';
 const formProblemKey = 'bazar_form_problem';
 const formDetailKey = 'bazar_form_detail';
 
+/// The phone's lock is asked before income is shown. It leans on this phone's
+/// screen lock, and a restore must not switch it off.
+const incomeLockKey = 'income_lock';
+
 /// Settings that belong to this phone and its history, not to the person's
 /// choices: they stay out of a backup and a restore leaves them alone. These
 /// are the markers of alerts that were already shown, of challenges that were
@@ -52,6 +60,8 @@ bool isDeviceSetting(String key) =>
     key == backupSnoozedUntilKey ||
     key == moreRecentKey ||
     key == setupDismissedKey ||
+    key == walletsSetKey ||
+    key == incomeLockKey ||
     key == lastAutoBackupKey ||
     key == autoBackupProblemKey ||
     key == driveEnabledKey ||

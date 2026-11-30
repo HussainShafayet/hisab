@@ -43,3 +43,9 @@ final creditCardsProvider = Provider.autoDispose<List<CreditCardStatus>>(
     dollars: ref.watch(cardDollarsProvider).value ?? const {},
   ),
 );
+
+/// The accounts that have an entry.
+final accountsWithEntriesProvider = FutureProvider.autoDispose<Set<int>>((ref) {
+  ref.watch(dataChangesProvider);
+  return ref.watch(accountsRepositoryProvider).idsWithEntries();
+});

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/fonts.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/fun/domain/takka_mood.dart';
 
@@ -140,6 +141,7 @@ class _TakkaPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamily: banglaFont,
           fontSize: fontSize,
           fontWeight: FontWeight.w800,
           color: Color(argb),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
@@ -89,20 +90,21 @@ class TransactionTile extends ConsumerWidget {
         alpha: 0.5,
       ),
       leading: selected
-          ? CircleAvatar(
-              backgroundColor: theme.colorScheme.primary,
-              foregroundColor: theme.colorScheme.onPrimary,
-              child: const Icon(Icons.check),
+          ? _Mark(
+              Icons.check,
+              ground: theme.colorScheme.primary,
+              ink: theme.colorScheme.onPrimary,
             )
           : isTransfer
-          ? CircleAvatar(
-              backgroundColor: theme.colorScheme.secondaryContainer,
-              foregroundColor: theme.colorScheme.onSecondaryContainer,
-              child: const Icon(Icons.swap_horiz),
+          ? _Mark(
+              Icons.swap_horiz,
+              ground: theme.colorScheme.secondaryContainer,
+              ink: theme.colorScheme.onSecondaryContainer,
             )
           : CategoryAvatar(
               icon: item.categoryIcon ?? 'category',
               color: item.categoryColor ?? 0xFF9E9E9E,
+              square: true,
             ),
       title: Text(
         isTransfer ? tr('Transfer') : item.categoryName ?? tr('No category'),
@@ -153,6 +155,28 @@ class TransactionTile extends ConsumerWidget {
           }(),
         ),
       ),
+    );
+  }
+}
+
+/// The icon of a row that has no category, on a rounded square like theirs.
+class _Mark extends StatelessWidget {
+  const _Mark(this.icon, {required this.ground, required this.ink});
+
+  final IconData icon;
+  final Color ground;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: ground,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Icon(icon, color: ink),
     );
   }
 }
@@ -223,7 +247,39 @@ class DayHeader extends ConsumerWidget {
   }
 }
 
-/// Income, expense and balance of the transactions being listed.
+/// A row of a day's list, drawn as one piece of the day's card.
+class GroupedRow extends StatelessWidget {
+  const GroupedRow({
+    required this.first,
+    required this.last,
+    required this.child,
+    super.key,
+  });
+
+  final bool first;
+  final bool last;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const corner = Radius.circular(20);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.vertical(
+          top: first ? corner : Radius.zero,
+          bottom: last ? corner : Radius.zero,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// What came in, what went out and what was kept of the transactions being
+/// listed.
 class TransactionSummary extends ConsumerWidget {
   const TransactionSummary({
     required this.income,
@@ -244,53 +300,53 @@ class TransactionSummary extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final masked = hideAmounts ? const Text(hiddenAmountText) : null;
+    final masked = hideAmounts
+        ? const Text(hiddenAmountText, style: TextStyle(color: Colors.white))
+        : null;
     final incomeHidden = ref.watch(incomeHiddenProvider);
-    final colors = context.financeColors;
     final balance = income - expense;
+    const white = TextStyle(color: Colors.white);
 
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                _SummaryCell(
-                  label: tr('Income'),
-                  amount: income,
-                  color: colors.income,
-                  hidden:
-                      masked ??
-                      (incomeHidden
-                          ? HiddenIncome(
-                              spent: spentShare(
-                                income: income,
-                                expense: expense,
-                              ),
-                            )
-                          : null),
-                ),
-                _SummaryCell(
-                  label: tr('Expense'),
-                  amount: expense,
-                  color: colors.expense,
-                  hidden: masked,
-                ),
-                // The balance of the period would give the income away.
-                _SummaryCell(
-                  label: tr('Balance'),
-                  amount: balance,
-                  color: balance < 0 ? colors.expense : null,
-                  hidden:
-                      masked ?? (incomeHidden ? const HiddenIncome() : null),
-                ),
-              ],
-            ),
-            if (footer != null) ...[const Divider(height: 20), footer!],
-          ],
-        ),
+    return HeroPanel(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _SummaryCell(
+                label: tr('In'),
+                amount: income,
+                color: heroIncome,
+                hidden:
+                    masked ??
+                    (incomeHidden
+                        ? HiddenIncome(
+                            spent: spentShare(income: income, expense: expense),
+                            style: white,
+                          )
+                        : null),
+              ),
+              _SummaryCell(
+                label: tr('Out'),
+                amount: expense,
+                color: heroExpense,
+                hidden: masked,
+              ),
+              // What was kept would give the income away.
+              _SummaryCell(
+                label: balance < 0 && masked == null && !incomeHidden
+                    ? tr('Overspent')
+                    : tr('Kept'),
+                amount: balance,
+                color: balance < 0 ? heroLow : Colors.white,
+                hidden:
+                    masked ??
+                    (incomeHidden ? const HiddenIncome(style: white) : null),
+              ),
+            ],
+          ),
+          if (footer != null) ...[const SizedBox(height: 10), footer!],
+        ],
       ),
     );
   }
@@ -319,9 +375,7 @@ class _SummaryCell extends StatelessWidget {
         children: [
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            style: theme.textTheme.labelMedium?.copyWith(color: heroSoft),
           ),
           const SizedBox(height: 2),
           hidden ??

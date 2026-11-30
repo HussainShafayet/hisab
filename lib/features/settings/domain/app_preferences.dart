@@ -50,12 +50,14 @@ abstract final class PreferenceKeys {
   static const budgetAlerts = 'budget_alerts';
   static const habitAlerts = 'habit_alerts';
   static const wrappedAlert = 'wrapped_alert';
+  static const countReminder = 'count_reminder';
   static const dailyReminder = 'daily_reminder';
   static const dailyReminderMinutes = 'daily_reminder_minutes';
   static const budgetRollover = 'budget_rollover';
   static const textSize = 'text_size';
   static const hideBalances = 'hide_balances';
   static const hideIncome = 'hide_income';
+  static const incomeLock = 'income_lock';
   static const appLock = 'app_lock';
   static const backupReminder = 'backup_reminder';
   static const autoBackup = 'auto_backup';
@@ -75,12 +77,14 @@ class AppPreferences {
     this.budgetAlerts = true,
     this.habitAlerts = true,
     this.wrappedAlert = true,
+    this.countReminder = false,
     this.dailyReminder = false,
     this.dailyReminderMinutes = 21 * 60,
     this.budgetRollover = false,
     this.textSize = TextSize.normal,
     this.hideBalances = false,
     this.hideIncome = false,
+    this.incomeLock = false,
     this.appLock = false,
     this.backupReminder = true,
     this.autoBackup = true,
@@ -112,6 +116,9 @@ class AppPreferences {
   /// A notification when the month's wrapped is ready.
   final bool wrappedAlert;
 
+  /// A reminder on Fridays to count the money (balance audit).
+  final bool countReminder;
+
   /// A reminder every evening to write the day's entries, unless they were
   /// already written.
   final bool dailyReminder;
@@ -132,6 +139,14 @@ class AppPreferences {
   /// Income is shown as dots and a bar (how much of it is spent) instead of
   /// amounts, until it is tapped.
   final bool hideIncome;
+
+  /// The phone's lock is asked before income is shown. It belongs to this
+  /// phone: a restore leaves it alone.
+  final bool incomeLock;
+
+  /// Whether income is drawn as dots. The lock counts on its own, so restoring
+  /// a backup made without Hide income does not uncover it.
+  bool get incomeCovered => hideIncome || incomeLock;
 
   /// Asks for the phone's screen lock when the app opens, and hides it in the
   /// recent apps.
@@ -159,12 +174,14 @@ class AppPreferences {
     bool? budgetAlerts,
     bool? habitAlerts,
     bool? wrappedAlert,
+    bool? countReminder,
     bool? dailyReminder,
     int? dailyReminderMinutes,
     bool? budgetRollover,
     TextSize? textSize,
     bool? hideBalances,
     bool? hideIncome,
+    bool? incomeLock,
     bool? appLock,
     bool? backupReminder,
     bool? autoBackup,
@@ -182,12 +199,14 @@ class AppPreferences {
     budgetAlerts: budgetAlerts ?? this.budgetAlerts,
     habitAlerts: habitAlerts ?? this.habitAlerts,
     wrappedAlert: wrappedAlert ?? this.wrappedAlert,
+    countReminder: countReminder ?? this.countReminder,
     dailyReminder: dailyReminder ?? this.dailyReminder,
     dailyReminderMinutes: dailyReminderMinutes ?? this.dailyReminderMinutes,
     budgetRollover: budgetRollover ?? this.budgetRollover,
     textSize: textSize ?? this.textSize,
     hideBalances: hideBalances ?? this.hideBalances,
     hideIncome: hideIncome ?? this.hideIncome,
+    incomeLock: incomeLock ?? this.incomeLock,
     appLock: appLock ?? this.appLock,
     backupReminder: backupReminder ?? this.backupReminder,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -231,6 +250,7 @@ class AppPreferences {
       budgetAlerts: saved[PreferenceKeys.budgetAlerts] != 'false',
       habitAlerts: saved[PreferenceKeys.habitAlerts] != 'false',
       wrappedAlert: saved[PreferenceKeys.wrappedAlert] != 'false',
+      countReminder: saved[PreferenceKeys.countReminder] == 'true',
       // Off until the person turns it on.
       dailyReminder: saved[PreferenceKeys.dailyReminder] == 'true',
       dailyReminderMinutes: _minutesOfDay(
@@ -247,6 +267,7 @@ class AppPreferences {
       // Off until the person turns it on.
       hideBalances: saved[PreferenceKeys.hideBalances] == 'true',
       hideIncome: saved[PreferenceKeys.hideIncome] == 'true',
+      incomeLock: saved[PreferenceKeys.incomeLock] == 'true',
       appLock: saved[PreferenceKeys.appLock] == 'true',
       // Only an explicit "false" turns it off.
       backupReminder: saved[PreferenceKeys.backupReminder] != 'false',
@@ -269,12 +290,14 @@ class AppPreferences {
     PreferenceKeys.budgetAlerts: budgetAlerts.toString(),
     PreferenceKeys.habitAlerts: habitAlerts.toString(),
     PreferenceKeys.wrappedAlert: wrappedAlert.toString(),
+    PreferenceKeys.countReminder: countReminder.toString(),
     PreferenceKeys.dailyReminder: dailyReminder.toString(),
     PreferenceKeys.dailyReminderMinutes: dailyReminderMinutes.toString(),
     PreferenceKeys.budgetRollover: budgetRollover.toString(),
     PreferenceKeys.textSize: textSize.name,
     PreferenceKeys.hideBalances: hideBalances.toString(),
     PreferenceKeys.hideIncome: hideIncome.toString(),
+    PreferenceKeys.incomeLock: incomeLock.toString(),
     PreferenceKeys.appLock: appLock.toString(),
     PreferenceKeys.backupReminder: backupReminder.toString(),
     PreferenceKeys.autoBackup: autoBackup.toString(),
@@ -302,19 +325,21 @@ class AppPreferences {
       other.budgetAlerts == budgetAlerts &&
       other.habitAlerts == habitAlerts &&
       other.wrappedAlert == wrappedAlert &&
+      other.countReminder == countReminder &&
       other.dailyReminder == dailyReminder &&
       other.dailyReminderMinutes == dailyReminderMinutes &&
       other.budgetRollover == budgetRollover &&
       other.textSize == textSize &&
       other.hideBalances == hideBalances &&
       other.hideIncome == hideIncome &&
+      other.incomeLock == incomeLock &&
       other.appLock == appLock &&
       other.backupReminder == backupReminder &&
       other.autoBackup == autoBackup &&
       other.homeMoreOpen == homeMoreOpen;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     theme,
     language,
     defaultAccountId,
@@ -325,15 +350,17 @@ class AppPreferences {
     budgetAlerts,
     habitAlerts,
     wrappedAlert,
+    countReminder,
     dailyReminder,
     dailyReminderMinutes,
     budgetRollover,
     textSize,
     hideBalances,
     hideIncome,
+    incomeLock,
     appLock,
     backupReminder,
     autoBackup,
     homeMoreOpen,
-  );
+  ]);
 }

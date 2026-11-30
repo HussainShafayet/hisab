@@ -487,6 +487,13 @@ void main() {
 
         await openFromMore(tester, 'Accounts');
         expect(tester.takeException(), isNull);
+        // Cards are listed under the wallets.
+        await tester.scrollUntilVisible(
+          find.byKey(ValueKey('balance-$card')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(ValueKey('balance-$card')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

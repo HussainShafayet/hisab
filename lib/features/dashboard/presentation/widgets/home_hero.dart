@@ -222,71 +222,76 @@ class _BudgetRing extends StatelessWidget {
 
     return SizedBox(
       width: 112,
-      child: InkWell(
-        key: const ValueKey('budget-ring'),
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => context.go(AppRoutes.budget),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: item == null
-                ? [
-                    const Icon(Icons.add_chart, size: 36, color: _soft),
-                    const SizedBox(height: 4),
-                    Text(
-                      tr('No monthly budget'),
-                      textAlign: TextAlign.center,
-                      style: small,
-                    ),
-                  ]
-                : [
-                    SizedBox(
-                      width: 68,
-                      height: 68,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox.expand(
-                            child: AnimatedFraction(
-                              value: item.progress.fraction,
-                              builder: (context, value) =>
-                                  CircularProgressIndicator(
-                                    value: value,
-                                    strokeWidth: 8,
-                                    color: heroRingColor(item.progress.level),
-                                    backgroundColor: const Color(0x33FFFFFF),
-                                  ),
-                            ),
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Text(
-                                localizeDigits('${item.progress.percent}%'),
-                                key: const ValueKey('ring-percent'),
-                                style: theme.textTheme.titleMedium?.tabular
-                                    .copyWith(
+      // One thing to a screen reader: the ring and what is under it.
+      child: MergeSemantics(
+        child: InkWell(
+          key: const ValueKey('budget-ring'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.go(AppRoutes.budget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: item == null
+                  ? [
+                      const Icon(Icons.add_chart, size: 36, color: _soft),
+                      const SizedBox(height: 4),
+                      Text(
+                        tr('No monthly budget'),
+                        textAlign: TextAlign.center,
+                        style: small,
+                      ),
+                    ]
+                  : [
+                      SizedBox(
+                        width: 68,
+                        height: 68,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox.expand(
+                              child: AnimatedFraction(
+                                value: item.progress.fraction,
+                                builder: (context, value) =>
+                                    CircularProgressIndicator(
+                                      value: value,
+                                      strokeWidth: 8,
                                       color: heroRingColor(item.progress.level),
-                                      fontWeight: FontWeight.w700,
+                                      backgroundColor: const Color(0x33FFFFFF),
                                     ),
                               ),
                             ),
-                          ),
-                        ],
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Text(
+                                  localizeDigits('${item.progress.percent}%'),
+                                  key: const ValueKey('ring-percent'),
+                                  style: theme.textTheme.titleMedium?.tabular
+                                      .copyWith(
+                                        color: heroRingColor(
+                                          item.progress.level,
+                                        ),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        budgetRemainingText(item.progress),
-                        key: const ValueKey('ring-remaining'),
-                        style: small,
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          budgetRemainingText(item.progress),
+                          key: const ValueKey('ring-remaining'),
+                          style: small,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+            ),
           ),
         ),
       ),

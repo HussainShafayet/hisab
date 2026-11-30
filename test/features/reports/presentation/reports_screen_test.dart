@@ -251,7 +251,6 @@ void main() {
         await pumpAppWithDatabase(tester, db);
         await openReports(tester);
 
-        expect(find.byType(PieChart), findsOneWidget);
         expect(find.byKey(const ValueKey('pie-total')), findsOneWidget);
         expect(inside('category-pie', '৳10,000.00'), findsWidgets);
         // Rent 8,000 is 80%, Food + Groceries 1,500 is 15%, Transport 500 is 5%.
@@ -340,7 +339,7 @@ void main() {
         inside('category-pie', 'No expenses in this period.'),
         findsOneWidget,
       );
-      expect(find.byType(PieChart), findsNothing);
+      expect(find.byKey(const ValueKey('pie-total')), findsNothing);
     });
   });
 
@@ -548,7 +547,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PieChart), findsOneWidget);
+    expect(find.byKey(const ValueKey('pie-total')), findsOneWidget);
     expect(inside('report-summary', '৳250.00'), findsWidgets);
   });
 

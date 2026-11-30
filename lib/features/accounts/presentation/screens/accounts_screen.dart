@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/wide_columns.dart';
+import 'package:hishab/features/accounts/domain/balance_audit.dart';
+import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
+import 'package:hishab/features/accounts/presentation/screens/account_detail_screen.dart';
+import 'package:hishab/features/accounts/presentation/providers/balance_audit_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
@@ -10,6 +17,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/section_header.dart';
 import 'package:hishab/core/widgets/show_archived_chip.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -57,10 +65,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
           message: '$error',
           onRetry: () => ref.invalidate(accountsProvider(_showArchived)),
         ),
-        data: (list) => ListView(
-          // Room below the last card so the add button never covers it.
-          padding: const EdgeInsets.only(bottom: 96),
-          children: [
+        data: (list) => WideColumns(
+          lead: [
             if (list.isNotEmpty) arriving(0, _TotalCard(accounts: list)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -69,6 +75,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 onChanged: (value) => setState(() => _showArchived = value),
               ),
             ),
+          ],
+          body: [
             if (list.isEmpty)
               EmptyState(
                 icon: Icons.account_balance_wallet_outlined,
@@ -79,18 +87,109 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   child: Text(tr('Add account')),
                 ),
               )
-            else
-              for (final (index, item) in list.indexed)
-                arriving(
-                  index + 1,
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: _AccountCardTile(item: item),
-                  ),
-                ),
+            else ...[
+              ..._group(
+                tr('Your wallets'),
+                [
+                  for (final item in list)
+                    if (!item.account.isCreditCard) item,
+                ],
+                from: 1,
+                canMove:
+                    list
+                        .where(
+                          (a) =>
+                              !a.account.isCreditCard && !a.account.isArchived,
+                        )
+                        .length >
+                    1,
+              ),
+              ..._group(tr('Cards'), [
+                for (final item in list)
+                  if (item.account.isCreditCard) item,
+              ], from: list.length),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  /// One kind of account under its heading; nothing when there is none.
+  List<Widget> _group(
+    String title,
+    List<AccountWithBalance> items, {
+    required int from,
+    bool canMove = false,
+  }) => [
+    if (items.isNotEmpty)
+      SectionHeader(
+        title,
+        actionLabel: canMove ? tr('Move money') : null,
+        actionKey: const ValueKey('move-money'),
+        onAction: () => context.push(AppRoutes.moveMoney),
+      ),
+    for (final (index, item) in items.indexed)
+      arriving(
+        from + index,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: _AccountCardTile(item: item),
+        ),
+      ),
+  ];
+}
+
+/// A count older than this asks to be done again.
+const _staleCountDays = 14;
+
+/// When the money of an account was last counted; after two weeks it stands
+/// out, with a button to count again.
+class _LastCount extends ConsumerWidget {
+  const _LastCount({required this.account, required this.audit});
+
+  final Account account;
+  final BalanceAudit audit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colors = context.financeColors;
+    final now = ref.watch(clockProvider)();
+    final days = daysBetween(audit.at, now);
+    final stale = !account.isArchived && days > _staleCountDays;
+    final matched = !stale && audit.matched;
+    final color = stale
+        ? colors.warning
+        : matched
+        ? colors.income
+        : theme.colorScheme.onSurfaceVariant;
+    return Row(
+      children: [
+        if (matched) ...[
+          Icon(Icons.check, size: 16, color: color),
+          const SizedBox(width: 4),
+        ],
+        Expanded(
+          child: Text(
+            stale
+                ? tr('Not counted for {n} days', {'n': days})
+                : lastCheckedText(audit, now),
+            key: ValueKey('card-checked-${account.id}'),
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+        if (stale)
+          FilledButton(
+            key: ValueKey('card-count-${account.id}'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFFFE7B0),
+              foregroundColor: const Color(0xFF3A2A00),
+            ),
+            onPressed: () => context.push(AppRoutes.auditAccount(account.id)),
+            child: Text(tr('Count')),
+          ),
+      ],
     );
   }
 }
@@ -114,12 +213,21 @@ class _TotalCard extends ConsumerWidget {
         .where((a) => a.account.includeInTotal && !a.account.isArchived)
         .length;
 
+    // What came into the counted accounts this month, less what left them.
+    final activity = ref.watch(monthActivityProvider);
+    var change = 0;
+    for (final item in accounts) {
+      if (!item.account.includeInTotal || item.account.isArchived) continue;
+      final month = activity[item.account.id];
+      if (month != null) change += month.inflow - month.outflow;
+    }
+
     return Container(
       key: const ValueKey('total-card'),
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         gradient: heroGradient(theme),
       ),
       child: Column(
@@ -151,6 +259,28 @@ class _TotalCard extends ConsumerWidget {
                     ),
                   ),
           ),
+          if (!hidden && change != 0) ...[
+            const SizedBox(height: 4),
+            HeroChip(
+              Text(
+                change > 0
+                    ? tr('+{amount} this month', {
+                        'amount': formatPoisha(change),
+                      })
+                    : tr('{amount} this month', {
+                        'amount': formatPoisha(change),
+                      }),
+                key: const ValueKey('total-change'),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: change > 0
+                      ? const Color(0xFF0B3D14)
+                      : const Color(0xFF3A2A00),
+                ),
+              ),
+              // Green when the month added, as in the design.
+              background: change > 0 ? heroIncome : heroAmber,
+            ),
+          ],
           const SizedBox(height: 4),
           Text(
             counted == 1
@@ -160,22 +290,25 @@ class _TotalCard extends ConsumerWidget {
           ),
           if (byType.length > 1) ...[
             const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0x44FFFFFF)),
-            const SizedBox(height: 12),
             if (!hidden) _ShareBar(byType: byType),
-            Wrap(
-              spacing: 20,
-              runSpacing: 8,
-              children: [
-                for (final entry in byType.entries)
-                  _TypeStat(
-                    key: ValueKey('type-total-${entry.key.name}'),
-                    icon: entry.key.icon,
-                    label: entry.key.label,
-                    amount: entry.value,
-                    hidden: hidden,
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, box) => Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final entry in byType.entries)
+                    SizedBox(
+                      width: (box.maxWidth - 16) / 3,
+                      child: _TypeStat(
+                        key: ValueKey('type-total-${entry.key.name}'),
+                        label: entry.key.label,
+                        amount: entry.value,
+                        color: _onHero(entry.key),
+                        hidden: hidden,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ],
@@ -183,6 +316,9 @@ class _TotalCard extends ConsumerWidget {
     );
   }
 }
+
+/// A kind's color, light enough to read on the teal card.
+Color _onHero(AccountType type) => Color.lerp(type.color, Colors.white, 0.55)!;
 
 /// How the money is shared between the kinds of account: one bar, a slice for
 /// each kind that holds something, as wide as its share.
@@ -202,19 +338,21 @@ class _ShareBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: ClipRRect(
         key: const ValueKey('share-bar'),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(6),
         child: SizedBox(
-          height: 8,
+          height: 12,
           child: Row(
             children: [
-              for (final entry in slices)
+              for (final (index, entry) in slices.indexed) ...[
+                if (index > 0) const SizedBox(width: 3),
                 Expanded(
                   flex: entry.value,
                   child: ColoredBox(
                     key: ValueKey('share-${entry.key.name}'),
-                    color: Color.lerp(entry.key.color, Colors.white, 0.45)!,
+                    color: _onHero(entry.key),
                   ),
                 ),
+              ],
             ],
           ),
         ),
@@ -225,54 +363,45 @@ class _ShareBar extends StatelessWidget {
 
 class _TypeStat extends StatelessWidget {
   const _TypeStat({
-    required this.icon,
     required this.label,
     required this.amount,
+    required this.color,
     this.hidden = false,
     super.key,
   });
 
-  final IconData icon;
   final String label;
   final int amount;
+  final Color color;
   final bool hidden;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 18, color: const Color(0xCCFFFFFF)),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: const Color(0xCCFFFFFF),
-                ),
-              ),
-              // A long amount shrinks instead of running off the card.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  hidden ? hiddenAmountText : formatPoisha(amount),
-                  style: theme.textTheme.titleSmall?.tabular.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(color: heroSoft),
           ),
-        ),
-      ],
+          // A long amount shrinks instead of running off the card.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              hidden ? hiddenAmountText : formatPoisha(amount),
+              style: theme.textTheme.titleSmall?.tabular.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -293,14 +422,48 @@ class _AccountCardTile extends ConsumerWidget {
     final status = _account.isCreditCard
         ? cards.where((c) => c.account.id == _account.id).firstOrNull
         : null;
-    final card = AccountCard(
+    final hidden = ref.watch(preferencesProvider.select((p) => p.hideBalances));
+    final audit = ref
+        .watch(balanceAuditsProvider(_account.id))
+        .value
+        ?.firstOrNull;
+    // A credit card says when the bill is due, how much is left to spend and
+    // its dollars. A wallet says when its money was last counted, or else what
+    // came and went this month.
+    final Widget footer = status != null
+        ? CreditCardDetails(
+            card: status,
+            today: ref.watch(clockProvider)(),
+            onPay: () => context.push(
+              AppRoutes.payCardBill(
+                status.account.id,
+                status.owed,
+                usd: status.dollars.due,
+              ),
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.only(left: 52),
+            child: audit != null
+                ? _LastCount(account: _account, audit: audit)
+                : ActivityLine(
+                    activity: ref.watch(monthActivityProvider)[_account.id],
+                    hidden: hidden,
+                  ),
+          );
+    return AccountCard(
       key: ValueKey('account-card-${_account.id}'),
       account: _account,
       balance: item.balance,
-      hideBalance: ref.watch(preferencesProvider.select((p) => p.hideBalances)),
+      hideBalance: hidden,
+      plain: true,
+      footer: footer,
       onTap: () => context.push(AppRoutes.accountDetails(_account.id)),
       trailing: PopupMenuButton<_AccountAction>(
-        icon: const Icon(Icons.more_vert, color: Colors.white),
+        icon: Icon(
+          Icons.more_vert,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         onSelected: (action) => _onAction(context, ref, action),
         itemBuilder: (context) => [
           PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
@@ -325,36 +488,6 @@ class _AccountCardTile extends ConsumerWidget {
             ),
         ],
       ),
-    );
-    final month = ActivityLine(
-      activity: ref.watch(monthActivityProvider)[_account.id],
-      hidden: ref.watch(preferencesProvider.select((p) => p.hideBalances)),
-    );
-    if (status == null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [card, month],
-      );
-    }
-    // A credit card also says when the bill is due, how much is left to
-    // spend, and its dollars, right under it.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        card,
-        month,
-        CreditCardDetails(
-          card: status,
-          today: ref.watch(clockProvider)(),
-          onPay: () => context.push(
-            AppRoutes.payCardBill(
-              status.account.id,
-              status.owed,
-              usd: status.dollars.due,
-            ),
-          ),
-        ),
-      ],
     );
   }
 

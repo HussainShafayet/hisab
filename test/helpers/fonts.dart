@@ -1,12 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:hishab/core/theme/fonts.dart';
 
-const _bengaliFont =
-    '/usr/share/fonts/google-noto-vf/NotoSansBengali[wght].ttf';
-
-/// Loads Roboto and the Material icons from the Flutter SDK, plus a Bengali
-/// font from the system when there is one.
+/// Loads Roboto and the Material icons from the Flutter SDK, plus the app's
+/// own Bangla font.
 ///
 /// `flutter test` draws all text with "Ahem", where every letter is a square.
 /// That makes text much wider than on a phone, so a test about how text fits
@@ -28,8 +26,11 @@ Future<void> loadRealFonts() async {
       ..addFont(read('$fonts/Roboto-Bold.ttf')),
     FontLoader('MaterialIcons')
       ..addFont(read('$fonts/MaterialIcons-Regular.otf')),
-    if (File(_bengaliFont).existsSync())
-      FontLoader('NotoSansBengali')..addFont(read(_bengaliFont)),
+    ['Regular', 'Medium', 'SemiBold', 'Bold'].fold(
+      FontLoader(banglaFont),
+      (loader, weight) =>
+          loader..addFont(read('assets/fonts/NotoSansBengali-$weight.ttf')),
+    ),
   ];
   await Future.wait([for (final loader in loaders) loader.load()]);
 }

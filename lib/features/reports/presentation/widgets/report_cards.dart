@@ -1,6 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
+import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -22,6 +27,7 @@ import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:intl/intl.dart';
 
 /// The heading of a report card.
 class _CardTitle extends StatelessWidget {
@@ -62,189 +68,290 @@ class ReportSummaryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final incomeHidden = ref.watch(incomeHiddenProvider);
     final theme = Theme.of(context);
-    final colors = context.financeColors;
 
-    return Card(
+    return Column(
       key: const ValueKey('report-summary'),
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _Figure(
-                  onTap: range == null || incomeHidden
-                      ? null
-                      : () => ReportLinks.type(
-                          context,
-                          title: tr('Income'),
-                          type: TransactionType.income,
-                          range: range!,
-                        ),
-                  label: tr('Income'),
-                  amount: totals.income,
-                  color: colors.income,
-                  hidden: incomeHidden
-                      ? HiddenIncome(
-                          spent: spentShare(
-                            income: totals.income,
-                            expense: totals.expense,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // What was kept, what came and went, and each day's spending.
+        HeroPanel(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: MergeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            totals.net < 0 && !incomeHidden
+                                ? tr('Overspent')
+                                : tr('Kept'),
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: heroSoft,
+                            ),
                           ),
-                        )
-                      : null,
-                ),
-                _Figure(
-                  onTap: range == null
-                      ? null
-                      : () => ReportLinks.type(
-                          context,
-                          title: tr('Expense'),
-                          type: TransactionType.expense,
-                          range: range!,
+                          if (incomeHidden)
+                            const HiddenIncome(
+                              style: TextStyle(color: Colors.white),
+                            )
+                          else
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                formatPoisha(totals.net),
+                                key: const ValueKey('figure-kept'),
+                                style: theme.textTheme.headlineMedium?.tabular
+                                    .copyWith(
+                                      color: totals.net < 0
+                                          ? heroLow
+                                          : Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // "40% of income" beside the expense would give the income
+                  // away.
+                  if (totals.income > 0 && !incomeHidden) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      flex: 2,
+                      child: HeroChip(
+                        Text(
+                          totals.net >= 0
+                              ? tr('{percent}% of income', {
+                                  'percent': totals.net * 100 ~/ totals.income,
+                                })
+                              : tr('Spent {percent}% more than income', {
+                                  'percent': -totals.net * 100 ~/ totals.income,
+                                }),
+                          key: const ValueKey('savings-rate'),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: const Color(0xFF3A2A00),
+                          ),
                         ),
-                  label: tr('Expense'),
-                  amount: totals.expense,
-                  color: colors.expense,
+                        background: totals.net >= 0 ? heroAmber : heroExpense,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: HeroTile(
+                        key: const ValueKey('figure-Income'),
+                        onTap: range == null || incomeHidden
+                            ? null
+                            : () => ReportLinks.type(
+                                context,
+                                title: tr('Income'),
+                                type: TransactionType.income,
+                                range: range!,
+                              ),
+                        label: tr('Income'),
+                        value: incomeHidden
+                            ? HiddenIncome(
+                                spent: spentShare(
+                                  income: totals.income,
+                                  expense: totals.expense,
+                                ),
+                                style: const TextStyle(color: Colors.white),
+                              )
+                            : HeroFigure(
+                                formatPoisha(totals.income),
+                                color: heroIncome,
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: HeroTile(
+                        key: const ValueKey('figure-Expense'),
+                        onTap: range == null
+                            ? null
+                            : () => ReportLinks.type(
+                                context,
+                                title: tr('Expense'),
+                                type: TransactionType.expense,
+                                range: range!,
+                              ),
+                        label: tr('Expense'),
+                        value: HeroFigure(
+                          formatPoisha(totals.expense),
+                          color: heroExpense,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                _Figure(
-                  label: tr('Balance'),
-                  amount: totals.net,
-                  color: totals.net < 0 ? colors.expense : null,
-                  hidden: incomeHidden ? const HiddenIncome() : null,
+              ),
+              if (range != null) _DailyBars(range: range!),
+            ],
+          ),
+        ),
+        Card(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // With nothing in the period before, there is nothing to compare.
+                if (previousTotals.income != 0 ||
+                    previousTotals.expense != 0) ...[
+                  _CardTitle(
+                    tr('Compared with {period}', {'period': previousLabel}),
+                  ),
+                  const SizedBox(height: 8),
+                  ComparisonLine(
+                    key: const ValueKey('compare-income'),
+                    label: tr('Income'),
+                    comparison: Comparison(
+                      current: totals.income,
+                      previous: previousTotals.income,
+                    ),
+                    higherIsBetter: true,
+                  ),
+                  const SizedBox(height: 4),
+                  ComparisonLine(
+                    key: const ValueKey('compare-expense'),
+                    label: tr('Expense'),
+                    comparison: Comparison(
+                      current: totals.expense,
+                      previous: previousTotals.expense,
+                    ),
+                    higherIsBetter: false,
+                  ),
+                ],
+                if (days > 0 && totals.expense > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    tr('Average spending {amount} a day', {
+                      'amount': formatPoisha(totals.expense ~/ days),
+                    }),
+                    key: const ValueKey('daily-average'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  tr('Transfers and balance corrections are not counted.'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
-            const Divider(height: 28),
-            // With nothing in the period before, there is nothing to compare.
-            if (previousTotals.income != 0 || previousTotals.expense != 0) ...[
-              _CardTitle(
-                tr('Compared with {period}', {'period': previousLabel}),
-              ),
-              const SizedBox(height: 8),
-              ComparisonLine(
-                key: const ValueKey('compare-income'),
-                label: tr('Income'),
-                comparison: Comparison(
-                  current: totals.income,
-                  previous: previousTotals.income,
-                ),
-                higherIsBetter: true,
-              ),
-              const SizedBox(height: 4),
-              ComparisonLine(
-                key: const ValueKey('compare-expense'),
-                label: tr('Expense'),
-                comparison: Comparison(
-                  current: totals.expense,
-                  previous: previousTotals.expense,
-                ),
-                higherIsBetter: false,
-              ),
-            ],
-            // "Kept 40% of income" and the expense above it would give the
-            // income away.
-            if (totals.income > 0 && !incomeHidden) ...[
-              const SizedBox(height: 8),
-              Text(
-                (totals.income - totals.expense) >= 0
-                    ? tr('Kept {percent}% of income', {
-                        'percent':
-                            (totals.income - totals.expense) *
-                            100 ~/
-                            totals.income,
-                      })
-                    : tr('Spent {percent}% more than income', {
-                        'percent':
-                            (totals.expense - totals.income) *
-                            100 ~/
-                            totals.income,
-                      }),
-                key: const ValueKey('savings-rate'),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            if (days > 0 && totals.expense > 0) ...[
-              const SizedBox(height: 4),
-              Text(
-                tr('Average spending {amount} a day', {
-                  'amount': formatPoisha(totals.expense ~/ days),
-                }),
-                key: const ValueKey('daily-average'),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
-            const SizedBox(height: 4),
-            Text(
-              tr('Transfers and balance corrections are not counted.'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.label,
-    required this.amount,
-    required this.color,
-    this.hidden,
-    this.onTap,
-  });
+/// What each day of the period cost, as bars, the dearest day in amber. Only
+/// for a period short enough to tell the days apart.
+class _DailyBars extends ConsumerWidget {
+  const _DailyBars({required this.range});
 
-  /// Lists the entries behind the figure.
-  final VoidCallback? onTap;
+  final DateRange range;
 
-  final String label;
-  final int amount;
-  final Color? color;
-
-  /// Shown instead of the amount while income is hidden.
-  final Widget? hidden;
+  static const _mostDays = 62;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return Expanded(
-      child: InkWell(
-        key: ValueKey('figure-$label'),
-        borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
-        // A tap target is at least 48 dp high.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                hidden ??
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        formatPoisha(amount),
-                        style: theme.textTheme.titleSmall?.tabular.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w600,
+    final now = ref.read(clockProvider)();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final end = range.end.isAfter(tomorrow) ? tomorrow : range.end;
+    final count = daysBetween(range.start, end);
+    if (count < 2 || count > _mostDays) return const SizedBox.shrink();
+    final items = ref.watch(transactionsInRangeProvider(range)).value;
+    if (items == null) return const SizedBox.shrink();
+    final days = List.filled(count, 0);
+    for (final item in items) {
+      if (item.isAdjustment || item.type != TransactionType.expense) continue;
+      final index = daysBetween(range.start, item.date.toLocal());
+      if (index >= 0 && index < count) days[index] += item.amount;
+    }
+    var top = 0;
+    for (var i = 1; i < count; i++) {
+      if (days[i] > days[top]) top = i;
+    }
+    if (days[top] == 0) return const SizedBox.shrink();
+    String day(int index) => localizeDigits(
+      DateFormat('d MMM').format(
+        DateTime(range.start.year, range.start.month, range.start.day + index),
+      ),
+    );
+    final small = theme.textTheme.labelSmall?.copyWith(color: heroSoft);
+    final biggest = '${day(top)}: ${formatPoisha(days[top])}';
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, left: 4, right: 4),
+      child: Semantics(
+        key: const ValueKey('report-days'),
+        label: tr('Spending of each day, the most on {day}', {'day': biggest}),
+        excludeSemantics: true,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 52,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < count; i++)
+                    Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        height: math.max(2, 52 * days[i] / days[top]),
+                        decoration: BoxDecoration(
+                          color: i == top ? heroAmber : const Color(0xFF8FE8D8),
+                          borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                     ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(child: Text(day(0), style: small, maxLines: 1)),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    biggest,
+                    style: small,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    day(count - 1),
+                    style: small,
+                    maxLines: 1,
+                    textAlign: TextAlign.end,
+                  ),
+                ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -330,14 +437,19 @@ class ComparisonLine extends ConsumerWidget {
   }
 }
 
-/// A donut chart of spending by category, with a legend.
+/// Spending (or income) by category: the biggest first, each with a bar of its
+/// share.
 class CategoryPieCard extends ConsumerStatefulWidget {
   const CategoryPieCard({
     required this.categories,
     this.incomeCategories = const [],
     this.range,
+    this.onSeeAll,
     super.key,
   });
+
+  /// Shows the whole category tree.
+  final VoidCallback? onSeeAll;
 
   /// The period, so a tap on a category can list its entries.
   final DateRange? range;
@@ -374,10 +486,22 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _CardTitle(
-              showIncome
-                  ? tr('Income by category')
-                  : tr('Spending by category'),
+            Row(
+              children: [
+                Expanded(
+                  child: _CardTitle(
+                    showIncome
+                        ? tr('Income by category')
+                        : tr('Spending by category'),
+                  ),
+                ),
+                if (widget.onSeeAll != null && slices.isNotEmpty)
+                  TextButton(
+                    key: const ValueKey('see-all-categories'),
+                    onPressed: widget.onSeeAll,
+                    child: Text(tr('See all')),
+                  ),
+              ],
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -411,51 +535,31 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
                 ),
               )
             else ...[
-              SizedBox(
-                height: 200,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    PieChart(
-                      PieChartData(
-                        startDegreeOffset: -90,
-                        sectionsSpace: 2,
-                        centerSpaceRadius: 62,
-                        sections: [
-                          for (final slice in slices)
-                            PieChartSectionData(
-                              value: slice.amount.toDouble(),
-                              color: Color(slice.color),
-                              radius: 34,
-                              showTitle: false,
-                            ),
-                        ],
+              Row(
+                children: [
+                  Text(
+                    showIncome ? tr('Earned') : tr('Spent'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        formatPoisha(total),
+                        key: const ValueKey('pie-total'),
+                        style: theme.textTheme.titleMedium?.tabular.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    SizedBox(
-                      width: 100,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            showIncome ? tr('Earned') : tr('Spent'),
-                            style: theme.textTheme.labelSmall,
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              formatPoisha(total),
-                              key: const ValueKey('pie-total'),
-                              style: theme.textTheme.titleSmall?.tabular,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               for (final slice in slices)
                 _LegendRow(
                   slice: slice,
@@ -497,62 +601,82 @@ class _LegendRow extends StatelessWidget {
       key: ValueKey('legend-${slice.categoryId ?? 'others'}'),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: Color(slice.color),
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: _withBar(
+          theme,
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: Color(slice.color),
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                slice.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  slice.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 40,
-              child: Text(
-                formatPercent(slice.amount, total),
-                textAlign: TextAlign.end,
-                style: theme.textTheme.bodySmall?.tabular.copyWith(
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 40,
+                child: Text(
+                  formatPercent(slice.amount, total),
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall?.tabular.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // A long amount in big letters shrinks, so the row still fits.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.36,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    formatPoisha(slice.amount),
+                    style: theme.textTheme.bodyMedium?.tabular,
+                  ),
+                ),
+              ),
+              if (onTap != null)
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            // A long amount in big letters shrinks, so the row still fits.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.36,
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  formatPoisha(slice.amount),
-                  style: theme.textTheme.bodyMedium?.tabular,
-                ),
-              ),
-            ),
-            if (onTap != null)
-              Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// The row with the bar of its share under it.
+  Widget _withBar(ThemeData theme, Widget row) => Column(
+    children: [
+      row,
+      const SizedBox(height: 4),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: LinearProgressIndicator(
+          value: total <= 0 ? 0 : slice.amount / total,
+          minHeight: 6,
+          color: Color(slice.color),
+          backgroundColor: theme.colorScheme.surfaceContainerHighest,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Bars of income and expense for the last months.

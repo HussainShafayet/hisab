@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/accounts/data/balance_audit_repository.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/settings/presentation/providers/alert_sound_providers.dart';
@@ -132,13 +133,14 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
   final overrides = ref.watch(alertSoundOverridesProvider).value ?? const {};
   // And when an alert is switched on or off, its time changes, or the sound
   // changes (the sound belongs to the channel a reminder goes to).
-  final (funSounds, dailyOn, dailyMinutes, wrappedOn) = ref.watch(
+  final (funSounds, dailyOn, dailyMinutes, wrappedOn, countOn) = ref.watch(
     preferencesProvider.select(
       (p) => (
         p.funSounds,
         p.dailyReminder,
         p.dailyReminderMinutes,
         p.wrappedAlert,
+        p.countReminder,
       ),
     ),
   );
@@ -169,6 +171,11 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
         writtenToday: writtenToday,
       ),
     if (wrappedOn) ...wrappedReminderFor(now, hasEntries: writtenThisMonth),
+    if (countOn)
+      ...countRemindersFor(
+        now: now,
+        lastCheck: await BalanceAuditRepository(db).lastCheck(),
+      ),
   ];
   await ref
       .read(reminderSchedulerProvider)

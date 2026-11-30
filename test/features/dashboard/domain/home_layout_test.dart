@@ -30,30 +30,33 @@ void main() {
   group('the setup steps', () {
     test('nothing done yet: the first entry is next', () {
       final progress = setupProgressOf(
+        walletsSet: false,
         hasEntry: false,
         hasBudget: false,
         hasBackup: false,
         driveOn: false,
       );
       expect(progress.doneCount, 0);
-      expect(progress.total, 4);
-      expect(progress.next, SetupStep.firstEntry);
+      expect(progress.total, 5);
+      expect(progress.next, SetupStep.wallets);
       expect(progress.isComplete, isFalse);
     });
 
     test('the next one skips what is already done', () {
       final progress = setupProgressOf(
+        walletsSet: true,
         hasEntry: true,
         hasBudget: false,
         hasBackup: true,
         driveOn: false,
       );
       expect(progress.next, SetupStep.budget);
-      expect(progress.doneCount, 2);
+      expect(progress.doneCount, 3);
     });
 
     test('all done is complete with nothing next', () {
       final progress = setupProgressOf(
+        walletsSet: true,
         hasEntry: true,
         hasBudget: true,
         hasBackup: true,

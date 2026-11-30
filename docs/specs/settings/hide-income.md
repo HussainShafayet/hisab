@@ -39,6 +39,20 @@ income is not on screen, but its meaning is still there for the owner.
   balance of an account: *Hide balances* is separate (see settings.md), and
   should be on too, since a balance can give the income away.
 
+## Phone lock (2026-11-30)
+- With *Hide income* on, Privacy offers *Ask for phone lock to show income*
+  (`income-lock`). A phone without a screen lock is told to set one first.
+- While it is on, the lock is asked before the dots or the eye of an edit form
+  show an amount, and before either switch is turned off. Turning it on asks too.
+  A refused ask changes nothing.
+- A phone whose screen lock was removed later has nothing to ask for, so income
+  shows (as App lock does).
+- `income_lock` is a device setting: not in a backup, and a restore leaves it
+  alone. It covers income on its own (`AppPreferences.incomeCovered`), so an old
+  backup cannot uncover income.
+- Asks go through `AppLockController.ask`. Time away during an ask from inside
+  the app still counts for App lock.
+
 ## Rules
 - Preference `hide_income` (`AppPreferences.hideIncome`).
   `incomeHiddenProvider` is true while the preference is on and the person has
@@ -48,4 +62,5 @@ income is not on screen, but its meaning is still there for the owner.
   there is no income.
 
 ## Tests
-`test/features/settings/presentation/hide_income_test.dart`.
+`test/features/settings/presentation/hide_income_test.dart`,
+`income_lock_ui_test.dart`.

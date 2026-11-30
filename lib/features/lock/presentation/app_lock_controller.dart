@@ -21,8 +21,9 @@ class AppLockController extends Notifier<bool> {
 
   /// The app went out of sight.
   void appLeft() {
-    // The phone's lock screen itself takes the app out of sight.
-    if (_asking) return;
+    // The phone's lock screen itself takes the app out of sight. While the app
+    // is open (an ask from inside it) the time away still counts.
+    if (_asking && state) return;
     _leftAt ??= ref.read(clockProvider)();
   }
 
@@ -42,14 +43,18 @@ class AppLockController extends Notifier<bool> {
   /// Asks for the phone's lock and opens the app when it is passed. A phone
   /// that has no screen lock (any more) has nothing to ask for, so it opens.
   Future<void> unlock() async {
-    if (_asking || !state) return;
+    if (!state) return;
+    if (await ask(tr('Unlock Hishab'))) state = false;
+  }
+
+  /// Asks for the phone's lock. True when it was passed, or the phone has none
+  /// to ask for. False while an earlier ask is still open.
+  Future<bool> ask(String title) async {
+    if (_asking) return false;
     _asking = true;
     try {
       final gateway = ref.read(lockGatewayProvider);
-      final passed =
-          !await gateway.isAvailable() ||
-          await gateway.authenticate(tr('Unlock Hishab'));
-      if (passed) state = false;
+      return !await gateway.isAvailable() || await gateway.authenticate(title);
     } finally {
       _asking = false;
     }

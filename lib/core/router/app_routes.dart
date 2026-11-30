@@ -96,9 +96,15 @@ abstract final class AppRoutes {
     required int amount,
   }) => '/add?account=$accountId&type=$type&prefillAmount=$amount';
 
+  /// What the wallets hold at the start.
+  static const openingBalances = '/more/accounts/start';
+
   /// Counting what an account really holds.
   static String auditAccount(int accountId) =>
       '/more/accounts/$accountId/audit';
+
+  /// The add form on Transfer.
+  static const moveMoney = '/add?type=transfer';
 
   static String addOnAccount(int accountId, {String? type}) =>
       '/add?account=$accountId${type == null ? '' : '&type=$type'}';

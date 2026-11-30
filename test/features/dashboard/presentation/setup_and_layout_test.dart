@@ -25,7 +25,7 @@ void main() {
 
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('setup-count'))).data,
-        'Get started: 1 of 4',
+        'Get started: 1 of 5',
       );
 
       await tester.tap(find.byKey(const ValueKey('setup-dismiss')));

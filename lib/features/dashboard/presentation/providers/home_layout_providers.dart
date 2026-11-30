@@ -51,8 +51,15 @@ final setupProgressProvider = FutureProvider.autoDispose<SetupProgress>((
   final now = ref.read(clockProvider)();
   final info = ref.watch(backupInfoProvider).value;
   final drive = ref.watch(driveBackupStatusProvider).value;
+  final entries = await db.entryCount(DateTime(2000), DateTime(2200));
+  final accounts = await db.accountsDao.getAll();
+  final settings = await db.settingsDao.getAll();
   return setupProgressOf(
-    hasEntry: await db.entryCount(DateTime(2000), DateTime(2200)) > 0,
+    walletsSet:
+        settings[walletsSetKey] == 'true' ||
+        accounts.any((account) => account.openingBalance != 0) ||
+        entries >= establishedEntries,
+    hasEntry: entries > 0,
     hasBudget: await BudgetsRepository(db).overallBudget(now) != null,
     hasBackup: info?.lastBackup != null,
     driveOn: drive?.enabled ?? false,

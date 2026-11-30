@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/app_info.dart';
 import 'package:hishab/features/lock/data/lock_gateway.dart';
+import 'package:hishab/features/lock/presentation/app_lock_controller.dart';
+import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -83,6 +85,36 @@ class SettingsScreen extends ConsumerWidget {
       return;
     }
     await repository.update((p) => p.copyWith(appLock: on));
+  }
+
+  /// Switches Hide income. Switching it off asks for the phone's lock first
+  /// when the person wants to be asked.
+  Future<void> _setHideIncome(WidgetRef ref, bool on) async {
+    final repository = ref.read(settingsRepositoryProvider);
+    if (!on && !await ref.read(incomeRevealProvider.notifier).allowed()) return;
+    await repository.update(
+      (p) => p.copyWith(hideIncome: on, incomeLock: on && p.incomeLock),
+    );
+  }
+
+  /// Switches the lock in front of hidden income, asked for both ways.
+  Future<void> _setIncomeLock(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final gateway = ref.read(lockGatewayProvider);
+    final repository = ref.read(settingsRepositoryProvider);
+    final lock = ref.read(appLockedProvider.notifier);
+    if (on && !await gateway.isAvailable()) {
+      messenger.showMessage(tr('Set a screen lock on your phone first.'));
+      return;
+    }
+    if (!await lock.ask(tr('Unlock Hishab'))) return;
+    await repository.update(
+      (p) => p.copyWith(incomeLock: on, hideIncome: true),
+    );
   }
 
   /// Switches an alert on or off. Switching one on asks the phone to allow
@@ -420,10 +452,23 @@ class SettingsScreen extends ConsumerWidget {
                       'Dots and a spending bar instead of your income. Tap the dots to peek.',
                     ),
                   ),
-                  value: preferences.hideIncome,
-                  onChanged: (value) =>
-                      _change(ref, (p) => p.copyWith(hideIncome: value)),
+                  value: preferences.incomeCovered,
+                  onChanged: (value) => _setHideIncome(ref, value),
                 ),
+                if (preferences.incomeCovered)
+                  SwitchListTile(
+                    key: const ValueKey('income-lock'),
+                    contentPadding: const EdgeInsets.only(left: 40),
+                    title: Text(tr('Ask for phone lock to show income')),
+                    subtitle: Text(
+                      tr(
+                        'Your fingerprint, face or PIN is asked before income '
+                        'is shown.',
+                      ),
+                    ),
+                    value: preferences.incomeLock,
+                    onChanged: (value) => _setIncomeLock(context, ref, value),
+                  ),
               ],
             ),
           if (page == SettingsPage.alerts)
@@ -526,6 +571,21 @@ class SettingsScreen extends ConsumerWidget {
                     ref,
                     value,
                     (p, on) => p.copyWith(wrappedAlert: on),
+                  ),
+                ),
+                SwitchListTile(
+                  key: const ValueKey('count-reminder'),
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.fact_check_outlined),
+                  title: Text(tr('Weekly count reminder')),
+                  subtitle: Text(
+                    tr('On Fridays, to count your money and check it.'),
+                  ),
+                  value: preferences.countReminder,
+                  onChanged: (value) => _setAlert(
+                    ref,
+                    value,
+                    (p, on) => p.copyWith(countReminder: on),
                   ),
                 ),
                 SwitchListTile(

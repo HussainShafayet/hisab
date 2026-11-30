@@ -79,12 +79,18 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [settings](settings/) | [The More list](settings/more-list.md) | 33 |
 | [settings](settings/) | [Alert sounds: choose, hear, find out why](settings/alert-sounds.md) | 35 |
 | [dashboard](dashboard/) | [Setup checklist and choosing what Home shows](dashboard/setup-and-layout.md) | 36 |
+| [dashboard](dashboard/) | [Home screen widget](dashboard/home-widget.md) | 46 |
 | [search](search/) | [Search everything](search/global-search.md) | 38 |
 | [core](core/) | [Launcher shortcuts and the empty report](core/launcher-shortcuts.md) | 38 |
 | [core](core/) | [UI audit: tap size, labels, layout, contrast](core/ui-audit.md) | 39 |
+| [core](core/) | [The tick when something is saved](core/save-tick.md) | 46 |
+| [core](core/) | [Design of the main screens](core/design-a.md) | 46 |
+| [core](core/) | [Screen reader and wide screens](core/screen-reader-and-wide.md) | 46 |
 | [settings](settings/) | [App lock](settings/app-lock.md) | 42 |
 | [settings](settings/) | [Privacy policy and contact](settings/privacy-policy.md) | 42 |
 | [accounts](accounts/) | [Balance audit](accounts/balance-audit.md) | 44 |
+| [accounts](accounts/) | [What the wallets hold at the start](accounts/opening-balances.md) | 46 |
+| [core](core/) | [Bangla font](core/bangla-font.md) | 46 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

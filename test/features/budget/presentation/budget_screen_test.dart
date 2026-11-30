@@ -90,7 +90,12 @@ void main() {
       await tapText(tester, 'Save');
 
       expect(find.byKey(const ValueKey('overall-budget')), findsOneWidget);
-      expect(find.text('৳30,000.00 left'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('overall-remaining')))
+            .data,
+        '৳30,000.00',
+      );
       expect(find.text('Spent ৳0.00 of ৳30,000.00'), findsOneWidget);
       final row = (await budgetsOf(db, '2026-10')).single;
       expect(row.amount, 3000000);
@@ -147,10 +152,23 @@ void main() {
         await openBudget(tester);
 
         // Overall: 9,500 of 30,000 spent, 21 days left from the 11th.
-        expect(find.text('৳20,500.00 left'), findsOneWidget);
+        expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('overall-remaining')))
+              .data,
+          '৳20,500.00',
+        );
         expect(find.text('Spent ৳9,500.00 of ৳30,000.00'), findsOneWidget);
         expect(find.text('31%'), findsOneWidget);
-        expect(find.text('৳976.19 per day · 21 days left'), findsOneWidget);
+        for (final text in ['A day, 21 days left', '৳976.19']) {
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('overall-per-day')),
+              matching: find.text(text),
+            ),
+            findsOneWidget,
+          );
+        }
 
         final food = find.byKey(ValueKey('budget-${b.food}'));
         expect(
@@ -164,15 +182,15 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(
-          find.descendant(
-            of: food,
-            matching: find.text(
-              '৳1,500.00 left · ৳71.42 per day · 21 days left',
-            ),
-          ),
-          findsOneWidget,
-        );
+        for (final text in [
+          '৳1,500.00 left',
+          '৳71.42 per day · 21 days left',
+        ]) {
+          expect(
+            find.descendant(of: food, matching: find.text(text)),
+            findsOneWidget,
+          );
+        }
 
         final transport = find.byKey(ValueKey('budget-${b.transport}'));
         expect(
@@ -353,7 +371,15 @@ void main() {
 
       expect(find.text('November 2026'), findsOneWidget);
       // ৳30,000 over 30 days.
-      expect(find.text('৳1,000.00 per day · 30 days left'), findsOneWidget);
+      for (final text in ['A day, 30 days left', '৳1,000.00']) {
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('overall-per-day')),
+            matching: find.text(text),
+          ),
+          findsOneWidget,
+        );
+      }
       expect(next().onPressed, isNull);
     });
 
@@ -449,7 +475,8 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openBudget(tester);
 
-      await tapText(tester, 'Add category budget');
+      await tester.tap(find.byKey(const ValueKey('add-category-budget')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButtonFormField<int>));
       await tester.pumpAndSettle();
 
@@ -473,7 +500,8 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openBudget(tester);
 
-      await tapText(tester, 'Add category budget');
+      await tester.tap(find.byKey(const ValueKey('add-category-budget')));
+      await tester.pumpAndSettle();
 
       expect(
         find.text('Every expense category already has a budget.'),

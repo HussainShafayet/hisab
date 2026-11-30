@@ -12,6 +12,12 @@ const _wrappedIdBase = 500000000;
 const _budgetNearId = 600000001;
 const _budgetOverId = 600000002;
 const _habitIdBase = 700000000;
+const _countIdBase = 800000000;
+
+/// The weekly count reminder comes on Fridays at this hour, planned this many
+/// weeks ahead.
+const countReminderHour = 20;
+const countReminderWeeks = 6;
 
 /// The hour the wrapped alert comes, on the first day it is on offer.
 const wrappedAlertHour = 9;
@@ -168,3 +174,31 @@ Reminder habitAlertFor({
   ),
   when: now,
 );
+
+/// The reminders to count the money: the coming Fridays after [now]. A Friday
+/// within a week of the [lastCheck] is left out, since it was just done.
+List<Reminder> countRemindersFor({required DateTime now, DateTime? lastCheck}) {
+  final today = dateOnly(now);
+  final toFriday = (DateTime.friday - today.weekday) % 7;
+  final reminders = <Reminder>[];
+  for (var week = 0; week < countReminderWeeks; week++) {
+    final day = DateTime(
+      today.year,
+      today.month,
+      today.day + toFriday + week * 7,
+    );
+    final when = DateTime(day.year, day.month, day.day, countReminderHour);
+    if (!when.isAfter(now)) continue;
+    if (lastCheck != null && daysBetween(lastCheck, day) < 7) continue;
+    reminders.add(
+      Reminder(
+        id: _countIdBase + day.month * 100 + day.day,
+        kind: AlertKind.audit,
+        title: tr('Count your money'),
+        body: tr('Open an account and run its balance audit.'),
+        when: when,
+      ),
+    );
+  }
+  return reminders;
+}

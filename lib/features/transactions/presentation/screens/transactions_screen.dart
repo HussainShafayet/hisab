@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
@@ -567,10 +568,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final stats = statsOf(shown, range: range, now: now);
     // Only the first rows arrive one by one, so scrolling never replays it.
     var arrived = 1;
-    return ListView(
-      // Room below the last row so the add button never covers it.
-      padding: const EdgeInsets.only(bottom: 96),
-      children: [
+    return WideColumns(
+      lead: [
         arriving(
           0,
           TransactionSummary(
@@ -579,10 +578,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             footer: TransactionStatsRow(stats: stats),
           ),
         ),
+      ],
+      body: [
         for (final group in groupByDay(shown)) ...[
           DayHeader(group: group, label: dayLabel(group.day, now)),
-          for (final item in group.items)
-            arriving(arrived++, _buildRow(context, item, _pathOf(item, byId))),
+          for (final (index, item) in group.items.indexed)
+            arriving(
+              arrived++,
+              GroupedRow(
+                key: ValueKey('row-${item.id}'),
+                first: index == 0,
+                last: index == group.items.length - 1,
+                child: _buildRow(context, item, _pathOf(item, byId)),
+              ),
+            ),
         ],
       ],
     );

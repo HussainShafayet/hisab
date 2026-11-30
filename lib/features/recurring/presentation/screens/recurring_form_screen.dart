@@ -101,7 +101,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   /// the eye is tapped.
   late bool _masked =
       widget.initial?.type == TransactionType.income &&
-      ref.read(preferencesProvider).hideIncome;
+      ref.read(preferencesProvider).incomeCovered;
 
   @override
   void initState() {

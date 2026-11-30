@@ -26,7 +26,7 @@ const guideTopics = <GuideTopic>[
     summary: 'Five minutes to set Hishab up and write your first entry.',
     sections: [
       GuideSection('Set up in five steps', steps: true, [
-        'Open More > Accounts and check your wallets: cash, bKash, bank. Add the ones you use, and type what each holds now as the opening balance.',
+        'On Home, under Get started, tap Say what your wallets hold and type what is in each right now: cash, bKash, bank. Add other wallets under More > Accounts.',
         'Tap the + button on Home or Transactions and write your first expense: the amount, a category, the wallet it came from.',
         'Write things down the same day, even small ones. Rickshaw 50 matters as much as rent.',
         'Open Budget and set how much you want to spend this month. Home will then tell you how much is safe to spend today.',
@@ -54,6 +54,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('What the cards show', [
         'The top card shows the total balance, what came and went this month, the budget ring (tap it for Budget) and a line of each day\'s spending. Below it: Takka, the wallets, One tap, what you can spend today, what needs you, shortcuts, today and this week, plans and loans, top spending and recent entries. When more than one thing needs you, one bar holds them: tap it to open them. One tap lists what you write again and again (three times or more): a tap writes it today, with an Undo.',
+        'On a tablet held sideways, Home, Transactions, Budget, Reports and Accounts show two columns.',
         'Habits, tips and fun is closed until you open it: your streak, how the month felt and tips. Tap its bar to open or close it. Home remembers.',
         'Takka, the coin, sits under the top card of Home while Fun mode is on. It says something short and sometimes funny. Tap it for another line.',
         'Total balance is the sum of your accounts. Accounts marked Not in total are left out.',
@@ -90,10 +91,10 @@ const guideTopics = <GuideTopic>[
         'Is my data backed up? Open Backup & export: the card at the top says when Google Drive and this phone last saved a copy. Back up now saves one this second, and Check Drive looks in Drive and tells you what is there and whether it matches this phone.',
         'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. The summary card also shows how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
         'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card right under the amount: it shows the balance and what is left after this.',
-        'On Accounts, each card says what came in and went out this month. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Balance audit and Archive (a credit card has Adjust balance instead of Balance audit).',
-        'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the pie or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
+        'On Accounts, each wallet card says when its money was last counted or, if it never was, what came in and went out this month. Move money, above the wallets, writes a transfer; credit cards are listed under Cards. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Balance audit and Archive (a credit card has Adjust balance instead of Balance audit).',
+        'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the list or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
         'On Loans, the top says how you stand (you will get more than you give, or the other way round), and Coming up lists the next loans to fall due. Use the search and sort buttons to find a person or put the biggest amount first. Open a loan and Pay it off in parts shows what to pay each month to finish in 3, 6 or 12 months.',
-        'Home has a Get started list until the first steps are done (an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows.',
+        'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Hishab widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.',
         'Note suggestions: as you type a note, notes from earlier entries appear under it. Tap one to fill the note, and the category and amount of that entry if they are still empty.',
         'In Add several, the calculator button in an amount adds up a sum like 1200+350 or 450×3 and puts the result in the amount.',
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
@@ -122,9 +123,9 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Using accounts', [
         'Add an account with the kind (cash, mobile banking, bank, card), a name and the balance it holds now.',
-        'Tap a card to open it. When it does not match your real wallet, use Balance audit from its page or menu (a credit card has Adjust balance).',
+        'Tap a card to open it. When it does not match your real wallet, use Balance audit from its page or menu (a credit card has Adjust balance). More than two weeks after a count, the card offers a Count button.',
         "Balance audit, on an account's page, helps when the money there does not match: type what you have, or count the notes. It shows the difference, the entries since the last check and the ones to look at first.",
-        'When it differs, write the forgotten entry, or Adjust to what you have. Every saved check keeps its date, and the account page says when it was last checked.',
+        'When it differs, write the forgotten entry, or Adjust to what you have. Every saved check keeps its date, and the account page and its card on Accounts say when it was last checked. For a nudge on Fridays, switch on Weekly count reminder under Settings, Alerts and fun.',
         'Archive hides an account you no longer use without losing its old transactions. Show archived brings it back.',
         'Not in total keeps an account out of your total balance, for example money that is not really yours.',
       ]),
@@ -173,9 +174,9 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Setting it up', steps: true, [
         'Open the Budget tab and set the overall limit for the month.',
-        'Optionally set limits for single categories, like Food. Copy last month\'s budget to save time.',
+        'Optionally set limits for single categories, like Food, with Add beside By category. Copy last month\'s budget to save time.',
         'Bars turn amber near the limit and red once it is crossed.',
-        'The budget also tells you where the month is heading (at this pace you will spend...), how much of it is planned in categories, and the spending that has no budget yet, with a button to give it one. For the pace only everyday spending is repeated: a bill, or one spend of a tenth of the budget or more, is counted once, and recurring bills still to come are added.',
+        'The top card says what is left to spend, how much that is a day and where the month may end at this pace. Under the categories are the spending that has no budget yet, with a button to give it one, and how much of the budget is planned in categories. For the pace only everyday spending is repeated: a bill, or one spend of a tenth of the budget or more, is counted once, and recurring bills still to come are added.',
         'A category budget counts everything inside the category too. The card shows where the category sits, says when a bigger budget also counts it, and warns when the budgets inside ask for more than its limit. The list button shows what was spent this month.',
       ]),
       GuideSection('Carrying over what is left', [
@@ -199,7 +200,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('What you can see', [
         'Pick a month at the top, or a custom date range with the calendar button. You get income, expense and what you kept.',
-        'A pie chart shows spending by category, a bar chart compares income and expense over the last months, and a list shows the biggest expenses. The Expense / Income choice on the pie card also changes the list of categories below it. With nothing in the period before, no comparison is shown.',
+        'Spending by category lists the biggest first, each with a bar of its share, a bar chart compares income and expense over the last months, and a list shows the biggest expenses. The Expense / Income choice on that card also changes the list of categories below it. With nothing in the period before, no comparison is shown.',
         'The category tree card shows each group with everything inside it added up.',
         'Tap Year, above the date, to see a whole year. A bar chart shows each month, and a list gives every month its income, expense and what was left. Tap a month in the list to open it.',
         'Under the list: your average per month, the month you spent most and the month you kept most. Averages count only the months that have entries, so a year you began in October is not pulled down by empty months. The year is compared with the year before.',
@@ -524,7 +525,7 @@ const guideTopics = <GuideTopic>[
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',
         'Text size makes the letters bigger or smaller, on top of your phone\'s own setting.',
         'Hide balances shows dots instead of your balances when someone is looking: on Home, Accounts, the add form and where an account is chosen. The eye on Home does the same. Balance audit and Adjust balance still show them, since you open them to check.',
-        'Hide income shows dots instead of every income amount: in Transactions, Reports, trips, repeating entries and Month wrapped. Where it can, a bar says how much of the income is spent, which only you will understand. Tap the dots to see the amount for five seconds. An income opened to change or copy is covered too, with an eye to show it. Hide balances too, because a balance can give the income away.',
+        'Hide income shows dots instead of every income amount: in Transactions, Reports, trips, repeating entries and Month wrapped. Where it can, a bar says how much of the income is spent, which only you will understand. Tap the dots to see the amount for five seconds. An income opened to change or copy is covered too, with an eye to show it. Hide balances too, because a balance can give the income away. With Ask for phone lock to show income, your fingerprint, face or PIN is asked before the dots or the eye show an amount, and before either switch is turned off. A restore leaves this choice as it is.',
         'Fun mode and the Alerts section are here too.',
       ]),
       GuideSection('Your data', [

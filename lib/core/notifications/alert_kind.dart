@@ -25,7 +25,10 @@ enum AlertKind {
   wrapped('wrapped', 'alert_tada'),
 
   /// Zakat day. Calm, no jokes.
-  zakat('zakat', 'alert_chime');
+  zakat('zakat', 'alert_chime'),
+
+  /// "Count your money": a weekly nudge to run a balance audit.
+  audit('audit', 'alert_coin');
 
   const AlertKind(this.channelId, this.sound);
 
@@ -46,5 +49,6 @@ enum AlertKind {
     AlertKind.habit => tr('Habit alerts'),
     AlertKind.wrapped => tr('Month wrapped'),
     AlertKind.zakat => tr('Zakat day'),
+    AlertKind.audit => tr('Weekly count reminder'),
   };
 }
