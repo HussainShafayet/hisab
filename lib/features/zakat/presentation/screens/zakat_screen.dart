@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
@@ -197,7 +198,9 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
               value: !settings.excludedAccountIds.contains(item.account.id),
               title: Text(item.account.name),
               secondary: Text(
-                formatPoisha(item.balance),
+                ref.watch(preferencesProvider.select((p) => p.hideBalances))
+                    ? hiddenAmountText
+                    : formatPoisha(item.balance),
                 style: theme.textTheme.bodyMedium?.tabular,
               ),
               onChanged: (on) {

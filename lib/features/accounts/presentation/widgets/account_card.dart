@@ -222,7 +222,10 @@ class AccountCard extends StatelessWidget {
                       Alignment.centerLeft,
                     ),
                   ],
-                  if (!slim && card && account.usdLimit != null) ...[
+                  if (!slim &&
+                      !hideBalance &&
+                      card &&
+                      account.usdLimit != null) ...[
                     const SizedBox(height: 8),
                     Text(
                       limit == null
@@ -239,6 +242,7 @@ class AccountCard extends StatelessWidget {
                       ),
                     ),
                   ] else if (!slim &&
+                      !hideBalance &&
                       card &&
                       limit != null &&
                       balance != null) ...[
@@ -290,7 +294,11 @@ class AccountCard extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerRight,
                                   child: Text(
-                                    formatPoisha(card ? after.abs() : after),
+                                    hideBalance
+                                        ? hiddenAmountText
+                                        : formatPoisha(
+                                            card ? after.abs() : after,
+                                          ),
                                     key: ValueKey(
                                       'balance-after-${account.id}',
                                     ),

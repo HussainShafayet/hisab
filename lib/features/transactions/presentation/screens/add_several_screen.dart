@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -30,8 +31,34 @@ const TransactionFormArgs _args = (editId: null, duplicateId: null);
 /// Enters several transactions (any mix of expenses, incomes and transfers)
 /// and saves them with one tap. Each row is saved on its own: a row with a
 /// mistake stays here with its reason, the others are saved and leave.
+/// What the single add form held when Add several was opened from it, so it is
+/// not typed again.
+class AddSeveralStart {
+  const AddSeveralStart({
+    required this.draft,
+    required this.day,
+    required this.onSaved,
+    this.time,
+    this.hasMore = false,
+  });
+
+  final BatchDraft draft;
+  final DateTime day;
+  final TimeOfDay? time;
+
+  /// The form also held something a row has no room for (a fee, dollars, a
+  /// trip or a feeling).
+  final bool hasMore;
+
+  /// The first row was saved: the form empties, so it is not saved twice.
+  final VoidCallback onSaved;
+}
+
 class AddSeveralScreen extends ConsumerWidget {
-  const AddSeveralScreen({super.key});
+  const AddSeveralScreen({this.start, super.key});
+
+  /// Null when it was not opened from the add form.
+  final AddSeveralStart? start;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,7 +97,7 @@ class AddSeveralScreen extends ConsumerWidget {
                     ),
                   ),
                 )
-              : _AddSeveralForm(options: data.options),
+              : _AddSeveralForm(options: data.options, start: start),
         );
   }
 }
@@ -110,9 +137,10 @@ class _Row {
 }
 
 class _AddSeveralForm extends ConsumerStatefulWidget {
-  const _AddSeveralForm({required this.options});
+  const _AddSeveralForm({required this.options, this.start});
 
   final AddTransactionOptions options;
+  final AddSeveralStart? start;
 
   @override
   ConsumerState<_AddSeveralForm> createState() => _AddSeveralFormState();
@@ -132,6 +160,9 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
   TimeOfDay? _time;
   bool _saving = false;
 
+  /// The row that came from the add form, until it is saved.
+  _Row? _carried;
+
   /// What the last save did, while some rows are still to be fixed.
   String? _banner;
 
@@ -144,10 +175,43 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
   @override
   void initState() {
     super.initState();
-    _day = dateOnly(ref.read(clockProvider)());
-    _rows.add(
-      _Row(type: TransactionType.expense, accountId: _options.defaultAccountId),
-    );
+    final start = widget.start;
+    final draft = start?.draft;
+    _day = start?.day ?? dateOnly(ref.read(clockProvider)());
+    _time = start?.time;
+    final first = _Row(
+      type: draft?.type ?? TransactionType.expense,
+      accountId: draft?.accountId ?? _options.defaultAccountId,
+      toAccountId: draft?.toAccountId,
+    )..categoryId = draft?.categoryId;
+    first.amount.text = draft?.amountText ?? '';
+    first.note.text = draft?.note ?? '';
+    _rows.add(first);
+    if (start != null) _carried = first;
+    if (start?.hasMore ?? false) {
+      _notice = tr(
+        'The fee, dollars, trip and feeling stay on the single form.',
+      );
+    }
+  }
+
+  /// Whether leaving would throw something away: a row with something in it,
+  /// other than the one still just as the form holds it.
+  bool get _unsaved => _rows.any((row) {
+    if (row.draft.isBlank) return false;
+    final was = widget.start?.draft;
+    if (row != _carried || was == null) return true;
+    final now = row.draft;
+    return now.type != was.type ||
+        now.amountText != was.amountText ||
+        now.note != was.note ||
+        now.categoryId != was.categoryId ||
+        now.toAccountId != was.toAccountId;
+  });
+
+  Future<void> _leave() async {
+    if (_unsaved && !await confirmDiscard(context)) return;
+    if (mounted) context.pop();
   }
 
   @override
@@ -443,6 +507,10 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
         final error = results[i];
         if (error == null) {
           saved++;
+          if (row == _carried) {
+            _carried = null;
+            widget.start?.onSaved();
+          }
           _rows.remove(row);
           _retired.add(row);
         } else {
@@ -469,7 +537,7 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
     final count = _rows.where((row) => !row.draft.isBlank).length;
     final saveLabel = count > 1 ? tr('Save all {n}', {'n': count}) : tr('Save');
 
-    return Scaffold(
+    final screen = Scaffold(
       appBar: AppBar(
         title: Text(tr('Add several')),
         actions: [
@@ -553,6 +621,14 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
           ),
         ],
       ),
+    );
+    // Back asks before rows typed here are thrown away.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: screen,
     );
   }
 

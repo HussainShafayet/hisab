@@ -552,7 +552,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.addSeveral,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const AddSeveralScreen(),
+        builder: (context, state) {
+          final start = state.extra;
+          return AddSeveralScreen(
+            start: start is AddSeveralStart ? start : null,
+          );
+        },
       ),
       GoRoute(
         path: '/transaction/:id',

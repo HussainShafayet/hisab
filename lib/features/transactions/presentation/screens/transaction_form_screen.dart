@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
+import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
+import 'package:hishab/features/transactions/domain/batch_rows.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -210,6 +213,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   bool _fetchingRate = false;
   String? _rateNote;
 
+  /// An income opened to change or copy while income is hidden: its amount
+  /// stays covered until the eye is tapped.
+  bool _masked = false;
+
   /// Confirms "Save & new". Shown inline instead of as a snack bar, because a
   /// snack bar would cover the Save buttons.
   String? _notice;
@@ -236,7 +243,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _calculator =
         _isAdding &&
         ref.read(preferencesProvider).amountEntry == AmountEntry.calculator;
-    _keypadOpen = _calculator;
+    _masked =
+        source != null &&
+        source.type == TransactionType.income &&
+        ref.read(preferencesProvider).hideIncome;
+    _keypadOpen = _calculator && !_masked;
     _amount.text = source == null ? '' : poishaToInput(source.amount);
     _note.text = source?.note ?? '';
     _tagId = source?.tagId;
@@ -779,8 +790,42 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// Opens the "Add several" screen. When it saved something the single form
   /// has nothing left to do, so it closes too.
   Future<void> _addSeveral() async {
-    final saved = await context.push<bool>(AppRoutes.addSeveral);
+    final saved = await context.push<bool>(
+      AppRoutes.addSeveral,
+      extra: AddSeveralStart(
+        draft: BatchDraft(
+          type: _type,
+          amountText: _amount.text,
+          accountId: _accountId,
+          toAccountId: _toAccountId,
+          categoryId: _type == TransactionType.transfer ? null : _categoryId,
+          note: _note.text,
+        ),
+        day: _day,
+        time: _time,
+        hasMore:
+            _fee.text.trim().isNotEmpty ||
+            _usd.text.trim().isNotEmpty ||
+            _tagId != null ||
+            _feeling != null,
+        onSaved: _emptyAfterMove,
+      ),
+    );
     if (saved == true && mounted) context.pop(true);
+  }
+
+  /// What was on the form has been saved from Add several.
+  void _emptyAfterMove() {
+    if (!mounted) return;
+    setState(() {
+      _setAmountText('');
+      _categoryId = null;
+      _tagId = null;
+      _feeling = null;
+      _note.clear();
+      _fee.clear();
+      _usd.clear();
+    });
   }
 
   /// The menu of an entry being edited: a copy of it, or delete it (the
@@ -804,10 +849,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// the date stay, since the next one is usually alike (several things
   /// bought on the same day).
   Future<void> _saveAndAddAnother() async {
-    final saved = formatPoisha(evaluateAmount(_amount.text) ?? 0);
+    final saved = _masked
+        ? hiddenAmountText
+        : formatPoisha(evaluateAmount(_amount.text) ?? 0);
     if (!await _save() || !mounted) return;
     setState(() {
       _setAmountText('');
+      _masked = false;
       _categoryId = null;
       _saving = false;
       _smsSource = null;
@@ -995,7 +1043,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// category is chosen or the numbers are not read yet.
   Widget _standingNote() {
     final id = _categoryId;
-    if (id == null || _type == TransactionType.transfer) {
+    // This month's income would give a covered amount away too.
+    if (id == null || _masked || _type == TransactionType.transfer) {
       return const SizedBox.shrink();
     }
     final month = monthStart(_day);
@@ -1063,11 +1112,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       child: AccountCard(
         compact: true,
         slim: slim,
+        hideBalance: ref.watch(
+          preferencesProvider.select((p) => p.hideBalances),
+        ),
         stacked: stacked,
         account: account,
         caption: caption,
         balance: balance,
-        balanceAfter: balance == null || effect == null
+        // "After this" would give a covered amount away.
+        balanceAfter: _masked || balance == null || effect == null
             ? null
             : projectedBalance(
                 current: balance,
@@ -1178,18 +1231,24 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           onSelectionChanged: (selection) => _setType(selection.first),
         ),
       ),
-      _AmountInput(
-        controller: _amount,
-        focusNode: _amountFocus,
-        color: amountColor,
-        calculator: _calculator,
-        autofocus: _isAdding && !_calculator,
-        keypadClosed: _calculator && !_keypadOpen,
-        onTap: _openKeypad,
-        onToggleCalculator: _toggleCalculator,
-        onChanged: _onAmountChanged,
-        onSubmitted: _onAmountSubmitted,
-      ),
+      if (_masked)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: MaskedAmount(onShow: () => setState(() => _masked = false)),
+        )
+      else
+        _AmountInput(
+          controller: _amount,
+          focusNode: _amountFocus,
+          color: amountColor,
+          calculator: _calculator,
+          autofocus: _isAdding && !_calculator,
+          keypadClosed: _calculator && !_keypadOpen,
+          onTap: _openKeypad,
+          onToggleCalculator: _toggleCalculator,
+          onChanged: _onAmountChanged,
+          onSubmitted: _onAmountSubmitted,
+        ),
       if (accountOnTop && account != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -1243,7 +1302,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           account,
         ],
       ],
-      if (_dollarCard != null) ...[
+      if (_dollarCard != null && !_masked) ...[
         const SizedBox(height: 16),
         MoneyFormField(
           key: const ValueKey('usd-field'),

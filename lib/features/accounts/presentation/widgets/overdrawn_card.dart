@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -25,6 +26,7 @@ class OverdrawnCard extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final colors = context.financeColors;
+    final hidden = ref.watch(preferencesProvider.select((p) => p.hideBalances));
     final shown = low.take(maxListed).toList();
 
     return Card(
@@ -87,7 +89,9 @@ class OverdrawnCard extends ConsumerWidget {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
                           child: Text(
-                            formatPoisha(item.balance),
+                            hidden
+                                ? hiddenAmountText
+                                : formatPoisha(item.balance),
                             key: ValueKey('overdrawn-${item.account.id}'),
                             style: theme.textTheme.bodyMedium?.tabular.copyWith(
                               color: colors.expense,

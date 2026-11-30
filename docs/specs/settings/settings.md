@@ -68,3 +68,10 @@ Alerts and fun, Data, About (`SettingsPage`, `/more/settings/page/<name>`).
 Descriptions under *Hide balances*, *Hide income*, *App lock*, *Automatic
 backup* and *Back up to Google Drive* are short; how to restore is in the
 guide.
+
+## Hide balances reaches further (2026-11-30)
+Dots also on: the account cards of the add form (and *After this*), the account
+chooser, the account of a loan dialog, credit cards under Loans and their limit
+and dollar lines, the below-zero card, search results and the account list of
+Zakat. **Balance audit** and **Adjust balance** still show the amounts: they
+are opened to check them.

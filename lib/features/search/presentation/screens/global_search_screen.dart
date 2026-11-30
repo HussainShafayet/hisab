@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -131,7 +132,11 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                   color: item.account.type.color,
                 ),
                 title: Text(item.account.name),
-                subtitle: Text(formatPoisha(item.balance)),
+                subtitle: Text(
+                  ref.watch(preferencesProvider.select((p) => p.hideBalances))
+                      ? hiddenAmountText
+                      : formatPoisha(item.balance),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () =>
                     context.push(AppRoutes.accountDetails(item.account.id)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -30,6 +31,7 @@ class CreditCardTile extends StatelessWidget {
     required this.today,
     required this.onTap,
     required this.onPay,
+    this.hideBalance = false,
     super.key,
   });
 
@@ -38,6 +40,9 @@ class CreditCardTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onPay;
 
+  /// Shows dots instead of the amounts (Settings > Privacy).
+  final bool hideBalance;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -45,6 +50,7 @@ class CreditCardTile extends StatelessWidget {
       child: Column(
         children: [
           AccountCard(
+            hideBalance: hideBalance,
             account: card.account,
             balance: card.balance,
             onTap: onTap,
@@ -76,6 +82,7 @@ class CreditCardDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.financeColors;
+    final hidden = ref.watch(preferencesProvider.select((p) => p.hideBalances));
     final due = cardDueText(card, today);
     final days = card.daysUntilDue(today);
     final soon = card.hasBill && days != null && days <= 3;
@@ -120,8 +127,9 @@ class CreditCardDetails extends ConsumerWidget {
             label: Text(tr('Add a late fee or charge')),
           ),
         ),
-        if (card.isOverLimit) _OverLimit(card: card),
-        if (card.showsDollars) _DollarLines(card: card),
+        // These are amounts too.
+        if (card.isOverLimit && !hidden) _OverLimit(card: card),
+        if (card.showsDollars && !hidden) _DollarLines(card: card),
       ],
     );
   }
