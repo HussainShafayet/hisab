@@ -79,18 +79,11 @@ class GoalsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 96),
             children: [
-              arriving(
-                0,
-                _Festivals(
-                  festivals: festivals,
-                  today: today,
-                  hiddenCount: hiddenCount,
-                ),
-              ),
-              arriving(1, _Summary(goals: list)),
+              // The person's own goals first; the festivals are ideas.
+              arriving(0, _Summary(goals: list)),
               for (final (index, item) in list.indexed)
                 arriving(
-                  index + 2,
+                  index + 1,
                   GoalTile(
                     key: ValueKey('goal-${item.goal.id}'),
                     item: item,
@@ -101,6 +94,12 @@ class GoalsScreen extends ConsumerWidget {
                     onDelete: () => confirmDeleteGoal(context, ref, item),
                   ),
                 ),
+              const SizedBox(height: 8),
+              _Festivals(
+                festivals: festivals,
+                today: today,
+                hiddenCount: hiddenCount,
+              ),
             ],
           );
         },
@@ -133,7 +132,8 @@ class _Festivals extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Text(tr('Coming up'), style: theme.textTheme.titleSmall),
         ),
-        for (final item in festivals) FestivalTile(item: item, today: today),
+        for (final item in festivals)
+          FestivalTile(item: item, today: today, compact: true),
         if (festivals.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),

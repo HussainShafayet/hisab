@@ -6,6 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/goals/domain/festival.dart';
+import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/widgets/festival_actions.dart';
 import 'package:intl/intl.dart';
 
@@ -16,12 +17,17 @@ class FestivalTile extends ConsumerWidget {
     required this.item,
     required this.today,
     this.margin = const EdgeInsets.fromLTRB(16, 0, 16, 10),
+    this.compact = false,
     super.key,
   });
 
   final UpcomingFestival item;
   final DateTime today;
   final EdgeInsetsGeometry margin;
+
+  /// One short row, for the list on Savings goals: no question, a smaller
+  /// icon and the button beside the name.
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,6 +42,129 @@ class FestivalTile extends ConsumerWidget {
     final days = item.daysLeft == 0
         ? festivalGreeting(item.festival)
         : tr('{n} days to go', {'n': item.daysLeft});
+
+    final menu = PopupMenuButton<FestivalAction>(
+      key: ValueKey('festival-menu-${item.festival.name}'),
+      onSelected: (action) => doFestivalAction(context, ref, item, action),
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: FestivalAction.changeDate,
+          child: Text(tr('Change the date')),
+        ),
+        if (item.isChosen)
+          PopupMenuItem(
+            value: FestivalAction.usualDate,
+            child: Text(tr('Use the usual date')),
+          ),
+        if (fund != null) ...[
+          PopupMenuItem(
+            value: FestivalAction.editFund,
+            child: Text(tr('Edit fund')),
+          ),
+          PopupMenuItem(
+            value: FestivalAction.deleteFund,
+            child: Text(tr('Delete fund')),
+          ),
+        ],
+        PopupMenuItem(
+          value: FestivalAction.hide,
+          child: Text(tr('Hide this festival')),
+        ),
+      ],
+    );
+    void startFund() => context.push(
+      AppRoutes.newGoalFor(
+        name: festivalFundName(item.festival, item.date),
+        day: item.date,
+      ),
+    );
+    final daysText = Text(
+      days,
+      key: ValueKey('festival-days-${item.festival.name}'),
+      style: theme.textTheme.labelLarge?.copyWith(
+        color: theme.colorScheme.primary,
+      ),
+    );
+
+    if (compact) {
+      return Card(
+        key: ValueKey('festival-${item.festival.name}'),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: fund == null
+              ? null
+              : () => context.push(AppRoutes.goal(fund.goal.id)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 0, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: theme.colorScheme.tertiaryContainer,
+                      foregroundColor: theme.colorScheme.onTertiaryContainer,
+                      child: Icon(
+                        isEid ? Icons.mosque : Icons.celebration,
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            festivalName(item.festival),
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              Text(
+                                when,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              daysText,
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (fund == null) ...[
+                      const SizedBox(width: 8),
+                      // Narrow, so the name and the days keep their line.
+                      FilledButton.tonal(
+                        key: ValueKey('festival-start-${item.festival.name}'),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          textStyle: theme.textTheme.labelMedium,
+                        ),
+                        onPressed: startFund,
+                        child: Text(tr('Start a fund')),
+                      ),
+                    ],
+                    menu,
+                  ],
+                ),
+                if (fund != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _fund(context, theme, fund),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Card(
       key: ValueKey('festival-${item.festival.name}'),
@@ -76,78 +205,14 @@ class FestivalTile extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    days,
-                    key: ValueKey('festival-days-${item.festival.name}'),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  PopupMenuButton<FestivalAction>(
-                    key: ValueKey('festival-menu-${item.festival.name}'),
-                    onSelected: (action) =>
-                        doFestivalAction(context, ref, item, action),
-                    itemBuilder: (context) => [
-                      PopupMenuItem(
-                        value: FestivalAction.changeDate,
-                        child: Text(tr('Change the date')),
-                      ),
-                      if (item.isChosen)
-                        PopupMenuItem(
-                          value: FestivalAction.usualDate,
-                          child: Text(tr('Use the usual date')),
-                        ),
-                      if (fund != null) ...[
-                        PopupMenuItem(
-                          value: FestivalAction.editFund,
-                          child: Text(tr('Edit fund')),
-                        ),
-                        PopupMenuItem(
-                          value: FestivalAction.deleteFund,
-                          child: Text(tr('Delete fund')),
-                        ),
-                      ],
-                      PopupMenuItem(
-                        value: FestivalAction.hide,
-                        child: Text(tr('Hide this festival')),
-                      ),
-                    ],
-                  ),
+                  daysText,
+                  menu,
                 ],
               ),
               const SizedBox(height: 10),
-              if (fund != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: fund.fraction,
-                    minHeight: 8,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  tr('{saved} of {target}', {
-                    'saved': formatPoisha(fund.saved),
-                    'target': formatPoisha(fund.goal.target),
-                  }),
-                  style: theme.textTheme.bodyMedium?.tabular,
-                ),
-                Text(
-                  fund.isReached
-                      ? tr('The fund is ready!')
-                      : fund.perMonth(today) == null
-                      ? tr('{amount} still to put aside', {
-                          'amount': formatPoisha(fund.left),
-                        })
-                      : tr('Put aside {amount} a month', {
-                          'amount': formatPoisha(fund.perMonth(today)!),
-                        }),
-                  key: ValueKey('festival-hint-${item.festival.name}'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ] else
+              if (fund != null)
+                ..._fund(context, theme, fund)
+              else
                 Row(
                   children: [
                     Expanded(
@@ -164,12 +229,7 @@ class FestivalTile extends ConsumerWidget {
                     const SizedBox(width: 8),
                     FilledButton.tonal(
                       key: ValueKey('festival-start-${item.festival.name}'),
-                      onPressed: () => context.push(
-                        AppRoutes.newGoalFor(
-                          name: festivalFundName(item.festival, item.date),
-                          day: item.date,
-                        ),
-                      ),
+                      onPressed: startFund,
                       child: Text(tr('Start a fund')),
                     ),
                   ],
@@ -180,4 +240,39 @@ class FestivalTile extends ConsumerWidget {
       ),
     );
   }
+
+  /// How far the fund has come, and what to do next.
+  List<Widget> _fund(
+    BuildContext context,
+    ThemeData theme,
+    GoalWithSaved fund,
+  ) => [
+    ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: LinearProgressIndicator(value: fund.fraction, minHeight: 8),
+    ),
+    const SizedBox(height: 6),
+    Text(
+      tr('{saved} of {target}', {
+        'saved': formatPoisha(fund.saved),
+        'target': formatPoisha(fund.goal.target),
+      }),
+      style: theme.textTheme.bodyMedium?.tabular,
+    ),
+    Text(
+      fund.isReached
+          ? tr('The fund is ready!')
+          : fund.perMonth(today) == null
+          ? tr('{amount} still to put aside', {
+              'amount': formatPoisha(fund.left),
+            })
+          : tr('Put aside {amount} a month', {
+              'amount': formatPoisha(fund.perMonth(today)!),
+            }),
+      key: ValueKey('festival-hint-${item.festival.name}'),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    ),
+  ];
 }
