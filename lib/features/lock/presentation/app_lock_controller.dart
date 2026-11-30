@@ -1,0 +1,60 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/features/lock/data/lock_gateway.dart';
+import 'package:hishab/features/lock/domain/app_lock.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+
+/// Whether the app is locked right now. It starts locked when App lock is on.
+/// Kept here, not in a widget, so it stays when the whole tree is built again
+/// (a change of language).
+final appLockedProvider = NotifierProvider<AppLockController, bool>(
+  AppLockController.new,
+);
+
+class AppLockController extends Notifier<bool> {
+  DateTime? _leftAt;
+  bool _asking = false;
+
+  @override
+  bool build() => ref.read(preferencesProvider).appLock;
+
+  /// The app went out of sight.
+  void appLeft() {
+    // The phone's lock screen itself takes the app out of sight.
+    if (_asking) return;
+    _leftAt ??= ref.read(clockProvider)();
+  }
+
+  /// The app is in sight again: locks after a while away, and asks.
+  Future<void> appReturned() async {
+    final left = _leftAt;
+    _leftAt = null;
+    if (left == null) return;
+    if (!state &&
+        ref.read(preferencesProvider).appLock &&
+        lockAgain(left, ref.read(clockProvider)())) {
+      state = true;
+    }
+    await unlock();
+  }
+
+  /// Asks for the phone's lock and opens the app when it is passed. A phone
+  /// that has no screen lock (any more) has nothing to ask for, so it opens.
+  Future<void> unlock() async {
+    if (_asking || !state) return;
+    _asking = true;
+    try {
+      final gateway = ref.read(lockGatewayProvider);
+      final passed =
+          !await gateway.isAvailable() ||
+          await gateway.authenticate(tr('Unlock Hishab'));
+      if (passed) state = false;
+    } finally {
+      _asking = false;
+    }
+  }
+
+  /// App lock was switched off.
+  void open() => state = false;
+}

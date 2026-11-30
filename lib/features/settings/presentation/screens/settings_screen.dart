@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/app_info.dart';
+import 'package:hishab/features/lock/data/lock_gateway.dart';
+import 'package:hishab/features/settings/presentation/screens/privacy_policy_screen.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
@@ -30,6 +32,21 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     AppPreferences Function(AppPreferences current) change,
   ) => ref.read(settingsRepositoryProvider).update(change);
+
+  /// Switches App lock. The phone's lock is asked for both ways, so it works
+  /// before it is relied on and only its owner switches it off.
+  Future<void> _setAppLock(BuildContext context, WidgetRef ref, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final gateway = ref.read(lockGatewayProvider);
+    final repository = ref.read(settingsRepositoryProvider);
+    if (await gateway.isAvailable()) {
+      if (!await gateway.authenticate(tr('Unlock Hishab'))) return;
+    } else if (on) {
+      messenger.showMessage(tr('Set a screen lock on your phone first.'));
+      return;
+    }
+    await repository.update((p) => p.copyWith(appLock: on));
+  }
 
   /// Switches an alert on or off. Switching one on asks the phone to allow
   /// notifications first (Android 13 and later ask at run time).
@@ -320,6 +337,21 @@ class SettingsScreen extends ConsumerWidget {
             title: tr('Privacy'),
             children: [
               SwitchListTile(
+                key: const ValueKey('app-lock'),
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.fingerprint),
+                title: Text(tr('App lock')),
+                subtitle: Text(
+                  tr(
+                    "Asks for your phone's lock (fingerprint, PIN or "
+                    'pattern) when Hishab opens. Also hides it in recent apps '
+                    'and blocks screenshots.',
+                  ),
+                ),
+                value: preferences.appLock,
+                onChanged: (value) => _setAppLock(context, ref, value),
+              ),
+              SwitchListTile(
                 key: const ValueKey('hide-balances'),
                 contentPadding: EdgeInsets.zero,
                 secondary: const Icon(Icons.visibility_off_outlined),
@@ -564,6 +596,27 @@ class SettingsScreen extends ConsumerWidget {
                   tr('Version {version}', {'version': appVersion}),
                   key: const ValueKey('app-version'),
                 ),
+              ),
+              ListTile(
+                key: const ValueKey('privacy-policy'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(tr('Privacy policy')),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const PrivacyPolicyScreen(),
+                  ),
+                ),
+              ),
+              ListTile(
+                key: const ValueKey('feedback'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.feedback_outlined),
+                title: Text(tr('Contact and feedback')),
+                subtitle: const Text(feedbackUrl),
+                trailing: const Icon(Icons.copy, size: 18),
+                onTap: () => copyFeedbackLink(context),
               ),
               ListTile(
                 key: const ValueKey('licenses'),

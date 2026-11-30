@@ -53,6 +53,7 @@ Future<void> pumpAppWithDatabase(
   WidgetTester tester,
   AppDatabase db, {
   DateTime? now,
+  DateTime Function()? clock,
   List<Override> overrides = const [],
 }) async {
   final time = now ?? testNow;
@@ -60,7 +61,8 @@ Future<void> pumpAppWithDatabase(
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        clockProvider.overrideWithValue(() => time),
+        // A [clock] that moves, for a test that waits.
+        clockProvider.overrideWithValue(clock ?? () => time),
         ...overrides,
       ],
       child: const HishabApp(),

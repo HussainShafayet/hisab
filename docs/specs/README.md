@@ -82,6 +82,8 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [search](search/) | [Search everything](search/global-search.md) | 38 |
 | [core](core/) | [Launcher shortcuts and the empty report](core/launcher-shortcuts.md) | 38 |
 | [core](core/) | [UI audit: tap size, labels, layout, contrast](core/ui-audit.md) | 39 |
+| [settings](settings/) | [App lock](settings/app-lock.md) | 42 |
+| [settings](settings/) | [Privacy policy and contact](settings/privacy-policy.md) | 42 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.
