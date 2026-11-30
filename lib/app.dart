@@ -6,6 +6,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/alert_route.dart';
 import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/theme/app_theme.dart';
+import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/reminders/alert_watcher.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
@@ -142,16 +143,18 @@ class _HishabAppState extends ConsumerState<HishabApp> {
       // "Cancel", the text selection menu) in both languages.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
-      // The letters get bigger or smaller on top of the phone's own setting.
+      // The letters get bigger or smaller on top of the phone's own setting,
+      // and the lock of App lock covers everything.
       builder: (context, child) {
+        final screens = AppLockGate(child: child ?? const SizedBox());
         final scale = preferences.textSize.scale;
-        if (scale == 1.0 || child == null) return child ?? const SizedBox();
+        if (scale == 1.0) return screens;
         final media = MediaQuery.of(context);
         return MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(media.textScaler.scale(1) * scale),
           ),
-          child: child,
+          child: screens,
         );
       },
     );

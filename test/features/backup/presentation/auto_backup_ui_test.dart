@@ -157,6 +157,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      // Let the list come to rest, so the tap lands on the switch.
+      await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
       expect(
         find.text('Not saved yet. It saves when you leave the app.'),

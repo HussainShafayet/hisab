@@ -56,6 +56,7 @@ abstract final class PreferenceKeys {
   static const textSize = 'text_size';
   static const hideBalances = 'hide_balances';
   static const hideIncome = 'hide_income';
+  static const appLock = 'app_lock';
   static const backupReminder = 'backup_reminder';
   static const autoBackup = 'auto_backup';
   static const homeMoreOpen = 'home_more_open';
@@ -80,6 +81,7 @@ class AppPreferences {
     this.textSize = TextSize.normal,
     this.hideBalances = false,
     this.hideIncome = false,
+    this.appLock = false,
     this.backupReminder = true,
     this.autoBackup = true,
     this.homeMoreOpen = false,
@@ -131,6 +133,10 @@ class AppPreferences {
   /// amounts, until it is tapped.
   final bool hideIncome;
 
+  /// Asks for the phone's screen lock when the app opens, and hides it in the
+  /// recent apps.
+  final bool appLock;
+
   /// A card on Home asks for a backup when it has been two weeks.
   final bool backupReminder;
 
@@ -159,6 +165,7 @@ class AppPreferences {
     TextSize? textSize,
     bool? hideBalances,
     bool? hideIncome,
+    bool? appLock,
     bool? backupReminder,
     bool? autoBackup,
     bool? homeMoreOpen,
@@ -181,6 +188,7 @@ class AppPreferences {
     textSize: textSize ?? this.textSize,
     hideBalances: hideBalances ?? this.hideBalances,
     hideIncome: hideIncome ?? this.hideIncome,
+    appLock: appLock ?? this.appLock,
     backupReminder: backupReminder ?? this.backupReminder,
     autoBackup: autoBackup ?? this.autoBackup,
     homeMoreOpen: homeMoreOpen ?? this.homeMoreOpen,
@@ -239,6 +247,7 @@ class AppPreferences {
       // Off until the person turns it on.
       hideBalances: saved[PreferenceKeys.hideBalances] == 'true',
       hideIncome: saved[PreferenceKeys.hideIncome] == 'true',
+      appLock: saved[PreferenceKeys.appLock] == 'true',
       // Only an explicit "false" turns it off.
       backupReminder: saved[PreferenceKeys.backupReminder] != 'false',
       autoBackup: saved[PreferenceKeys.autoBackup] != 'false',
@@ -266,6 +275,7 @@ class AppPreferences {
     PreferenceKeys.textSize: textSize.name,
     PreferenceKeys.hideBalances: hideBalances.toString(),
     PreferenceKeys.hideIncome: hideIncome.toString(),
+    PreferenceKeys.appLock: appLock.toString(),
     PreferenceKeys.backupReminder: backupReminder.toString(),
     PreferenceKeys.autoBackup: autoBackup.toString(),
     PreferenceKeys.homeMoreOpen: homeMoreOpen.toString(),
@@ -298,6 +308,7 @@ class AppPreferences {
       other.textSize == textSize &&
       other.hideBalances == hideBalances &&
       other.hideIncome == hideIncome &&
+      other.appLock == appLock &&
       other.backupReminder == backupReminder &&
       other.autoBackup == autoBackup &&
       other.homeMoreOpen == homeMoreOpen;
@@ -320,6 +331,7 @@ class AppPreferences {
     textSize,
     hideBalances,
     hideIncome,
+    appLock,
     backupReminder,
     autoBackup,
     homeMoreOpen,

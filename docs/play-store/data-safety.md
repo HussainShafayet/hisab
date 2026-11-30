@@ -1,8 +1,9 @@
 # Play Console: Data safety and other declarations
 
 Suggested answers, from what the app really does (checked in the code on
-22 November 2026: no analytics, ads or crash libraries; hosts are open.er-api.com,
-api.gold-api.com, cdn.jsdelivr.net and Google for Drive; all over HTTPS). They
+29 November 2026: no analytics, ads or crash libraries; hosts are open.er-api.com,
+api.gold-api.com, cdn.jsdelivr.net, and Google for Drive and for a linked
+Google Form sheet (docs.google.com); all over HTTPS). They
 are your answers to give: read each question in the form before you submit.
 
 ## Data safety
@@ -18,8 +19,8 @@ are your answers to give: read each question in the form before you submit.
   by the user in Drive.
 
 ## App content
-- Privacy policy: the URL of `privacy-policy.md` once it is on the web, with your
-  contact email filled in.
+- Privacy policy:
+  https://github.com/HussainShafayet/hisab/blob/main/docs/play-store/privacy-policy.md
 - Ads: **No ads.**
 - App access: all features work without an account or a login. No access
   instructions needed.
@@ -34,6 +35,6 @@ are your answers to give: read each question in the form before you submit.
   payments, trading or crypto ones.
 - Advertising ID: the app does not use it (answer No).
 - Permissions: only normal ones (internet, notifications, boot completed,
-  vibrate). No SMS, call log, contacts, location, camera or microphone. The
-  biometric entries in the manifest come from a library and are not used by the
-  app. No exact alarm permission.
+  vibrate, biometric for App lock). No SMS, call log, contacts, location,
+  camera or microphone. The older fingerprint entry in the manifest comes from a
+  library. No exact alarm permission.

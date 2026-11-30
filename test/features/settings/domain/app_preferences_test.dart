@@ -105,6 +105,7 @@ void main() {
         PreferenceKeys.textSize: 'normal',
         PreferenceKeys.hideBalances: 'false',
         PreferenceKeys.hideIncome: 'false',
+        PreferenceKeys.appLock: 'false',
         PreferenceKeys.backupReminder: 'true',
         PreferenceKeys.autoBackup: 'true',
         PreferenceKeys.homeMoreOpen: 'false',
