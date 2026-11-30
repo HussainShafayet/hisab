@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/fonts.dart';
 
 /// Material 3 light and dark themes generated from a single seed color.
 ///
@@ -22,6 +23,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       extensions: [finance],
+      fontFamilyFallback: const [banglaFont],
       appBarTheme: const AppBarTheme(centerTitle: false),
       // Five tabs on a 360 dp wide phone leave 72 dp each, and the default
       // label size wraps "Transactions" onto two lines.
