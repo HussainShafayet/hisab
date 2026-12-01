@@ -12,8 +12,8 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// Everything the UI needs for investments: reading them with their sums, and
 /// making, changing and deleting them and their lines, with the rules checked
 /// in one place. When a line names an account, that account's balance moves
-/// too: money put in and taken back through a correction (not spending, not
-/// income), profit as income.
+/// too: money put in, taken back and paid to others as a share through a
+/// correction (not spending, not income), profit as income.
 class InvestmentsRepository {
   InvestmentsRepository(this._db);
 
@@ -103,6 +103,7 @@ class InvestmentsRepository {
       await _db.investmentsDao.deleteInvestment(id);
       for (final entry in entries) {
         await _deleteTransaction(entry.transactionId);
+        await _deleteTransaction(entry.heldTransactionId);
       }
     });
   }
@@ -122,6 +123,9 @@ class InvestmentsRepository {
       final item = await getInvestment(investmentId);
       if (item == null) {
         throw ValidationException(tr('Investment not found.'));
+      }
+      if (kind == InvestmentEntryKind.profitShare) {
+        throw ArgumentError('A profit share is added with shareProfit.');
       }
       if (amount <= 0) {
         throw ValidationException(tr('The amount must be above zero.'));
@@ -171,16 +175,160 @@ class InvestmentsRepository {
     });
   }
 
-  /// Deletes a line and the balance change it made.
+  /// Pays [amount] of the profit line [profitEntryId] to someone else, and
+  /// returns the new line's id. That part stops counting as your income. With
+  /// an [accountId], the money leaves that account, not as spending.
+  Future<int> shareProfit(
+    int profitEntryId, {
+    required int amount,
+    required DateTime date,
+    String note = '',
+    int? accountId,
+  }) {
+    return _db.transaction(() async {
+      final profit = await _db.investmentsDao.getEntry(profitEntryId);
+      if (profit == null || profit.kind != InvestmentEntryKind.profit) {
+        throw ValidationException(tr('That line was not found.'));
+      }
+      if (amount <= 0) {
+        throw ValidationException(tr('The amount must be above zero.'));
+      }
+      _validateNote(note);
+      final shares = await _db.investmentsDao.getSharesOf(profitEntryId);
+      final left = shares.fold(profit.amount, (sum, s) => sum - s.amount);
+      if (amount > left) {
+        throw ValidationException(
+          tr('Only {amount} of this profit is left to share.', {
+            'amount': formatPoisha(left),
+          }),
+        );
+      }
+      await _requireUsableAccount(accountId);
+      final investment = await _requireInvestment(profit.investmentId);
+
+      final held = await _holdBack(profit, amount);
+      final paid = accountId == null
+          ? null
+          : await _moveBalance(
+              accountId: accountId,
+              kind: InvestmentEntryKind.profitShare,
+              amount: amount,
+              date: date,
+              name: investment.name,
+            );
+      return _db.investmentsDao.insertEntry(
+        InvestmentEntriesCompanion.insert(
+          investmentId: profit.investmentId,
+          kind: InvestmentEntryKind.profitShare,
+          amount: amount,
+          date: date,
+          note: Value(note.trim()),
+          accountId: Value(accountId),
+          transactionId: Value(paid),
+          sourceEntryId: Value(profit.id),
+          heldTransactionId: Value(held),
+        ),
+      );
+    });
+  }
+
+  /// Deletes a line and the balance change it made. A share paid out of a
+  /// profit gives that part back to your income. A profit with shares stays
+  /// until they are removed.
   Future<void> deleteEntry(int id) {
     return _db.transaction(() async {
       final entry = await _db.investmentsDao.getEntry(id);
       if (entry == null) {
         throw ValidationException(tr('That line was not found.'));
       }
+      if (entry.kind == InvestmentEntryKind.profit &&
+          (await _db.investmentsDao.getSharesOf(id)).isNotEmpty) {
+        throw ValidationException(
+          tr('Remove the share paid from this profit first.'),
+        );
+      }
       await _db.investmentsDao.deleteEntry(id);
       await _deleteTransaction(entry.transactionId);
+      if (entry.kind == InvestmentEntryKind.profitShare) {
+        await _giveBack(entry);
+      }
     });
+  }
+
+  /// Takes [amount] of [profit]'s income out of income: it stays in the
+  /// account as a correction, whose id is returned. Null when the profit has
+  /// no income on an account.
+  Future<int?> _holdBack(InvestmentEntryRow profit, int amount) async {
+    final income = await _transaction(profit.transactionId);
+    if (income == null) return null;
+    final categoryId = await _categoryFor(
+      InvestmentEntryKind.takeBack,
+      TransactionType.income,
+    );
+    if (amount < income.amount) {
+      await _db.transactionsDao.updateTransaction(
+        income.copyWith(amount: income.amount - amount),
+      );
+      return _db.transactionsDao.insertTransaction(
+        TransactionsCompanion.insert(
+          type: TransactionType.income,
+          amount: amount,
+          accountId: income.accountId,
+          categoryId: Value(categoryId),
+          date: income.date,
+          note: Value(income.note),
+          isAdjustment: const Value(true),
+        ),
+      );
+    }
+    // Nothing of it is yours: the income itself becomes the correction.
+    await _db.transactionsDao.updateTransaction(
+      income.copyWith(categoryId: Value(categoryId), isAdjustment: true),
+    );
+    await _db.investmentsDao.updateEntry(
+      profit.copyWith(transactionId: const Value(null)),
+    );
+    return income.id;
+  }
+
+  /// Undoes [_holdBack] for a share that was deleted: its part is income again.
+  Future<void> _giveBack(InvestmentEntryRow share) async {
+    final held = await _transaction(share.heldTransactionId);
+    final source = share.sourceEntryId;
+    if (held == null || source == null) return;
+    final profit = await _db.investmentsDao.getEntry(source);
+    if (profit == null) return;
+    final income = await _transaction(profit.transactionId);
+    if (income != null) {
+      await _db.transactionsDao.updateTransaction(
+        income.copyWith(amount: income.amount + held.amount),
+      );
+      await _db.transactionsDao.deleteTransaction(held.id);
+      return;
+    }
+    final categoryId = await _categoryFor(
+      InvestmentEntryKind.profit,
+      TransactionType.income,
+    );
+    await _db.transactionsDao.updateTransaction(
+      held.copyWith(categoryId: Value(categoryId), isAdjustment: false),
+    );
+    await _db.investmentsDao.updateEntry(
+      profit.copyWith(transactionId: Value(held.id)),
+    );
+  }
+
+  Future<TransactionRow?> _transaction(int? id) async =>
+      id == null ? null : await _db.transactionsDao.getById(id);
+
+  Future<int> _categoryFor(InvestmentEntryKind kind, TransactionType type) {
+    final isProfit = kind == InvestmentEntryKind.profit;
+    return _db.categoriesDao.findOrCreateTopLevel(
+      isProfit ? investmentProfitCategoryName : investmentCategoryName,
+      type.categoryType!,
+      icon: 'trending_up',
+      color: isProfit ? 0xFF43A047 : 0xFF00897B,
+    );
   }
 
   Future<int> _moveBalance({
@@ -191,16 +339,15 @@ class InvestmentsRepository {
     required String name,
   }) async {
     final isProfit = kind == InvestmentEntryKind.profit;
-    // Money put in leaves the account; profit and money taken back arrive.
-    final type = kind == InvestmentEntryKind.putIn
-        ? TransactionType.expense
-        : TransactionType.income;
-    final categoryId = await _db.categoriesDao.findOrCreateTopLevel(
-      isProfit ? investmentProfitCategoryName : investmentCategoryName,
-      type.categoryType!,
-      icon: 'trending_up',
-      color: isProfit ? 0xFF43A047 : 0xFF00897B,
-    );
+    // Money put in and a share paid leave the account; profit and money taken
+    // back arrive.
+    final type = switch (kind) {
+      InvestmentEntryKind.putIn ||
+      InvestmentEntryKind.profitShare => TransactionType.expense,
+      InvestmentEntryKind.profit ||
+      InvestmentEntryKind.takeBack => TransactionType.income,
+    };
+    final categoryId = await _categoryFor(kind, type);
     return _db.transactionsDao.insertTransaction(
       TransactionsCompanion.insert(
         type: type,
@@ -209,7 +356,8 @@ class InvestmentsRepository {
         categoryId: Value(categoryId),
         date: date,
         note: Value(name),
-        // Profit is income. Money in and out is only a move of your own money.
+        // Only profit is income. The rest moves money that is not earned or
+        // spent.
         isAdjustment: Value(!isProfit),
       ),
     );
@@ -273,6 +421,7 @@ class InvestmentsRepository {
     putIn: row.putIn,
     profit: row.profit,
     takenBack: row.takenBack,
+    shared: row.shared,
   );
 
   InvestmentEntry _toEntry(InvestmentEntryRow row) => InvestmentEntry(
@@ -283,5 +432,6 @@ class InvestmentsRepository {
     date: row.date.toLocal(),
     note: row.note,
     accountId: row.accountId,
+    sourceEntryId: row.sourceEntryId,
   );
 }

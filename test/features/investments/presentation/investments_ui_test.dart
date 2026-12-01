@@ -50,6 +50,44 @@ Future<void> fill(WidgetTester tester, String key, String text) async {
 }
 
 void main() {
+  group('a profit share', () {
+    testWithDatabase('has no button without a profit', (tester, db) async {
+      useTallScreen(tester);
+      await InvestmentsRepository(db)
+          .createInvestment(name: 'Shop', startedOn: DateTime(2026, 9, 1));
+      await pumpAppWithDatabase(tester, db);
+      await openInvestments(tester);
+      await tester.tap(find.text('Shop'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('investment-add-share')), findsNothing);
+    });
+
+    testWithDatabase('is paid from the page and keeps both lines', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final cash = await insertTestAccount(db, name: 'Cash');
+      final id = await seedFarm(db, account: cash);
+      await pumpAppWithDatabase(tester, db);
+      await openInvestments(tester);
+      await tester.tap(find.text('Poultry farm'));
+      await tester.pumpAndSettle();
+
+      // All of the 1,500 profit is filled in.
+      await tapKey(tester, 'investment-add-share');
+      await tapKey(tester, 'investment-save');
+
+      expect(textOf(tester, 'investment-profit'), '৳1,500.00');
+      expect(textOf(tester, 'investment-shared'), '৳1,500.00');
+      expect(find.text('Share paid'), findsWidgets);
+      final lines = await db.investmentsDao.getEntries(id);
+      expect(lines, hasLength(4));
+      expect(find.byKey(const ValueKey('investment-add-share')), findsNothing);
+    });
+  });
+
   group('the list', () {
     testWithDatabase('is reached from More and starts empty', (
       tester,

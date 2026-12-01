@@ -104,6 +104,12 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
                     amount: totals.profit,
                     key: 'investments-profit',
                   ),
+                  if (totals.shared > 0)
+                    InvestmentStat(
+                      label: tr('Share paid'),
+                      amount: totals.shared,
+                      key: 'investments-shared',
+                    ),
                   InvestmentStat(
                     label: tr('Worth now'),
                     amount: totals.value,

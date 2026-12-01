@@ -41,6 +41,7 @@ class BackupRepository {
     final investmentEntries = await _db.investmentsDao.getAllEntries();
     final challenges = await _db.challengesDao.getAll();
     final settings = await _db.settingsDao.getAll();
+    final heldIds = {for (final t in transactions) t.id};
     return BackupData(
       exportedAt: now.toUtc(),
       accounts: [
@@ -262,6 +263,11 @@ class BackupRepository {
             note: e.note,
             accountId: e.accountId,
             transactionId: e.transactionId,
+            sourceEntryId: e.sourceEntryId,
+            // The person may have removed that correction from the list.
+            heldTransactionId: heldIds.contains(e.heldTransactionId)
+                ? e.heldTransactionId
+                : null,
             createdAt: e.createdAt.toUtc(),
           ),
       ],
@@ -486,6 +492,8 @@ class BackupRepository {
                 note: Value(e.note),
                 accountId: Value(e.accountId),
                 transactionId: Value(e.transactionId),
+                sourceEntryId: Value(e.sourceEntryId),
+                heldTransactionId: Value(e.heldTransactionId),
                 createdAt: Value(e.createdAt),
               ),
           ]);

@@ -1,5 +1,15 @@
 /// Bangla for business investments.
 const bnInvestments = <String, String>{
+  'A part of the profit that is someone else\'s. It is not spending, and it no longer counts as your income.': 'লাভের যে অংশ অন্যের। এটি খরচ ধরা হয় না, আর সেটুকু আপনার আয় থেকে বাদ যায়।',
+  'From which profit': 'কোন লাভ থেকে',
+  'Only {amount} of this profit is left to share.':
+      'এই লাভের আর শুধু {amount} ভাগ হিসেবে দেওয়া যায়।',
+  'Paid a profit share': 'লাভের ভাগ দিলাম',
+  'Remove the share paid from this profit first.':
+      'আগে এই লাভ থেকে দেওয়া ভাগটি সরান।',
+  'Share paid': 'দেওয়া ভাগ',
+  'To whom (optional)': 'কাকে দিলেন (ঐচ্ছিক)',
+  '{amount} counts as your profit again, and the change it made to your accounts is taken back.': '{amount} আবার আপনার লাভ ধরা হবে, আর অ্যাকাউন্টে যে বদল হয়েছিল তা ফেরানো হবে।',
   'Account (optional)': 'অ্যাকাউন্ট (ঐচ্ছিক)',
   'Add investment': 'বিনিয়োগ যোগ করুন',
   'Back to cost': 'খরচের দামে ফিরুন',

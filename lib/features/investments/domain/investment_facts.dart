@@ -14,16 +14,16 @@ class InvestmentFacts {
   /// Days since it started (until it was closed, if it was).
   final int heldDays;
 
-  /// How much of the money put in has come back (profit and money taken back),
-  /// as a whole percent. It can go above 100.
+  /// How much of the money put in has come back (your profit and money taken
+  /// back), as a whole percent. It can go above 100.
   final int recoveredPercent;
 
   /// The return as a percent of a year, worked out from the days held. Null
   /// before 30 days (too soon to say) or when nothing was put in.
   final int? annualPercent;
 
-  /// In poisha: the profit received divided by the months held. Null with no
-  /// profit yet or before 30 days.
+  /// In poisha: your profit divided by the months held. Null with no profit
+  /// yet or before 30 days.
   final int? profitPerMonth;
 
   /// About how many more months of profit at that pace it takes to get all the
@@ -47,7 +47,7 @@ InvestmentFacts factsOf(
 
   final recovered = item.putIn <= 0
       ? 0
-      : (item.profit + item.takenBack) * 100 ~/ item.putIn;
+      : (item.ownProfit + item.takenBack) * 100 ~/ item.putIn;
 
   int? annual;
   if (item.putIn > 0 && held >= 30) {
@@ -55,11 +55,11 @@ InvestmentFacts factsOf(
   }
 
   int? perMonth;
-  if (item.profit > 0 && held >= 30) {
-    perMonth = item.profit * 30 ~/ held;
+  if (item.ownProfit > 0 && held >= 30) {
+    perMonth = item.ownProfit * 30 ~/ held;
   }
 
-  final unrecovered = item.putIn - item.profit - item.takenBack;
+  final unrecovered = item.putIn - item.ownProfit - item.takenBack;
   int? payback;
   if (perMonth != null && perMonth > 0 && unrecovered > 0) {
     payback = (unrecovered + perMonth - 1) ~/ perMonth;
@@ -83,8 +83,9 @@ class MonthProfit {
   final int amount;
 }
 
-/// The profit received in each of the last [months] months up to [today],
-/// oldest first. Months with none are there with zero.
+/// Your profit in each of the last [months] months up to [today], oldest
+/// first. A share paid to someone else comes off the month of the profit it
+/// came out of, as in your income. Months with none are there with zero.
 List<MonthProfit> profitByMonth(
   Iterable<InvestmentEntry> entries, {
   required DateTime today,
@@ -92,10 +93,22 @@ List<MonthProfit> profitByMonth(
 }) {
   final first = addMonths(monthStart(today), -(months - 1));
   final totals = <DateTime, int>{};
+  final profits = {
+    for (final entry in entries)
+      if (entry.kind == InvestmentEntryKind.profit) entry.id: entry,
+  };
   for (final entry in entries) {
-    if (entry.kind != InvestmentEntryKind.profit) continue;
-    final month = monthStart(entry.date.toLocal());
-    totals[month] = (totals[month] ?? 0) + entry.amount;
+    final (profit, amount) = switch (entry.kind) {
+      InvestmentEntryKind.profit => (entry, entry.amount),
+      InvestmentEntryKind.profitShare => (
+        profits[entry.sourceEntryId],
+        -entry.amount,
+      ),
+      _ => (null, 0),
+    };
+    if (profit == null) continue;
+    final month = monthStart(profit.date.toLocal());
+    totals[month] = (totals[month] ?? 0) + amount;
   }
   return [
     for (var i = 0; i < months; i++)

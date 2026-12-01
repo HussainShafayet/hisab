@@ -9,6 +9,10 @@ enum InvestmentEntryKind {
 
   /// Part of the money put in, taken back. Not income: it was yours already.
   takeBack,
+
+  /// A part of a profit that is someone else's, paid to them. It leaves the
+  /// account but is not an expense, and that part is no longer your income.
+  profitShare,
 }
 
 /// Money put into a business or another venture, in poisha.
@@ -35,8 +39,8 @@ class Investment {
   final int? currentValue;
 }
 
-/// One line of an investment: money put in, profit received, or money taken
-/// back.
+/// One line of an investment: money put in, profit received, money taken
+/// back, or a share of a profit paid to someone else.
 class InvestmentEntry {
   const InvestmentEntry({
     required this.id,
@@ -46,6 +50,7 @@ class InvestmentEntry {
     required this.date,
     required this.note,
     this.accountId,
+    this.sourceEntryId,
   });
 
   final int id;
@@ -59,6 +64,30 @@ class InvestmentEntry {
 
   /// The account the money moved through, if it was recorded.
   final int? accountId;
+
+  /// For a [InvestmentEntryKind.profitShare], the profit line it came out of.
+  final int? sourceEntryId;
+}
+
+/// A profit line with [left] poisha of it not yet paid to someone else.
+typedef ShareableProfit = ({InvestmentEntry entry, int left});
+
+/// The profit lines of [entries] that can still be shared, in the same order.
+List<ShareableProfit> shareableProfits(Iterable<InvestmentEntry> entries) {
+  final shared = <int, int>{};
+  for (final entry in entries) {
+    final source = entry.sourceEntryId;
+    if (entry.kind != InvestmentEntryKind.profitShare || source == null) {
+      continue;
+    }
+    shared[source] = (shared[source] ?? 0) + entry.amount;
+  }
+  return [
+    for (final entry in entries)
+      if (entry.kind == InvestmentEntryKind.profit &&
+          entry.amount > (shared[entry.id] ?? 0))
+        (entry: entry, left: entry.amount - (shared[entry.id] ?? 0)),
+  ];
 }
 
 /// An investment with its sums, and how it is doing.
@@ -68,6 +97,7 @@ class InvestmentItem {
     this.putIn = 0,
     this.profit = 0,
     this.takenBack = 0,
+    this.shared = 0,
   });
 
   final Investment investment;
@@ -81,6 +111,12 @@ class InvestmentItem {
   /// All the money taken back.
   final int takenBack;
 
+  /// The profit paid to someone else.
+  final int shared;
+
+  /// The profit that is yours: received, less what was paid to others.
+  int get ownProfit => profit - shared;
+
   /// The money still in it, at cost: put in, less taken back. Never below zero.
   int get stillIn => putIn > takenBack ? putIn - takenBack : 0;
 
@@ -88,9 +124,9 @@ class InvestmentItem {
   /// the person set, else its cost.
   int get value => investment.isClosed ? 0 : investment.currentValue ?? stillIn;
 
-  /// What it has made so far: everything received and everything still held,
-  /// less everything put in. Below zero is a loss.
-  int get totalReturn => profit + takenBack + value - putIn;
+  /// What it has made for you so far: everything received that is yours and
+  /// everything still held, less everything put in. Below zero is a loss.
+  int get totalReturn => ownProfit + takenBack + value - putIn;
 
   /// The return as a whole percent of the money put in, rounded half away from
   /// zero. Null when nothing was put in.
@@ -121,6 +157,7 @@ class InvestmentTotals {
     this.putIn = 0,
     this.stillIn = 0,
     this.profit = 0,
+    this.shared = 0,
     this.value = 0,
     this.totalReturn = 0,
   });
@@ -131,6 +168,9 @@ class InvestmentTotals {
   /// Money still in them, at cost.
   final int stillIn;
   final int profit;
+
+  /// The profit paid to others.
+  final int shared;
 
   /// What the money still in them is worth.
   final int value;
@@ -150,12 +190,14 @@ InvestmentTotals investmentTotals(Iterable<InvestmentItem> items) {
   var putIn = 0;
   var stillIn = 0;
   var profit = 0;
+  var shared = 0;
   var value = 0;
   var totalReturn = 0;
   for (final item in items) {
     putIn += item.putIn;
     stillIn += item.investment.isClosed ? 0 : item.stillIn;
     profit += item.profit;
+    shared += item.shared;
     value += item.value;
     totalReturn += item.totalReturn;
   }
@@ -163,6 +205,7 @@ InvestmentTotals investmentTotals(Iterable<InvestmentItem> items) {
     putIn: putIn,
     stillIn: stillIn,
     profit: profit,
+    shared: shared,
     value: value,
     totalReturn: totalReturn,
   );

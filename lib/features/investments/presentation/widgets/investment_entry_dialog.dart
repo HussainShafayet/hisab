@@ -12,25 +12,35 @@ import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/investments/data/investments_repository.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
+import 'package:intl/intl.dart';
 
-/// Asks for the money put in, the profit received or the money taken back,
-/// and saves it. True when it was saved, null when cancelled.
+/// Asks for the money put in, the profit received, the money taken back or
+/// the share of a profit paid to someone else, and saves it. A share needs the
+/// [shareable] profit lines it can come out of, at least one. True when it was
+/// saved, null when cancelled.
 Future<bool?> showInvestmentEntryDialog(
   BuildContext context, {
   required InvestmentItem item,
   required InvestmentEntryKind kind,
+  List<ShareableProfit> shareable = const [],
 }) {
   return showDialog<bool>(
     context: context,
-    builder: (context) => _EntryDialog(item: item, kind: kind),
+    builder: (context) =>
+        _EntryDialog(item: item, kind: kind, shareable: shareable),
   );
 }
 
 class _EntryDialog extends ConsumerStatefulWidget {
-  const _EntryDialog({required this.item, required this.kind});
+  const _EntryDialog({
+    required this.item,
+    required this.kind,
+    required this.shareable,
+  });
 
   final InvestmentItem item;
   final InvestmentEntryKind kind;
+  final List<ShareableProfit> shareable;
 
   @override
   ConsumerState<_EntryDialog> createState() => _EntryDialogState();
@@ -45,6 +55,25 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
   bool _saving = false;
   String? _error;
 
+  /// The profit a share comes out of.
+  ShareableProfit? _source;
+
+  bool get _isShare => widget.kind == InvestmentEntryKind.profitShare;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isShare) _useSource(widget.shareable.first);
+  }
+
+  /// Starts the share at all that is left of [source], paid from the account
+  /// the profit came into.
+  void _useSource(ShareableProfit source) {
+    _source = source;
+    _amount.text = poishaToInput(source.left);
+    _accountId = source.entry.accountId;
+  }
+
   @override
   void dispose() {
     _amount.dispose();
@@ -56,6 +85,7 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
     InvestmentEntryKind.putIn => tr('Put money in'),
     InvestmentEntryKind.profit => tr('Got profit'),
     InvestmentEntryKind.takeBack => tr('Took money back'),
+    InvestmentEntryKind.profitShare => tr('Paid a profit share'),
   };
 
   String get _hint => switch (widget.kind) {
@@ -67,6 +97,10 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
     ),
     InvestmentEntryKind.takeBack => tr(
       'Part of the money you put in, taken back. It is not income.',
+    ),
+    InvestmentEntryKind.profitShare => tr(
+      'A part of the profit that is someone else\'s. It is not spending, and '
+      'it no longer counts as your income.',
     ),
   };
 
@@ -93,16 +127,28 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
       _error = null;
     });
     try {
-      await ref
-          .read(investmentsRepositoryProvider)
-          .addEntry(
-            widget.item.investment.id,
-            kind: widget.kind,
-            amount: amount,
-            date: combineDayWithTime(_day, ref.read(clockProvider)()),
-            note: _note.text,
-            accountId: _accountId,
-          );
+      final repository = ref.read(investmentsRepositoryProvider);
+      final date = combineDayWithTime(_day, ref.read(clockProvider)());
+      if (_isShare) {
+        await repository.shareProfit(
+          _source!.entry.id,
+          amount: amount,
+          date: date,
+          note: _note.text,
+          accountId: _chosenAccount(
+            ref.read(accountsProvider(false)).value ?? const [],
+          ),
+        );
+      } else {
+        await repository.addEntry(
+          widget.item.investment.id,
+          kind: widget.kind,
+          amount: amount,
+          date: date,
+          note: _note.text,
+          accountId: _accountId,
+        );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (e) {
       if (mounted) {
@@ -113,6 +159,11 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
       }
     }
   }
+
+  /// The chosen account, unless it is not one that can be used (the profit's
+  /// account may have been archived since).
+  int? _chosenAccount(List<AccountWithBalance> accounts) =>
+      accounts.any((a) => a.account.id == _accountId) ? _accountId : null;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +188,32 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (_isShare && widget.shareable.length > 1) ...[
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('investment-share-source'),
+                  initialValue: _source!.entry.id,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: tr('From which profit'),
+                  ),
+                  items: [
+                    for (final source in widget.shareable)
+                      DropdownMenuItem<int>(
+                        value: source.entry.id,
+                        child: Text(
+                          '${DateFormat('d MMM yyyy').format(source.entry.date)}'
+                          ' · ${formatPoisha(source.left)}',
+                        ),
+                      ),
+                  ],
+                  onChanged: (id) => setState(
+                    () => _useSource(
+                      widget.shareable.firstWhere((s) => s.entry.id == id),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               MoneyFormField(
                 key: const ValueKey('investment-amount'),
                 controller: _amount,
@@ -145,12 +222,20 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int?>(
-                key: const ValueKey('investment-account'),
-                initialValue: _accountId,
+                // A share starts on its profit's account, so the field is made
+                // again for another profit and once the accounts have loaded.
+                key: _isShare
+                    ? ValueKey(
+                        'investment-account-${_source!.entry.id}'
+                        '-${accounts.isNotEmpty}',
+                      )
+                    : const ValueKey('investment-account'),
+                initialValue: _chosenAccount(accounts),
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: tr('Account (optional)'),
-                  helperText: widget.kind == InvestmentEntryKind.putIn
+                  helperText:
+                      widget.kind == InvestmentEntryKind.putIn || _isShare
                       ? tr('The money leaves this account.')
                       : tr('The money arrives in this account.'),
                   helperMaxLines: 2,
@@ -174,7 +259,11 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 controller: _note,
                 maxLength: InvestmentsRepository.maxNoteLength,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: tr('Note (optional)')),
+                decoration: InputDecoration(
+                  labelText: _isShare
+                      ? tr('To whom (optional)')
+                      : tr('Note (optional)'),
+                ),
               ),
               const SizedBox(height: 4),
               DayField(label: tr('Date'), value: _day, onPick: _pickDay),

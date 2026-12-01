@@ -1,6 +1,10 @@
 /// Bangla for the user guide, the More screen's groups and the welcome card.
 /// The guide's own text is in `guide_content.dart`.
 const bnGuide = <String, String>{
+  'A share that is someone else\'s': 'যে ভাগ অন্যের',
+  'If a part of a profit belongs to someone else, record the profit first, then tap Paid a profit share.': 'লাভের কোনো অংশ অন্যের হলে আগে লাভটি লিখুন, তারপর "লাভের ভাগ দিলাম" চাপুন।',
+  'Enter the amount, the account you paid from and, if you like, their name. With more than one profit, choose which one it came from.': 'টাকার পরিমাণ, যে অ্যাকাউন্ট থেকে দিলেন, আর চাইলে তাঁর নাম লিখুন। একাধিক লাভ থাকলে কোনটি থেকে দিলেন তা বেছে নিন।',
+  'That part leaves the account without being spending, and stops counting as your income. Both lines stay in the list. To undo it, remove the share line.': 'ওই টাকা অ্যাকাউন্ট থেকে যায় কিন্তু খরচ ধরা হয় না, আর আপনার আয় থেকেও বাদ যায়। দুটি লাইনই তালিকায় থাকে। ফেরাতে চাইলে ভাগের লাইনটি সরান।',
   'Start here': 'এখান থেকে শুরু',
   'The basics': 'মূল বিষয়',
   'People and plans': 'মানুষ ও পরিকল্পনা',

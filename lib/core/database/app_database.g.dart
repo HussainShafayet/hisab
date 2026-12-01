@@ -7974,6 +7974,28 @@ class $InvestmentEntriesTable extends InvestmentEntries
       'REFERENCES transactions (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _sourceEntryIdMeta = const VerificationMeta(
+    'sourceEntryId',
+  );
+  @override
+  late final GeneratedColumn<int> sourceEntryId = GeneratedColumn<int>(
+    'source_entry_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heldTransactionIdMeta = const VerificationMeta(
+    'heldTransactionId',
+  );
+  @override
+  late final GeneratedColumn<int> heldTransactionId = GeneratedColumn<int>(
+    'held_transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -7996,6 +8018,8 @@ class $InvestmentEntriesTable extends InvestmentEntries
     note,
     accountId,
     transactionId,
+    sourceEntryId,
+    heldTransactionId,
     createdAt,
   ];
   @override
@@ -8061,6 +8085,24 @@ class $InvestmentEntriesTable extends InvestmentEntries
         ),
       );
     }
+    if (data.containsKey('source_entry_id')) {
+      context.handle(
+        _sourceEntryIdMeta,
+        sourceEntryId.isAcceptableOrUnknown(
+          data['source_entry_id']!,
+          _sourceEntryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('held_transaction_id')) {
+      context.handle(
+        _heldTransactionIdMeta,
+        heldTransactionId.isAcceptableOrUnknown(
+          data['held_transaction_id']!,
+          _heldTransactionIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -8110,6 +8152,14 @@ class $InvestmentEntriesTable extends InvestmentEntries
         DriftSqlType.int,
         data['${effectivePrefix}transaction_id'],
       ),
+      sourceEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}source_entry_id'],
+      ),
+      heldTransactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}held_transaction_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -8140,6 +8190,15 @@ class InvestmentEntryRow extends DataClass
   final String note;
   final int? accountId;
   final int? transactionId;
+
+  /// Of a profit share: the profit line it came out of. No foreign key: the
+  /// repository keeps that line while it has shares.
+  final int? sourceEntryId;
+
+  /// Of a profit share: the correction that now holds that part of the profit's
+  /// money, so it is not counted as income. Null when the profit moved no
+  /// account. No foreign key, and transaction ids are never used twice.
+  final int? heldTransactionId;
   final DateTime createdAt;
   const InvestmentEntryRow({
     required this.id,
@@ -8150,6 +8209,8 @@ class InvestmentEntryRow extends DataClass
     required this.note,
     this.accountId,
     this.transactionId,
+    this.sourceEntryId,
+    this.heldTransactionId,
     required this.createdAt,
   });
   @override
@@ -8171,6 +8232,12 @@ class InvestmentEntryRow extends DataClass
     if (!nullToAbsent || transactionId != null) {
       map['transaction_id'] = Variable<int>(transactionId);
     }
+    if (!nullToAbsent || sourceEntryId != null) {
+      map['source_entry_id'] = Variable<int>(sourceEntryId);
+    }
+    if (!nullToAbsent || heldTransactionId != null) {
+      map['held_transaction_id'] = Variable<int>(heldTransactionId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -8189,6 +8256,12 @@ class InvestmentEntryRow extends DataClass
       transactionId: transactionId == null && nullToAbsent
           ? const Value.absent()
           : Value(transactionId),
+      sourceEntryId: sourceEntryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceEntryId),
+      heldTransactionId: heldTransactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldTransactionId),
       createdAt: Value(createdAt),
     );
   }
@@ -8209,6 +8282,8 @@ class InvestmentEntryRow extends DataClass
       note: serializer.fromJson<String>(json['note']),
       accountId: serializer.fromJson<int?>(json['accountId']),
       transactionId: serializer.fromJson<int?>(json['transactionId']),
+      sourceEntryId: serializer.fromJson<int?>(json['sourceEntryId']),
+      heldTransactionId: serializer.fromJson<int?>(json['heldTransactionId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -8226,6 +8301,8 @@ class InvestmentEntryRow extends DataClass
       'note': serializer.toJson<String>(note),
       'accountId': serializer.toJson<int?>(accountId),
       'transactionId': serializer.toJson<int?>(transactionId),
+      'sourceEntryId': serializer.toJson<int?>(sourceEntryId),
+      'heldTransactionId': serializer.toJson<int?>(heldTransactionId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -8239,6 +8316,8 @@ class InvestmentEntryRow extends DataClass
     String? note,
     Value<int?> accountId = const Value.absent(),
     Value<int?> transactionId = const Value.absent(),
+    Value<int?> sourceEntryId = const Value.absent(),
+    Value<int?> heldTransactionId = const Value.absent(),
     DateTime? createdAt,
   }) => InvestmentEntryRow(
     id: id ?? this.id,
@@ -8251,6 +8330,12 @@ class InvestmentEntryRow extends DataClass
     transactionId: transactionId.present
         ? transactionId.value
         : this.transactionId,
+    sourceEntryId: sourceEntryId.present
+        ? sourceEntryId.value
+        : this.sourceEntryId,
+    heldTransactionId: heldTransactionId.present
+        ? heldTransactionId.value
+        : this.heldTransactionId,
     createdAt: createdAt ?? this.createdAt,
   );
   InvestmentEntryRow copyWithCompanion(InvestmentEntriesCompanion data) {
@@ -8267,6 +8352,12 @@ class InvestmentEntryRow extends DataClass
       transactionId: data.transactionId.present
           ? data.transactionId.value
           : this.transactionId,
+      sourceEntryId: data.sourceEntryId.present
+          ? data.sourceEntryId.value
+          : this.sourceEntryId,
+      heldTransactionId: data.heldTransactionId.present
+          ? data.heldTransactionId.value
+          : this.heldTransactionId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -8282,6 +8373,8 @@ class InvestmentEntryRow extends DataClass
           ..write('note: $note, ')
           ..write('accountId: $accountId, ')
           ..write('transactionId: $transactionId, ')
+          ..write('sourceEntryId: $sourceEntryId, ')
+          ..write('heldTransactionId: $heldTransactionId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -8297,6 +8390,8 @@ class InvestmentEntryRow extends DataClass
     note,
     accountId,
     transactionId,
+    sourceEntryId,
+    heldTransactionId,
     createdAt,
   );
   @override
@@ -8311,6 +8406,8 @@ class InvestmentEntryRow extends DataClass
           other.note == this.note &&
           other.accountId == this.accountId &&
           other.transactionId == this.transactionId &&
+          other.sourceEntryId == this.sourceEntryId &&
+          other.heldTransactionId == this.heldTransactionId &&
           other.createdAt == this.createdAt);
 }
 
@@ -8323,6 +8420,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
   final Value<String> note;
   final Value<int?> accountId;
   final Value<int?> transactionId;
+  final Value<int?> sourceEntryId;
+  final Value<int?> heldTransactionId;
   final Value<DateTime> createdAt;
   const InvestmentEntriesCompanion({
     this.id = const Value.absent(),
@@ -8333,6 +8432,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
     this.note = const Value.absent(),
     this.accountId = const Value.absent(),
     this.transactionId = const Value.absent(),
+    this.sourceEntryId = const Value.absent(),
+    this.heldTransactionId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   InvestmentEntriesCompanion.insert({
@@ -8344,6 +8445,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
     this.note = const Value.absent(),
     this.accountId = const Value.absent(),
     this.transactionId = const Value.absent(),
+    this.sourceEntryId = const Value.absent(),
+    this.heldTransactionId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : investmentId = Value(investmentId),
        kind = Value(kind),
@@ -8358,6 +8461,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
     Expression<String>? note,
     Expression<int>? accountId,
     Expression<int>? transactionId,
+    Expression<int>? sourceEntryId,
+    Expression<int>? heldTransactionId,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -8369,6 +8474,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
       if (note != null) 'note': note,
       if (accountId != null) 'account_id': accountId,
       if (transactionId != null) 'transaction_id': transactionId,
+      if (sourceEntryId != null) 'source_entry_id': sourceEntryId,
+      if (heldTransactionId != null) 'held_transaction_id': heldTransactionId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -8382,6 +8489,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
     Value<String>? note,
     Value<int?>? accountId,
     Value<int?>? transactionId,
+    Value<int?>? sourceEntryId,
+    Value<int?>? heldTransactionId,
     Value<DateTime>? createdAt,
   }) {
     return InvestmentEntriesCompanion(
@@ -8393,6 +8502,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
       note: note ?? this.note,
       accountId: accountId ?? this.accountId,
       transactionId: transactionId ?? this.transactionId,
+      sourceEntryId: sourceEntryId ?? this.sourceEntryId,
+      heldTransactionId: heldTransactionId ?? this.heldTransactionId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -8426,6 +8537,12 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
     if (transactionId.present) {
       map['transaction_id'] = Variable<int>(transactionId.value);
     }
+    if (sourceEntryId.present) {
+      map['source_entry_id'] = Variable<int>(sourceEntryId.value);
+    }
+    if (heldTransactionId.present) {
+      map['held_transaction_id'] = Variable<int>(heldTransactionId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -8443,6 +8560,8 @@ class InvestmentEntriesCompanion extends UpdateCompanion<InvestmentEntryRow> {
           ..write('note: $note, ')
           ..write('accountId: $accountId, ')
           ..write('transactionId: $transactionId, ')
+          ..write('sourceEntryId: $sourceEntryId, ')
+          ..write('heldTransactionId: $heldTransactionId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -17442,6 +17561,8 @@ typedef $$InvestmentEntriesTableCreateCompanionBuilder =
       Value<String> note,
       Value<int?> accountId,
       Value<int?> transactionId,
+      Value<int?> sourceEntryId,
+      Value<int?> heldTransactionId,
       Value<DateTime> createdAt,
     });
 typedef $$InvestmentEntriesTableUpdateCompanionBuilder =
@@ -17454,6 +17575,8 @@ typedef $$InvestmentEntriesTableUpdateCompanionBuilder =
       Value<String> note,
       Value<int?> accountId,
       Value<int?> transactionId,
+      Value<int?> sourceEntryId,
+      Value<int?> heldTransactionId,
       Value<DateTime> createdAt,
     });
 
@@ -17560,6 +17683,16 @@ class $$InvestmentEntriesTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sourceEntryId => $composableBuilder(
+    column: $table.sourceEntryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get heldTransactionId => $composableBuilder(
+    column: $table.heldTransactionId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17672,6 +17805,16 @@ class $$InvestmentEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sourceEntryId => $composableBuilder(
+    column: $table.sourceEntryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get heldTransactionId => $composableBuilder(
+    column: $table.heldTransactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -17770,6 +17913,16 @@ class $$InvestmentEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get sourceEntryId => $composableBuilder(
+    column: $table.sourceEntryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get heldTransactionId => $composableBuilder(
+    column: $table.heldTransactionId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -17889,6 +18042,8 @@ class $$InvestmentEntriesTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<int?> accountId = const Value.absent(),
                 Value<int?> transactionId = const Value.absent(),
+                Value<int?> sourceEntryId = const Value.absent(),
+                Value<int?> heldTransactionId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => InvestmentEntriesCompanion(
                 id: id,
@@ -17899,6 +18054,8 @@ class $$InvestmentEntriesTableTableManager
                 note: note,
                 accountId: accountId,
                 transactionId: transactionId,
+                sourceEntryId: sourceEntryId,
+                heldTransactionId: heldTransactionId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -17911,6 +18068,8 @@ class $$InvestmentEntriesTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<int?> accountId = const Value.absent(),
                 Value<int?> transactionId = const Value.absent(),
+                Value<int?> sourceEntryId = const Value.absent(),
+                Value<int?> heldTransactionId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => InvestmentEntriesCompanion.insert(
                 id: id,
@@ -17921,6 +18080,8 @@ class $$InvestmentEntriesTableTableManager
                 note: note,
                 accountId: accountId,
                 transactionId: transactionId,
+                sourceEntryId: sourceEntryId,
+                heldTransactionId: heldTransactionId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
