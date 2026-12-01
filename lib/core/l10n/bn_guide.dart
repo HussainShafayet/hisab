@@ -1,6 +1,7 @@
 /// Bangla for the user guide, the More screen's groups and the welcome card.
 /// The guide's own text is in `guide_content.dart`.
 const bnGuide = <String, String>{
+  'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.': 'তালিকায় যে দিনটি এখনো যোগ বা বাদ দেওয়া হয়নি সেটি "থেকে বাকি" হিসেবে দেখায়, আর "পরেরটি" সবসময় সামনের দিন। দরকার না হলে "এখন করার সময়" কার্ডে বাদ দিন।',
   'A share that is someone else\'s': 'যে ভাগ অন্যের',
   'If a part of a profit belongs to someone else, record the profit first, then tap Paid a profit share.': 'লাভের কোনো অংশ অন্যের হলে আগে লাভটি লিখুন, তারপর "লাভের ভাগ দিলাম" চাপুন।',
   'Enter the amount, the account you paid from and, if you like, their name. With more than one profit, choose which one it came from.': 'টাকার পরিমাণ, যে অ্যাকাউন্ট থেকে দিলেন, আর চাইলে তাঁর নাম লিখুন। একাধিক লাভ থাকলে কোনটি থেকে দিলেন তা বেছে নিন।',

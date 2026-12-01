@@ -105,6 +105,18 @@ List<DateTime> dueDates(RecurringRule rule, DateTime today, {int limit = 60}) {
   return dates;
 }
 
+/// The first day of [rule] still to come after [today], past the ones that
+/// are waiting. Null when the rule ends before it.
+DateTime? nextDayAfter(RecurringRule rule, DateTime today) {
+  final last = dateOnly(today);
+  var day = rule.nextDue;
+  while (!day.isAfter(last)) {
+    day = nextOccurrence(day, rule.frequency, rule.startDate);
+  }
+  final end = rule.endDate;
+  return end != null && day.isAfter(end) ? null : day;
+}
+
 /// A rule that is waiting to be added or skipped.
 class DueItem {
   const DueItem({required this.rule, required this.due, required this.more});

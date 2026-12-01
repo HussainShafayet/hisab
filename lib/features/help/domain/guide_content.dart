@@ -282,6 +282,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('When it is due', [
         'Anything waiting shows as a Due now card on Home with Add and Skip.',
+        'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.',
         'Pause a rule to stop it for a while, or delete it. What it already added stays.',
       ]),
     ],

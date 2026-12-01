@@ -26,6 +26,8 @@ const bnRecurring = <String, String>{
       'এটি আর ঘুরে আসবে না। এটি আগে যে লেনদেন বানিয়েছে সেগুলো থাকবে।',
   'New recurring': 'নতুন নিয়মিত',
   'Next {date}': 'পরেরটি {date}',
+  'Waiting since {date}': '{date} থেকে বাকি',
+  '{n} waiting since {date}': '{date} থেকে {n}টি বাকি',
   'Nothing is due yet.': 'এখনও কিছু করার সময় হয়নি।',
   'Nothing repeats yet': 'এখনও কিছু নিয়মিত নেই',
   'Notifications are off for Hishab. Turn them on in the phone settings to get reminders.': 'হিসাব-এর নোটিফিকেশন বন্ধ আছে। মনে করিয়ে দেওয়া পেতে ফোনের সেটিংসে চালু করুন।',

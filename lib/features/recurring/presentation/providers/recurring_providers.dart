@@ -3,6 +3,7 @@ import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/recurring/data/recurring_repository.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
@@ -20,10 +21,16 @@ final recurringRulesProvider = StreamProvider<List<RecurringRule>>(
   (ref) => ref.watch(recurringRepositoryProvider).watchRules(),
 );
 
+/// Today, for what is due. Made again when the app comes back to the front,
+/// as a new day may have begun since.
+final recurringTodayProvider = Provider.autoDispose<DateTime>(
+  (ref) => dateOnly(ref.read(clockProvider)()),
+);
+
 /// The rules that have a day waiting to be added or skipped.
 final dueItemsProvider = Provider.autoDispose<List<DueItem>>((ref) {
   final rules = ref.watch(recurringRulesProvider).value ?? const [];
-  return dueItemsOf(rules, ref.read(clockProvider)());
+  return dueItemsOf(rules, ref.watch(recurringTodayProvider));
 });
 
 /// The notifications to schedule for [rules] as of [now].

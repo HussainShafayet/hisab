@@ -309,4 +309,47 @@ void main() {
       expect(upcomingReminders(rules, today, maxTotal: 5).length, 5);
     });
   });
+
+  group('nextDayAfter', () {
+    RecurringRule monthly({required DateTime nextDue, DateTime? end}) =>
+        RecurringRule(
+          id: 1,
+          title: 'Rent',
+          type: TransactionType.expense,
+          amount: 100,
+          accountId: 1,
+          categoryId: 1,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: DateTime(2026, 9, 1),
+          nextDue: nextDue,
+          endDate: end,
+          autoAdd: false,
+          remind: false,
+          isPaused: false,
+        );
+
+    test('goes past the waiting days to one still to come', () {
+      final rule = monthly(nextDue: DateTime(2026, 11, 1));
+
+      expect(
+        nextDayAfter(rule, DateTime(2026, 12, 1, 10)),
+        DateTime(2027, 1, 1),
+      );
+    });
+
+    test('is the next day itself when that is still to come', () {
+      final rule = monthly(nextDue: DateTime(2026, 12, 1));
+
+      expect(nextDayAfter(rule, DateTime(2026, 11, 30)), DateTime(2026, 12, 1));
+    });
+
+    test('is nothing when the rule ends first', () {
+      final rule = monthly(
+        nextDue: DateTime(2026, 11, 1),
+        end: DateTime(2026, 12, 1),
+      );
+
+      expect(nextDayAfter(rule, DateTime(2026, 12, 1)), isNull);
+    });
+  });
 }
