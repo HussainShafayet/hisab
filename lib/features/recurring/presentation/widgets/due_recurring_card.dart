@@ -39,7 +39,7 @@ class DueRecurringCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.financeColors;
     final repository = ref.read(recurringRepositoryProvider);
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
 
     return Card(
       key: const ValueKey('due-recurring'),

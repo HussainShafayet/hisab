@@ -26,7 +26,7 @@ class LoansHomeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(debtsProvider).value ?? const <DebtItem>[];
     final cards = ref.watch(creditCardsProvider);
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
     final totals = debtTotals(items, today);
     final cardsOwed = totalOwed(cards);
     final toGive = totals.toPay + cardsOwed;

@@ -190,7 +190,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.read(clockProvider)();
+    final now = ref.watchNow();
     final month = monthStart(
       widget.month ?? wrappedMonthFor(now) ?? monthStart(now),
     );

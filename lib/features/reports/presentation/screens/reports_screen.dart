@@ -41,6 +41,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   bool _yearMode = false;
   late int _year = ref.read(clockProvider)().year;
 
+  /// The day the screen last saw, to move on with the calendar.
+  late DateTime _today = ref.read(todayProvider);
+
   /// A custom range, which replaces the month while it is set.
   DateRange? _custom;
 
@@ -55,7 +58,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.read(clockProvider)();
+    final today = ref.watch(todayProvider);
+    if (today != _today) {
+      // On the current month or year: on to the new one. A chosen one stays.
+      if (_month == monthStart(_today)) _month = monthStart(today);
+      if (_year == _today.year) _year = today.year;
+      _today = today;
+    }
+    final now = ref.watchNow();
     final range =
         _custom ?? (_yearMode ? yearRange(_year) : monthRange(_month));
     final report = ref.watch(reportProvider(range));

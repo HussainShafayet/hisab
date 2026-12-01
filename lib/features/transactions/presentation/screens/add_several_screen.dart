@@ -156,6 +156,9 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
   final _retired = <_Row>[];
   late DateTime _day;
 
+  /// The day the screen last saw.
+  late DateTime _today = ref.read(todayProvider);
+
   /// The time for the rows that use the shared date. Null means the time of
   /// saving.
   TimeOfDay? _time;
@@ -534,6 +537,12 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final today = ref.watch(todayProvider);
+    if (today != _today) {
+      // With nothing written, the shared date takes the new day.
+      if (_day == _today && _rows.every((r) => r.draft.isBlank)) _day = today;
+      _today = today;
+    }
     // The balances come from their own stream; the account sheet reads them.
     ref.watch(accountsProvider(true));
     final count = _rows.where((row) => !row.draft.isBlank).length;

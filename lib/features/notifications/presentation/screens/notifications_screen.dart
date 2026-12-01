@@ -132,7 +132,7 @@ class _NotificationList extends ConsumerWidget {
     if (items.isEmpty) {
       return KeyedSubtree(key: ValueKey(listKey), child: empty);
     }
-    final now = ref.read(clockProvider)();
+    final now = ref.watchNow();
     final theme = Theme.of(context);
 
     final children = <Widget>[];

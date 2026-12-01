@@ -30,7 +30,7 @@ final accountProvider = FutureProvider.autoDispose.family<Account?, int>(
 final cardDollarsProvider = StreamProvider.autoDispose<Map<int, CardDollars>>((
   ref,
 ) {
-  final month = monthRange(ref.watch(clockProvider)());
+  final month = monthRange(ref.watchNow());
   return ref
       .watch(accountsRepositoryProvider)
       .watchCardDollars(month.start, month.end);

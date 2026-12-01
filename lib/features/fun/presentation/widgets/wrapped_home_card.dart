@@ -18,7 +18,7 @@ class WrappedHomeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(preferencesProvider).funMode) return const SizedBox.shrink();
-    final month = wrappedMonthFor(ref.watch(clockProvider)());
+    final month = wrappedMonthFor(ref.watchNow());
     if (month == null) return const SizedBox.shrink();
     final wrapped = ref.watch(wrappedProvider(month)).value;
     if (wrapped == null || wrapped.isEmpty) return const SizedBox.shrink();

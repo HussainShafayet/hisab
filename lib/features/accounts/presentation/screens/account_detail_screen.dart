@@ -52,11 +52,20 @@ class AccountDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
+  /// The month chosen with the arrows; null is the current one.
   DateTime? _month;
+
+  /// The day the screen last saw.
+  late DateTime _today = ref.read(todayProvider);
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.read(clockProvider)();
+    final today = ref.watch(todayProvider);
+    if (today != _today) {
+      if (_month == monthStart(_today)) _month = null;
+      _today = today;
+    }
+    final now = ref.watchNow();
     final month = _month ?? monthStart(now);
     final accounts = ref.watch(accountsProvider(true));
     final item = accounts.value

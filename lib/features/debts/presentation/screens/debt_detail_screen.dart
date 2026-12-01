@@ -93,7 +93,7 @@ class DebtDetailScreen extends ConsumerWidget {
         ref.watch(debtPaymentsProvider(debtId)).value ?? const <DebtPayment>[];
     final charges =
         ref.watch(debtChargesProvider(debtId)).value ?? const <DebtCharge>[];
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
 
     return item.when(
       loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),

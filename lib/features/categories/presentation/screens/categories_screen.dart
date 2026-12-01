@@ -133,7 +133,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final categories = ref.watch(categoriesProvider(_showArchived));
     final amounts =
         ref.watch(categoryMonthTotalsProvider).value ?? const <int, int>{};
-    final month = ref.read(clockProvider)();
+    final month = ref.watchNow();
     if (!_closedSeeded && categories.hasValue) {
       _closedSeeded = true;
       _closed.addAll(_deepGroupIds(buildCategoryTree(categories.value!)));

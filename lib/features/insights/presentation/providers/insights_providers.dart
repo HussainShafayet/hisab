@@ -17,5 +17,5 @@ final insightsProvider = FutureProvider.autoDispose<List<Insight>>((ref) {
   // The budget limit includes what was carried over, when that is on.
   ref.watch(preferencesProvider.select((p) => p.budgetRollover));
   ref.watch(recurringRulesProvider);
-  return ref.watch(insightsRepositoryProvider).load(ref.read(clockProvider)());
+  return ref.watch(insightsRepositoryProvider).load(ref.watchNow());
 });

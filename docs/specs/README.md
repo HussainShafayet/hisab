@@ -94,6 +94,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [settings](settings/) | [What's new](settings/whats-new.md) | 47 |
 | [investments](investments/) | [A share of a profit that is someone else's](investments/profit-share.md) | 48 |
 | [investments](investments/) | [Someone else's money in an investment](investments/others-money.md) | 49 |
+| [core](core/) | [A new day while the app is open](core/new-day.md) | 50 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

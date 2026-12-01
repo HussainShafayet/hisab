@@ -81,7 +81,7 @@ final backupDueProvider = Provider.autoDispose<BackupDue?>((ref) {
   );
   if (info == null || count == null) return null;
   return backupDue(
-    now: ref.read(clockProvider)(),
+    now: ref.watchNow(),
     info: info,
     entryCount: count,
     enabled: enabled,

@@ -211,7 +211,7 @@ class _Detail extends ConsumerWidget {
           InvestmentFactsCard(
             item: item,
             entries: entries,
-            today: ref.watch(clockProvider)(),
+            today: ref.watchNow(),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

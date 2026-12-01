@@ -14,7 +14,7 @@ final quickEntriesProvider = FutureProvider.autoDispose<List<QuickEntry>>((
   ref.watch(dataChangesProvider);
   final accounts = ref.watch(accountsProvider(false)).value ?? const [];
   final categories = ref.watch(categoriesProvider(false)).value ?? const [];
-  final today = dateOnly(ref.read(clockProvider)());
+  final today = dateOnly(ref.watchNow());
   final items = await ref
       .read(transactionsRepositoryProvider)
       .getBetween(

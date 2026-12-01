@@ -27,7 +27,7 @@ More → **Recurring** (বাংলা: নিয়মিত).
   skipping works through them one at a time. Add makes the transaction (dated
   that day, the rule's amount, the rule's name as its note); Skip leaves it out.
 - What is waiting is worked out again when the app comes back to the front
-  (`recurringTodayProvider`), so a new day shows without a restart.
+  (`todayProvider`, see [new-day.md](../core/new-day.md)), so a new day shows without a restart.
 - The app does the housekeeping at start, when it comes back to the front, and
   when a rule changes: it adds what is due for the rules that add themselves
   (catching up on missed days), then sets the reminders.

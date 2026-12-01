@@ -89,7 +89,7 @@ class _DashboardContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.read(clockProvider)();
+    final now = ref.watchNow();
     final totals = data.monthTotals;
     final budget = data.overallBudget;
     final safeToSpend = safeToSpendOf(

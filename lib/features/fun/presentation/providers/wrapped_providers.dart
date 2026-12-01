@@ -9,5 +9,5 @@ final wrappedProvider = FutureProvider.autoDispose
     .family<MonthWrapped, DateTime>((ref, month) {
       ref.watch(dataChangesProvider);
       return WrappedRepository(ref.watch(appDatabaseProvider))
-          .load(month, ref.read(clockProvider)());
+          .load(month, ref.watchNow());
     });

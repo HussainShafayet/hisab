@@ -80,7 +80,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
   @override
   Widget build(BuildContext context) {
     final items = ref.watch(challengesProvider);
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
 
     return Scaffold(
       appBar: AppBar(

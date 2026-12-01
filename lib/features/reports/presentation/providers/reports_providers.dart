@@ -40,7 +40,7 @@ final categoryMonthTotalsProvider = FutureProvider.autoDispose<Map<int, int>>((
   ref,
 ) async {
   ref.watch(dataChangesProvider);
-  final range = monthRange(ref.read(clockProvider)());
+  final range = monthRange(ref.watchNow());
   final repository = ref.watch(reportsRepositoryProvider);
   final totals = <int, int>{};
   for (final type in [TransactionType.expense, TransactionType.income]) {

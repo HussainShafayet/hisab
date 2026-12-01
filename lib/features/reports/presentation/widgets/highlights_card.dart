@@ -28,7 +28,7 @@ class HighlightsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(transactionsInRangeProvider(range)).value;
     if (items == null) return const SizedBox.shrink();
-    final now = ref.watch(clockProvider)();
+    final now = ref.watchNow();
     final facts = highlightsOf(items, range: range, now: now);
     if (facts.expenseCount == 0) return const SizedBox.shrink();
 

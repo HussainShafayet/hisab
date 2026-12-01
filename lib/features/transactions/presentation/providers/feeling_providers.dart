@@ -11,7 +11,7 @@ final feelingSummaryProvider = FutureProvider.autoDispose<FeelingSummary>((
 ) async {
   ref.watch(dataChangesProvider);
   final db = ref.watch(appDatabaseProvider);
-  final range = monthRange(ref.read(clockProvider)());
+  final range = monthRange(ref.watchNow());
   return FeelingSummary.of(
     await db.expenseByFeeling(range.start, range.end),
     lastRegret: await db.lastRegretDay(),

@@ -1,5 +1,7 @@
 /// Bangla for the "below zero" warning.
 const bnOverdrawn = <String, String>{
+  'A new day or month now shows by itself, without closing the app.':
+      'নতুন দিন বা মাস এলে অ্যাপ বন্ধ না করেই নিজে থেকে দেখায়।',
   'Someone else\'s money in an investment: mark whose it is, and hand it back without it counting as spending.': 'বিনিয়োগে অন্যের টাকা: কার টাকা তা লিখে রাখুন, ফেরত দিলে খরচ ধরা হবে না।',
   'Recurring shows what is still waiting and the next day to come, and takes in a new day when you come back to the app.': 'নিয়মিত তালিকায় কী বাকি আর পরের দিন কোনটি তা দেখায়, আর অ্যাপে ফিরলেই নতুন দিন ধরে নেয়।',
   'Paid someone their share of an investment profit? Write it on the investment: it is not spending, and not your income.': 'বিনিয়োগের লাভ থেকে কাউকে তাঁর ভাগ দিলে বিনিয়োগের পাতাতেই লিখুন: এটি খরচও নয়, আপনার আয়ও নয়।',
