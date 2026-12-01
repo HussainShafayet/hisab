@@ -9,6 +9,7 @@ import 'package:hishab/features/transactions/presentation/providers/transactions
 /// data.
 final dataCheckProvider = FutureProvider.autoDispose<DataCheck>((ref) async {
   ref.watch(dataChangesProvider);
+  final now = ref.watchNow();
   final transactions = await ref
       .watch(transactionsRepositoryProvider)
       .getBetween(DateTime(2000), DateTime(2100));
@@ -18,6 +19,6 @@ final dataCheckProvider = FutureProvider.autoDispose<DataCheck>((ref) async {
   return checkData(
     transactions: transactions,
     categories: categories,
-    now: ref.read(clockProvider)(),
+    now: now,
   );
 });

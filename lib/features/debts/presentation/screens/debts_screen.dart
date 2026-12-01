@@ -50,7 +50,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
   Widget build(BuildContext context) {
     final debts = ref.watch(debtsProvider);
     final cards = ref.watch(creditCardsProvider);
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
 
     return DefaultTabController(
       length: 3,

@@ -155,7 +155,7 @@ class _LastCount extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    final now = ref.watch(clockProvider)();
+    final now = ref.watchNow();
     final days = daysBetween(audit.at, now);
     final stale = !account.isArchived && days > _staleCountDays;
     final matched = !stale && audit.matched;
@@ -433,7 +433,7 @@ class _AccountCardTile extends ConsumerWidget {
     final Widget footer = status != null
         ? CreditCardDetails(
             card: status,
-            today: ref.watch(clockProvider)(),
+            today: ref.watchNow(),
             onPay: () => context.push(
               AppRoutes.payCardBill(
                 status.account.id,

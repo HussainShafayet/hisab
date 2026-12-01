@@ -24,7 +24,7 @@ class PersonDebtsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final debts = ref.watch(debtsProvider);
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
     final key = personKey(name);
 
     return debts.when(

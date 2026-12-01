@@ -116,7 +116,7 @@ class GoalDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final goals = ref.watch(goalsProvider);
-    final today = ref.watch(clockProvider)();
+    final today = ref.watchNow();
 
     return goals.when(
       loading: () => Scaffold(

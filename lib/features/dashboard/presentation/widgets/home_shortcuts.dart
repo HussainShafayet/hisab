@@ -17,7 +17,7 @@ class HomeShortcuts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(debtsProvider).value ?? const <DebtItem>[];
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
     final late = debtTotals(items, today).overdueCount > 0;
 
     return Padding(

@@ -1139,9 +1139,23 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_amount, _note, _fee, _usd]);
 
+  /// The day the form last saw.
+  late DateTime _today = ref.read(todayProvider);
+
   @override
-  Widget build(BuildContext context) =>
-      DiscardGuard(snapshot: _snapshot, child: _buildForm(context));
+  Widget build(BuildContext context) {
+    _followDay(ref.watch(todayProvider));
+    return DiscardGuard(snapshot: _snapshot, child: _buildForm(context));
+  }
+
+  /// A new entry with nothing written takes the new day. One that is half
+  /// written keeps its date, which the day chips then name rightly.
+  void _followDay(DateTime today) {
+    if (today == _today) return;
+    final blank = _amount.text.isEmpty && _note.text.isEmpty;
+    if (!_isEditing && blank && _day == _today) _day = today;
+    _today = today;
+  }
 
   Widget _buildForm(BuildContext context) {
     final options = _data.options;

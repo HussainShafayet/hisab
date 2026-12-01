@@ -22,7 +22,7 @@ class HabitsCard extends ConsumerWidget {
     final habits = ref.watch(habitsProvider).value ?? const <Habit>[];
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    final now = ref.watch(clockProvider)();
+    final now = ref.watchNow();
     final today = dateOnly(now);
     final range = (
       start: today.subtract(const Duration(days: habitWindowDays - 1)),
@@ -133,7 +133,7 @@ class _TipCardState extends ConsumerState<TipCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tip = tipOfTheDay(ref.watch(clockProvider)(), skip: _skip);
+    final tip = tipOfTheDay(ref.watchNow(), skip: _skip);
     return Card(
       key: const ValueKey('tip-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),

@@ -13,7 +13,7 @@ class FestivalHomeCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(clockProvider)();
+    final today = ref.watchNow();
     final goals = ref.watch(goalsProvider).value ?? const [];
     final settings =
         ref.watch(festivalSettingsProvider).value ?? const FestivalSettings();

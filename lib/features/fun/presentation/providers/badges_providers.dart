@@ -20,7 +20,7 @@ final badgeReportProvider = FutureProvider.autoDispose<BadgeReport>((
   final debts = ref.watch(debtsProvider).value ?? const [];
   final metals = ref.watch(metalHoldingsProvider).value ?? const [];
   final challenges = ref.watch(challengesProvider).value ?? const [];
-  final today = ref.read(clockProvider)();
+  final today = ref.watchNow();
   final facts = ActivityFacts(
     days: await db.activityDays(),
     markedExpenses: await db.markedExpenseCount(),

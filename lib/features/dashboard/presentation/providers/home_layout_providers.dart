@@ -48,7 +48,7 @@ final setupProgressProvider = FutureProvider.autoDispose<SetupProgress>((
 ) async {
   ref.watch(dataChangesProvider);
   final db = ref.read(appDatabaseProvider);
-  final now = ref.read(clockProvider)();
+  final now = ref.watchNow();
   final info = ref.watch(backupInfoProvider).value;
   final drive = ref.watch(driveBackupStatusProvider).value;
   final entries = await db.entryCount(DateTime(2000), DateTime(2200));

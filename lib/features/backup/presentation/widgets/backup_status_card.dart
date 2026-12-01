@@ -110,7 +110,7 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    final now = ref.watch(clockProvider)();
+    final now = ref.watchNow();
     final drive = ref.watch(driveBackupStatusProvider).value;
     final auto = ref.watch(autoBackupStatusProvider).value;
 

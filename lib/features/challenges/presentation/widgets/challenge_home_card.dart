@@ -16,7 +16,7 @@ class ChallengeHomeCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(challengesProvider).value ?? const [];
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
     final running =
         items.where((i) => i.stateOn(today) == ChallengeState.active).toList()
           ..sort((a, b) {

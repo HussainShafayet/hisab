@@ -275,7 +275,7 @@ class _DailyBars extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final now = ref.read(clockProvider)();
+    final now = ref.watchNow();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final end = range.end.isAfter(tomorrow) ? tomorrow : range.end;
     final count = daysBetween(range.start, end);

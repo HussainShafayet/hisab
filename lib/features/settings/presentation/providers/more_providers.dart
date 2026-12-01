@@ -35,7 +35,7 @@ Future<void> rememberMoreVisit(
 /// How a few places stand, by route: loans that are late, the backup, the next
 /// recurring item.
 final moreStatusProvider = Provider.autoDispose<Map<String, MoreStatus>>((ref) {
-  final now = ref.watch(clockProvider)();
+  final now = ref.watchNow();
   final result = <String, MoreStatus>{};
 
   final debts = ref.watch(debtsProvider).value;

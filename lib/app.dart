@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +10,7 @@ import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
-import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
+import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:hishab/features/reminders/alert_watcher.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
@@ -30,6 +32,7 @@ class _HishabAppState extends ConsumerState<HishabApp> {
   /// When the app comes back to the front, a new day may have started, so
   /// what is due is worked out again.
   late final AppLifecycleListener _lifecycle;
+  Timer? _midnight;
 
   /// Whether something changed since the automatic backup last wrote its file.
   /// True at the start, so the first time the app is left it writes one.
@@ -81,18 +84,42 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     // made when it is first used, and nothing uses it until the app ends.
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        ref.invalidate(recurringTodayProvider);
-        ref.invalidate(reminderSyncProvider);
+        _takeInNewDay();
+        _waitForTomorrow();
       },
       onPause: () {
         _saveAutoBackup();
         _saveDriveBackup();
       },
     );
+    _waitForTomorrow();
     // A tap on a notification on the phone opens the screen it is about.
     pendingNotificationRoute.addListener(_openTappedNotification);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openTappedNotification(),
+    );
+  }
+
+  /// Works out again what depends on the time: the day (it changes nothing
+  /// when it is the same one), the bell, and what is due and to be reminded of.
+  void _takeInNewDay() {
+    ref.invalidate(todayProvider);
+    ref.invalidate(notificationsProvider);
+    ref.invalidate(unseenNotificationsProvider);
+    ref.invalidate(reminderSyncProvider);
+  }
+
+  /// For an app left open: takes in the new day just after midnight.
+  void _waitForTomorrow() {
+    _midnight?.cancel();
+    final now = ref.read(clockProvider)();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnight = Timer(
+      tomorrow.difference(now) + const Duration(seconds: 1),
+      () {
+        _takeInNewDay();
+        _waitForTomorrow();
+      },
     );
   }
 
@@ -107,6 +134,7 @@ class _HishabAppState extends ConsumerState<HishabApp> {
   void dispose() {
     pendingNotificationRoute.removeListener(_openTappedNotification);
     _lifecycle.dispose();
+    _midnight?.cancel();
     super.dispose();
   }
 

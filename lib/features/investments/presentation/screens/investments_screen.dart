@@ -28,7 +28,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
   @override
   Widget build(BuildContext context) {
     final investments = ref.watch(investmentsProvider);
-    final today = ref.watch(clockProvider)();
+    final today = ref.watchNow();
 
     return Scaffold(
       appBar: AppBar(

@@ -47,6 +47,9 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   late DateTime _month = monthStart(ref.read(clockProvider)());
+
+  /// The day the screen last saw, to move on with the calendar.
+  late DateTime _today = ref.read(todayProvider);
   late TransactionFilter _filter =
       widget.initialFilter ?? const TransactionFilter();
   bool _searching = false;
@@ -429,7 +432,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.read(clockProvider)();
+    final today = ref.watch(todayProvider);
+    if (today != _today) {
+      // On the current month: on to the new one. A chosen month stays.
+      if (_month == monthStart(_today)) _month = monthStart(today);
+      _today = today;
+    }
+    final now = ref.watchNow();
     final range = _filter.range ?? monthRange(_month);
     final transactions = ref.watch(transactionsInRangeProvider(range));
     final optionCount = _filter.sheetOptionCount;

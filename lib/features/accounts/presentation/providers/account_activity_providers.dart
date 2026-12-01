@@ -8,7 +8,7 @@ import 'package:hishab/features/transactions/presentation/providers/transactions
 final monthActivityProvider = Provider.autoDispose<Map<int, AccountActivity>>((
   ref,
 ) {
-  final month = monthRange(ref.watch(clockProvider)());
+  final month = monthRange(ref.watchNow());
   final items = ref.watch(transactionsInRangeProvider(month)).value ?? const [];
   return activityByAccount(items);
 });

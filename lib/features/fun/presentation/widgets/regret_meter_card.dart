@@ -21,7 +21,7 @@ class RegretMeterCard extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    final today = ref.read(clockProvider)();
+    final today = ref.watchNow();
     final since = summary.daysSinceRegret(today);
 
     Widget legend(Color color, String label, int amount) => Expanded(

@@ -89,7 +89,7 @@ class _BalanceAuditScreenState extends ConsumerState<BalanceAuditScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final today = dateOnly(ref.read(clockProvider)());
+    final today = dateOnly(ref.watchNow());
     final item = ref
         .watch(accountsProvider(true))
         .value

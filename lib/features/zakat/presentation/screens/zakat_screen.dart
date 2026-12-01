@@ -102,7 +102,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
     final saved = ref.watch(zakatSettingsProvider).value;
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    final today = ref.watch(clockProvider)();
+    final today = ref.watchNow();
 
     if (saved == null) {
       return Scaffold(

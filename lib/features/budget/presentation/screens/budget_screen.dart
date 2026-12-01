@@ -41,6 +41,9 @@ class BudgetScreen extends ConsumerStatefulWidget {
 class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   late DateTime _month = monthStart(ref.read(clockProvider)());
 
+  /// The day the screen last saw, to move on with the calendar.
+  late DateTime _today = ref.read(todayProvider);
+
   void _showMessage(String text) {
     ScaffoldMessenger.of(context).showMessage(text);
   }
@@ -183,7 +186,13 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = ref.read(clockProvider)();
+    final today = ref.watch(todayProvider);
+    if (today != _today) {
+      // On the current month: on to the new one. A chosen month stays.
+      if (_month == monthStart(_today)) _month = monthStart(today);
+      _today = today;
+    }
+    final now = ref.watchNow();
     final budget = ref.watch(monthBudgetProvider(_month));
 
     return Scaffold(

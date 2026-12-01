@@ -21,5 +21,5 @@ final dashboardProvider = FutureProvider.autoDispose<DashboardData>((ref) {
   );
   return ref
       .watch(dashboardRepositoryProvider)
-      .load(ref.read(clockProvider)(), firstWeekday: weekStart);
+      .load(ref.watchNow(), firstWeekday: weekStart);
 });
