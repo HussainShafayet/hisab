@@ -35,7 +35,9 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// 13: the settings the person chose (`settings`).
 /// 14: late fees and charges on a loan (`debtCharges`), and the transfer
 /// charge of a loan payment (`feeTransactionId` on a payment).
-const backupFormatVersion = 14;
+/// 15: a share of an investment's profit paid to someone else (`profitShare`
+/// lines with `sourceEntryId` and `heldTransactionId`).
+const backupFormatVersion = 15;
 
 const _appId = 'hishab';
 
@@ -764,6 +766,8 @@ class BackupInvestmentEntry {
     required this.accountId,
     required this.transactionId,
     required this.createdAt,
+    this.sourceEntryId,
+    this.heldTransactionId,
   });
 
   factory BackupInvestmentEntry.fromJson(Map<String, Object?> json) {
@@ -778,13 +782,15 @@ class BackupInvestmentEntry {
       accountId: _intOrNull(json, 'accountId', where),
       transactionId: _intOrNull(json, 'transactionId', where),
       createdAt: _date(json, 'createdAt', where),
+      sourceEntryId: _intOrNull(json, 'sourceEntryId', where),
+      heldTransactionId: _intOrNull(json, 'heldTransactionId', where),
     );
   }
 
   final int id;
   final int investmentId;
 
-  /// `putIn`, `profit` or `takeBack`.
+  /// `putIn`, `profit`, `takeBack` or `profitShare`.
   final String kind;
 
   /// In poisha, above zero.
@@ -794,6 +800,12 @@ class BackupInvestmentEntry {
   final int? accountId;
   final int? transactionId;
   final DateTime createdAt;
+
+  /// Of a profit share: the profit line it came out of.
+  final int? sourceEntryId;
+
+  /// Of a profit share: the correction holding that part of the profit.
+  final int? heldTransactionId;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -805,6 +817,8 @@ class BackupInvestmentEntry {
     'accountId': accountId,
     'transactionId': transactionId,
     'createdAt': _iso(createdAt),
+    'sourceEntryId': sourceEntryId,
+    'heldTransactionId': heldTransactionId,
   };
 }
 
@@ -1255,6 +1269,19 @@ class BackupData {
         _damaged('investment line ${e.id} has an amount that cannot be.');
       }
       checkLoanLinks('investment line', e.id, e.accountId, e.transactionId);
+      checkLoanLinks('investment line', e.id, null, e.heldTransactionId);
+      if (e.kind == InvestmentEntryKind.profitShare.name &&
+          !investmentEntries.any(
+            (p) =>
+                p.id == e.sourceEntryId &&
+                p.investmentId == e.investmentId &&
+                p.kind == InvestmentEntryKind.profit.name,
+          )) {
+        _damaged(
+          'investment line ${e.id} is a share of a profit that is not in the '
+          'file.',
+        );
+      }
     }
     uniqueIds(metalHoldings.map((m) => m.id), 'gold and silver pieces');
     for (final m in metalHoldings) {

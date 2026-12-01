@@ -42,6 +42,8 @@ and what it is worth, so the answer to "is it paying?" is one number.
 - A **closed** investment is over: what was not taken back counts as lost. It
   takes no more money in; profit and money taken back can still be recorded.
 - Deleting a line or an investment removes the transactions they made.
+- A part of a profit that is someone else's can be paid on to them: see
+  [profit-share.md](profit-share.md).
 - Totals on the list and Home add up the investments the same way.
 
 ## Tests

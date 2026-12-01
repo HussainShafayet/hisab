@@ -318,6 +318,11 @@ const guideTopics = <GuideTopic>[
         'Open it to record more money put in, profit received, money taken back, and what it is worth now.',
         'Choose an account for an entry if the money really moved through a wallet.',
       ]),
+      GuideSection('A share that is someone else\'s', steps: true, [
+        'If a part of a profit belongs to someone else, record the profit first, then tap Paid a profit share.',
+        'Enter the amount, the account you paid from and, if you like, their name. With more than one profit, choose which one it came from.',
+        'That part leaves the account without being spending, and stops counting as your income. Both lines stay in the list. To undo it, remove the share line.',
+      ]),
       GuideSection('How it is counted', [
         'Profit counts as income in your reports. Money put in and taken back does not, as it is your own capital moving.',
         'The summary shows the return in takka and in percent.',

@@ -11,6 +11,7 @@ typedef InvestmentRowWithSums = ({
   int putIn,
   int profit,
   int takenBack,
+  int shared,
 });
 
 @DriftAccessor(tables: [Investments, InvestmentEntries])
@@ -25,6 +26,7 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
     Expression<int> putIn,
     Expression<int> profit,
     Expression<int> takenBack,
+    Expression<int> shared,
   ) {
     return select(investments).join([
         leftOuterJoin(
@@ -32,7 +34,7 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
           investmentEntries.investmentId.equalsExp(investments.id),
         ),
       ])
-      ..addColumns([putIn, profit, takenBack])
+      ..addColumns([putIn, profit, takenBack, shared])
       ..groupBy([investments.id])
       ..orderBy([OrderingTerm.asc(investments.id)]);
   }
@@ -42,11 +44,13 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
     Expression<int> putIn,
     Expression<int> profit,
     Expression<int> takenBack,
+    Expression<int> shared,
   ) => (
     investment: row.readTable(investments),
     putIn: row.read(putIn) ?? 0,
     profit: row.read(profit) ?? 0,
     takenBack: row.read(takenBack) ?? 0,
+    shared: row.read(shared) ?? 0,
   );
 
   /// Every investment, oldest first, with what went in, came as profit and
@@ -55,8 +59,11 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
     final putIn = _sumOf(InvestmentEntryKind.putIn);
     final profit = _sumOf(InvestmentEntryKind.profit);
     final takenBack = _sumOf(InvestmentEntryKind.takeBack);
-    return _withSums(putIn, profit, takenBack).watch().map(
-      (rows) => [for (final row in rows) _row(row, putIn, profit, takenBack)],
+    final shared = _sumOf(InvestmentEntryKind.profitShare);
+    return _withSums(putIn, profit, takenBack, shared).watch().map(
+      (rows) => [
+        for (final row in rows) _row(row, putIn, profit, takenBack, shared),
+      ],
     );
   }
 
@@ -64,10 +71,11 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
     final putIn = _sumOf(InvestmentEntryKind.putIn);
     final profit = _sumOf(InvestmentEntryKind.profit);
     final takenBack = _sumOf(InvestmentEntryKind.takeBack);
-    final query = _withSums(putIn, profit, takenBack)
+    final shared = _sumOf(InvestmentEntryKind.profitShare);
+    final query = _withSums(putIn, profit, takenBack, shared)
       ..where(investments.id.equals(id));
     final row = await query.getSingleOrNull();
-    return row == null ? null : _row(row, putIn, profit, takenBack);
+    return row == null ? null : _row(row, putIn, profit, takenBack, shared);
   }
 
   Future<InvestmentRow?> getInvestment(int id) =>
@@ -113,6 +121,14 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> insertEntry(InvestmentEntriesCompanion entry) =>
       into(investmentEntries).insert(entry);
+
+  Future<bool> updateEntry(InvestmentEntryRow entry) =>
+      update(investmentEntries).replace(entry);
+
+  /// The shares paid out of the profit line [profitEntryId].
+  Future<List<InvestmentEntryRow>> getSharesOf(int profitEntryId) => (select(
+    investmentEntries,
+  )..where((e) => e.sourceEntryId.equals(profitEntryId))).get();
 
   Future<int> deleteEntry(int id) =>
       (delete(investmentEntries)..where((e) => e.id.equals(id))).go();

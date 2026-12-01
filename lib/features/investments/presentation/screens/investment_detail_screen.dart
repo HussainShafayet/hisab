@@ -111,6 +111,7 @@ class _Detail extends ConsumerWidget {
     final entries =
         ref.watch(investmentEntriesProvider(investment.id)).value ??
         const <InvestmentEntry>[];
+    final shareable = shareableProfits(entries);
     final accounts = {
       for (final a in ref.watch(accountsProvider(true)).value ?? const [])
         a.account.id: a.account.name,
@@ -189,6 +190,12 @@ class _Detail extends ConsumerWidget {
                 amount: item.profit,
                 key: 'investment-profit',
               ),
+              if (item.shared > 0)
+                InvestmentStat(
+                  label: tr('Share paid'),
+                  amount: item.shared,
+                  key: 'investment-shared',
+                ),
               InvestmentStat(
                 label: investment.currentValue == null
                     ? tr('Worth now (at cost)')
@@ -231,6 +238,18 @@ class _Detail extends ConsumerWidget {
                   icon: const Icon(Icons.undo),
                   label: Text(tr('Took money back')),
                 ),
+                if (shareable.isNotEmpty)
+                  OutlinedButton.icon(
+                    key: const ValueKey('investment-add-share'),
+                    onPressed: () => showInvestmentEntryDialog(
+                      context,
+                      item: item,
+                      kind: InvestmentEntryKind.profitShare,
+                      shareable: shareable,
+                    ),
+                    icon: const Icon(Icons.call_split),
+                    label: Text(tr('Paid a profit share')),
+                  ),
                 if (!investment.isClosed)
                   OutlinedButton.icon(
                     key: const ValueKey('investment-set-value'),
@@ -286,6 +305,7 @@ class _EntryTile extends ConsumerWidget {
       InvestmentEntryKind.putIn => Icons.add_circle_outline,
       InvestmentEntryKind.profit => Icons.trending_up,
       InvestmentEntryKind.takeBack => Icons.undo,
+      InvestmentEntryKind.profitShare => Icons.call_split,
     };
     final notes = [
       DateFormat('d MMM yyyy').format(entry.date),
@@ -320,7 +340,13 @@ class _EntryTile extends ConsumerWidget {
     final ok = await _confirm(
       context,
       title: tr('Remove this line?'),
-      body: entry.accountId == null
+      body: entry.kind == InvestmentEntryKind.profitShare
+          ? tr(
+              '{amount} counts as your profit again, and the change it made '
+              'to your accounts is taken back.',
+              {'amount': formatPoisha(entry.amount)},
+            )
+          : entry.accountId == null
           ? tr('{amount} will no longer count.', {
               'amount': formatPoisha(entry.amount),
             })

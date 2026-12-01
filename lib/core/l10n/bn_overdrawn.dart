@@ -1,5 +1,6 @@
 /// Bangla for the "below zero" warning.
 const bnOverdrawn = <String, String>{
+  'Paid someone their share of an investment profit? Write it on the investment: it is not spending, and not your income.': 'বিনিয়োগের লাভ থেকে কাউকে তাঁর ভাগ দিলে বিনিয়োগের পাতাতেই লিখুন: এটি খরচও নয়, আপনার আয়ও নয়।',
   '1 account is below zero': '1টি অ্যাকাউন্ট শূন্যের নিচে',
   '{count} accounts are below zero': '{count}টি অ্যাকাউন্ট শূন্যের নিচে',
   'A spend or a payment may be missing. Check the entries.':

@@ -92,6 +92,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [accounts](accounts/) | [What the wallets hold at the start](accounts/opening-balances.md) | 46 |
 | [core](core/) | [Bangla font](core/bangla-font.md) | 46 |
 | [settings](settings/) | [What's new](settings/whats-new.md) | 47 |
+| [investments](investments/) | [A share of a profit that is someone else's](investments/profit-share.md) | 48 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

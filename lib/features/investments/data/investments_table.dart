@@ -31,8 +31,8 @@ class Investments extends Table {
 
 /// A line of an investment. When an account was chosen, its balance moved
 /// through a transaction ([transactionId]), which is removed again when the
-/// line is deleted: money put in and taken back are corrections (not spending
-/// and not income), profit is income.
+/// line is deleted: money put in, taken back and a share paid to someone else
+/// are corrections (not spending and not income), profit is income.
 @DataClassName('InvestmentEntryRow')
 @TableIndex(
   name: 'idx_investment_entries_investment_id',
@@ -64,6 +64,15 @@ class InvestmentEntries extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
+
+  /// Of a profit share: the profit line it came out of. No foreign key: the
+  /// repository keeps that line while it has shares.
+  IntColumn get sourceEntryId => integer().nullable()();
+
+  /// Of a profit share: the correction that now holds that part of the profit's
+  /// money, so it is not counted as income. Null when the profit moved no
+  /// account. No foreign key, and transaction ids are never used twice.
+  IntColumn get heldTransactionId => integer().nullable()();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
