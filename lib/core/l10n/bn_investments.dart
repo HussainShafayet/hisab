@@ -1,5 +1,20 @@
 /// Bangla for business investments.
 const bnInvestments = <String, String>{
+  'Others\' money': 'অন্যের টাকা',
+  'Given back': 'ফেরত দেওয়া',
+  'Someone else\'s money': 'অন্যের টাকা আছে',
+  'Gave their money back': 'তাঁর টাকা ফেরত দিলাম',
+  'Whose money': 'কার টাকা',
+  'Yours, still in': 'আপনার, এখনও আছে',
+  'Enter whose money it is.': 'টাকাটি কার তা লিখুন।',
+  'Remove the money given back to them first.':
+      'আগে তাঁকে ফেরত দেওয়া টাকার লাইনটি সরান।',
+  'Only {amount} in this investment is not marked as someone else\'s. Record the money put in first.': 'এই বিনিয়োগে শুধু {amount} এখনও অন্যের বলে লেখা হয়নি। আগে দেওয়া টাকাটি লিখুন।',
+  'Only {amount} of their money is left to give back.':
+      'তাঁর আর শুধু {amount} ফেরত দেওয়া বাকি।',
+  'The part of the money in it that is someone else\'s. It is not counted as yours. Choose an account only if this money is not in your accounts yet.': 'এতে থাকা টাকার যে অংশ অন্যের। এটি আপনার বলে ধরা হয় না। টাকাটি এখনও আপনার কোনো অ্যাকাউন্টে না থাকলে তবেই অ্যাকাউন্ট বাছুন।',
+  'Their money, handed back to them. It is not spending.':
+      'তাঁর টাকা তাঁকে ফেরত দেওয়া। এটি খরচ নয়।',
   'A part of the profit that is someone else\'s. It is not spending, and it no longer counts as your income.': 'লাভের যে অংশ অন্যের। এটি খরচ ধরা হয় না, আর সেটুকু আপনার আয় থেকে বাদ যায়।',
   'From which profit': 'কোন লাভ থেকে',
   'Only {amount} of this profit is left to share.':

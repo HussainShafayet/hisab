@@ -319,6 +319,12 @@ const guideTopics = <GuideTopic>[
         'Open it to record more money put in, profit received, money taken back, and what it is worth now.',
         'Choose an account for an entry if the money really moved through a wallet.',
       ]),
+      GuideSection('Someone else\'s money in it', steps: true, [
+        'When part of the money in an investment belongs to someone else, record the money put in, then tap Someone else\'s money and write their name and amount.',
+        'Leave the account on Only record it if the money is already in your records. Choose one only if it has not been added to your accounts yet.',
+        'Their part is left out of your own figures: the return percent, the list and Home count your money only.',
+        'To return it, take it back from the investment if it came out, then tap Gave their money back under Whose money. It is not spending.',
+      ]),
       GuideSection('A share that is someone else\'s', steps: true, [
         'If a part of a profit belongs to someone else, record the profit first, then tap Paid a profit share.',
         'Enter the amount, the account you paid from and, if you like, their name. With more than one profit, choose which one it came from.',

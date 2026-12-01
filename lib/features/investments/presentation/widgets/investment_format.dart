@@ -18,4 +18,6 @@ String kindLabel(InvestmentEntryKind kind) => switch (kind) {
   InvestmentEntryKind.profit => tr('Profit'),
   InvestmentEntryKind.takeBack => tr('Taken back'),
   InvestmentEntryKind.profitShare => tr('Share paid'),
+  InvestmentEntryKind.othersIn => tr("Others' money"),
+  InvestmentEntryKind.othersBack => tr('Given back'),
 };

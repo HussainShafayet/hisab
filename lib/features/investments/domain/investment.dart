@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// What a line of an investment is.
 enum InvestmentEntryKind {
   /// Money put into the business. It leaves the account, but it is not an
@@ -13,6 +15,13 @@ enum InvestmentEntryKind {
   /// A part of a profit that is someone else's, paid to them. It leaves the
   /// account but is not an expense, and that part is no longer your income.
   profitShare,
+
+  /// Someone else's money that is part of this investment. Not your own money,
+  /// and not income when it comes into an account.
+  othersIn,
+
+  /// Someone else's money handed back to them. Not an expense.
+  othersBack,
 }
 
 /// Money put into a business or another venture, in poisha.
@@ -40,7 +49,8 @@ class Investment {
 }
 
 /// One line of an investment: money put in, profit received, money taken
-/// back, or a share of a profit paid to someone else.
+/// back, a share of a profit paid to someone else, or someone else's money
+/// marked or handed back. For the last two the [note] is the person's name.
 class InvestmentEntry {
   const InvestmentEntry({
     required this.id,
@@ -67,6 +77,34 @@ class InvestmentEntry {
 
   /// For a [InvestmentEntryKind.profitShare], the profit line it came out of.
   final int? sourceEntryId;
+}
+
+/// How much of [person]'s money is still to be given back, in poisha.
+typedef OthersMoney = ({String person, int held});
+
+/// How names are matched: spaces at the ends and capitals do not matter.
+String personKey(String name) => name.trim().toLowerCase();
+
+/// Whose money [entries] still hold, one line for each person with something
+/// left, in the order they are first met.
+List<OthersMoney> othersMoney(Iterable<InvestmentEntry> entries) {
+  final names = <String, String>{};
+  final held = <String, int>{};
+  for (final entry in entries) {
+    final sign = switch (entry.kind) {
+      InvestmentEntryKind.othersIn => 1,
+      InvestmentEntryKind.othersBack => -1,
+      _ => 0,
+    };
+    if (sign == 0) continue;
+    final key = personKey(entry.note);
+    names.putIfAbsent(key, () => entry.note.trim());
+    held[key] = (held[key] ?? 0) + sign * entry.amount;
+  }
+  return [
+    for (final MapEntry(:key, :value) in names.entries)
+      if (held[key]! > 0) (person: value, held: held[key]!),
+  ];
 }
 
 /// A profit line with [left] poisha of it not yet paid to someone else.
@@ -98,6 +136,8 @@ class InvestmentItem {
     this.profit = 0,
     this.takenBack = 0,
     this.shared = 0,
+    this.othersIn = 0,
+    this.othersBack = 0,
   });
 
   final Investment investment;
@@ -117,6 +157,40 @@ class InvestmentItem {
   /// The profit that is yours: received, less what was paid to others.
   int get ownProfit => profit - shared;
 
+  /// All the money of others ever marked in it.
+  final int othersIn;
+
+  /// All of it handed back.
+  final int othersBack;
+
+  /// The money of others still to be given back.
+  int get othersHeld => math.max(0, othersIn - othersBack);
+
+  /// The part of [othersHeld] that is still inside: the rest was taken out of
+  /// the investment and is waiting to be handed back.
+  int get _othersInside => math.min(othersHeld, stillIn);
+
+  /// The part of [othersIn] that is no longer inside.
+  int get _othersOut => othersIn - _othersInside;
+
+  /// The money of yours put in. Handing back more than was taken out of the
+  /// investment makes that part of it yours.
+  int get ownPutIn =>
+      math.max(0, putIn - othersIn + math.max(0, _othersOut - takenBack));
+
+  /// The money of yours taken back.
+  int get ownTakenBack => math.max(0, takenBack - _othersOut);
+
+  /// The money of yours still in it, at cost.
+  int get ownStillIn => stillIn - _othersInside;
+
+  /// What your part is worth: others' money counts as what they gave, so a
+  /// gain or a loss of the whole is yours.
+  int get ownValue => investment.isClosed ? 0 : value - _othersInside;
+
+  /// How much more can be marked as someone else's money.
+  int get unmarked => math.max(0, stillIn - othersHeld);
+
   /// The money still in it, at cost: put in, less taken back. Never below zero.
   int get stillIn => putIn > takenBack ? putIn - takenBack : 0;
 
@@ -128,15 +202,15 @@ class InvestmentItem {
   /// everything still held, less everything put in. Below zero is a loss.
   int get totalReturn => ownProfit + takenBack + value - putIn;
 
-  /// The return as a whole percent of the money put in, rounded half away from
-  /// zero. Null when nothing was put in.
+  /// The return as a whole percent of the money of yours put in, rounded half
+  /// away from zero. Null when you put nothing in.
   int? get roiPercent {
-    if (putIn <= 0) return null;
+    if (ownPutIn <= 0) return null;
     final scaled = totalReturn * 100;
-    final half = putIn ~/ 2;
+    final half = ownPutIn ~/ 2;
     return scaled >= 0
-        ? (scaled + half) ~/ putIn
-        : -((-scaled + half) ~/ putIn);
+        ? (scaled + half) ~/ ownPutIn
+        : -((-scaled + half) ~/ ownPutIn);
   }
 
   InvestmentStanding get standing => totalReturn > 0
@@ -151,7 +225,8 @@ class InvestmentItem {
 
 enum InvestmentStanding { gain, loss, even }
 
-/// All investments added up, for the screen's summary and Home.
+/// All investments added up, for the screen's summary and Home. The money put
+/// in, still in and its worth are yours: others' money is left out.
 class InvestmentTotals {
   const InvestmentTotals({
     this.putIn = 0,
@@ -194,11 +269,11 @@ InvestmentTotals investmentTotals(Iterable<InvestmentItem> items) {
   var value = 0;
   var totalReturn = 0;
   for (final item in items) {
-    putIn += item.putIn;
-    stillIn += item.investment.isClosed ? 0 : item.stillIn;
+    putIn += item.ownPutIn;
+    stillIn += item.investment.isClosed ? 0 : item.ownStillIn;
     profit += item.profit;
     shared += item.shared;
-    value += item.value;
+    value += item.ownValue;
     totalReturn += item.totalReturn;
   }
   return InvestmentTotals(

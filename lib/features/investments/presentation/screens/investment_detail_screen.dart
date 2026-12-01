@@ -112,6 +112,8 @@ class _Detail extends ConsumerWidget {
         ref.watch(investmentEntriesProvider(investment.id)).value ??
         const <InvestmentEntry>[];
     final shareable = shareableProfits(entries);
+    // Oldest first, so a name is spelled as it was first written.
+    final owners = othersMoney(entries.reversed);
     final accounts = {
       for (final a in ref.watch(accountsProvider(true)).value ?? const [])
         a.account.id: a.account.name,
@@ -205,6 +207,7 @@ class _Detail extends ConsumerWidget {
               ),
             ],
           ),
+          if (owners.isNotEmpty) _OwnersCard(item: item, owners: owners),
           InvestmentFactsCard(
             item: item,
             entries: entries,
@@ -246,9 +249,18 @@ class _Detail extends ConsumerWidget {
                       item: item,
                       kind: InvestmentEntryKind.profitShare,
                       shareable: shareable,
+                      owners: owners,
                     ),
                     icon: const Icon(Icons.call_split),
                     label: Text(tr('Paid a profit share')),
+                  ),
+                if (!investment.isClosed && item.unmarked > 0)
+                  OutlinedButton.icon(
+                    key: const ValueKey('investment-add-others-in'),
+                    onPressed: () =>
+                        _add(context, InvestmentEntryKind.othersIn),
+                    icon: const Icon(Icons.group_add_outlined),
+                    label: Text(tr("Someone else's money")),
                   ),
                 if (!investment.isClosed)
                   OutlinedButton.icon(
@@ -292,6 +304,69 @@ class _Detail extends ConsumerWidget {
   }
 }
 
+/// Whose money is in the investment besides yours, with a way to hand it back.
+class _OwnersCard extends StatelessWidget {
+  const _OwnersCard({required this.item, required this.owners});
+
+  final InvestmentItem item;
+  final List<OthersMoney> owners;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    Widget row(String name, int amount, Key key) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(name)),
+          Text(
+            formatPoisha(amount),
+            key: key,
+            style: theme.textTheme.bodyLarge?.tabular,
+          ),
+        ],
+      ),
+    );
+
+    return Card(
+      key: const ValueKey('investment-owners'),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr('Whose money'), style: theme.textTheme.titleSmall),
+            for (final owner in owners)
+              row(
+                owner.person,
+                owner.held,
+                ValueKey('owner-${personKey(owner.person)}'),
+              ),
+            row(
+              tr('Yours, still in'),
+              item.ownStillIn,
+              const ValueKey('owner-yours'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const ValueKey('investment-add-others-back'),
+              onPressed: () => showInvestmentEntryDialog(
+                context,
+                item: item,
+                kind: InvestmentEntryKind.othersBack,
+                owners: owners,
+              ),
+              icon: const Icon(Icons.outbound_outlined),
+              label: Text(tr('Gave their money back')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EntryTile extends ConsumerWidget {
   const _EntryTile({required this.entry, required this.accountName, super.key});
 
@@ -306,6 +381,8 @@ class _EntryTile extends ConsumerWidget {
       InvestmentEntryKind.profit => Icons.trending_up,
       InvestmentEntryKind.takeBack => Icons.undo,
       InvestmentEntryKind.profitShare => Icons.call_split,
+      InvestmentEntryKind.othersIn => Icons.group_add_outlined,
+      InvestmentEntryKind.othersBack => Icons.outbound_outlined,
     };
     final notes = [
       DateFormat('d MMM yyyy').format(entry.date),

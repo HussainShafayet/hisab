@@ -1,6 +1,11 @@
 /// Bangla for the user guide, the More screen's groups and the welcome card.
 /// The guide's own text is in `guide_content.dart`.
 const bnGuide = <String, String>{
+  'Someone else\'s money in it': 'এতে থাকা অন্যের টাকা',
+  'When part of the money in an investment belongs to someone else, record the money put in, then tap Someone else\'s money and write their name and amount.': 'বিনিয়োগের টাকার কোনো অংশ অন্যের হলে আগে দেওয়া টাকাটি লিখুন, তারপর "অন্যের টাকা আছে" চেপে তাঁর নাম আর পরিমাণ লিখুন।',
+  'Leave the account on Only record it if the money is already in your records. Choose one only if it has not been added to your accounts yet.': 'টাকাটি আগেই আপনার হিসাবে থাকলে অ্যাকাউন্টে "শুধু লিখে রাখুন" রাখুন। অ্যাকাউন্টে এখনও যোগ না হয়ে থাকলে তবেই একটি বাছুন।',
+  'Their part is left out of your own figures: the return percent, the list and Home count your money only.': 'তাঁর অংশ আপনার নিজের হিসাবে ধরা হয় না: লাভের শতাংশ, তালিকা আর হোমে শুধু আপনার টাকা গোনা হয়।',
+  'To return it, take it back from the investment if it came out, then tap Gave their money back under Whose money. It is not spending.': 'ফেরত দিতে হলে টাকাটি বিনিয়োগ থেকে বের হয়ে থাকলে আগে "টাকা ফেরত নিলাম" লিখুন, তারপর "কার টাকা"-র নিচে "তাঁর টাকা ফেরত দিলাম" চাপুন। এটি খরচ নয়।',
   'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.': 'তালিকায় যে দিনটি এখনো যোগ বা বাদ দেওয়া হয়নি সেটি "থেকে বাকি" হিসেবে দেখায়, আর "পরেরটি" সবসময় সামনের দিন। দরকার না হলে "এখন করার সময়" কার্ডে বাদ দিন।',
   'A share that is someone else\'s': 'যে ভাগ অন্যের',
   'If a part of a profit belongs to someone else, record the profit first, then tap Paid a profit share.': 'লাভের কোনো অংশ অন্যের হলে আগে লাভটি লিখুন, তারপর "লাভের ভাগ দিলাম" চাপুন।',

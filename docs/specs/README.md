@@ -93,6 +93,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [core](core/) | [Bangla font](core/bangla-font.md) | 46 |
 | [settings](settings/) | [What's new](settings/whats-new.md) | 47 |
 | [investments](investments/) | [A share of a profit that is someone else's](investments/profit-share.md) | 48 |
+| [investments](investments/) | [Someone else's money in an investment](investments/others-money.md) | 49 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

@@ -62,10 +62,10 @@ class InvestmentTile extends StatelessWidget {
                       [
                         investment.isClosed
                             ? tr('Closed · put in {amount}', {
-                                'amount': formatPoisha(item.putIn),
+                                'amount': formatPoisha(item.ownPutIn),
                               })
                             : tr('Put in {amount}', {
-                                'amount': formatPoisha(item.putIn),
+                                'amount': formatPoisha(item.ownPutIn),
                               }),
                         if (heldDays != null) _held(heldDays!),
                       ].join(' · '),

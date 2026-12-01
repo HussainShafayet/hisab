@@ -12,22 +12,29 @@ import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/investments/data/investments_repository.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:intl/intl.dart';
 
-/// Asks for the money put in, the profit received, the money taken back or
-/// the share of a profit paid to someone else, and saves it. A share needs the
-/// [shareable] profit lines it can come out of, at least one. True when it was
-/// saved, null when cancelled.
+/// Asks for one line of an investment and saves it. A share needs the
+/// [shareable] profit lines it can come out of, at least one; money handed back
+/// needs the [owners] it can go to, at least one. A share is filled with the
+/// name of the only owner, if there is one. True when it was saved, null when
+/// cancelled.
 Future<bool?> showInvestmentEntryDialog(
   BuildContext context, {
   required InvestmentItem item,
   required InvestmentEntryKind kind,
   List<ShareableProfit> shareable = const [],
+  List<OthersMoney> owners = const [],
 }) {
   return showDialog<bool>(
     context: context,
-    builder: (context) =>
-        _EntryDialog(item: item, kind: kind, shareable: shareable),
+    builder: (context) => _EntryDialog(
+      item: item,
+      kind: kind,
+      shareable: shareable,
+      owners: owners,
+    ),
   );
 }
 
@@ -36,11 +43,13 @@ class _EntryDialog extends ConsumerStatefulWidget {
     required this.item,
     required this.kind,
     required this.shareable,
+    required this.owners,
   });
 
   final InvestmentItem item;
   final InvestmentEntryKind kind;
   final List<ShareableProfit> shareable;
+  final List<OthersMoney> owners;
 
   @override
   ConsumerState<_EntryDialog> createState() => _EntryDialogState();
@@ -58,12 +67,31 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
   /// The profit a share comes out of.
   ShareableProfit? _source;
 
+  /// Who money is handed back to.
+  OthersMoney? _owner;
+
   bool get _isShare => widget.kind == InvestmentEntryKind.profitShare;
+  bool get _isOthersIn => widget.kind == InvestmentEntryKind.othersIn;
+  bool get _isBack => widget.kind == InvestmentEntryKind.othersBack;
 
   @override
   void initState() {
     super.initState();
-    if (_isShare) _useSource(widget.shareable.first);
+    if (_isShare) {
+      _useSource(widget.shareable.first);
+      if (widget.owners.length == 1) _note.text = widget.owners.single.person;
+    }
+    if (_isBack) {
+      _useOwner(widget.owners.first);
+      _accountId = ref.read(preferencesProvider).defaultAccountId;
+    }
+  }
+
+  /// Starts at all of [owner]'s money.
+  void _useOwner(OthersMoney owner) {
+    _owner = owner;
+    _note.text = owner.person;
+    _amount.text = poishaToInput(owner.held);
   }
 
   /// Starts the share at all that is left of [source], paid from the account
@@ -86,6 +114,8 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
     InvestmentEntryKind.profit => tr('Got profit'),
     InvestmentEntryKind.takeBack => tr('Took money back'),
     InvestmentEntryKind.profitShare => tr('Paid a profit share'),
+    InvestmentEntryKind.othersIn => tr("Someone else's money"),
+    InvestmentEntryKind.othersBack => tr('Gave their money back'),
   };
 
   String get _hint => switch (widget.kind) {
@@ -101,6 +131,14 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
     InvestmentEntryKind.profitShare => tr(
       'A part of the profit that is someone else\'s. It is not spending, and '
       'it no longer counts as your income.',
+    ),
+    InvestmentEntryKind.othersIn => tr(
+      'The part of the money in it that is someone else\'s. It is not counted '
+      'as yours. Choose an account only if this money is not in your accounts '
+      'yet.',
+    ),
+    InvestmentEntryKind.othersBack => tr(
+      'Their money, handed back to them. It is not spending.',
     ),
   };
 
@@ -146,7 +184,11 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
           amount: amount,
           date: date,
           note: _note.text,
-          accountId: _accountId,
+          accountId: _isBack
+              ? _chosenAccount(
+                  ref.read(accountsProvider(false)).value ?? const [],
+                )
+              : _accountId,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -214,19 +256,61 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 ),
                 const SizedBox(height: 12),
               ],
+              if (_isBack && widget.owners.length > 1) ...[
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('investment-owner'),
+                  initialValue: _owner!.person,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: tr('Whose money')),
+                  items: [
+                    for (final owner in widget.owners)
+                      DropdownMenuItem<String>(
+                        value: owner.person,
+                        child: Text(
+                          '${owner.person} · ${formatPoisha(owner.held)}',
+                        ),
+                      ),
+                  ],
+                  onChanged: (person) => setState(
+                    () => _useOwner(
+                      widget.owners.firstWhere((o) => o.person == person),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_isBack && widget.owners.length == 1) ...[
+                Text(
+                  widget.owners.single.person,
+                  key: const ValueKey('investment-owner-name'),
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_isOthersIn) ...[
+                TextField(
+                  key: const ValueKey('investment-person'),
+                  controller: _note,
+                  autofocus: true,
+                  maxLength: InvestmentsRepository.maxNoteLength,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(labelText: tr('Whose money')),
+                ),
+                const SizedBox(height: 4),
+              ],
               MoneyFormField(
                 key: const ValueKey('investment-amount'),
                 controller: _amount,
                 label: tr('Amount'),
-                autofocus: true,
+                autofocus: !_isOthersIn,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<int?>(
                 // A share starts on its profit's account, so the field is made
                 // again for another profit and once the accounts have loaded.
-                key: _isShare
+                key: _isShare || _isBack
                     ? ValueKey(
-                        'investment-account-${_source!.entry.id}'
+                        'investment-account-${_source?.entry.id}'
                         '-${accounts.isNotEmpty}',
                       )
                     : const ValueKey('investment-account'),
@@ -235,7 +319,9 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 decoration: InputDecoration(
                   labelText: tr('Account (optional)'),
                   helperText:
-                      widget.kind == InvestmentEntryKind.putIn || _isShare
+                      widget.kind == InvestmentEntryKind.putIn ||
+                          _isShare ||
+                          _isBack
                       ? tr('The money leaves this account.')
                       : tr('The money arrives in this account.'),
                   helperMaxLines: 2,
@@ -254,18 +340,21 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 onChanged: (value) => setState(() => _accountId = value),
               ),
               const SizedBox(height: 12),
-              TextField(
-                key: const ValueKey('investment-note'),
-                controller: _note,
-                maxLength: InvestmentsRepository.maxNoteLength,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: _isShare
-                      ? tr('To whom (optional)')
-                      : tr('Note (optional)'),
+              // For others' money the note is their name, asked above.
+              if (!_isOthersIn && !_isBack) ...[
+                TextField(
+                  key: const ValueKey('investment-note'),
+                  controller: _note,
+                  maxLength: InvestmentsRepository.maxNoteLength,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: _isShare
+                        ? tr('To whom (optional)')
+                        : tr('Note (optional)'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
+                const SizedBox(height: 4),
+              ],
               DayField(label: tr('Date'), value: _day, onPick: _pickDay),
               if (_error != null) ...[
                 const SizedBox(height: 12),

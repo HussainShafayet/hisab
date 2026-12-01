@@ -12,6 +12,8 @@ typedef InvestmentRowWithSums = ({
   int profit,
   int takenBack,
   int shared,
+  int othersIn,
+  int othersBack,
 });
 
 @DriftAccessor(tables: [Investments, InvestmentEntries])
@@ -22,11 +24,13 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
   Expression<int> _sumOf(InvestmentEntryKind kind) => investmentEntries.amount
       .sum(filter: investmentEntries.kind.equals(kind.name));
 
+  /// A sum of the lines of each kind.
+  Map<InvestmentEntryKind, Expression<int>> _sums() => {
+    for (final kind in InvestmentEntryKind.values) kind: _sumOf(kind),
+  };
+
   JoinedSelectStatement<HasResultSet, dynamic> _withSums(
-    Expression<int> putIn,
-    Expression<int> profit,
-    Expression<int> takenBack,
-    Expression<int> shared,
+    Map<InvestmentEntryKind, Expression<int>> sums,
   ) {
     return select(investments).join([
         leftOuterJoin(
@@ -34,48 +38,40 @@ class InvestmentsDao extends DatabaseAccessor<AppDatabase>
           investmentEntries.investmentId.equalsExp(investments.id),
         ),
       ])
-      ..addColumns([putIn, profit, takenBack, shared])
+      ..addColumns(sums.values)
       ..groupBy([investments.id])
       ..orderBy([OrderingTerm.asc(investments.id)]);
   }
 
   InvestmentRowWithSums _row(
     TypedResult row,
-    Expression<int> putIn,
-    Expression<int> profit,
-    Expression<int> takenBack,
-    Expression<int> shared,
-  ) => (
-    investment: row.readTable(investments),
-    putIn: row.read(putIn) ?? 0,
-    profit: row.read(profit) ?? 0,
-    takenBack: row.read(takenBack) ?? 0,
-    shared: row.read(shared) ?? 0,
-  );
-
-  /// Every investment, oldest first, with what went in, came as profit and
-  /// was taken back.
-  Stream<List<InvestmentRowWithSums>> watchWithSums() {
-    final putIn = _sumOf(InvestmentEntryKind.putIn);
-    final profit = _sumOf(InvestmentEntryKind.profit);
-    final takenBack = _sumOf(InvestmentEntryKind.takeBack);
-    final shared = _sumOf(InvestmentEntryKind.profitShare);
-    return _withSums(putIn, profit, takenBack, shared).watch().map(
-      (rows) => [
-        for (final row in rows) _row(row, putIn, profit, takenBack, shared),
-      ],
+    Map<InvestmentEntryKind, Expression<int>> sums,
+  ) {
+    int of(InvestmentEntryKind kind) => row.read(sums[kind]!) ?? 0;
+    return (
+      investment: row.readTable(investments),
+      putIn: of(InvestmentEntryKind.putIn),
+      profit: of(InvestmentEntryKind.profit),
+      takenBack: of(InvestmentEntryKind.takeBack),
+      shared: of(InvestmentEntryKind.profitShare),
+      othersIn: of(InvestmentEntryKind.othersIn),
+      othersBack: of(InvestmentEntryKind.othersBack),
     );
   }
 
+  /// Every investment, oldest first, with the sum of each kind of its lines.
+  Stream<List<InvestmentRowWithSums>> watchWithSums() {
+    final sums = _sums();
+    return _withSums(sums)
+        .watch()
+        .map((rows) => [for (final row in rows) _row(row, sums)]);
+  }
+
   Future<InvestmentRowWithSums?> getWithSums(int id) async {
-    final putIn = _sumOf(InvestmentEntryKind.putIn);
-    final profit = _sumOf(InvestmentEntryKind.profit);
-    final takenBack = _sumOf(InvestmentEntryKind.takeBack);
-    final shared = _sumOf(InvestmentEntryKind.profitShare);
-    final query = _withSums(putIn, profit, takenBack, shared)
-      ..where(investments.id.equals(id));
+    final sums = _sums();
+    final query = _withSums(sums)..where(investments.id.equals(id));
     final row = await query.getSingleOrNull();
-    return row == null ? null : _row(row, putIn, profit, takenBack, shared);
+    return row == null ? null : _row(row, sums);
   }
 
   Future<InvestmentRow?> getInvestment(int id) =>
