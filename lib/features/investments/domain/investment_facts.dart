@@ -45,13 +45,15 @@ InvestmentFacts factsOf(
   final days = end.difference(started).inDays;
   final held = days < 0 ? 0 : days;
 
-  final recovered = item.putIn <= 0
+  // Of your own money: others' is left out.
+  final putIn = item.ownPutIn;
+  final recovered = putIn <= 0
       ? 0
-      : (item.ownProfit + item.takenBack) * 100 ~/ item.putIn;
+      : (item.ownProfit + item.ownTakenBack) * 100 ~/ putIn;
 
   int? annual;
-  if (item.putIn > 0 && held >= 30) {
-    annual = item.totalReturn * 100 * 365 ~/ (item.putIn * held);
+  if (putIn > 0 && held >= 30) {
+    annual = item.totalReturn * 100 * 365 ~/ (putIn * held);
   }
 
   int? perMonth;
@@ -59,7 +61,7 @@ InvestmentFacts factsOf(
     perMonth = item.ownProfit * 30 ~/ held;
   }
 
-  final unrecovered = item.putIn - item.ownProfit - item.takenBack;
+  final unrecovered = putIn - item.ownProfit - item.ownTakenBack;
   int? payback;
   if (perMonth != null && perMonth > 0 && unrecovered > 0) {
     payback = (unrecovered + perMonth - 1) ~/ perMonth;
@@ -144,7 +146,7 @@ List<InvestmentItem> arrangeInvestments(
     final by = switch (sort) {
       InvestmentSort.newest => 0,
       InvestmentSort.bestReturn => b.totalReturn.compareTo(a.totalReturn),
-      InvestmentSort.mostPutIn => b.putIn.compareTo(a.putIn),
+      InvestmentSort.mostPutIn => b.ownPutIn.compareTo(a.ownPutIn),
     };
     return by != 0 ? by : newest(a, b);
   });

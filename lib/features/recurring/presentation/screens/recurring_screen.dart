@@ -129,7 +129,10 @@ class RecurringScreen extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text(_subtitle(rule), maxLines: 2),
+                  subtitle: Text(
+                    _subtitle(rule, ref.watch(recurringTodayProvider)),
+                    maxLines: 3,
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -189,16 +192,29 @@ class RecurringScreen extends ConsumerWidget {
     );
   }
 
-  /// "Every month · next 5 Nov · adds itself", or why it is not coming.
-  String _subtitle(RecurringRule rule) {
+  /// "Every month · Next 5 Nov · Adds itself", or why it is not coming. Days
+  /// not added or skipped yet are said to be waiting, and "Next" is always a
+  /// day still to come.
+  String _subtitle(RecurringRule rule, DateTime today) {
+    String day(DateTime date) => DateFormat('d MMM').format(date);
+    final waiting = rule.isPaused ? <DateTime>[] : dueDates(rule, today);
+    final next = nextDayAfter(rule, today);
     final parts = [
       frequencyText(rule.frequency),
       if (rule.isPaused)
         tr('Paused')
       else if (rule.isFinished)
         tr('Ended')
-      else
-        tr('Next {date}', {'date': DateFormat('d MMM').format(rule.nextDue)}),
+      else ...[
+        if (waiting.length == 1)
+          tr('Waiting since {date}', {'date': day(waiting.first)})
+        else if (waiting.length > 1)
+          tr('{n} waiting since {date}', {
+            'n': waiting.length,
+            'date': day(waiting.first),
+          }),
+        if (next != null) tr('Next {date}', {'date': day(next)}),
+      ],
       if (rule.autoAdd) tr('Adds itself'),
     ];
     return parts.join(' · ');

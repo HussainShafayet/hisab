@@ -103,6 +103,51 @@ void main() {
       );
     });
 
+    testWithDatabase('says what is waiting and shows the next day to come', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final s = await seed(db);
+      await makeRule(db, s, title: 'One', start: DateTime(2026, 10, 5));
+      await makeRule(db, s, title: 'Two', start: DateTime(2026, 9, 5));
+      await pumpAppWithDatabase(tester, db);
+      await openRecurring(tester);
+
+      expect(
+        find.text('Every month · Waiting since 5 Oct · Next 5 Nov'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Every month · 2 waiting since 5 Sep · Next 5 Nov'),
+        findsOneWidget,
+      );
+    });
+
+    testWithDatabase('takes in a new day when the app comes back', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final s = await seed(db);
+      await makeRule(db, s, start: DateTime(2026, 11, 5));
+      var now = testNow;
+      await pumpAppWithDatabase(tester, db, clock: () => now);
+      await openRecurring(tester);
+      expect(find.text('Every month · Next 5 Nov'), findsOneWidget);
+
+      now = DateTime(2026, 11, 5, 9);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Every month · Waiting since 5 Nov · Next 5 Dec'),
+        findsOneWidget,
+      );
+      expect(find.text('Due now'), findsOneWidget);
+    });
+
     testWithDatabase('says when a rule adds itself, is paused or has ended', (
       tester,
       db,

@@ -8,6 +8,7 @@ import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/reminders/alert_watcher.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
@@ -79,7 +80,10 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     // Made here, not where it is declared: a `late` field with a value is only
     // made when it is first used, and nothing uses it until the app ends.
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(reminderSyncProvider),
+      onResume: () {
+        ref.invalidate(recurringTodayProvider);
+        ref.invalidate(reminderSyncProvider);
+      },
       onPause: () {
         _saveAutoBackup();
         _saveDriveBackup();

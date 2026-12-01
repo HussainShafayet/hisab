@@ -9,7 +9,9 @@ More → **Recurring** (বাংলা: নিয়মিত).
 
 - **List**: one row per rule: its name, "Every month · Next 5 Nov", "Adds
   itself" / "Paused" / "Ended", and the amount (green for income, red for
-  expense). Tap to edit; the menu has Pause / Resume and Delete (after asking,
+  expense). Days not added or skipped yet show as "Waiting since 5 Oct" (or
+  "2 waiting since 5 Sep"), followed by "Next" with the first day still to
+  come: "Next" is never a past day (`nextDayAfter`). Tap to edit; the menu has Pause / Resume and Delete (after asking,
   the transactions it already made are kept).
 - **New / edit**: Expense or Income, a name, an amount, a category (the picker),
   an account, how often (every week, month or year), the first due day, an
@@ -24,6 +26,8 @@ More → **Recurring** (বাংলা: নিয়মিত).
   with several missed days shows the oldest and "and 2 more"; adding or
   skipping works through them one at a time. Add makes the transaction (dated
   that day, the rule's amount, the rule's name as its note); Skip leaves it out.
+- What is waiting is worked out again when the app comes back to the front
+  (`recurringTodayProvider`), so a new day shows without a restart.
 - The app does the housekeeping at start, when it comes back to the front, and
   when a rule changes: it adds what is due for the rules that add themselves
   (catching up on missed days), then sets the reminders.

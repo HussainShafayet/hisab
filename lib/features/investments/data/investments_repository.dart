@@ -12,8 +12,9 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// Everything the UI needs for investments: reading them with their sums, and
 /// making, changing and deleting them and their lines, with the rules checked
 /// in one place. When a line names an account, that account's balance moves
-/// too: money put in, taken back and paid to others as a share through a
-/// correction (not spending, not income), profit as income.
+/// too: profit as income, and everything else (money put in or taken back, a
+/// share paid, others' money in or handed back) through a correction (not
+/// spending, not income).
 class InvestmentsRepository {
   InvestmentsRepository(this._db);
 
@@ -109,8 +110,10 @@ class InvestmentsRepository {
   }
 
   /// Adds a line and returns its id. Money cannot be taken back beyond what
-  /// is still in the investment: the rest is profit. With an [accountId],
-  /// that account's balance moves too.
+  /// is still in the investment: the rest is profit. For others' money the
+  /// [note] is their name: no more can be marked than is in it and not marked
+  /// yet, and no more handed back than is theirs. With an [accountId], that
+  /// account's balance moves too.
   Future<int> addEntry(
     int investmentId, {
     required InvestmentEntryKind kind,
@@ -149,6 +152,10 @@ class InvestmentsRepository {
                   {'amount': formatPoisha(item.stillIn)},
                 ),
         );
+      }
+      if (kind == InvestmentEntryKind.othersIn ||
+          kind == InvestmentEntryKind.othersBack) {
+        await _checkOthers(item, kind, person: note, amount: amount);
       }
       await _requireUsableAccount(accountId);
 
@@ -247,12 +254,57 @@ class InvestmentsRepository {
           tr('Remove the share paid from this profit first.'),
         );
       }
+      if (entry.kind == InvestmentEntryKind.othersIn &&
+          await _heldFor(entry.investmentId, entry.note) < entry.amount) {
+        throw ValidationException(
+          tr('Remove the money given back to them first.'),
+        );
+      }
       await _db.investmentsDao.deleteEntry(id);
       await _deleteTransaction(entry.transactionId);
       if (entry.kind == InvestmentEntryKind.profitShare) {
         await _giveBack(entry);
       }
     });
+  }
+
+  /// How much of [person]'s money investment [id] still holds.
+  Future<int> _heldFor(int id, String person) async {
+    final entries = await _db.investmentsDao.getEntries(id);
+    return othersMoney([for (final e in entries) _toEntry(e)])
+        .where((o) => personKey(o.person) == personKey(person))
+        .fold<int>(0, (sum, o) => sum + o.held);
+  }
+
+  Future<void> _checkOthers(
+    InvestmentItem item,
+    InvestmentEntryKind kind, {
+    required String person,
+    required int amount,
+  }) async {
+    if (person.trim().isEmpty) {
+      throw ValidationException(tr('Enter whose money it is.'));
+    }
+    if (kind == InvestmentEntryKind.othersIn) {
+      if (amount > item.unmarked) {
+        throw ValidationException(
+          tr(
+            'Only {amount} in this investment is not marked as someone '
+            "else's. Record the money put in first.",
+            {'amount': formatPoisha(item.unmarked)},
+          ),
+        );
+      }
+      return;
+    }
+    final held = await _heldFor(item.investment.id, person);
+    if (amount > held) {
+      throw ValidationException(
+        tr('Only {amount} of their money is left to give back.', {
+          'amount': formatPoisha(held),
+        }),
+      );
+    }
   }
 
   /// Takes [amount] of [profit]'s income out of income: it stays in the
@@ -339,13 +391,15 @@ class InvestmentsRepository {
     required String name,
   }) async {
     final isProfit = kind == InvestmentEntryKind.profit;
-    // Money put in and a share paid leave the account; profit and money taken
-    // back arrive.
+    // Money put in, a share paid and money handed back leave the account;
+    // profit, money taken back and others' money arrive.
     final type = switch (kind) {
       InvestmentEntryKind.putIn ||
-      InvestmentEntryKind.profitShare => TransactionType.expense,
+      InvestmentEntryKind.profitShare ||
+      InvestmentEntryKind.othersBack => TransactionType.expense,
       InvestmentEntryKind.profit ||
-      InvestmentEntryKind.takeBack => TransactionType.income,
+      InvestmentEntryKind.takeBack ||
+      InvestmentEntryKind.othersIn => TransactionType.income,
     };
     final categoryId = await _categoryFor(kind, type);
     return _db.transactionsDao.insertTransaction(
@@ -422,6 +476,8 @@ class InvestmentsRepository {
     profit: row.profit,
     takenBack: row.takenBack,
     shared: row.shared,
+    othersIn: row.othersIn,
+    othersBack: row.othersBack,
   );
 
   InvestmentEntry _toEntry(InvestmentEntryRow row) => InvestmentEntry(

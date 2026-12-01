@@ -37,7 +37,8 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// charge of a loan payment (`feeTransactionId` on a payment).
 /// 15: a share of an investment's profit paid to someone else (`profitShare`
 /// lines with `sourceEntryId` and `heldTransactionId`).
-const backupFormatVersion = 15;
+/// 16: others' money in an investment (`othersIn` and `othersBack` lines).
+const backupFormatVersion = 16;
 
 const _appId = 'hishab';
 
@@ -790,7 +791,7 @@ class BackupInvestmentEntry {
   final int id;
   final int investmentId;
 
-  /// `putIn`, `profit`, `takeBack` or `profitShare`.
+  /// The name of an `InvestmentEntryKind`.
   final String kind;
 
   /// In poisha, above zero.

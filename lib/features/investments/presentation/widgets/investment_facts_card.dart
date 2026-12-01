@@ -50,7 +50,7 @@ class InvestmentFactsCard extends StatelessWidget {
               key: const ValueKey('facts-held'),
               style: theme.textTheme.titleSmall,
             ),
-            if (item.putIn > 0) ...[
+            if (item.ownPutIn > 0) ...[
               const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),

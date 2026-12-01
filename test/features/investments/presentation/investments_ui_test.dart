@@ -50,6 +50,38 @@ Future<void> fill(WidgetTester tester, String key, String text) async {
 }
 
 void main() {
+  group('others\' money', () {
+    testWithDatabase('is marked, shown apart and handed back', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final id = await seedFarm(db);
+      await pumpAppWithDatabase(tester, db);
+      await openInvestments(tester);
+      await tester.tap(find.text('Poultry farm'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('investment-owners')), findsNothing);
+
+      await tapKey(tester, 'investment-add-others-in');
+      await fill(tester, 'investment-person', 'Karim');
+      await fill(tester, 'investment-amount', '3000');
+      await tapKey(tester, 'investment-save');
+
+      // 8,000 still in, 3,000 of it Karim's.
+      expect(textOf(tester, 'owner-karim'), '৳3,000.00');
+      expect(textOf(tester, 'owner-yours'), '৳5,000.00');
+
+      // All of it is filled in.
+      await tapKey(tester, 'investment-add-others-back');
+      await tapKey(tester, 'investment-save');
+
+      expect(find.byKey(const ValueKey('investment-owners')), findsNothing);
+      final lines = await db.investmentsDao.getEntries(id);
+      expect(lines, hasLength(5));
+    });
+  });
+
   group('a profit share', () {
     testWithDatabase('has no button without a profit', (tester, db) async {
       useTallScreen(tester);

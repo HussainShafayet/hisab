@@ -11,6 +11,14 @@ class Release {
 /// The versions worth telling about, newest first. Every new version adds its
 /// entry at the top (a test checks that the first one is the app's version).
 List<Release> releases() => [
+  Release('1.17.0', [
+    tr(
+      'Someone else\'s money in an investment: mark whose it is, and hand it back without it counting as spending.',
+    ),
+    tr(
+      'Recurring shows what is still waiting and the next day to come, and takes in a new day when you come back to the app.',
+    ),
+  ]),
   Release('1.16.0', [
     tr(
       'Paid someone their share of an investment profit? Write it on the '
