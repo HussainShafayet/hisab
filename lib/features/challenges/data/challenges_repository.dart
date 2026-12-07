@@ -143,8 +143,25 @@ class ChallengesRepository {
     return cheer;
   }
 
-  Future<void> delete(int id) async {
+  /// Deletes the challenge; spending is not touched. Returns what was
+  /// deleted, to pass to [restore] for "Undo", or null when there was no such
+  /// challenge.
+  Future<DeletedChallenge?> delete(int id) async {
+    final row = await _db.challengesDao.getById(id);
+    if (row == null) return null;
     await _db.challengesDao.deleteChallenge(id);
+    return DeletedChallenge._(row);
+  }
+
+  /// Puts back a challenge [delete] took away, as it was. It keeps its id
+  /// (and so its cheered win) unless that id is in use again. Returns the
+  /// challenge's id.
+  Future<int> restore(DeletedChallenge deleted) async {
+    final row = deleted._row.toCompanion(true);
+    final taken = await _db.challengesDao.getById(deleted._row.id) != null;
+    return _db.challengesDao.insertChallenge(
+      taken ? row.copyWith(id: const Value.absent()) : row,
+    );
   }
 
   /// The values to save, after the rules. A challenge keeps the category it
@@ -230,4 +247,12 @@ class ChallengesRepository {
       categoryName: row.categoryName,
     );
   }
+}
+
+/// A challenge [ChallengesRepository.delete] took away, kept only to put it
+/// back.
+class DeletedChallenge {
+  const DeletedChallenge._(this._row);
+
+  final ChallengeRow _row;
 }

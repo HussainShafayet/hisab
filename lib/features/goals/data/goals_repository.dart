@@ -71,8 +71,38 @@ class GoalsRepository {
   }
 
   /// Deletes the goal and everything put into it. No account is touched.
-  Future<void> deleteGoal(int id) async {
-    await _db.goalsDao.deleteGoal(id);
+  /// Returns what was deleted, to pass to [restoreGoal] for "Undo", or null
+  /// when there was no such goal.
+  Future<DeletedGoal?> deleteGoal(int id) {
+    return _db.transaction(() async {
+      final found = await _db.goalsDao.getWithSaved(id);
+      if (found == null) return null;
+      final entries = await _db.goalsDao.getEntriesOf(id);
+      await _db.goalsDao.deleteGoal(id);
+      return DeletedGoal._(found.goal, entries);
+    });
+  }
+
+  /// Puts back a goal [deleteGoal] took away, with all its entries. It keeps
+  /// its id unless a new goal took that id meanwhile. Returns the goal's id.
+  Future<int> restoreGoal(DeletedGoal deleted) {
+    return _db.transaction(() async {
+      final taken = await _db.goalsDao.getWithSaved(deleted._goal.id) != null;
+      final goal = deleted._goal.toCompanion(true);
+      final goalId = await _db.goalsDao.insertGoal(
+        taken ? goal.copyWith(id: const Value.absent()) : goal,
+      );
+      // New ids for the entries, in the old order: another goal may have
+      // taken an old one.
+      for (final entry in deleted._entries) {
+        await _db.goalsDao.insertEntry(
+          entry
+              .toCompanion(true)
+              .copyWith(id: const Value.absent(), goalId: Value(goalId)),
+        );
+      }
+      return goalId;
+    });
   }
 
   /// Puts [amount] into goal [goalId] (above zero), or takes it out (below
@@ -170,3 +200,12 @@ GoalEntry _toEntry(GoalEntryRow row) => GoalEntry(
   date: row.date.toLocal(),
   note: row.note,
 );
+
+/// A goal [GoalsRepository.deleteGoal] took away, with its entries, kept only
+/// to put it back.
+class DeletedGoal {
+  const DeletedGoal._(this._goal, this._entries);
+
+  final SavingsGoalRow _goal;
+  final List<GoalEntryRow> _entries;
+}

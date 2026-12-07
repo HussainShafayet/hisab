@@ -12,6 +12,7 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_tile.dart';
+import 'package:hishab/features/fun/domain/badges.dart';
 import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
@@ -44,34 +45,22 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
     }, fireImmediately: true);
   }
 
+  /// Deletes at once, with no question: the message has an Undo that puts
+  /// the challenge back. Spending is not touched.
   Future<void> _delete(ChallengeItem item) async {
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Delete this challenge?')),
-        content: Text(
-          tr('"{name}" is removed for good. Your spending is not touched.', {
-            'name': item.challenge.title,
-          }),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(tr('Cancel')),
-          ),
-          FilledButton(
-            key: const ValueKey('confirm-delete-challenge'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(tr('Delete')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final repository = ref.read(challengesRepositoryProvider);
     try {
-      await ref.read(challengesRepositoryProvider).delete(item.challenge.id);
-      messenger.showMessage(tr('Challenge deleted'));
+      final deleted = await repository.delete(item.challenge.id);
+      if (deleted == null) return;
+      messenger.showMessage(
+        tr('Challenge deleted'),
+        duration: undoDuration,
+        action: SnackBarAction(
+          label: tr('Undo'),
+          onPressed: () => repository.restore(deleted),
+        ),
+      );
     } on Object catch (error) {
       messenger.showError(describeError(error));
     }
@@ -140,6 +129,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
           return ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 96),
             children: [
+              _Wins(won: inState({ChallengeState.won}).length),
               if (idle) const _Suggestions(),
               for (final (title, group) in sections)
                 if (group.isNotEmpty) ...[
@@ -166,6 +156,49 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// How many challenges are won, and how many more wins bring the next
+/// challenge badge. A tap opens the badges.
+class _Wins extends StatelessWidget {
+  const _Wins({required this.won});
+
+  final int won;
+
+  String _nextBadge() {
+    final next = nextChallengeBadge(won);
+    if (next == null) return tr('Every challenge badge is yours.');
+    final badge = badgeTitle(next.badge);
+    if (won == 0) {
+      return tr('Win one for the {badge} badge.', {'badge': badge});
+    }
+    return next.left == 1
+        ? tr('One more win for the {badge} badge.', {'badge': badge})
+        : tr('{n} more wins for the {badge} badge.', {
+            'n': next.left,
+            'badge': badge,
+          });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      key: const ValueKey('challenge-wins'),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.military_tech_outlined),
+        title: Text(
+          won == 0
+              ? tr('No challenge won yet')
+              : plural(won, '1 challenge won', '{n} challenges won'),
+        ),
+        subtitle: Text(_nextBadge()),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(AppRoutes.badges),
       ),
     );
   }

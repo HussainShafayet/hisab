@@ -205,14 +205,27 @@ class CategoriesRepository {
   }
 
   /// Hides the category and everything inside it from lists. Transactions
-  /// that use them are untouched.
-  Future<void> archiveCategory(int id) => _setArchived(id, archived: true);
+  /// that use them are untouched. Returns the ids it archived, leaving out
+  /// the ones that already were, for [undoArchive].
+  Future<List<int>> archiveCategory(int id) => _setArchived(id, archived: true);
 
   /// Brings the category and everything inside it back. A sub-category
-  /// cannot be restored while its parent is archived.
-  Future<void> restoreCategory(int id) => _setArchived(id, archived: false);
+  /// cannot be restored while its parent is archived. Returns the ids it
+  /// brought back.
+  Future<List<int>> restoreCategory(int id) =>
+      _setArchived(id, archived: false);
 
-  Future<void> _setArchived(int id, {required bool archived}) {
+  /// Takes back an [archiveCategory]: brings back only the categories [ids]
+  /// it archived, so one inside that was archived before stays archived.
+  Future<void> undoArchive(Iterable<int> ids) {
+    return _db.transaction(() async {
+      for (final id in ids) {
+        await _db.categoriesDao.setArchived(id, archived: false);
+      }
+    });
+  }
+
+  Future<List<int>> _setArchived(int id, {required bool archived}) {
     return _db.transaction(() async {
       final all = await _db.categoriesDao.getAll(includeArchived: true);
       final target = _requireRow(all, id);
@@ -232,9 +245,15 @@ class CategoriesRepository {
         id,
         all.map((row) => row.toDomain()),
       );
-      for (final affected in everyone) {
+      final archivedNow = {for (final row in all) row.id: row.isArchived};
+      final changed = [
+        for (final affected in everyone)
+          if (archivedNow[affected] != archived) affected,
+      ];
+      for (final affected in changed) {
         await _db.categoriesDao.setArchived(affected, archived: archived);
       }
+      return changed;
     });
   }
 

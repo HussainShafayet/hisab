@@ -21,7 +21,10 @@ changes, so balances and reports are not touched.
   days left, *Put money in* and *Take out* (a dialog: amount, note, day up to
   today), and the history of entries, newest first, each removable. The menu
   edits or deletes the goal.
-- Deleting a goal asks first and removes its entries; accounts are not touched.
+- Deleting a goal asks nothing and removes its entries; accounts are not
+  touched. *"name" deleted* stays 8 seconds with *Undo*, which puts the goal
+  back with every entry (`deleteGoalWithUndo`, `restoreGoal`; the goal keeps
+  its id unless that id is in use again, the entries get new ids).
 
 ## Rules
 - `saved` = sum of the entries (above zero put in, below zero taken out);

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/backup/data/backup_repository.dart';
@@ -187,6 +188,48 @@ void main() {
       await repo.deleteGoal(a);
 
       expect((await repo.getGoal(b))!.saved, 2000);
+    });
+
+    test('says nothing was deleted for a goal that is not there', () async {
+      expect(await repo.deleteGoal(999), isNull);
+    });
+
+    test('restoring puts it back with its id and every entry', () async {
+      final id = await makeGoal();
+      await put(id, 1000);
+      await put(id, 500);
+      final goalBefore = (await db.goalsDao.getAllGoals()).single;
+      final entriesBefore = await db.goalsDao.getAllEntries();
+
+      final deleted = await repo.deleteGoal(id);
+      final back = await repo.restoreGoal(deleted!);
+
+      expect(back, id);
+      expect((await db.goalsDao.getAllGoals()).single, goalBefore);
+      expect((await repo.getGoal(id))!.saved, 1500);
+      final entries = await db.goalsDao.getAllEntries();
+      expect(entries.map((e) => (e.goalId, e.amount, e.date, e.note)), [
+        for (final e in entriesBefore) (id, e.amount, e.date, e.note),
+      ]);
+    });
+
+    test('restoring takes a new id when the old one is in use', () async {
+      final id = await makeGoal();
+      await put(id, 1000);
+      final deleted = await repo.deleteGoal(id);
+      // Ids are not given out twice, but a backup restored meanwhile can
+      // bring a goal with the same id.
+      await db.goalsDao.insertGoal(
+        SavingsGoalsCompanion.insert(id: Value(id), name: 'Trip', target: 5000),
+      );
+      await put(id, 300);
+
+      final back = await repo.restoreGoal(deleted!);
+
+      expect(back, isNot(id));
+      expect((await repo.getGoal(back))!.saved, 1000);
+      expect((await repo.getGoal(id))!.saved, 300);
+      expect((await repo.getGoal(id))!.goal.name, 'Trip');
     });
   });
 

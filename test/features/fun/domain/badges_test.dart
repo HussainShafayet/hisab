@@ -147,10 +147,68 @@ void main() {
 
     test('a won challenge makes a dare winner', () {
       final without = badgeReportOf(const ActivityFacts(), today);
-      final won = badgeReportOf(const ActivityFacts(challengeWon: true), today);
+      final won = badgeReportOf(const ActivityFacts(challengesWon: 1), today);
 
       expect(earned(without, BadgeId.challengeWinner), isFalse);
       expect(earned(won, BadgeId.challengeWinner), isTrue);
+      expect(earned(won, BadgeId.challengeHatTrick), isFalse);
+    });
+
+    test('3 wins make a hat-trick, 10 a champion', () {
+      BadgeReport after(int wins) =>
+          badgeReportOf(ActivityFacts(challengesWon: wins), today);
+
+      expect(earned(after(2), BadgeId.challengeHatTrick), isFalse);
+      expect(earned(after(3), BadgeId.challengeHatTrick), isTrue);
+      expect(earned(after(3), BadgeId.challengeWinner), isTrue);
+      expect(earned(after(9), BadgeId.challengeChampion), isFalse);
+      expect(earned(after(10), BadgeId.challengeChampion), isTrue);
+      expect(earned(after(12), BadgeId.challengeChampion), isTrue);
+    });
+
+    test('every badge has a name and a way to win it', () {
+      for (final id in BadgeId.values) {
+        expect(badgeTitle(id), isNotEmpty);
+        expect(badgeHowTo(id), isNotEmpty);
+      }
+    });
+  });
+
+  group('the next challenge badge', () {
+    test('is the first one before any win', () {
+      expect(nextChallengeBadge(0), (badge: BadgeId.challengeWinner, left: 1));
+    });
+
+    test('counts the wins still needed', () {
+      expect(nextChallengeBadge(1), (
+        badge: BadgeId.challengeHatTrick,
+        left: 2,
+      ));
+      expect(nextChallengeBadge(2), (
+        badge: BadgeId.challengeHatTrick,
+        left: 1,
+      ));
+      expect(nextChallengeBadge(3), (
+        badge: BadgeId.challengeChampion,
+        left: 7,
+      ));
+      expect(nextChallengeBadge(9), (
+        badge: BadgeId.challengeChampion,
+        left: 1,
+      ));
+    });
+
+    test('is none once every challenge badge is won', () {
+      expect(nextChallengeBadge(10), isNull);
+      expect(nextChallengeBadge(25), isNull);
+    });
+
+    test('the steps go up, and each is a badge in the list', () {
+      final wins = challengeBadgeWins.values.toList();
+      for (var i = 1; i < wins.length; i++) {
+        expect(wins[i], greaterThan(wins[i - 1]));
+      }
+      expect(BadgeId.values, containsAll(challengeBadgeWins.keys));
     });
 
     test('every badge has a name and a way to win it', () {

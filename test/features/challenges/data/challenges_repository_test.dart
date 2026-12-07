@@ -345,6 +345,38 @@ void main() {
       expect(await repo.getChallenge(id), isNull);
       expect(await repo.watchChallenges().first, isEmpty);
     });
+
+    test('delete says when there was nothing to delete', () async {
+      expect(await repo.delete(999), isNull);
+    });
+
+    test('restore puts it back as it was, with its id', () async {
+      final id = await week();
+      final before = (await db.challengesDao.getById(id))!;
+
+      final deleted = await repo.delete(id);
+      final back = await repo.restore(deleted!);
+
+      expect(back, id);
+      expect(await db.challengesDao.getById(id), before);
+    });
+
+    test('restore takes a new id when the old one is in use', () async {
+      final id = await week();
+      final before = (await db.challengesDao.getById(id))!;
+      final deleted = await repo.delete(id);
+      // Ids are not given out twice, but a backup restored meanwhile can
+      // bring a challenge with the same id.
+      await db.challengesDao.insertChallenge(
+        before.toCompanion(true).copyWith(title: const Value('Other')),
+      );
+
+      final back = await repo.restore(deleted!);
+
+      expect(back, isNot(id));
+      expect((await db.challengesDao.getById(back))!.copyWith(id: id), before);
+      expect((await db.challengesDao.getById(id))!.title, 'Other');
+    });
   });
 
   group('cheering a win', () {

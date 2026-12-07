@@ -580,46 +580,30 @@ class _CategoryTile extends ConsumerWidget {
     }
   }
 
+  /// Archives at once, with no question: transactions keep it, and the
+  /// message has an Undo that brings back what this archive hid.
   Future<void> _archive(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Archive "{name}"?', {'name': category.name})),
-        content: Text(
-          isChild
-              ? tr(
-                  'It will be hidden when you add transactions. Existing '
-                  'transactions keep it, and you can restore it any time.',
-                )
-              : tr(
-                  'It and everything inside it will be hidden when you add '
-                  'transactions. Existing transactions keep them, and you '
-                  'can restore them any time.',
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('Cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr('Archive')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
+    final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(categoriesRepositoryProvider);
-    await repository.archiveCategory(category.id);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showMessage(
-      tr('{name} archived', {'name': category.name}),
+    final List<int> archived;
+    try {
+      archived = await repository.archiveCategory(category.id);
+    } on Object catch (e) {
+      messenger.showError(describeError(e));
+      return;
+    }
+    final inside = archived.length - 1;
+    messenger.showMessage(
+      inside > 0
+          ? tr('{name} archived, with {n} inside it', {
+              'name': category.name,
+              'n': inside,
+            })
+          : tr('{name} archived', {'name': category.name}),
       duration: undoDuration,
       action: SnackBarAction(
         label: tr('Undo'),
-        onPressed: () => repository.restoreCategory(category.id),
+        onPressed: () => repository.undoArchive(archived),
       ),
     );
   }

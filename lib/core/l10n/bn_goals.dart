@@ -29,8 +29,6 @@ const bnGoals = <String, String>{
   'Take out': 'তুলুন',
   'Target': 'লক্ষ্যমাত্রা',
   'The amount cannot be zero.': 'অঙ্ক শূন্য হতে পারবে না।',
-  'The goal and its list of savings are removed. Your accounts are not changed.':
-      'লক্ষ্য ও তার জমার তালিকা মুছে যাবে। আপনার অ্যাকাউন্ট বদলাবে না।',
   'The name must be {max} characters or fewer.':
       'নাম সর্বোচ্চ {max} অক্ষরের হতে হবে।',
   'The target must be above zero.': 'লক্ষ্যমাত্রা শূন্যের বেশি হতে হবে।',

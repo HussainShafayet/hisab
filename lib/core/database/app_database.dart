@@ -113,7 +113,9 @@ class AppDatabase extends _$AppDatabase {
   /// 4: the `debts` and `debt_payments` tables (dhar / baki).
   /// 5: the `recurring_rules` table.
   /// 6: `accounts.credit_limit` and `accounts.bill_due_day` (credit cards).
-  /// 22: `investment_entries.source_entry_id` and `held_transaction_id` (a
+  /// 23: no new columns; Health got a group for each person (see
+  /// `CategoryTidy.healthByPerson`), and the categories were tidied again.
+  /// 22:`investment_entries.source_entry_id` and `held_transaction_id` (a
   /// share of an investment's profit paid to someone else).
   /// 21: the `debt_charges` table (late fees and charges on a loan I took),
   /// `debt_payments.fee_transaction_id` (a transfer charge paid with a payment);
@@ -138,7 +140,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: `transactions.usd_amount` and `accounts.usd_limit` (dollar spending
   /// on credit cards).
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -255,6 +257,11 @@ class AppDatabase extends _$AppDatabase {
           investmentEntries,
           investmentEntries.heldTransactionId,
         );
+      }
+      // Health got a group for each person: the old Health things move in,
+      // and an install made with the defaults gets the rest of the groups.
+      if (from < 23) {
+        await tidyCategories(this);
       }
     },
     beforeOpen: (details) async {

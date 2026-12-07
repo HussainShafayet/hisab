@@ -97,6 +97,27 @@ void main() {
       expect(suggest('Plumber visit'), 'Repairs');
     });
 
+    test('health words go to the right person in Health', () {
+      final all = fresh();
+      String? parentOf(String name) {
+        final found = suggestParent(
+          name: name,
+          type: CategoryType.expense,
+          all: all,
+        );
+        if (found == null) return null;
+        final parent = all.firstWhere((c) => c.id == found.parentId);
+        return '${parent.name} > ${found.name}';
+      }
+
+      // With no person named, it is about oneself.
+      expect(parentOf('Pharmacy'), 'Myself > Medicine');
+      expect(parentOf('Oshudh'), 'Myself > Medicine');
+      expect(parentOf('Daktar'), 'Myself > Doctor');
+      expect(parentOf('Lab test'), 'Myself > Tests');
+      expect(parentOf('Tika'), 'Children > Vaccine');
+    });
+
     test('health and education', () {
       expect(suggest('Dentist'), 'Dental');
       expect(suggest('Pharmacy'), 'Medicine');

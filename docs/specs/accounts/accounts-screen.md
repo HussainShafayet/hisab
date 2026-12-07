@@ -14,7 +14,8 @@ for icons.
 - One [wallet card](wallet-cards.md) per account. Tap a card to edit it. The
   three dots on a card open Edit, Balance audit (Adjust balance for a credit
   card), and Archive (Restore for an
-  archived one). Archiving asks first and can be undone from the snack bar.
+  archived one). Archiving asks nothing: *name archived* stays 8 seconds
+  with *Undo*, and Show archived brings it back later.
 - "Add account" button (always visible). With no accounts: "No accounts yet"
   and an Add account button; the Show archived chip stays, so archived
   accounts can still be reached.

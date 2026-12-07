@@ -22,8 +22,6 @@ const bnRecurring = <String, String>{
   'First due day': 'প্রথম যেদিন',
   'House rent, salary, internet bill': 'বাড়িভাড়া, বেতন, ইন্টারনেট বিল',
   'How often': 'কত ঘন ঘন',
-  'It will not come round again. Transactions it already made are kept.':
-      'এটি আর ঘুরে আসবে না। এটি আগে যে লেনদেন বানিয়েছে সেগুলো থাকবে।',
   'New recurring': 'নতুন নিয়মিত',
   'Next {date}': 'পরেরটি {date}',
   'Waiting since {date}': '{date} থেকে বাকি',

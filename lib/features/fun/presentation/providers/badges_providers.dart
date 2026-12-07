@@ -28,7 +28,9 @@ final badgeReportProvider = FutureProvider.autoDispose<BadgeReport>((
     goalReached: goals.any((g) => g.isReached),
     loanSettled: debts.any((d) => d.isSettled),
     hasMetals: metals.isNotEmpty,
-    challengeWon: challenges.any((c) => c.stateOn(today) == ChallengeState.won),
+    challengesWon: challenges
+        .where((c) => c.stateOn(today) == ChallengeState.won)
+        .length,
   );
   return badgeReportOf(facts, today);
 });

@@ -441,6 +441,39 @@ void main() {
       },
     );
 
+    test('says which categories it archived, not the ones that were', () async {
+      final food = await create('Food');
+      final groceries = await create('Groceries', parentId: food);
+      final snacks = await create('Snacks', parentId: food);
+      await repo.archiveCategory(snacks);
+
+      final archived = await repo.archiveCategory(food);
+
+      expect(archived, unorderedEquals([food, groceries]));
+    });
+
+    test('undo brings back only what that archive hid', () async {
+      final food = await create('Food');
+      await create('Groceries', parentId: food);
+      final snacks = await create('Snacks', parentId: food);
+      await create('Rent');
+      await repo.archiveCategory(snacks);
+
+      final archived = await repo.archiveCategory(food);
+      await repo.undoArchive(archived);
+
+      expect(await names(), ['Food', 'Groceries', 'Rent']);
+      expect((await repo.getCategory(snacks))!.isArchived, isTrue);
+    });
+
+    test('archiving an archived category changes nothing', () async {
+      final food = await create('Food');
+      await repo.archiveCategory(food);
+
+      expect(await repo.archiveCategory(food), isEmpty);
+      expect((await repo.getCategory(food))!.isArchived, isTrue);
+    });
+
     test('reports a missing category', () async {
       expect(() => repo.archiveCategory(999), throwsValidation('not found'));
       expect(() => repo.restoreCategory(999), throwsValidation('not found'));

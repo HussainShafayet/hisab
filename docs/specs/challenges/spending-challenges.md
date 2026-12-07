@@ -9,7 +9,9 @@ written, and Home shows how it is going.
 - **More > Challenges** lists the challenges under *Running now*, *Coming up*
   and *Finished*. Each card has an icon for where it stands, its name, what it
   is about and its dates, a bar, and one line on its state. The menu has
-  *Edit* and *Delete* (after asking). With none, an empty state invites the
+  *Edit* and *Delete*. Delete asks nothing: *Challenge deleted* stays 8
+  seconds with *Undo*, which puts it back with the same id (so a cheered win
+  is not cheered again; `ChallengesRepository.restore`). With none, an empty state invites the
   first one. The **?** button opens the *Challenges* topic of the guide.
 - **New challenge** (or *Edit*) is a form. A new one starts with **Quick
   start** buttons that fill it: *No-spend day*, *No-spend weekend* (the coming
@@ -37,7 +39,13 @@ written, and Home shows how it is going.
 - **Home** shows a *Challenge* card for the running challenge that ends
   soonest (with *+N more* when there are others). It is not there when none is
   running.
-- Winning a challenge earns the badge **Dare winner**.
+- Wins earn badges: **Dare winner** (1), **Hat-trick** (3) and **Challenge
+  champion** (10). A repeating challenge counts once for each round won.
+- At the top of the list, a card (`challenge-wins`) counts the wins (*No
+  challenge won yet* / *N challenges won*) and says what the next badge takes:
+  *Win one for the Dare winner badge.*, *N more wins for the X badge.*, or
+  *Every challenge badge is yours.* (`nextChallengeBadge`). A tap opens
+  **Badges**. A broken challenge is not a win.
 - A challenge that was **won** since the last visit gets confetti when the
   screen is opened (once; not when Fun mode is off, or for a win that ended
   more than a week ago).

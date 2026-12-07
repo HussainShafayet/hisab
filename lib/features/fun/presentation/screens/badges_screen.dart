@@ -20,6 +20,8 @@ IconData _iconOf(BadgeId id) => switch (id) {
   BadgeId.loanSettled => Icons.handshake_outlined,
   BadgeId.goldKeeper => Icons.diamond_outlined,
   BadgeId.challengeWinner => Icons.military_tech_outlined,
+  BadgeId.challengeHatTrick => Icons.workspace_premium_outlined,
+  BadgeId.challengeChampion => Icons.emoji_events,
 };
 
 /// Takka's badges: the streaks, and every badge with how to win it. The ones

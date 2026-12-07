@@ -35,4 +35,8 @@ const bnBadges = <String, String>{
   'Add a piece of gold or silver.': 'একটা সোনা বা রুপার জিনিস যোগ করুন।',
   'Dare winner': 'চ্যালেঞ্জ জয়ী',
   'Win a spending challenge.': 'একটি খরচের চ্যালেঞ্জ জিতুন।',
+  'Hat-trick': 'হ্যাটট্রিক',
+  'Challenge champion': 'চ্যালেঞ্জ চ্যাম্পিয়ন',
+  'Win 3 spending challenges.': 'খরচের 3টি চ্যালেঞ্জ জিতুন।',
+  'Win 10 spending challenges.': 'খরচের 10টি চ্যালেঞ্জ জিতুন।',
 };

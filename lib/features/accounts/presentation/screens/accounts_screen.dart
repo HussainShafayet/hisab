@@ -529,35 +529,18 @@ class _AccountCardTile extends ConsumerWidget {
     );
   }
 
+  /// Archives at once, with no question: its transactions are kept, and the
+  /// message has an Undo that brings it back.
   Future<void> _archive(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('Archive "{name}"?', {'name': _account.name})),
-        content: Text(
-          tr(
-            'It will be hidden from lists and left out of the total balance. '
-            'Its transactions are kept, and you can restore it any time.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('Cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr('Archive')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
+    final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(accountsRepositoryProvider);
-    await repository.archiveAccount(_account.id);
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showMessage(
+    try {
+      await repository.archiveAccount(_account.id);
+    } on Object catch (e) {
+      messenger.showError(describeError(e));
+      return;
+    }
+    messenger.showMessage(
       tr('{name} archived', {'name': _account.name}),
       duration: undoDuration,
       action: SnackBarAction(

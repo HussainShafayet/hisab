@@ -1,7 +1,5 @@
 /// Bangla for spending challenges (More > Challenges).
 const bnChallenges = <String, String>{
-  '"{name}" is removed for good. Your spending is not touched.':
-      '"{name}" চিরতরে মুছে যাবে। আপনার খরচ ছোঁয়া হবে না।',
   '+{n} more': 'আরও {n}টি',
   '{amount} over the limit': 'সীমার চেয়ে {amount} বেশি',
   '{category} under {amount} in 1 day': '{category} এক দিনে {amount}-এর কমে',
@@ -15,6 +13,15 @@ const bnChallenges = <String, String>{
   'Broken: {amount} spent': 'ভেঙে গেছে: {amount} খরচ হয়েছে',
   'Challenge': 'চ্যালেঞ্জ',
   'Challenge deleted': 'চ্যালেঞ্জ মুছে গেছে',
+  'No challenge won yet': 'এখনো কোনো চ্যালেঞ্জ জেতা হয়নি',
+  '1 challenge won': '1টি চ্যালেঞ্জ জিতেছেন',
+  '{n} challenges won': '{n}টি চ্যালেঞ্জ জিতেছেন',
+  'Win one for the {badge} badge.': 'একটি জিতলেই পাবেন "{badge}" ব্যাজ।',
+  'One more win for the {badge} badge.':
+      'আর একটি জিতলেই পাবেন "{badge}" ব্যাজ।',
+  '{n} more wins for the {badge} badge.':
+      'আর {n}টি জিতলেই পাবেন "{badge}" ব্যাজ।',
+  'Every challenge badge is yours.': 'চ্যালেঞ্জের সব ব্যাজ আপনার।',
   'Challenge not found.': 'চ্যালেঞ্জ পাওয়া যায়নি।',
   'Challenges': 'চ্যালেঞ্জসমূহ',
   'Completed: nothing spent!': 'শেষ: কিছুই খরচ হয়নি!',
@@ -22,7 +29,6 @@ const bnChallenges = <String, String>{
   'Dare yourself to spend less': 'কম খরচের চ্যালেঞ্জ নিন',
   'Dare yourself: a week without rickshaw, or a month under a limit. Takka will be watching.': 'নিজেকে চ্যালেঞ্জ করুন: এক সপ্তাহ রিকশা ছাড়া, বা এক মাস সীমার মধ্যে। টাক্কা দেখছে।',
   'Day {day} of {total}': '{total} দিনের {day} নম্বর দিন',
-  'Delete this challenge?': 'এই চ্যালেঞ্জ মুছবেন?',
   'Edit challenge': 'চ্যালেঞ্জ বদলান',
   'Ends on': 'শেষ হবে',
   'Finished': 'শেষ হয়েছে',

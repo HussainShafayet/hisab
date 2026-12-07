@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -274,6 +275,37 @@ void main() {
         expect(() => repo.deleteRule(id), throwsValidation('not found'));
       },
     );
+
+    test('restoring puts the rule back as it was, with its id', () async {
+      final id = await makeRent();
+      await repo.addDue(id, today);
+      await repo.setPaused(id, paused: true);
+      final before = (await db.recurringDao.getById(id))!;
+
+      final deleted = await repo.deleteRule(id);
+      final back = await repo.restoreRule(deleted);
+
+      expect(back, id);
+      expect(await db.recurringDao.getById(id), before);
+      expect(await transactions(), hasLength(1));
+    });
+
+    test('restoring takes a new id when the old one is in use', () async {
+      final id = await makeRent();
+      final before = (await db.recurringDao.getById(id))!;
+      final deleted = await repo.deleteRule(id);
+      // Ids are not given out twice, but a backup restored meanwhile can
+      // bring a rule with the same id.
+      await db.recurringDao.insertRule(
+        before.toCompanion(true).copyWith(title: const Value('Internet')),
+      );
+
+      final back = await repo.restoreRule(deleted);
+
+      expect(back, isNot(id));
+      expect((await db.recurringDao.getById(back))!.copyWith(id: id), before);
+      expect(await repo.getRules(), hasLength(2));
+    });
   });
 
   group('adding what is due', () {

@@ -62,7 +62,7 @@ Future<void> doFestivalAction(
         if (fund != null) await context.push(AppRoutes.editGoal(fund.goal.id));
       case FestivalAction.deleteFund:
         final fund = item.fund;
-        if (fund != null) await confirmDeleteGoal(context, ref, fund);
+        if (fund != null) await deleteGoalWithUndo(context, ref, fund);
     }
   } on Object catch (error) {
     messenger.showError(describeError(error));

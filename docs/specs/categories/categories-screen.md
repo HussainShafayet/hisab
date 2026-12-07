@@ -14,8 +14,12 @@ See all categories as the tree they are, and keep it tidy.
   button closes or opens all (shown only when something is nested).
 - Tap a row to edit it. The three dots: Edit, Add sub-category (while there is
   room under the five-level limit), Archive / Restore.
-- Archiving a category hides everything inside it and can be undone; a
-  sub-category cannot be restored while something above it is archived.
+- Archiving a category hides everything inside it. It asks nothing: *Name
+  archived* (or *Name archived, with N inside it*) stays 8 seconds with
+  *Undo*. `archiveCategory` returns only the ids it archived, and Undo
+  (`undoArchive`) brings back just those, so a sub-category archived earlier
+  stays archived. A sub-category cannot be restored while something above it
+  is archived.
 - With no categories: an empty state with an Add category button.
 
 ## Rules
