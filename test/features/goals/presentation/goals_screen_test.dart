@@ -173,7 +173,10 @@ void main() {
       expect(button.onPressed, isNull);
     });
 
-    testWithDatabase('is deleted with its entries', (tester, db) async {
+    testWithDatabase('is deleted with its entries, with no question', (
+      tester,
+      db,
+    ) async {
       useTallScreen(tester);
       final id = await makeGoal(db, saved: 10000);
       await pumpAppWithDatabase(tester, db);
@@ -183,11 +186,38 @@ void main() {
       await tapKey(tester, 'goal-menu');
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      await tapKey(tester, 'confirm-delete-goal');
 
+      expect(find.byType(AlertDialog), findsNothing);
       expect(await db.goalsDao.getAllGoals(), isEmpty);
       expect(await db.goalsDao.getAllEntries(), isEmpty);
       expect(find.text('No goals yet'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWithDatabase('Undo brings it back with what was saved', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final id = await makeGoal(db, saved: 10000);
+      final entriesBefore = await db.goalsDao.getAllEntries();
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Savings goals');
+      await tapKey(tester, 'goal-$id');
+
+      await tapKey(tester, 'goal-menu');
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      final goals = await db.goalsDao.getAllGoals();
+      expect(goals.single.id, id);
+      final entries = await db.goalsDao.getAllEntries();
+      expect(entries.map((e) => (e.goalId, e.amount, e.date, e.note)), [
+        for (final e in entriesBefore) (id, e.amount, e.date, e.note),
+      ]);
+      expect(find.byKey(ValueKey('goal-$id')), findsOneWidget);
     });
 
     testWithDatabase('has an entry removed', (tester, db) async {

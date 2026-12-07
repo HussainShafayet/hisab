@@ -128,9 +128,23 @@ class RecurringRepository {
     await _db.recurringDao.updateRule(row.copyWith(isPaused: paused));
   }
 
-  Future<void> deleteRule(int id) async {
-    await _requireRow(id);
+  /// Deletes the rule. The transactions it already made stay. Returns what
+  /// was deleted, to pass to [restoreRule] for "Undo".
+  Future<DeletedRule> deleteRule(int id) async {
+    final row = await _requireRow(id);
     await _db.recurringDao.deleteRule(id);
+    return DeletedRule._(row);
+  }
+
+  /// Puts back a rule [deleteRule] took away, as it was: the same next day,
+  /// paused or not. It keeps its id unless a new rule took that id meanwhile.
+  /// Returns the rule's id.
+  Future<int> restoreRule(DeletedRule deleted) async {
+    final rule = deleted._row.toCompanion(true);
+    final taken = await _db.recurringDao.getById(deleted._row.id) != null;
+    return _db.recurringDao.insertRule(
+      taken ? rule.copyWith(id: const Value.absent()) : rule,
+    );
   }
 
   /// Adds the transaction for the day that is waiting (the oldest one due on
@@ -303,4 +317,12 @@ class RecurringRepository {
     remind: row.remind,
     isPaused: row.isPaused,
   );
+}
+
+/// A rule [RecurringRepository.deleteRule] took away, kept only to put it
+/// back.
+class DeletedRule {
+  const DeletedRule._(this._row);
+
+  final RecurringRuleRow _row;
 }

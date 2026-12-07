@@ -8,6 +8,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
@@ -45,29 +46,21 @@ class RecurringScreen extends ConsumerWidget {
       case _RuleAction.resume:
         await repository.setPaused(rule.id, paused: false);
       case _RuleAction.delete:
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(tr('Delete "{name}"?', {'name': rule.title})),
-            content: Text(
-              tr(
-                'It will not come round again. Transactions it already made '
-                'are kept.',
-              ),
+        // No question: the message has an Undo that brings it back as it was.
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          final deleted = await repository.deleteRule(rule.id);
+          messenger.showMessage(
+            tr('"{name}" deleted', {'name': rule.title}),
+            duration: undoDuration,
+            action: SnackBarAction(
+              label: tr('Undo'),
+              onPressed: () => repository.restoreRule(deleted),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(tr('Cancel')),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(tr('Delete')),
-              ),
-            ],
-          ),
-        );
-        if (ok == true) await repository.deleteRule(rule.id);
+          );
+        } on Object catch (error) {
+          messenger.showError(describeError(error));
+        }
     }
   }
 

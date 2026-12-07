@@ -332,27 +332,23 @@ void main() {
 
         final result = await CategoryTidy(db).personRepeats();
 
-        expect(result.merged, 6);
-        expect(result.transactions, 6);
+        expect(result.merged, 3);
+        expect(result.transactions, 3);
         Future<int?> categoryOf(int id) async =>
             (await db.transactionsDao.getById(id))!.categoryId;
         expect(await categoryOf(clothes), t.clothing);
-        expect(await categoryOf(medicine), t.medicine);
-        expect(await categoryOf(kidsMedicine), t.medicine);
-        expect(await categoryOf(doctor), t.doctorVisit);
         expect(await categoryOf(gift), t.gifts);
         expect(await categoryOf(outing), t.outings);
         // The repeats are put away.
-        for (final id in [
-          t.wifeClothes,
-          t.wifeMedicine,
-          t.kidsMedicine,
-          t.wifeDoctor,
-          t.wifeGifts,
-          t.kidsOutings,
-        ]) {
+        for (final id in [t.wifeClothes, t.wifeGifts, t.kidsOutings]) {
           expect((await row(id)).isArchived, isTrue);
         }
+        // Health things are not for this step: they go to the person's
+        // group in Health (see health by person).
+        expect(await categoryOf(medicine), t.wifeMedicine);
+        expect(await categoryOf(kidsMedicine), t.kidsMedicine);
+        expect(await categoryOf(doctor), t.wifeDoctor);
+        expect((await row(t.wifeMedicine)).isArchived, isFalse);
       },
     );
 
@@ -369,16 +365,16 @@ void main() {
 
     test('moves a repeat\'s own sub-category into the place', () async {
       final t = await layout();
-      final checkup = await insertTestCategory(
+      final party = await insertTestCategory(
         db,
-        name: 'Checkup',
-        parentId: t.wifeDoctor,
+        name: 'Eid gifts',
+        parentId: t.wifeGifts,
       );
 
       await CategoryTidy(db).personRepeats();
 
-      expect((await row(checkup)).parentId, t.doctorVisit);
-      expect((await row(checkup)).isArchived, isFalse);
+      expect((await row(party)).parentId, t.gifts);
+      expect((await row(party)).isArchived, isFalse);
     });
 
     test('moves Jewellery to Shopping, not Gifts', () async {
@@ -420,6 +416,181 @@ void main() {
         expect((await CategoryTidy(db).run()).isEmpty, isTrue);
       },
     );
+  });
+
+  group('health by person', () {
+    Future<int> inside(int parent, String name) =>
+        insertTestCategory(db, name: name, parentId: parent);
+
+    Future<int?> categoryOf(int tx) async =>
+        (await db.transactionsDao.getById(tx))!.categoryId;
+
+    /// The active category [name] inside [parent].
+    Future<CategoryRow?> activeIn(int parent, String name) async {
+      for (final c in await active()) {
+        if (c.parentId == parent && c.name == name) return c;
+      }
+      return null;
+    }
+
+    test('moves the old Health for everyone into Myself', () async {
+      final health = await insertTestCategory(db, name: 'Health');
+      final medicine = await inside(health, 'Medicine');
+      final tests = await inside(health, 'Doctor & tests');
+      final visit = await inside(tests, 'Doctor visit');
+      final lab = await inside(tests, 'Lab tests');
+      final xray = await inside(tests, 'X-ray');
+      final scans = await inside(tests, 'Scans');
+      final hospital = await inside(health, 'Hospital');
+      final pills = await spend(medicine, 300);
+      final fee = await spend(visit, 500);
+      final blood = await spend(lab, 800);
+      final ct = await spend(scans, 4000);
+
+      final result = await CategoryTidy(db).healthByPerson();
+
+      final myself = (await activeIn(health, 'Myself'))!;
+      expect(myself.icon, 'person');
+      // Moved, not copied: the same categories, so every entry, budget and
+      // repeat stays with them.
+      expect((await row(medicine)).parentId, myself.id);
+      expect((await row(visit)).parentId, myself.id);
+      expect((await row(visit)).name, 'Doctor');
+      expect((await row(lab)).parentId, myself.id);
+      expect((await row(lab)).name, 'Tests');
+      // A used old test goes inside Tests with its name; an unused one, and
+      // the empty old group, are put away.
+      expect((await row(scans)).parentId, lab);
+      expect((await row(scans)).name, 'Scans');
+      expect((await row(xray)).isArchived, isTrue);
+      expect((await row(tests)).isArchived, isTrue);
+      expect(result.moved, 4);
+      expect(await categoryOf(pills), medicine);
+      expect(await categoryOf(fee), visit);
+      expect(await categoryOf(blood), lab);
+      expect(await categoryOf(ct), scans);
+      // Things for everyone stay where they are.
+      expect((await row(hospital)).parentId, health);
+    });
+
+    test('an old Doctor & tests with its own entries joins Doctor', () async {
+      final health = await insertTestCategory(db, name: 'Health');
+      final tests = await inside(health, 'Doctor & tests');
+      final visit = await inside(tests, 'Doctor visit');
+      final general = await spend(tests, 600);
+
+      await CategoryTidy(db).healthByPerson();
+
+      expect(await categoryOf(general), visit);
+      expect((await row(visit)).name, 'Doctor');
+      expect((await row(tests)).isArchived, isTrue);
+    });
+
+    test(
+      'an old Doctor & tests with something the person made moves whole',
+      () async {
+        final health = await insertTestCategory(db, name: 'Health');
+        final tests = await inside(health, 'Doctor & tests');
+        final physio = await inside(tests, 'Physiotherapy');
+
+        await CategoryTidy(db).healthByPerson();
+
+        final myself = (await activeIn(health, 'Myself'))!;
+        expect((await row(tests)).parentId, myself.id);
+        expect((await row(tests)).isArchived, isFalse);
+        expect((await row(physio)).parentId, tests);
+      },
+    );
+
+    test('moves health things from a family person into Health', () async {
+      final health = await insertTestCategory(db, name: 'Health');
+      final family = await insertTestCategory(db, name: 'Family & gifts');
+      final wife = await inside(family, 'Wife');
+      final kids = await inside(family, 'Children');
+      final checkup = await inside(wife, 'Pregnancy checkup');
+      final delivery = await inside(wife, 'Delivery');
+      final doctor = await inside(wife, 'Doctor');
+      final vaccine = await inside(kids, 'Vaccine');
+      final pocket = await inside(wife, 'Pocket money');
+      final shot = await spend(vaccine, 1500);
+
+      await CategoryTidy(db).healthByPerson();
+
+      final healthWife = (await activeIn(health, 'Wife'))!;
+      final healthKids = (await activeIn(health, 'Children'))!;
+      expect((await row(checkup)).parentId, healthWife.id);
+      expect((await row(delivery)).parentId, healthWife.id);
+      expect((await row(doctor)).parentId, healthWife.id);
+      expect((await row(doctor)).name, 'Doctor');
+      expect((await row(vaccine)).parentId, healthKids.id);
+      expect(await categoryOf(shot), vaccine);
+      // What is not about health stays with the person in the family.
+      expect((await row(pocket)).parentId, wife);
+      // No group is made for a person with nothing to move.
+      expect(await activeIn(health, 'Husband'), isNull);
+      expect(await activeIn(health, 'Myself'), isNull);
+    });
+
+    test('merges into one that is already in the place', () async {
+      final health = await insertTestCategory(db, name: 'Health');
+      final healthWife = await inside(health, 'Wife');
+      final kept = await inside(healthWife, 'Medicine');
+      final family = await insertTestCategory(db, name: 'Family & gifts');
+      final wife = await inside(family, 'Wife');
+      final old = await inside(wife, 'Medicine');
+      final tx = await spend(old, 450);
+
+      final result = await CategoryTidy(db).healthByPerson();
+
+      expect(result.merged, 1);
+      expect(await categoryOf(tx), kept);
+      expect((await row(old)).isArchived, isTrue);
+    });
+
+    test(
+      'does nothing without Health, and a second run finds nothing',
+      () async {
+        final family = await insertTestCategory(db, name: 'Family & gifts');
+        final wife = await inside(family, 'Wife');
+        final medicine = await inside(wife, 'Medicine');
+        expect((await CategoryTidy(db).healthByPerson()).isEmpty, isTrue);
+        expect((await row(medicine)).parentId, wife);
+
+        final health = await insertTestCategory(db, name: 'Health');
+        await inside(health, 'Medicine');
+        await CategoryTidy(db).run();
+        expect((await CategoryTidy(db).run()).isEmpty, isTrue);
+      },
+    );
+
+    test('the look-alike step leaves every person group in Health', () async {
+      final health = await insertTestCategory(db, name: 'Health');
+      final family = await insertTestCategory(db, name: 'Family & gifts');
+      await inside(family, 'Wife');
+      final kept = <int>[];
+      for (final person in CategoryTidy.healthPeople) {
+        final group = await inside(health, person);
+        kept
+          ..add(group)
+          ..add(await inside(group, 'Medicine'))
+          ..add(await inside(group, 'Doctor'))
+          ..add(await inside(group, 'Tests'));
+      }
+      final monthly = await inside(family, 'Monthly support');
+      kept.add(await inside(monthly, 'Parents'));
+
+      expect((await CategoryTidy(db).mergeLookalikes()).isEmpty, isTrue);
+      for (final id in kept) {
+        expect((await row(id)).isArchived, isFalse);
+      }
+    });
+
+    test('the default categories are already tidy', () async {
+      final fresh = createTestDatabase(seedDefaults: true);
+      addTearDown(fresh.close);
+
+      expect((await CategoryTidy(fresh).run()).isEmpty, isTrue);
+    });
   });
 
   group('look-alikes in other layers', () {

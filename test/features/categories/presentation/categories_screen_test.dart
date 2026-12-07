@@ -291,14 +291,14 @@ void main() {
         await openRowMenu(tester, 'Food');
         await tester.tap(find.text('Archive'));
         await tester.pumpAndSettle();
-        expect(find.text('Archive "Food"?'), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, 'Archive'));
-        await tester.pumpAndSettle();
 
+        // No question: it goes at once, and the message counts what went
+        // with it.
+        expect(find.byType(AlertDialog), findsNothing);
         expect(listRow('Food'), findsNothing);
         expect(listRow('Groceries'), findsNothing);
         expect(listRow('Rent'), findsOneWidget);
-        expect(find.text('Food archived'), findsOneWidget);
+        expect(find.textContaining('Food archived, with '), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('show-archived')));
         await tester.pumpAndSettle();
@@ -327,9 +327,8 @@ void main() {
       await openRowMenu(tester, 'Rent');
       await tester.tap(find.text('Archive'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Archive'));
-      await tester.pumpAndSettle();
       expect(listRow('Rent'), findsNothing);
+      expect(find.text('Rent archived'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();

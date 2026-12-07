@@ -9,8 +9,8 @@ duplicate ache merge koro", "aro tree korte paro".
   Salt, Shirt and Panjabi, Hospital and Surgery, bKash charge and Nagad
   charge... A group may still have `&` in its name (*Snacks & tea*, *Bills &
   utilities*) because it holds the things it names.
-- **A thing is in one place only, by what the money was for.** Medicine is in
-  Health, clothes (also kids wear, jewellery) in Shopping, gifts in *Family &
+- **A thing is in one place only, by what the money was for.** Health is split
+  by person in Health itself (health-by-person.md), clothes (also kids wear, jewellery) in Shopping, gifts in *Family &
   gifts > Gifts* (Salami, Eid, Birthday, Wedding, Gaye holud, Anniversary),
   pocket money in the person's own group (*Wife > Pocket money*; see tidy-up.md), monthly help in
   *Monthly support > Parents / Siblings / In-laws / Relatives*. WHO it was for is

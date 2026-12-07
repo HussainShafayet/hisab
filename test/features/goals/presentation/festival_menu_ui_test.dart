@@ -214,7 +214,7 @@ void main() {
       );
     });
 
-    testWithDatabase('can be deleted from the festival, after asking', (
+    testWithDatabase('can be deleted from the festival, with undo', (
       tester,
       db,
     ) async {
@@ -227,15 +227,23 @@ void main() {
 
       await openMenu(tester, 'eidUlFitr');
       await choose(tester, 'Delete fund');
-      expect(find.text('Delete "Eid-ul-Fitr 2027"?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('confirm-delete-goal')));
-      await tester.pumpAndSettle();
 
+      expect(find.byType(AlertDialog), findsNothing);
       expect(await GoalsRepository(db).getGoal(id), isNull);
+      expect(find.text('"Eid-ul-Fitr 2027" deleted'), findsOneWidget);
       // The festival is still there, asking for a fund again.
       expect(
         find.byKey(const ValueKey('festival-start-eidUlFitr')),
         findsOneWidget,
+      );
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(await GoalsRepository(db).getGoal(id), isNotNull);
+      expect(
+        find.byKey(const ValueKey('festival-start-eidUlFitr')),
+        findsNothing,
       );
     });
   });
@@ -259,7 +267,7 @@ void main() {
       );
     });
 
-    testWithDatabase('Delete asks, then removes the goal', (tester, db) async {
+    testWithDatabase('Delete removes the goal at once', (tester, db) async {
       final repo = GoalsRepository(db);
       final id = await repo.createGoal(name: 'Laptop', target: 8000000);
       final trip = await repo.createGoal(name: 'Trip', target: 3000000);
@@ -268,16 +276,14 @@ void main() {
       await tester.tap(find.byKey(ValueKey('goal-menu-$id')));
       await tester.pumpAndSettle();
       await choose(tester, 'Delete');
-      expect(find.text('Delete "Laptop"?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('confirm-delete-goal')));
-      await tester.pumpAndSettle();
 
+      expect(find.byType(AlertDialog), findsNothing);
       expect(await repo.getGoal(id), isNull);
       expect(await repo.getGoal(trip), isNotNull);
       expect(find.text('Laptop'), findsNothing);
     });
 
-    testWithDatabase('Cancel keeps the goal', (tester, db) async {
+    testWithDatabase('Undo brings the goal back', (tester, db) async {
       final id = await GoalsRepository(db)
           .createGoal(name: 'Laptop', target: 8000000);
       await openGoalsScreen(tester, db);
@@ -285,10 +291,12 @@ void main() {
       await tester.tap(find.byKey(ValueKey('goal-menu-$id')));
       await tester.pumpAndSettle();
       await choose(tester, 'Delete');
-      await tester.tap(find.text('Cancel'));
+      expect(find.text('"Laptop" deleted'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
 
-      expect(await GoalsRepository(db).getGoal(id), isNotNull);
+      expect((await GoalsRepository(db).getGoal(id))!.goal.name, 'Laptop');
+      expect(find.text('Laptop'), findsOneWidget);
     });
   });
 }

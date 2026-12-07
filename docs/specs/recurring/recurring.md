@@ -11,8 +11,10 @@ More → **Recurring** (বাংলা: নিয়মিত).
   itself" / "Paused" / "Ended", and the amount (green for income, red for
   expense). Days not added or skipped yet show as "Waiting since 5 Oct" (or
   "2 waiting since 5 Sep"), followed by "Next" with the first day still to
-  come: "Next" is never a past day (`nextDayAfter`). Tap to edit; the menu has Pause / Resume and Delete (after asking,
-  the transactions it already made are kept).
+  come: "Next" is never a past day (`nextDayAfter`). Tap to edit; the menu has Pause / Resume and Delete. Delete asks
+  nothing: *"name" deleted* stays 8 seconds with *Undo*, which puts the rule
+  back as it was (same id, next day and pause; `restoreRule`). The
+  transactions it already made are kept.
 - **New / edit**: Expense or Income, a name, an amount, a category (the picker),
   an account, how often (every week, month or year), the first due day, an
   optional end day, and two switches:

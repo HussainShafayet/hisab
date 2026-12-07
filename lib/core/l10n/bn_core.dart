@@ -2,6 +2,7 @@
 ///
 /// Digits are written 0-9 here; `tr` shows them as Bengali digits.
 const bnCore = <String, String>{
+  '"{name}" deleted': '"{name}" মুছে গেছে',
   '"{text}" cannot be read in this order.': '"{text}" এই ক্রমে পড়া যাচ্ছে না।',
   '"{text}" has more than {levels} levels.':
       '"{text}"-এ {levels}টির বেশি স্তর আছে।',
@@ -74,7 +75,6 @@ const bnCore = <String, String>{
   'Appearance': 'চেহারা',
   'Apply': 'প্রয়োগ করুন',
   'Archive': 'আর্কাইভ করুন',
-  'Archive "{name}"?': '"{name}" আর্কাইভ করবেন?',
   'Archived': 'আর্কাইভ করা',
   'Back': 'পিছনে',
   'Backspace': 'মুছুন',
@@ -195,9 +195,6 @@ const bnCore = <String, String>{
   'Income · top level': 'আয় · সবার ওপরের স্তর',
   'Inside': 'যার ভেতরে',
   'Inside {place}': '{place}-এর ভেতরে',
-  'It and everything inside it will be hidden when you add transactions. Existing transactions keep them, and you can restore them any time.': 'এটি এবং এর ভেতরের সবকিছু লেনদেন যোগ করার সময় লুকানো থাকবে। আগের লেনদেনে এগুলো থেকে যাবে, আর আপনি যেকোনো সময় ফিরিয়ে আনতে পারবেন।',
-  'It will be hidden from lists and left out of the total balance. Its transactions are kept, and you can restore it any time.': 'এটি তালিকা থেকে লুকিয়ে যাবে এবং মোট ব্যালেন্সে ধরা হবে না। এর লেনদেনগুলো থাকবে, আর আপনি যেকোনো সময় ফিরিয়ে আনতে পারবেন।',
-  'It will be hidden when you add transactions. Existing transactions keep it, and you can restore it any time.': 'লেনদেন যোগ করার সময় এটি লুকানো থাকবে। আগের লেনদেনে এটি থেকে যাবে, আর আপনি যেকোনো সময় ফিরিয়ে আনতে পারবেন।',
   'Keyboard': 'কিবোর্ড',
   'Kind of account': 'অ্যাকাউন্টের ধরন',
   'Language': 'ভাষা',
@@ -418,6 +415,8 @@ const bnCore = <String, String>{
   '{count} sub-categories': '{count}টি সাব-ক্যাটাগরি',
   '{name} (archived)': '{name} (আর্কাইভ করা)',
   '{name} archived': '{name} আর্কাইভ করা হয়েছে',
+  '{name} archived, with {n} inside it':
+      '{name} আর্কাইভ করা হয়েছে, ভেতরের {n}টিসহ',
   '{name} budget': '{name}-এর বাজেট',
   '{name} currently shows {balance}.': '{name}-এ এখন {balance} দেখাচ্ছে।',
   '{n} accounts': '{n}টি অ্যাকাউন্ট',

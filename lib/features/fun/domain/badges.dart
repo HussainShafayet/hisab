@@ -11,7 +11,7 @@ class ActivityFacts {
     this.goalReached = false,
     this.loanSettled = false,
     this.hasMetals = false,
-    this.challengeWon = false,
+    this.challengesWon = 0,
   });
 
   /// Every local day with an entry, and whether an expense was written that
@@ -24,7 +24,9 @@ class ActivityFacts {
   final bool goalReached;
   final bool loanSettled;
   final bool hasMetals;
-  final bool challengeWon;
+
+  /// How many spending challenges were won.
+  final int challengesWon;
 }
 
 DateTime _yesterday(DateTime today) =>
@@ -96,6 +98,24 @@ enum BadgeId {
   loanSettled,
   goldKeeper,
   challengeWinner,
+  challengeHatTrick,
+  challengeChampion,
+}
+
+/// The challenge badges, in order, with how many wins each one takes.
+const challengeBadgeWins = {
+  BadgeId.challengeWinner: 1,
+  BadgeId.challengeHatTrick: 3,
+  BadgeId.challengeChampion: 10,
+};
+
+/// The next challenge badge after [won] wins, with how many more wins it
+/// takes; null once every challenge badge is won.
+({BadgeId badge, int left})? nextChallengeBadge(int won) {
+  for (final MapEntry(key: badge, value: wins) in challengeBadgeWins.entries) {
+    if (won < wins) return (badge: badge, left: wins - won);
+  }
+  return null;
 }
 
 /// How many marked expenses it takes to be "honest with myself".
@@ -115,6 +135,8 @@ String badgeTitle(BadgeId id) => switch (id) {
   BadgeId.loanSettled => tr('Clean slate'),
   BadgeId.goldKeeper => tr('Gold keeper'),
   BadgeId.challengeWinner => tr('Dare winner'),
+  BadgeId.challengeHatTrick => tr('Hat-trick'),
+  BadgeId.challengeChampion => tr('Challenge champion'),
 };
 
 /// What it takes to get a badge.
@@ -133,6 +155,8 @@ String badgeHowTo(BadgeId id) => switch (id) {
   BadgeId.loanSettled => tr('Settle a loan completely.'),
   BadgeId.goldKeeper => tr('Add a piece of gold or silver.'),
   BadgeId.challengeWinner => tr('Win a spending challenge.'),
+  BadgeId.challengeHatTrick => tr('Win 3 spending challenges.'),
+  BadgeId.challengeChampion => tr('Win 10 spending challenges.'),
 };
 
 class BadgeStatus {
@@ -184,7 +208,8 @@ BadgeReport badgeReportOf(ActivityFacts facts, DateTime today) {
     BadgeId.goalReached: facts.goalReached,
     BadgeId.loanSettled: facts.loanSettled,
     BadgeId.goldKeeper: facts.hasMetals,
-    BadgeId.challengeWinner: facts.challengeWon,
+    for (final MapEntry(key: id, value: wins) in challengeBadgeWins.entries)
+      id: facts.challengesWon >= wins,
   };
   return BadgeReport(
     streak: streak,

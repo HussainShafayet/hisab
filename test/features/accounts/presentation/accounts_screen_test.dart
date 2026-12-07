@@ -440,12 +440,12 @@ void main() {
   });
 
   group('archiving', () {
-    testWithDatabase('archives after confirming, with undo', (
+    testWithDatabase('archives at once, with no question, and undo', (
       tester,
       db,
     ) async {
       useTallScreen(tester);
-      await addAccount(db, 'Cash');
+      final cash = await addAccount(db, 'Cash');
       await addAccount(db, 'Bank', type: AccountType.bank);
       await pumpAppWithDatabase(tester, db);
       await openFromMore(tester, 'Accounts');
@@ -453,37 +453,18 @@ void main() {
       await openCardMenu(tester, 'Cash');
       await tester.tap(find.text('Archive'));
       await tester.pumpAndSettle();
-      expect(find.text('Archive "Cash"?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Archive'));
-      await tester.pumpAndSettle();
 
+      expect(find.byType(AlertDialog), findsNothing);
       expect(accountCard('Cash'), findsNothing);
       expect(accountCard('Bank'), findsOneWidget);
       expect(find.text('Cash archived'), findsOneWidget);
+      expect((await db.accountsDao.getById(cash))!.isArchived, isTrue);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
 
       expect(accountCard('Cash'), findsOneWidget);
-    });
-
-    testWithDatabase('cancelling the dialog keeps the account', (
-      tester,
-      db,
-    ) async {
-      useTallScreen(tester);
-      await addAccount(db, 'Cash');
-      await pumpAppWithDatabase(tester, db);
-      await openFromMore(tester, 'Accounts');
-
-      await openCardMenu(tester, 'Cash');
-      await tester.tap(find.text('Archive'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(accountCard('Cash'), findsOneWidget);
-      expect((await db.accountsDao.getAll()).single.isArchived, isFalse);
+      expect((await db.accountsDao.getById(cash))!.isArchived, isFalse);
     });
 
     testWithDatabase('shows archived accounts on request and restores them', (

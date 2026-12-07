@@ -137,6 +137,29 @@ void main() {
     test('is null when nothing fits', () {
       expect(parseQuickEntry('zzzz 10', options).category, isNull);
     });
+
+    test('health with no person named is one\'s own', () {
+      // Health has a group for each person, Myself first, as in the
+      // defaults.
+      final health = AddTransactionOptions(
+        accounts: [account(1, 'Cash')],
+        defaultAccountId: 1,
+        expenseCategories: [
+          category(30, 'Health'),
+          category(31, 'Myself', parent: 30),
+          category(32, 'Medicine', parent: 31),
+          category(33, 'Doctor', parent: 31),
+          category(34, 'Wife', parent: 30),
+          category(35, 'Medicine', parent: 34),
+          category(36, 'Doctor', parent: 34),
+        ],
+        incomeCategories: const [],
+      );
+
+      expect(parseQuickEntry('medicine 200', health).category?.id, 32);
+      expect(parseQuickEntry('dawa 150', health).category?.id, 32);
+      expect(parseQuickEntry('doctor 800', health).category?.id, 33);
+    });
   });
 
   test('an empty or blank line says nothing', () {

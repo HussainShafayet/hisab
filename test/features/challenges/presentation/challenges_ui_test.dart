@@ -122,7 +122,7 @@ void main() {
       expect(status('Tight week'), '৳100.00 over the limit');
     });
 
-    testWithDatabase('deletes a challenge only after asking', (
+    testWithDatabase('deletes a challenge at once, and Undo brings it back', (
       tester,
       db,
     ) async {
@@ -133,22 +133,24 @@ void main() {
         startDate: day(9),
         endDate: day(15),
       );
+      final before = (await db.challengesDao.getById(id))!;
       await pumpAppWithDatabase(tester, db);
       await openChallenges(tester);
 
       await tapKey(tester, 'challenge-menu-$id');
       await tapKey(tester, 'challenge-delete');
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(find.text('No snacks'), findsOneWidget);
 
-      await tapKey(tester, 'challenge-menu-$id');
-      await tapKey(tester, 'challenge-delete');
-      await tapKey(tester, 'confirm-delete-challenge');
-
+      expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('No snacks'), findsNothing);
       expect(find.text('No challenges yet'), findsOneWidget);
+      expect(find.text('Challenge deleted'), findsOneWidget);
       expect(await db.challengesDao.getAll(), isEmpty);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(await db.challengesDao.getById(id), before);
+      expect(find.text('No snacks'), findsOneWidget);
     });
   });
 
@@ -384,6 +386,122 @@ void main() {
       expect(latest.endDate, day(14));
       expect(latest.repeats, isTrue);
       expect(rows.first.repeats, isFalse);
+    });
+  });
+
+  group('the wins card', () {
+    // A one-day no-spend challenge on [d] October, with nothing spent: won.
+    Future<void> wonOn(ChallengesRepository repo, int d) => repo.create(
+      title: 'Day $d',
+      kind: ChallengeKind.noSpend,
+      startDate: day(d),
+      endDate: day(d),
+    );
+
+    testWithDatabase('before any win, points at the first badge', (
+      tester,
+      db,
+    ) async {
+      await seedBasics(db);
+      await ChallengesRepository(db).create(
+        title: 'No snacks',
+        kind: ChallengeKind.noSpend,
+        startDate: day(9),
+        endDate: day(15),
+      );
+      await pumpAppWithDatabase(tester, db);
+
+      await openChallenges(tester);
+
+      expect(find.byKey(const ValueKey('challenge-wins')), findsOneWidget);
+      expect(find.text('No challenge won yet'), findsOneWidget);
+      expect(find.text('Win one for the Dare winner badge.'), findsOneWidget);
+    });
+
+    testWithDatabase('counts the wins and the ones still needed', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      await wonOn(repo, 1);
+      await wonOn(repo, 2);
+      await pumpAppWithDatabase(tester, db);
+
+      await openChallenges(tester);
+
+      expect(find.text('2 challenges won'), findsOneWidget);
+      expect(
+        find.text('One more win for the Hat-trick badge.'),
+        findsOneWidget,
+      );
+    });
+
+    testWithDatabase('a broken challenge is not a win', (tester, db) async {
+      useTallScreen(tester);
+      final b = await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      await wonOn(repo, 1);
+      await wonOn(repo, 3);
+      await addTransaction(
+        db,
+        type: TransactionType.expense,
+        amount: 5000,
+        accountId: b.cash,
+        categoryId: b.food,
+        date: DateTime(2026, 10, 3, 12),
+      );
+      await pumpAppWithDatabase(tester, db);
+
+      await openChallenges(tester);
+
+      expect(find.text('1 challenge won'), findsOneWidget);
+      expect(find.text('2 more wins for the Hat-trick badge.'), findsOneWidget);
+    });
+
+    testWithDatabase('says when every challenge badge is won', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      for (var d = 1; d <= 10; d++) {
+        await wonOn(repo, d);
+      }
+      await pumpAppWithDatabase(tester, db);
+
+      await openChallenges(tester);
+
+      expect(find.text('10 challenges won'), findsOneWidget);
+      expect(find.text('Every challenge badge is yours.'), findsOneWidget);
+    });
+
+    testWithDatabase('opens the badges, with the challenge ones won', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      for (var d = 1; d <= 3; d++) {
+        await wonOn(repo, d);
+      }
+      await pumpAppWithDatabase(tester, db);
+      await openChallenges(tester);
+
+      await tapKey(tester, 'challenge-wins');
+
+      expect(appBarTitle('Badges'), findsOneWidget);
+      // The tall screen shows every badge at once.
+      Finder badge(String id, IconData icon) => find.descendant(
+        of: find.byKey(ValueKey('badge-$id')),
+        matching: find.byIcon(icon),
+      );
+      expect(badge('challengeWinner', Icons.check_circle), findsOneWidget);
+      expect(badge('challengeHatTrick', Icons.check_circle), findsOneWidget);
+      expect(badge('challengeChampion', Icons.lock), findsOneWidget);
     });
   });
 

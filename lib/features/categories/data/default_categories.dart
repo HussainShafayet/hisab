@@ -289,19 +289,60 @@ const defaultExpenseCategories = [
       ),
     ],
   ),
+  // A group for each person, so Reports show what each one's health cost.
+  // Myself comes first: a typed "medicine 200" goes to the first Medicine.
+  // Big or rare things (Hospital, Surgery...) stay once, for everyone.
   DefaultCategory(
     'Health',
     icon: 'local_hospital',
     color: 0xFFEC407A,
     children: [
-      DefaultCategory('Medicine', icon: 'medical_services'),
       DefaultCategory(
-        'Doctor & tests',
+        'Myself',
+        icon: 'person',
         children: [
-          DefaultCategory('Doctor visit'),
-          DefaultCategory('Lab tests'),
-          DefaultCategory('X-ray'),
-          DefaultCategory('Scans'),
+          DefaultCategory('Medicine', icon: 'medical_services'),
+          DefaultCategory('Doctor'),
+          DefaultCategory('Tests'),
+        ],
+      ),
+      DefaultCategory(
+        'Wife',
+        icon: 'spa',
+        children: [
+          DefaultCategory('Medicine', icon: 'medical_services'),
+          DefaultCategory('Doctor'),
+          DefaultCategory('Tests'),
+          DefaultCategory('Pregnancy checkup'),
+          DefaultCategory('Delivery'),
+        ],
+      ),
+      DefaultCategory(
+        'Husband',
+        icon: 'work',
+        children: [
+          DefaultCategory('Medicine', icon: 'medical_services'),
+          DefaultCategory('Doctor'),
+          DefaultCategory('Tests'),
+        ],
+      ),
+      DefaultCategory(
+        'Children',
+        icon: 'child_care',
+        children: [
+          DefaultCategory('Medicine', icon: 'medical_services'),
+          DefaultCategory('Doctor'),
+          DefaultCategory('Tests'),
+          DefaultCategory('Vaccine'),
+        ],
+      ),
+      DefaultCategory(
+        'Parents',
+        icon: 'elderly',
+        children: [
+          DefaultCategory('Medicine', icon: 'medical_services'),
+          DefaultCategory('Doctor'),
+          DefaultCategory('Tests'),
         ],
       ),
       DefaultCategory('Hospital'),
@@ -395,17 +436,13 @@ const defaultExpenseCategories = [
       DefaultCategory('Education help', icon: 'school'),
       DefaultCategory('Visits home', icon: 'directions_bus'),
       // One group for each person of the house, holding only what belongs to
-      // that person. Things every person has (Clothes, Medicine, Doctor,
-      // Gifts, Outings) live once, in their own place (Shopping, Health,
-      // Gifts, Entertainment), not again inside each person.
+      // that person. Things every person has (Clothes, Gifts, Outings) live
+      // once, in their own place (Shopping, Gifts, Entertainment), not again
+      // inside each person. Health has its own group for each person.
       DefaultCategory(
         'Wife',
         icon: 'spa',
-        children: [
-          DefaultCategory('Pocket money', icon: 'wallet'),
-          DefaultCategory('Pregnancy checkup'),
-          DefaultCategory('Delivery'),
-        ],
+        children: [DefaultCategory('Pocket money', icon: 'wallet')],
       ),
       DefaultCategory(
         'Husband',
@@ -421,7 +458,6 @@ const defaultExpenseCategories = [
           DefaultCategory('Diapers'),
           DefaultCategory('Toys', icon: 'sports_esports'),
           DefaultCategory('Treats'),
-          DefaultCategory('Vaccine'),
           DefaultCategory('Birthday party'),
         ],
       ),

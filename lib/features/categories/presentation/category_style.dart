@@ -34,6 +34,8 @@ const categoryIcons = <String, IconData>{
   'school': Icons.school,
   'menu_book': Icons.menu_book,
   'child_care': Icons.child_care,
+  'person': Icons.person_outline,
+  'elderly': Icons.elderly,
   'pets': Icons.pets,
   'card_giftcard': Icons.card_giftcard,
   'celebration': Icons.celebration,

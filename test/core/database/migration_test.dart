@@ -157,7 +157,7 @@ void main() {
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
       // Every upgrade step ran, up to the current version.
-      expect(version.read<int>('user_version'), 22);
+      expect(version.read<int>('user_version'), 23);
     },
   );
 
@@ -187,7 +187,7 @@ void main() {
     expect(await db.settingsDao.getAll(), {'language': 'bangla'});
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 3 adds the loan tables', () async {
@@ -230,7 +230,7 @@ void main() {
     expect((await db.debtsDao.getWithPaid(debt))!.paid, 400);
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 5 adds the credit card columns', () async {
@@ -270,7 +270,7 @@ void main() {
     expect(saved.creditLimit, 5000000);
     expect(saved.billDueDay, 15);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 6 adds the dollar columns', () async {
@@ -325,7 +325,7 @@ void main() {
     expect((await db.accountsDao.getById(card))!.usdLimit, 25000);
     expect((await db.transactionsDao.getById(after))!.usdAmount, 2500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 7 adds the savings goal tables', () async {
@@ -358,7 +358,7 @@ void main() {
     );
     expect((await db.goalsDao.getWithSaved(goal))!.saved, 1500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 8 adds tags', () async {
@@ -410,7 +410,7 @@ void main() {
     );
     expect((await db.transactionsDao.getById(after))!.tagId, trip);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 9 adds the bazar list tables', () async {
@@ -441,7 +441,7 @@ void main() {
     expect((await db.bazarDao.getItem(id))!.quantity, 1);
     expect((await db.bazarDao.priceFor('rice'))!.price, 12000);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test(
@@ -468,7 +468,7 @@ void main() {
         contains('app_settings'),
       );
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 22);
+      expect(version.read<int>('user_version'), 23);
       expect(
         tables.map((t) => t.read<String>('name')),
         containsAll(['debts', 'debt_payments', 'recurring_rules']),
@@ -502,7 +502,7 @@ void main() {
     );
     expect((await db.metalsDao.getById(id))!.name, 'Necklace');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 12 adds the investment tables', () async {
@@ -546,7 +546,7 @@ void main() {
         .get();
     expect(indexes, hasLength(1));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 13 adds the notification history', () async {
@@ -578,7 +578,7 @@ void main() {
     expect(rows.single.title, 'Bill');
     expect(rows.single.seen, isFalse);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 22);
+    expect(version.read<int>('user_version'), 23);
   });
 
   test('upgrading from version 14 adds the challenges table', () async {
@@ -700,7 +700,7 @@ void main() {
   });
 
   test(
-    'upgrading from version 20 folds what every person has into one place',
+    'upgrading from version 20 puts a person\'s medicine in their Health',
     () async {
       final dir = Directory.systemTemp.createTempSync('hishab_migration_test_');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -744,13 +744,128 @@ void main() {
       db = AppDatabase.withExecutor(NativeDatabase(file), seedDefaults: false);
       addTearDown(db.close);
 
-      // The entry is in the one Medicine, and the repeat is put away.
-      expect((await db.transactionsDao.getById(entry))!.categoryId, medicine);
+      // Health got a group for each person: the wife's Medicine moved into
+      // Health > Wife with its entry, the old one for everyone into Myself.
+      expect(
+        (await db.transactionsDao.getById(entry))!.categoryId,
+        wifeMedicine,
+      );
       final all = await db.categoriesDao.getAll(includeArchived: true);
-      expect(all.firstWhere((c) => c.id == wifeMedicine).isArchived, isTrue);
-      expect(all.firstWhere((c) => c.id == medicine).isArchived, isFalse);
-      // Pocket money stays inside the person.
-      expect(all.firstWhere((c) => c.id == wifePocket).isArchived, isFalse);
+      CategoryRow byId(int id) => all.firstWhere((c) => c.id == id);
+      final healthWife = all.firstWhere(
+        (c) => c.parentId == health && c.name == 'Wife',
+      );
+      final myself = all.firstWhere(
+        (c) => c.parentId == health && c.name == 'Myself',
+      );
+      expect(byId(wifeMedicine).parentId, healthWife.id);
+      expect(byId(wifeMedicine).isArchived, isFalse);
+      expect(byId(medicine).parentId, myself.id);
+      // Pocket money stays inside the person in the family.
+      expect(byId(wifePocket).parentId, wife);
+      expect(byId(wifePocket).isArchived, isFalse);
+    },
+  );
+
+  test(
+    'upgrading from version 22 gives Health a group for each person',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('hishab_migration_test_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/test.sqlite');
+
+      // An install from before, made with the defaults of then.
+      var db = AppDatabase.withExecutor(
+        NativeDatabase(file),
+        seedDefaults: false,
+      );
+      Future<int> category(String name, {int? parent}) =>
+          db.categoriesDao.insertCategory(
+            CategoriesCompanion.insert(
+              name: name,
+              type: CategoryType.expense,
+              parentId: Value(parent),
+            ),
+          );
+      final food = await category('Food');
+      await category('Kacha bazar', parent: food);
+      final health = await category('Health');
+      final medicine = await category('Medicine', parent: health);
+      final tests = await category('Doctor & tests', parent: health);
+      final visit = await category('Doctor visit', parent: tests);
+      final lab = await category('Lab tests', parent: tests);
+      final family = await category('Family & gifts');
+      final wife = await category('Wife', parent: family);
+      final checkup = await category('Pregnancy checkup', parent: wife);
+      final kids = await category('Children', parent: family);
+      final vaccine = await category('Vaccine', parent: kids);
+      final cash = await db.accountsDao.insertAccount(
+        AccountsCompanion.insert(name: 'Cash', type: AccountType.cash),
+      );
+      Future<int> spend(int category) => db.transactionsDao.insertTransaction(
+        TransactionsCompanion.insert(
+          type: TransactionType.expense,
+          amount: 50000,
+          accountId: cash,
+          categoryId: Value(category),
+          date: DateTime(2026, 11, 5, 12),
+        ),
+      );
+      final entries = {
+        for (final id in [medicine, visit, lab, checkup, vaccine])
+          id: await spend(id),
+      };
+      await db.customStatement('PRAGMA user_version = 22');
+      await db.close();
+
+      db = AppDatabase.withExecutor(NativeDatabase(file), seedDefaults: false);
+      addTearDown(db.close);
+
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 23);
+      // Every entry is still in its own category.
+      for (final MapEntry(key: category, value: tx) in entries.entries) {
+        expect((await db.transactionsDao.getById(tx))!.categoryId, category);
+      }
+      final all = await db.categoriesDao.getAll(includeArchived: true);
+      String pathOf(int id) {
+        final names = <String>[];
+        for (int? at = id; at != null;) {
+          final c = all.firstWhere((c) => c.id == at);
+          names.insert(0, c.name);
+          at = c.parentId;
+        }
+        return names.join(' > ');
+      }
+
+      expect(pathOf(medicine), 'Health > Myself > Medicine');
+      expect(pathOf(visit), 'Health > Myself > Doctor');
+      expect(pathOf(lab), 'Health > Myself > Tests');
+      expect(pathOf(checkup), 'Health > Wife > Pregnancy checkup');
+      expect(pathOf(vaccine), 'Health > Children > Vaccine');
+      expect(all.firstWhere((c) => c.id == tests).isArchived, isTrue);
+      // Made with the defaults, so the rest of the groups are added.
+      final active = {
+        for (final c in all)
+          if (!c.isArchived) pathOf(c.id),
+      };
+      for (final person in [
+        'Myself',
+        'Wife',
+        'Husband',
+        'Children',
+        'Parents',
+      ]) {
+        for (final part in ['Medicine', 'Doctor', 'Tests']) {
+          expect(active, contains('Health > $person > $part'));
+        }
+      }
+      // Each place has one of each: nothing was added twice.
+      final places = [
+        for (final c in all)
+          if (!c.isArchived) '${c.type.name}/${c.parentId}/${c.name}',
+      ];
+      expect(places.toSet(), hasLength(places.length));
     },
   );
 }

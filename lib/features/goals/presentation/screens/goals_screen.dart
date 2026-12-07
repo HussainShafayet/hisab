@@ -91,7 +91,7 @@ class GoalsScreen extends ConsumerWidget {
                     onTap: () => context.push(AppRoutes.goal(item.goal.id)),
                     onEdit: () =>
                         context.push(AppRoutes.editGoal(item.goal.id)),
-                    onDelete: () => confirmDeleteGoal(context, ref, item),
+                    onDelete: () => deleteGoalWithUndo(context, ref, item),
                   ),
                 ),
               const SizedBox(height: 8),

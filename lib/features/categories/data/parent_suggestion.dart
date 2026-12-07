@@ -120,16 +120,17 @@ const _expenseWords = <(String, List<String>)>[
     'House help & repairs',
     ['bua', 'maid', 'cook', 'guard', 'driver', 'service', 'charge'],
   ),
-  ('Health > Medicine', ['medicine', 'dawa', 'pharmacy']),
-  (
-    'Health > Doctor & tests',
-    ['doctor', 'test', 'tests', 'xray', 'scan', 'lab'],
-  ),
+  // Health has a group for each person; a word with no person in it is
+  // about oneself.
+  ('Health > Myself > Medicine', ['medicine', 'dawa', 'oshudh', 'pharmacy']),
+  ('Health > Myself > Doctor', ['doctor', 'daktar']),
+  ('Health > Myself > Tests', ['test', 'tests', 'xray', 'scan', 'lab']),
+  ('Health > Children > Vaccine', ['vaccine', 'tika']),
   ('Health > Dental', ['dental', 'dentist', 'teeth']),
   ('Health > Eye care', ['eye', 'glasses', 'optician']),
   ('Health > Surgery', ['surgery']),
   ('Health > Hospital', ['hospital', 'clinic']),
-  ('Health', ['health', 'vaccine']),
+  ('Health', ['health']),
   ('Education > Tuition & coaching', ['tuition', 'tutor', 'coaching']),
   ('Education > Books', ['book', 'books']),
   ('Education > Stationery', ['stationery', 'pen', 'khata']),

@@ -61,6 +61,13 @@ class GoalsDao extends DatabaseAccessor<AppDatabase> with _$GoalsDaoMixin {
             ]))
           .watch();
 
+  /// The entries of a goal, oldest first.
+  Future<List<GoalEntryRow>> getEntriesOf(int goalId) =>
+      (select(goalEntries)
+            ..where((e) => e.goalId.equals(goalId))
+            ..orderBy([(e) => OrderingTerm.asc(e.id)]))
+          .get();
+
   Future<GoalEntryRow?> getEntry(int id) =>
       (select(goalEntries)..where((e) => e.id.equals(id))).getSingleOrNull();
 

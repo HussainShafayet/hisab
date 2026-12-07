@@ -3,6 +3,7 @@ import 'package:hishab/core/database/category_fixes.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/data/category_pack.dart';
+import 'package:hishab/features/categories/data/category_tidy.dart';
 import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/data/legacy_defaults.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -96,8 +97,10 @@ void main() {
         }
       }
 
-      // The same name is not used twice, in any layer. Only Pocket money
-      // is in each person's group on purpose: it says who got the money.
+      // The same name is not used twice, in any layer. Only what is in each
+      // person's group repeats on purpose: Pocket money in Family & gifts
+      // says who got the money, Medicine, Doctor and Tests in Health whose
+      // health it was.
       const people = {'Wife', 'Husband', 'Children'};
       final leaves = [
         for (final e in entries)
@@ -105,7 +108,11 @@ void main() {
               !(e.name == 'Pocket money' &&
                   e.path.length == 3 &&
                   e.path.first == 'Family & gifts' &&
-                  people.contains(e.path[1])))
+                  people.contains(e.path[1])) &&
+              !(e.path.length == 3 &&
+                  e.path.first == 'Health' &&
+                  CategoryTidy.healthPeople.contains(e.path[1]) &&
+                  const {'Medicine', 'Doctor', 'Tests'}.contains(e.name)))
             e.name.toLowerCase(),
       ];
       expect(
@@ -133,7 +140,17 @@ void main() {
       }
       expect(paths, contains('Family & gifts > $person > Pocket money'));
     }
-    expect(paths, contains('Health > Medicine'));
+    // Health has a group for each person, each with the same three.
+    for (final person in CategoryTidy.healthPeople) {
+      for (final part in ['Medicine', 'Doctor', 'Tests']) {
+        expect(paths, contains('Health > $person > $part'));
+      }
+    }
+    expect(paths, contains('Health > Wife > Pregnancy checkup'));
+    expect(paths, contains('Health > Children > Vaccine'));
+    expect(paths, isNot(contains('Health > Medicine')));
+    expect(paths, isNot(contains('Family & gifts > Wife > Delivery')));
+    expect(paths, isNot(contains('Family & gifts > Children > Vaccine')));
     expect(paths, contains('Family & gifts > Gifts'));
     expect(paths, contains('Entertainment > Outings'));
     expect(paths, isNot(contains('Family & gifts > Pocket money')));

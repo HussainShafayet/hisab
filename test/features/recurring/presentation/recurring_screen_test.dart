@@ -200,29 +200,34 @@ void main() {
       expect((await RecurringRepository(db).getRule(id))!.isPaused, isFalse);
     });
 
-    testWithDatabase('can be deleted after asking', (tester, db) async {
+    testWithDatabase('is deleted at once, and Undo brings it back', (
+      tester,
+      db,
+    ) async {
       useTallScreen(tester);
       final s = await seed(db);
       final id = await makeRule(db, s, start: DateTime(2026, 11, 5));
+      final before = await RecurringRepository(db).getRule(id);
       await pumpAppWithDatabase(tester, db);
       await openRecurring(tester);
 
       await tapKey(tester, 'menu-$id');
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(find.text('Delete "House rent"?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-      expect(await RecurringRepository(db).getRule(id), isNotNull);
 
-      await tapKey(tester, 'menu-$id');
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await tester.pumpAndSettle();
-
+      expect(find.byType(AlertDialog), findsNothing);
       expect(await RecurringRepository(db).getRule(id), isNull);
       expect(find.text('Nothing repeats yet'), findsOneWidget);
+      expect(find.text('"House rent" deleted'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      final back = await RecurringRepository(db).getRule(id);
+      expect(back!.title, before!.title);
+      expect(back.nextDue, before.nextDue);
+      expect(back.amount, before.amount);
+      expect(find.text('House rent'), findsWidgets);
     });
   });
 

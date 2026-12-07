@@ -38,7 +38,7 @@ class GoalDetailScreen extends ConsumerWidget {
       case _GoalAction.edit:
         await context.push(AppRoutes.editGoal(item.goal.id));
       case _GoalAction.delete:
-        if (await confirmDeleteGoal(context, ref, item) && context.mounted) {
+        if (await deleteGoalWithUndo(context, ref, item) && context.mounted) {
           context.pop();
         }
     }
