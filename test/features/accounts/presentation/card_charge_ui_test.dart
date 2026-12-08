@@ -39,6 +39,80 @@ void main() {
       expect(categoryShown(tester), contains('Late fee'));
       expect(find.text('Late payment fee'), findsOneWidget);
       expect(find.text('Visa'), findsWidgets);
+      expect(find.byKey(const ValueKey('category-suggestion')), findsNothing);
+    }, seedDefaults: true);
+
+    testWithDatabase('Another charge takes Fees & charges', (tester, db) async {
+      useTallScreen(tester);
+      final card = await makeCard(db, owed: 50000);
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Accounts');
+
+      await tester.tap(find.byKey(ValueKey('add-charge-$card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('card-charge-other')));
+      await tester.pumpAndSettle();
+
+      expect(categoryShown(tester), contains('Fees & charges'));
+      expect(find.byKey(const ValueKey('category-suggestion')), findsNothing);
+    }, seedDefaults: true);
+
+    testWithDatabase(
+      'a missing fee category: Fees & charges is chosen, and Make it makes '
+      'the category and chooses it',
+      (tester, db) async {
+        useTallScreen(tester);
+        await db.customStatement(
+          "DELETE FROM categories WHERE name = 'Late fee'",
+        );
+        final card = await makeCard(db, owed: 50000);
+        await pumpAppWithDatabase(tester, db);
+        await openFromMore(tester, 'Accounts');
+
+        await tester.tap(find.byKey(ValueKey('add-charge-$card')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('card-charge-late')));
+        await tester.pumpAndSettle();
+
+        expect(categoryShown(tester), 'Fees & charges');
+        expect(
+          find.text('There is no "Late fee" category yet.'),
+          findsOneWidget,
+        );
+        // Nothing was made before the person asked.
+        final before = await db.categoriesDao.getAll();
+        expect(before.where((c) => c.name == 'Late fee'), isEmpty);
+
+        await tester.tap(find.byKey(const ValueKey('make-suggested-category')));
+        await tester.pumpAndSettle();
+
+        expect(categoryShown(tester), contains('Late fee'));
+        expect(find.byKey(const ValueKey('category-suggestion')), findsNothing);
+        final all = await db.categoriesDao.getAll();
+        final group = all.singleWhere((c) => c.name == 'Fees & charges');
+        expect(all.singleWhere((c) => c.name == 'Late fee').parentId, group.id);
+      },
+      seedDefaults: true,
+    );
+
+    testWithDatabase('with no categories at all it still offers to make one', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final card = await makeCard(db, owed: 50000);
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Accounts');
+
+      await tester.tap(find.byKey(ValueKey('add-charge-$card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('card-charge-interest')));
+      await tester.pumpAndSettle();
+
+      expect(categoryShown(tester), 'Choose a category');
+      await tester.tap(find.byKey(const ValueKey('make-suggested-category')));
+      await tester.pumpAndSettle();
+      expect(categoryShown(tester), 'Card interest');
     });
 
     testWithDatabase('is there for a card that owes nothing too', (

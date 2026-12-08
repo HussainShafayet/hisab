@@ -268,23 +268,42 @@ void main() {
       ]);
     });
 
-    test(
-      'leaves out rules that are paused, ended, add themselves or do not ask',
-      () {
-        final planned = upcomingReminders([
-          rule(id: 1, nextDue: DateTime(2026, 10, 15), paused: true),
-          rule(id: 2, nextDue: DateTime(2026, 10, 15), autoAdd: true),
-          rule(id: 3, nextDue: DateTime(2026, 10, 15), remind: false),
-          rule(
-            id: 4,
-            nextDue: DateTime(2026, 11, 15),
-            endDate: DateTime(2026, 10, 31),
-          ),
-        ], today);
+    test('leaves out rules that are paused, ended or do not ask', () {
+      final planned = upcomingReminders([
+        rule(id: 1, nextDue: DateTime(2026, 10, 15), paused: true),
+        rule(id: 3, nextDue: DateTime(2026, 10, 15), remind: false),
+        rule(
+          id: 4,
+          nextDue: DateTime(2026, 11, 15),
+          endDate: DateTime(2026, 10, 31),
+        ),
+      ], today);
 
-        expect(planned, isEmpty);
-      },
-    );
+      expect(planned, isEmpty);
+    });
+
+    test('reminds a rule that adds itself too, so the app gets opened', () {
+      final planned = upcomingReminders([
+        rule(id: 2, nextDue: DateTime(2026, 10, 15), autoAdd: true),
+      ], today);
+
+      expect(planned, hasLength(3));
+    });
+
+    test('a weekly rule is reminded for weeks ahead, not only three', () {
+      final planned = upcomingReminders([
+        rule(
+          id: 1,
+          nextDue: DateTime(2026, 10, 12),
+          frequency: RecurrenceFrequency.weekly,
+        ),
+      ], today);
+
+      // Nine weeks, the most a rule has: 12 Oct to 7 Dec.
+      expect(planned, hasLength(9));
+      expect(planned.last.day, DateTime(2026, 12, 7));
+      expect(planned.map((p) => p.index), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    });
 
     test('mixes rules in order of day', () {
       final planned = upcomingReminders(
@@ -305,7 +324,7 @@ void main() {
           rule(id: i, nextDue: DateTime(2026, 10, 12 + i % 10)),
       ];
 
-      expect(upcomingReminders(rules, today).length, 40);
+      expect(upcomingReminders(rules, today).length, 60);
       expect(upcomingReminders(rules, today, maxTotal: 5).length, 5);
     });
   });
@@ -350,6 +369,48 @@ void main() {
       );
 
       expect(nextDayAfter(rule, DateTime(2026, 12, 1)), isNull);
+    });
+  });
+
+  group('the days of a schedule', () {
+    test('firstDayFrom gives the first one on or after a day', () {
+      expect(
+        firstDayFrom(
+          DateTime(2026, 1, 31),
+          RecurrenceFrequency.monthly,
+          DateTime(2026, 2, 10),
+        ),
+        DateTime(2026, 2, 28),
+      );
+      expect(
+        firstDayFrom(
+          DateTime(2026, 10, 5),
+          RecurrenceFrequency.weekly,
+          DateTime(2026, 10, 5),
+        ),
+        DateTime(2026, 10, 5),
+      );
+    });
+
+    test('daysGone counts the days before today, up to a limit', () {
+      final today = DateTime(2026, 10, 11);
+      expect(
+        daysGone(DateTime(2026, 1, 5), RecurrenceFrequency.monthly, today),
+        10,
+      );
+      expect(
+        daysGone(DateTime(2026, 10, 11), RecurrenceFrequency.weekly, today),
+        0,
+      );
+      expect(
+        daysGone(
+          DateTime(2020, 1, 1),
+          RecurrenceFrequency.weekly,
+          today,
+          limit: 60,
+        ),
+        60,
+      );
     });
   });
 }

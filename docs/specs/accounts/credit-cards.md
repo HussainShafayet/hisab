@@ -45,15 +45,23 @@ no place for it.
   or other bank charge, Another charge (`CardCharge`).
 - The choice opens the add form as an **expense on that card** with the
   category (in *Fees & charges*: Late fee, Card annual fee, Card interest,
-  Over-limit fee, Tax, Bank charge; *Another charge* leaves it empty) and the
-  note filled in; the person types the amount. It adds to what is owed, counts
-  as an expense, and the *Owed after this* preview and the over-limit warning
-  work as for a purchase.
-- A category that is missing (an install from before these were defaults) is
-  made inside *Fees & charges* (`CategoriesRepository.feeCategoryId`); one that
-  exists by that name is used.
-- Route: `AppRoutes.cardCharge(cardId, categoryId, note)` =
-  `/add?account=&type=expense&category=&prefillNote=` (form: `startCategoryId`).
+  Over-limit fee, Tax, Bank charge; *Another charge* takes *Fees & charges*
+  itself) and the note filled in; the person types the amount. It adds to what
+  is owed, counts as an expense, and the *Owed after this* preview and the
+  over-limit warning work as for a purchase.
+- The category is the active expense category by that name (the English name
+  or its Bangla, `CategoriesRepository.findFeeCategoryId`). Nothing is made
+  behind the person's back: when it is missing (deleted, or an install from
+  before these were defaults), *Fees & charges* is filled in instead and the
+  form shows *There is no "{name}" category yet.* with **Make it**
+  (`category-suggestion`, `make-suggested-category`). Make it creates the
+  category inside *Fees & charges* (`feeCategoryId`) and chooses it. The offer
+  goes once another category is chosen. With no *Fees & charges* either, the
+  category is left empty and the offer is the same (for *Another charge* it
+  makes *Fees & charges*).
+- Route: `AppRoutes.cardCharge(cardId, categoryId, note, suggestCategory)` =
+  `/add?account=&type=expense&category=&prefillNote=&suggestCategory=`
+  (form: `startCategoryId`, `suggestCategory`).
 
 ## When the limit is passed
 Spending is never blocked (a bank often allows it and adds a fee). When the taka

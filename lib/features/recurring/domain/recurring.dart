@@ -169,20 +169,26 @@ class PlannedReminder {
 List<PlannedReminder> upcomingReminders(
   Iterable<RecurringRule> rules,
   DateTime today, {
-  int perRule = 3,
-  int maxTotal = 40,
+  int perRule = 9,
+  int alwaysPerRule = 3,
+  Duration window = const Duration(days: 70),
+  int maxTotal = 60,
 }) {
   final from = dateOnly(today);
   final planned = <PlannedReminder>[];
   for (final rule in rules) {
-    if (!rule.isActive || !rule.remind || rule.autoAdd) continue;
+    if (!rule.isActive || !rule.remind) continue;
     var day = rule.nextDue;
     // Days already past are in the "due" list, not reminders.
     while (day.isBefore(from)) {
       day = nextOccurrence(day, rule.frequency, rule.startDate);
     }
+    final last = from.add(window);
     for (var index = 0; index < perRule; index++) {
       if (rule.endDate != null && day.isAfter(rule.endDate!)) break;
+      // A weekly rule is reminded for weeks ahead, so the reminders do not
+      // run out while the app stays closed; a yearly one for three years.
+      if (index >= alwaysPerRule && day.isAfter(last)) break;
       planned.add(PlannedReminder(rule: rule, day: day, index: index));
       day = nextOccurrence(day, rule.frequency, rule.startDate);
     }
@@ -192,4 +198,38 @@ List<PlannedReminder> upcomingReminders(
     return byDay != 0 ? byDay : a.rule.id.compareTo(b.rule.id);
   });
   return planned.take(maxTotal).toList();
+}
+
+/// The first day of the schedule starting on [start] that is on or after
+/// [from] ([start] itself when that is not before [from]).
+DateTime firstDayFrom(
+  DateTime start,
+  RecurrenceFrequency frequency,
+  DateTime from,
+) {
+  final first = dateOnly(from);
+  var day = dateOnly(start);
+  // Ten thousand steps is about two hundred years of weeks.
+  for (var step = 0; step < 10000 && day.isBefore(first); step++) {
+    day = nextOccurrence(day, frequency, start);
+  }
+  return day;
+}
+
+/// How many days of the schedule starting on [start] are already gone by
+/// [today] (before it), at most [limit].
+int daysGone(
+  DateTime start,
+  RecurrenceFrequency frequency,
+  DateTime today, {
+  int limit = 60,
+}) {
+  final first = dateOnly(today);
+  var day = dateOnly(start);
+  var count = 0;
+  while (day.isBefore(first) && count < limit) {
+    count++;
+    day = nextOccurrence(day, frequency, start);
+  }
+  return count;
 }

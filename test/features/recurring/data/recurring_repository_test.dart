@@ -55,6 +55,29 @@ void main() {
       db.transactionsDao.getBetween(DateTime(2000), DateTime(2100));
 
   group('making a rule', () {
+    test(
+      'from a past day, without the days gone, starts on the next one',
+      () async {
+        final id = await repo.createRule(
+          title: 'House rent',
+          type: TransactionType.expense,
+          amount: 1500000,
+          accountId: cash,
+          categoryId: rent,
+          frequency: RecurrenceFrequency.monthly,
+          startDate: DateTime(2026, 1, 5),
+          autoAdd: true,
+          countFrom: today,
+        );
+        await repo.addAutomatic(today);
+
+        expect(await transactions(), isEmpty);
+        expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 5));
+        // The schedule still keeps its first day.
+        expect((await repo.getRule(id))!.startDate, DateTime(2026, 1, 5));
+      },
+    );
+
     test('saves it, due on the first day', () async {
       final id = await makeRent(start: DateTime(2026, 11, 5, 15));
 
@@ -270,6 +293,25 @@ void main() {
   });
 
   group('pausing and deleting', () {
+    test('resuming leaves out the days that came while paused', () async {
+      final id = await makeRent(auto: true, start: DateTime(2026, 8, 5));
+      await repo.setPaused(id, paused: true);
+
+      await repo.setPaused(id, paused: false, today: today);
+      await repo.addAutomatic(today);
+
+      // 5 Aug, Sep and Oct came while paused: none is added.
+      expect(await transactions(), isEmpty);
+      expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 5));
+    });
+
+    test('resuming on the day keeps that day', () async {
+      final id = await makeRent(start: DateTime(2026, 10, 11));
+      await repo.setPaused(id, paused: true);
+      await repo.setPaused(id, paused: false, today: today);
+      expect((await repo.getRule(id))!.nextDue, DateTime(2026, 10, 11));
+    });
+
     test('a paused rule can be resumed', () async {
       final id = await makeRent();
 

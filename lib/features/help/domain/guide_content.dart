@@ -132,7 +132,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Credit cards', [
         'A credit card is money you owe, not money you have. It shows Owed, the limit and what is left to spend.',
         'Paying the card bill is a transfer into the card, so it is not counted as an expense twice.',
-        'Add a late fee or charge sits under every credit card (on Accounts, on the account page and in the Credit cards list in Loans). Choose late fee, annual fee, interest, over-limit fee, tax or another bank charge, type the amount, and it is written as an expense on the card. It adds to what you owe, and goes in Fees & charges.',
+        'Add a late fee or charge sits under every credit card (on Accounts, on the account page and in the Credit cards list in Loans). Choose late fee, annual fee, interest, over-limit fee, tax or another bank charge, type the amount, and it is written as an expense on the card. It adds to what you owe. Its own category (Late fee, Card interest...) is already chosen; when you do not have that category, Fees & charges is chosen and a "Make it" button makes the category for you.',
         'If the limit is passed, nothing is blocked. The card says by how much, with three ways on: Pay the extra (a transfer of the part that is over), Change the limit (when the bank has raised it), and Add a late fee or charge for the fee the bank put on.',
       ]),
     ],
@@ -282,14 +282,14 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Setting one up', steps: true, [
         'Tap add. Choose Expense or Income, a name, an amount, a category and an account.',
-        'Say how often (every week, month or year) and the first due day. An end day is optional.',
-        'Choose one: Add it by itself when it is due, or Remind me on the day.',
+        'Say how often (every week, month or year) and the first due day. An end day is optional. If the first day is already past, Count the days already gone decides: left off, it starts on the next day still to come; ticked, the days gone are added (or wait in Due now).',
+        'Turn on Add it by itself when it is due, and Remind me on the day if you want a notification at 9 in the morning. For one that adds itself, the notification is there so you open Hishab: it is added the moment the app opens.',
       ]),
       GuideSection('When it is due', [
         'Anything waiting shows as a Due now card on Home with Add and Skip. When several days are waiting, Skip all leaves them all out at once.',
         'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.',
         'Adding by itself is safe to leave on: each day is added once, even when the app opens and comes to the front at the same moment. Changing the first day or how often never brings back days already added or skipped.',
-        'Pause a rule to stop it for a while, or delete it. A delete asks nothing: Undo stays on the screen for 8 seconds. What it already added stays.',
+        'Pause a rule to stop it for a while, or delete it. Resume goes on from the next day still to come: the days while it was paused are left out, never added all at once. A delete asks nothing: Undo stays on the screen for 8 seconds. What it already added stays.',
       ]),
     ],
   ),

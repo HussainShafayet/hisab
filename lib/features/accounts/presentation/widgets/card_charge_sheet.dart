@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 
 /// A charge a bank puts on a credit card that the person did not spend. The
 /// [title] is also the note of the entry, and [category] the (English) name of
-/// the category it is kept in, or null to let the person choose.
+/// the category it is kept in, or null for "Fees & charges" itself.
 enum CardCharge {
   late(Icons.event_busy_outlined, 'Late fee'),
   annual(Icons.autorenew, 'Card annual fee'),
@@ -39,12 +40,13 @@ enum CardCharge {
     overLimit => tr('Spending went past the limit'),
     vat => tr('Government tax on the fees above'),
     bank => tr('Small yearly or monthly charges'),
-    other => tr('You choose the category'),
+    other => tr('Goes in Fees & charges, or choose another'),
   };
 }
 
 /// Asks which charge it was, then opens the add form as an expense on the card
-/// with the category and the note filled in. The amount is typed there: it
+/// with the category and the note filled in. When the charge has no category
+/// yet, "Fees & charges" is filled in and the form offers to make one. The amount is typed there: it
 /// adds to what is owed on the card, and counts as an expense.
 Future<void> addCardCharge(
   BuildContext context,
@@ -58,13 +60,21 @@ Future<void> addCardCharge(
     builder: (context) => const _ChargeSheet(),
   );
   if (charge == null || !context.mounted) return;
-  final category = charge.category;
-  final categoryId = category == null
-      ? null
-      : await ref.read(categoriesRepositoryProvider).feeCategoryId(category);
+  final repository = ref.read(categoriesRepositoryProvider);
+  // The charge's own category, else "Fees & charges" with the charge's own
+  // one offered to be made in the form.
+  final wanted = charge.category ?? transferFeeCategoryName;
+  final own = await repository.findFeeCategoryId(wanted);
+  final categoryId =
+      own ?? await repository.findFeeCategoryId(transferFeeCategoryName);
   if (!context.mounted) return;
   await context.push(
-    AppRoutes.cardCharge(cardId, categoryId: categoryId, note: charge.title),
+    AppRoutes.cardCharge(
+      cardId,
+      categoryId: categoryId,
+      note: charge.title,
+      suggestCategory: own == null ? wanted : null,
+    ),
   );
 }
 

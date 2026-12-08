@@ -44,6 +44,7 @@ class RecurringRepository {
     DateTime? endDate,
     bool autoAdd = false,
     bool remind = true,
+    DateTime? countFrom,
   }) {
     return _db.transaction(() async {
       final name = await _validate(
@@ -65,7 +66,9 @@ class RecurringRepository {
           categoryId: categoryId,
           frequency: frequency,
           startDate: start,
-          nextDue: start,
+          nextDue: countFrom == null
+              ? start
+              : firstDayFrom(start, frequency, countFrom),
           endDate: Value(endDate == null ? null : dateOnly(endDate)),
           autoAdd: Value(autoAdd),
           remind: Value(remind),
@@ -89,6 +92,7 @@ class RecurringRepository {
     DateTime? endDate,
     required bool autoAdd,
     required bool remind,
+    DateTime? countFrom,
   }) {
     return _db.transaction(() async {
       final row = await _requireRow(id);
@@ -116,7 +120,7 @@ class RecurringRepository {
           frequency: frequency,
           startDate: start,
           nextDue: restart
-              ? _restartDay(_toRule(row), start, frequency)
+              ? _restartFrom(_toRule(row), start, frequency, countFrom)
               : row.nextDue,
           endDate: Value(endDate == null ? null : dateOnly(endDate)),
           autoAdd: autoAdd,
@@ -126,9 +130,27 @@ class RecurringRepository {
     });
   }
 
-  Future<void> setPaused(int id, {required bool paused}) async {
+  /// Pauses the rule, or resumes it. Resuming on [today] leaves out the days
+  /// that came while it was paused (and any left waiting): it goes on from
+  /// its first day on or after [today], so an automatic rule does not add
+  /// the paused months all at once.
+  Future<void> setPaused(
+    int id, {
+    required bool paused,
+    DateTime? today,
+  }) async {
     final row = await _requireRow(id);
-    await _db.recurringDao.updateRule(row.copyWith(isPaused: paused));
+    var next = row.nextDue;
+    if (!paused && today != null) {
+      final rule = _toRule(row);
+      next = rule.nextDue;
+      while (next.isBefore(dateOnly(today))) {
+        next = nextOccurrence(next, rule.frequency, rule.startDate);
+      }
+    }
+    await _db.recurringDao.updateRule(
+      row.copyWith(isPaused: paused, nextDue: next),
+    );
   }
 
   /// Deletes the rule. The transactions it already made stay. Returns what
@@ -232,6 +254,23 @@ class RecurringRepository {
       });
     }
     return added;
+  }
+
+  /// [_restartDay], and not before [countFrom] when that is given (the days
+  /// already gone are not to be counted).
+  DateTime _restartFrom(
+    RecurringRule old,
+    DateTime start,
+    RecurrenceFrequency frequency,
+    DateTime? countFrom,
+  ) {
+    final next = _restartDay(old, start, frequency);
+    if (countFrom == null) return next;
+    var day = next;
+    while (day.isBefore(dateOnly(countFrom))) {
+      day = nextOccurrence(day, frequency, start);
+    }
+    return day;
   }
 
   /// The first day of the changed schedule ([start], [frequency]) that comes

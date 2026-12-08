@@ -82,10 +82,10 @@ class DueRecurringCard extends ConsumerWidget {
                         Text(
                           item.more == 0
                               ? tr('Due on {date}', {
-                                  'date': DateFormat('d MMM').format(item.due),
+                                  'date': dueDayText(item.due, today),
                                 })
                               : tr('Due on {date}, and {count} more', {
-                                  'date': DateFormat('d MMM').format(item.due),
+                                  'date': dueDayText(item.due, today),
                                   'count': item.more,
                                 }),
                           key: ValueKey('due-text-${item.rule.id}'),
@@ -156,3 +156,7 @@ class DueRecurringCard extends ConsumerWidget {
     );
   }
 }
+
+/// A rule's day as "5 Nov", with the year when it is not this year's.
+String dueDayText(DateTime date, DateTime today) =>
+    DateFormat(date.year == today.year ? 'd MMM' : 'd MMM yyyy').format(date);

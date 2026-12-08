@@ -24,6 +24,7 @@ import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/recurring/data/recurring_repository.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
+import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
 import 'package:hishab/features/recurring/presentation/screens/recurring_screen.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
@@ -89,6 +90,22 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   late DateTime? _end = widget.initial?.endDate;
   late bool _autoAdd = widget.initial?.autoAdd ?? false;
   late bool _remind = widget.initial?.remind ?? true;
+
+  /// Whether the days of the schedule already gone are counted (added, or
+  /// left waiting). Off: it starts from its first day still to come.
+  bool _countGone = false;
+
+  /// The days already gone that saving would bring in: for a new rule, or
+  /// when the first day or how often changes. Zero otherwise.
+  int _goneDays(DateTime today) {
+    final initial = widget.initial;
+    final restarts =
+        initial == null ||
+        _start != initial.startDate ||
+        _frequency != initial.frequency;
+    return restarts ? daysGone(_start, _frequency, today) : 0;
+  }
+
   int? _accountId;
   int? _categoryId;
   List<Category> _categories = const [];
@@ -180,6 +197,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final today = dateOnly(ref.read(clockProvider)());
     final accountId = _accountId;
     final categoryId = _categoryId;
     if (accountId == null) {
@@ -209,6 +227,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           endDate: _end,
           autoAdd: _autoAdd,
           remind: _remind,
+          countFrom: _countGone ? null : today,
         );
       } else {
         await repository.createRule(
@@ -222,6 +241,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
           endDate: _end,
           autoAdd: _autoAdd,
           remind: _remind,
+          countFrom: _countGone ? null : today,
         );
       }
       if (mounted) context.pop();
@@ -244,6 +264,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
+    final today = ref.watch(todayProvider);
     final accounts =
         ref.watch(accountsProvider(false)).value ??
         const <AccountWithBalance>[];
@@ -380,6 +401,30 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                     value: _start,
                     onPick: () => _pickDay(_start, (day) => _start = day),
                   ),
+                  if (_goneDays(today) case final gone when gone > 0)
+                    CheckboxListTile(
+                      key: const ValueKey('count-days-gone'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _countGone,
+                      onChanged: (value) =>
+                          setState(() => _countGone = value ?? false),
+                      title: Text(
+                        tr('Count the days already gone ({n})', {'n': gone}),
+                      ),
+                      subtitle: Text(
+                        _countGone
+                            ? (_autoAdd
+                                  ? tr('They are added at once.')
+                                  : tr('They wait in "Due now".'))
+                            : tr('Left off, it starts on {date}.', {
+                                'date': dueDayText(
+                                  firstDayFrom(_start, _frequency, today),
+                                  today,
+                                ),
+                              }),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   DayField(
                     label: tr('Ends on (optional)'),
@@ -404,15 +449,21 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                     value: _autoAdd,
                     onChanged: (value) => setState(() => _autoAdd = value),
                   ),
-                  if (!_autoAdd)
-                    SwitchListTile(
-                      key: const ValueKey('remind'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(tr('Remind me on the day')),
-                      subtitle: Text(tr('A notification at 9 in the morning.')),
-                      value: _remind,
-                      onChanged: _setRemind,
+                  SwitchListTile(
+                    key: const ValueKey('remind'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr('Remind me on the day')),
+                    subtitle: Text(
+                      _autoAdd
+                          ? tr(
+                              'A notification at 9 in the morning: opening '
+                              'Hishab then adds it.',
+                            )
+                          : tr('A notification at 9 in the morning.'),
                     ),
+                    value: _remind,
+                    onChanged: _setRemind,
+                  ),
                   if (_error != null) ...[
                     const SizedBox(height: 8),
                     Text(

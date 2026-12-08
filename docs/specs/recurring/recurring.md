@@ -20,9 +20,17 @@ More → **Recurring** (বাংলা: নিয়মিত).
   optional end day, and two switches:
   - *Add it by itself when it is due*: the transaction is added without
     asking.
-  - *Remind me on the day*: a notification at 9 in the morning (only when it
-    does not add itself). Turning it on asks to allow notifications; if they
+  - *Remind me on the day*: a notification at 9 in the morning. For a rule
+    that adds itself it says opening Hishab adds it (the adding happens only
+    when the app runs). Turning it on asks to allow notifications; if they
     are refused a note says where to turn them on.
+- **A first day already past** (a new rule, or the first day or how often
+  changed): *Count the days already gone (n)* (`count-days-gone`), off by
+  default. Off, the rule starts on its first day on or after today
+  (`countFrom`, `firstDayFrom`); on, those days are added (or wait).
+- **Pause / Resume**: resuming goes on from the first day on or after today
+  (`setPaused(today:)`): the days that came while paused, and any left
+  waiting, are left out, so an automatic rule never adds them all at once.
 - **Due now**: a card at the top of Home (and of the Recurring screen) lists
   what is waiting: "House rent · Due on 5 Oct" with **Add** and **Skip**. A rule
   with several missed days shows the oldest and "and 2 more"; adding or
@@ -56,8 +64,12 @@ More → **Recurring** (বাংলা: নিয়মিত).
   rule again first (`addAutomatic`). The housekeeping can run twice at once
   (start and coming to the front, or the rules changing under it); a day is
   still added only once, and a run cut short leaves nothing half done.
-- Reminders: for each active rule that asks and does not add itself, its next
-  three days from today, at most 40 in all (`upcomingReminders`), each at 9:00.
+- Reminders: for each active rule that asks (one that adds itself too), its
+  next three days from today, and more within 70 days, up to nine (a weekly
+  rule is reminded nine weeks ahead), at most 60 in all
+  (`upcomingReminders`), each at 9:00. Ids are `rule * 10 + n`.
+- Days in the list and in "Due now" show the year when it is not this year's
+  (`dueDayText`).
   Past days are not reminded (they are in "Due now"). Scheduling uses inexact
   alarms, so no alarm permission is needed, and is redone after a restart of
   the phone. A scheduling failure never breaks the app.

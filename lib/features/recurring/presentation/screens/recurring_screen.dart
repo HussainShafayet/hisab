@@ -15,7 +15,6 @@ import 'package:hishab/features/recurring/presentation/providers/recurring_provi
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:intl/intl.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 
@@ -44,7 +43,11 @@ class RecurringScreen extends ConsumerWidget {
       case _RuleAction.pause:
         await repository.setPaused(rule.id, paused: true);
       case _RuleAction.resume:
-        await repository.setPaused(rule.id, paused: false);
+        await repository.setPaused(
+          rule.id,
+          paused: false,
+          today: ref.read(clockProvider)(),
+        );
       case _RuleAction.delete:
         // No question: the message has an Undo that brings it back as it was.
         final messenger = ScaffoldMessenger.of(context);
@@ -190,7 +193,7 @@ class RecurringScreen extends ConsumerWidget {
   /// not added or skipped yet are said to be waiting, and "Next" is always a
   /// day still to come.
   String _subtitle(RecurringRule rule, DateTime today) {
-    String day(DateTime date) => DateFormat('d MMM').format(date);
+    String day(DateTime date) => dueDayText(date, today);
     final waiting = rule.isPaused ? <DateTime>[] : dueDates(rule, today);
     final next = nextDayAfter(rule, today);
     final parts = [

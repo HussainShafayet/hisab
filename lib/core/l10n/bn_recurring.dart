@@ -49,4 +49,12 @@ const bnRecurring = <String, String>{
   'Skip all': 'সব বাদ দিন',
   'Skipped every waiting day of {title}.':
       '{title}-এর অপেক্ষার সব দিন বাদ দেওয়া হলো।',
+  '{amount}: open Hishab and it is added by itself.':
+      '{amount}: হিসাব খুললেই নিজে থেকে যোগ হবে।',
+  'Count the days already gone ({n})': 'চলে যাওয়া দিনগুলোও ধরুন ({n})',
+  'They are added at once.': 'এগুলো এখনই যোগ হবে।',
+  'They wait in "Due now".': 'এগুলো "এখন দেয়"-তে অপেক্ষা করবে।',
+  'Left off, it starts on {date}.': 'না দিলে এটি {date} থেকে শুরু হবে।',
+  'A notification at 9 in the morning: opening Hishab then adds it.':
+      'সকাল ৯টায় একটি নোটিফিকেশন: তখন হিসাব খুললেই এটি যোগ হবে।',
 };
