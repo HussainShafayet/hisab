@@ -344,11 +344,16 @@ void main() {
       await openRecurring(tester);
       await tapKey(tester, 'rule-$id');
       expect(find.byKey(const ValueKey('count-days-gone')), findsNothing);
+      expect(find.text('Next one: 5 Oct'), findsOneWidget);
 
       // Weekly from 5 Oct: 5 Oct is gone by Sunday 11 Oct.
       await tapKey(tester, 'frequency-weekly');
       expect(find.text('Count the days already gone (1)'), findsOneWidget);
-      expect(find.text('Left off, it starts on 12 Oct.'), findsOneWidget);
+      expect(find.text('Left off, they are skipped.'), findsOneWidget);
+      expect(find.text('Next one: 12 Oct'), findsOneWidget);
+      await tapKey(tester, 'count-days-gone');
+      expect(find.text('Next one: 5 Oct'), findsOneWidget);
+      await tapKey(tester, 'count-days-gone');
       await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
       await tester.pumpAndSettle();
 

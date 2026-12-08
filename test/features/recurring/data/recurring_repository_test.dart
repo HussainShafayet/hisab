@@ -275,6 +275,23 @@ void main() {
       },
     );
 
+    test(
+      'a later day in the same month does not count that month twice',
+      () async {
+        // Rent on the 5th, added by itself for Oct; then moved to the 25th.
+        final id = await makeRent(auto: true);
+        await repo.addAutomatic(today);
+        expect(await transactions(), hasLength(1));
+
+        await update(id, start: DateTime(2026, 10, 25), auto: true);
+        await repo.addAutomatic(DateTime(2026, 10, 26));
+
+        // October is paid: the 25th starts in November.
+        expect(await transactions(), hasLength(1));
+        expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 25));
+      },
+    );
+
     test('is checked like a new one, and needs a rule that exists', () async {
       final id = await makeRent();
 

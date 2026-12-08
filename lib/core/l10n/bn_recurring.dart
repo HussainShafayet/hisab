@@ -19,7 +19,10 @@ const bnRecurring = <String, String>{
   'Every month': 'প্রতি মাসে',
   'Every week': 'প্রতি সপ্তাহে',
   'Every year': 'প্রতি বছর',
-  'First due day': 'প্রথম যেদিন',
+  'Starts on (the first date)': 'কবে থেকে শুরু (প্রথম তারিখ)',
+  'It comes every week from this date.': 'এই তারিখ থেকে প্রতি সপ্তাহে আসবে।',
+  'It comes every month from this date.': 'এই তারিখ থেকে প্রতি মাসে আসবে।',
+  'It comes every year from this date.': 'এই তারিখ থেকে প্রতি বছর আসবে।',
   'House rent, salary, internet bill': 'বাড়িভাড়া, বেতন, ইন্টারনেট বিল',
   'How often': 'কত ঘন ঘন',
   'New recurring': 'নতুন নিয়মিত',
@@ -54,7 +57,8 @@ const bnRecurring = <String, String>{
   'Count the days already gone ({n})': 'চলে যাওয়া দিনগুলোও ধরুন ({n})',
   'They are added at once.': 'এগুলো এখনই যোগ হবে।',
   'They wait in "Due now".': 'এগুলো "এখন দেয়"-তে অপেক্ষা করবে।',
-  'Left off, it starts on {date}.': 'না দিলে এটি {date} থেকে শুরু হবে।',
+  'Left off, they are skipped.': 'না দিলে এগুলো বাদ যাবে।',
+  'Next one: {date}': 'পরেরটা: {date}',
   'A notification at 9 in the morning: opening Hishab then adds it.':
       'সকাল ৯টায় একটি নোটিফিকেশন: তখন হিসাব খুললেই এটি যোগ হবে।',
 };

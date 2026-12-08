@@ -282,13 +282,13 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Setting one up', steps: true, [
         'Tap add. Choose Expense or Income, a name, an amount, a category and an account.',
-        'Say how often (every week, month or year) and the first due day. An end day is optional. If the first day is already past, Count the days already gone decides: left off, it starts on the next day still to come; ticked, the days gone are added (or wait in Due now).',
+        'Say how often (every week, month or year) and Starts on, the first date: it comes every week, month or year from that date. An end day is optional. If the first day is already past, Count the days already gone decides: left off, it starts on the next day still to come; ticked, the days gone are added (or wait in Due now).',
         'Turn on Add it by itself when it is due, and Remind me on the day if you want a notification at 9 in the morning. For one that adds itself, the notification is there so you open Hishab: it is added the moment the app opens.',
       ]),
       GuideSection('When it is due', [
         'Anything waiting shows as a Due now card on Home with Add and Skip. When several days are waiting, Skip all leaves them all out at once.',
         'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.',
-        'Adding by itself is safe to leave on: each day is added once, even when the app opens and comes to the front at the same moment. Changing the first day or how often never brings back days already added or skipped.',
+        'Adding by itself is safe to leave on: each day is added once, even when the app opens and comes to the front at the same moment. Changing the first day or how often never brings back days already added or skipped, and never counts a week, month or year twice: rent paid on the 5th and moved to the 25th goes on next month. Next one under the first day shows the day it will wait for before you save.',
         'Pause a rule to stop it for a while, or delete it. Resume goes on from the next day still to come: the days while it was paused are left out, never added all at once. A delete asks nothing: Undo stays on the screen for 8 seconds. What it already added stays.',
       ]),
     ],

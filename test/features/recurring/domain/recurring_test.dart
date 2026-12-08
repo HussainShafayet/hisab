@@ -411,6 +411,96 @@ void main() {
         ),
         60,
       );
+      expect(
+        daysGone(
+          DateTime(2026, 1, 5),
+          RecurrenceFrequency.monthly,
+          today,
+          from: DateTime(2026, 9, 1),
+        ),
+        2,
+      );
+    });
+  });
+
+  group('changing the day of a rule', () {
+    // Paid on 5 Dec: it waits for 5 Jan.
+    final paid = rule(
+      start: DateTime(2026, 11, 5),
+      nextDue: DateTime(2027, 1, 5),
+    );
+    DateTime restart(DateTime start, [RecurringRule? old]) =>
+        restartDay(old ?? paid, start, (old ?? paid).frequency);
+
+    test('a later day of a paid month waits for the next month', () {
+      expect(restart(DateTime(2026, 11, 25)), DateTime(2027, 1, 25));
+    });
+
+    test('an earlier day goes on in the month not paid yet', () {
+      final late = rule(
+        start: DateTime(2026, 10, 28),
+        nextDue: DateTime(2026, 12, 28),
+      );
+      // 28 Nov was paid; December was not.
+      expect(restart(DateTime(2026, 10, 2), late), DateTime(2026, 12, 2));
+    });
+
+    test('a weekly day does not come twice in one week', () {
+      // Paid Monday 7 Dec; moved to Thursdays.
+      final weekly = rule(
+        frequency: RecurrenceFrequency.weekly,
+        start: DateTime(2026, 11, 30),
+        nextDue: DateTime(2026, 12, 14),
+      );
+      expect(
+        restartDay(
+          weekly,
+          DateTime(2026, 12, 3),
+          RecurrenceFrequency.weekly,
+          firstWeekday: DateTime.monday,
+        ),
+        DateTime(2026, 12, 17),
+      );
+      // Paid Thursday 10 Dec; moved to Mondays: next week's Monday.
+      final thursday = rule(
+        frequency: RecurrenceFrequency.weekly,
+        start: DateTime(2026, 12, 3),
+        nextDue: DateTime(2026, 12, 17),
+      );
+      expect(
+        restartDay(
+          thursday,
+          DateTime(2026, 11, 30),
+          RecurrenceFrequency.weekly,
+          firstWeekday: DateTime.monday,
+        ),
+        DateTime(2026, 12, 14),
+      );
+    });
+
+    test('with nothing paid yet it starts on the new first day', () {
+      expect(restart(DateTime(2026, 9, 1), rule()), DateTime(2026, 9, 1));
+    });
+
+    test('nextDueOnSave keeps the day when the schedule did not change', () {
+      expect(
+        nextDueOnSave(
+          old: paid,
+          start: paid.startDate,
+          frequency: paid.frequency,
+          countFrom: DateTime(2027, 3, 1),
+        ),
+        DateTime(2027, 1, 5),
+      );
+      // A new rule: from its first day, or from the day given.
+      expect(
+        nextDueOnSave(
+          start: DateTime(2026, 8, 5),
+          frequency: RecurrenceFrequency.monthly,
+          countFrom: DateTime(2026, 10, 11),
+        ),
+        DateTime(2026, 11, 5),
+      );
     });
   });
 }

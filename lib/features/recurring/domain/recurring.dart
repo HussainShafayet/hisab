@@ -217,19 +217,105 @@ DateTime firstDayFrom(
 }
 
 /// How many days of the schedule starting on [start] are already gone by
-/// [today] (before it), at most [limit].
+/// [today] (before it), at most [limit]. With [from], only the days on or
+/// after it are counted.
 int daysGone(
   DateTime start,
   RecurrenceFrequency frequency,
   DateTime today, {
+  DateTime? from,
   int limit = 60,
 }) {
   final first = dateOnly(today);
-  var day = dateOnly(start);
+  var day = from == null
+      ? dateOnly(start)
+      : firstDayFrom(start, frequency, from);
   var count = 0;
   while (day.isBefore(first) && count < limit) {
     count++;
     day = nextOccurrence(day, frequency, start);
   }
   return count;
+}
+
+/// Whether [a] and [b] are in the same week (starting on [firstWeekday]),
+/// month or year, by [frequency].
+bool samePeriod(
+  DateTime a,
+  DateTime b,
+  RecurrenceFrequency frequency, {
+  int firstWeekday = DateTime.sunday,
+}) => switch (frequency) {
+  RecurrenceFrequency.weekly =>
+    startOfWeek(dateOnly(a), firstWeekday: firstWeekday) ==
+        startOfWeek(dateOnly(b), firstWeekday: firstWeekday),
+  RecurrenceFrequency.monthly => a.year == b.year && a.month == b.month,
+  RecurrenceFrequency.yearly => a.year == b.year,
+};
+
+/// The last day [rule] already added or skipped (the one before the day it
+/// waits for), or null when it has handled none.
+DateTime? lastHandledDay(RecurringRule rule) {
+  DateTime? handled;
+  var day = rule.startDate;
+  // Ten thousand steps is about two hundred years of weeks.
+  for (var step = 0; step < 10000 && day.isBefore(rule.nextDue); step++) {
+    handled = day;
+    day = nextOccurrence(day, rule.frequency, rule.startDate);
+  }
+  return handled;
+}
+
+/// Where the changed schedule ([start], [frequency]) of [old] goes on: its
+/// first day after the last day [old] already added or skipped, and not in
+/// that day's week, month or year (by [old]'s frequency). So a changed day
+/// never brings back a day already handled, and the 5th moved to the 25th
+/// does not count the same month twice. With nothing handled yet, [start].
+DateTime restartDay(
+  RecurringRule old,
+  DateTime start,
+  RecurrenceFrequency frequency, {
+  int firstWeekday = DateTime.sunday,
+}) {
+  final first = dateOnly(start);
+  final handled = lastHandledDay(old);
+  if (handled == null) return first;
+  var next = first;
+  for (
+    var step = 0;
+    step < 10000 &&
+        (!next.isAfter(handled) ||
+            samePeriod(
+              next,
+              handled,
+              old.frequency,
+              firstWeekday: firstWeekday,
+            ));
+    step++
+  ) {
+    next = nextOccurrence(next, frequency, first);
+  }
+  return next;
+}
+
+/// The day a rule waits for once saved with [start] and [frequency]. [old] is
+/// the rule as it was, null for a new one; when neither changed it keeps the
+/// day it waits for. The days before [countFrom] are left out; with no
+/// [countFrom] they count (added at once, or waiting in "Due now").
+DateTime nextDueOnSave({
+  RecurringRule? old,
+  required DateTime start,
+  required RecurrenceFrequency frequency,
+  DateTime? countFrom,
+  int firstWeekday = DateTime.sunday,
+}) {
+  final first = dateOnly(start);
+  if (old != null && first == old.startDate && frequency == old.frequency) {
+    return old.nextDue;
+  }
+  final base = old == null
+      ? first
+      : restartDay(old, first, frequency, firstWeekday: firstWeekday);
+  if (countFrom == null || !base.isBefore(dateOnly(countFrom))) return base;
+  return firstDayFrom(first, frequency, countFrom);
 }
