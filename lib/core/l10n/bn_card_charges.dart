@@ -18,7 +18,11 @@ const bnCardCharges = <String, String>{
   'Spending went past the limit': 'খরচ লিমিট ছাড়িয়ে গিয়েছিল',
   'Government tax on the fees above': 'ওপরের ফির ওপর সরকারি কর',
   'Small yearly or monthly charges': 'ছোট বার্ষিক বা মাসিক চার্জ',
-  'You choose the category': 'ক্যাটাগরি আপনি বেছে নেবেন',
+  'Goes in Fees & charges, or choose another':
+      'Fees & charges-এ যাবে, বা অন্যটা বেছে নিন',
+  'There is no "{name}" category yet.':
+      '"{name}" নামে কোনো ক্যাটাগরি এখনো নেই।',
+  'Make it': 'বানিয়ে নিন',
   '{amount} is over the limit of this card.':
       'এই কার্ডের লিমিটের চেয়ে {amount} বেশি হয়ে গেছে।',
   'The dollar limit of this card is passed.':

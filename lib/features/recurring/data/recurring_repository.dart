@@ -44,6 +44,7 @@ class RecurringRepository {
     DateTime? endDate,
     bool autoAdd = false,
     bool remind = true,
+    DateTime? countFrom,
   }) {
     return _db.transaction(() async {
       final name = await _validate(
@@ -65,7 +66,11 @@ class RecurringRepository {
           categoryId: categoryId,
           frequency: frequency,
           startDate: start,
-          nextDue: start,
+          nextDue: nextDueOnSave(
+            start: start,
+            frequency: frequency,
+            countFrom: countFrom,
+          ),
           endDate: Value(endDate == null ? null : dateOnly(endDate)),
           autoAdd: Value(autoAdd),
           remind: Value(remind),
@@ -74,9 +79,11 @@ class RecurringRepository {
     });
   }
 
-  /// Changes a rule. When the first day or how often it repeats changes, the
-  /// days start again from the new first day; otherwise it carries on from the
-  /// day it was waiting for.
+  /// Changes a rule. When the first day or how often it repeats changes, it
+  /// goes on from the new schedule's first day after the week, month or year
+  /// last added or skipped (`restartDay`; weeks start on [firstWeekday]), and
+  /// not before [countFrom] when that is given; otherwise it carries on from
+  /// the day it was waiting for.
   Future<void> updateRule(
     int id, {
     required String title,
@@ -89,6 +96,8 @@ class RecurringRepository {
     DateTime? endDate,
     required bool autoAdd,
     required bool remind,
+    DateTime? countFrom,
+    int firstWeekday = DateTime.sunday,
   }) {
     return _db.transaction(() async {
       final row = await _requireRow(id);
@@ -104,8 +113,6 @@ class RecurringRepository {
         existing: row,
       );
       final start = dateOnly(startDate);
-      final restart =
-          start != _toRule(row).startDate || frequency != row.frequency;
       await _db.recurringDao.updateRule(
         row.copyWith(
           title: name,
@@ -115,9 +122,13 @@ class RecurringRepository {
           categoryId: categoryId,
           frequency: frequency,
           startDate: start,
-          nextDue: restart
-              ? _restartDay(_toRule(row), start, frequency)
-              : row.nextDue,
+          nextDue: nextDueOnSave(
+            old: _toRule(row),
+            start: start,
+            frequency: frequency,
+            countFrom: countFrom,
+            firstWeekday: firstWeekday,
+          ),
           endDate: Value(endDate == null ? null : dateOnly(endDate)),
           autoAdd: autoAdd,
           remind: remind,
@@ -126,9 +137,27 @@ class RecurringRepository {
     });
   }
 
-  Future<void> setPaused(int id, {required bool paused}) async {
+  /// Pauses the rule, or resumes it. Resuming on [today] leaves out the days
+  /// that came while it was paused (and any left waiting): it goes on from
+  /// its first day on or after [today], so an automatic rule does not add
+  /// the paused months all at once.
+  Future<void> setPaused(
+    int id, {
+    required bool paused,
+    DateTime? today,
+  }) async {
     final row = await _requireRow(id);
-    await _db.recurringDao.updateRule(row.copyWith(isPaused: paused));
+    var next = row.nextDue;
+    if (!paused && today != null) {
+      final rule = _toRule(row);
+      next = rule.nextDue;
+      while (next.isBefore(dateOnly(today))) {
+        next = nextOccurrence(next, rule.frequency, rule.startDate);
+      }
+    }
+    await _db.recurringDao.updateRule(
+      row.copyWith(isPaused: paused, nextDue: next),
+    );
   }
 
   /// Deletes the rule. The transactions it already made stay. Returns what
@@ -232,32 +261,6 @@ class RecurringRepository {
       });
     }
     return added;
-  }
-
-  /// The first day of the changed schedule ([start], [frequency]) that comes
-  /// after the last day [old] already added or skipped, so changing the day
-  /// of the month never brings those back. With nothing handled yet, [start].
-  DateTime _restartDay(
-    RecurringRule old,
-    DateTime start,
-    RecurrenceFrequency frequency,
-  ) {
-    DateTime? handled;
-    var day = old.startDate;
-    // Ten thousand steps is about two hundred years of weeks.
-    for (var step = 0; step < 10000 && day.isBefore(old.nextDue); step++) {
-      handled = day;
-      day = nextOccurrence(day, old.frequency, old.startDate);
-    }
-    var next = start;
-    for (
-      var step = 0;
-      step < 10000 && handled != null && !next.isAfter(handled);
-      step++
-    ) {
-      next = nextOccurrence(next, frequency, start);
-    }
-    return next;
   }
 
   DateTime _waitingDay(RecurringRule rule, DateTime today) {

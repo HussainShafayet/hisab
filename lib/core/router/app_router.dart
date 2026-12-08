@@ -594,6 +594,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           startCategoryId: int.tryParse(
             state.uri.queryParameters['category'] ?? '',
           ),
+          suggestCategory: state.uri.queryParameters['suggestCategory'],
           startType: TransactionType.values
               .asNameMap()[state.uri.queryParameters['type']],
         ),

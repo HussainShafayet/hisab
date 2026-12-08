@@ -16,13 +16,27 @@ More → **Recurring** (বাংলা: নিয়মিত).
   back as it was (same id, next day and pause; `restoreRule`). The
   transactions it already made are kept.
 - **New / edit**: Expense or Income, a name, an amount, a category (the picker),
-  an account, how often (every week, month or year), the first due day, an
+  an account, how often (every week, month or year), *Starts on (the first date)* with the hint *It comes every
+  week/month/year from this date.* (`start-hint`), an
   optional end day, and two switches:
   - *Add it by itself when it is due*: the transaction is added without
     asking.
-  - *Remind me on the day*: a notification at 9 in the morning (only when it
-    does not add itself). Turning it on asks to allow notifications; if they
+  - *Remind me on the day*: a notification at 9 in the morning. For a rule
+    that adds itself it says opening Hishab adds it (the adding happens only
+    when the app runs). Turning it on asks to allow notifications; if they
     are refused a note says where to turn them on.
+- **A first day already past** (a new rule, or the first day or how often
+  changed): *Count the days already gone (n)* (`count-days-gone`), off by
+  default. Off (*Left off, they are skipped.*), the rule starts on its first
+  day on or after today (`countFrom`); on, those days are added (or wait).
+  On an edit, n counts only the days after what was already added or skipped
+  (`daysGone(from:)`).
+- **Next one: {date}** (`next-due-preview`) under the first day shows the day
+  the rule will wait for once saved (`nextDueOnSave`, the same function the
+  repository saves with), so a changed day is seen before saving.
+- **Pause / Resume**: resuming goes on from the first day on or after today
+  (`setPaused(today:)`): the days that came while paused, and any left
+  waiting, are left out, so an automatic rule never adds them all at once.
 - **Due now**: a card at the top of Home (and of the Recurring screen) lists
   what is waiting: "House rent · Due on 5 Oct" with **Add** and **Skip**. A rule
   with several missed days shows the oldest and "and 2 more"; adding or
@@ -50,14 +64,22 @@ More → **Recurring** (বাংলা: নিয়মিত).
   "Due now".
 - Editing keeps the day the rule was waiting for, unless the first day or the
   frequency changed, which starts again from the new first day, but never on
-  or before the last day already added or skipped (`_restartDay`): moving rent
-  from the 5th to the 1st after 5 Oct was added goes on from 1 Nov.
+  or before the last day already added or skipped, nor in that day's week,
+  month or year by the old frequency (`restartDay`; weeks start on the
+  Settings week start). Rent on the 5th, 5 Oct added: moved to the 1st it goes
+  on from 1 Nov; moved to the 25th, from 25 Nov (October is not paid twice).
+  Weekly: paid Monday, moved to Thursday, it goes on from next week's
+  Thursday.
 - Adding by itself does each rule in one database transaction that reads the
   rule again first (`addAutomatic`). The housekeeping can run twice at once
   (start and coming to the front, or the rules changing under it); a day is
   still added only once, and a run cut short leaves nothing half done.
-- Reminders: for each active rule that asks and does not add itself, its next
-  three days from today, at most 40 in all (`upcomingReminders`), each at 9:00.
+- Reminders: for each active rule that asks (one that adds itself too), its
+  next three days from today, and more within 70 days, up to nine (a weekly
+  rule is reminded nine weeks ahead), at most 60 in all
+  (`upcomingReminders`), each at 9:00. Ids are `rule * 10 + n`.
+- Days in the list and in "Due now" show the year when it is not this year's
+  (`dueDayText`).
   Past days are not reminded (they are in "Due now"). Scheduling uses inexact
   alarms, so no alarm permission is needed, and is redone after a restart of
   the phone. A scheduling failure never breaks the app.

@@ -23,6 +23,7 @@ import 'package:hishab/features/accounts/presentation/widgets/account_card.dart'
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
+import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
@@ -71,6 +72,7 @@ class TransactionFormScreen extends ConsumerWidget {
     this.prefillNote,
     this.startAccountId,
     this.startCategoryId,
+    this.suggestCategory,
     this.startType,
     super.key,
   });
@@ -94,6 +96,10 @@ class TransactionFormScreen extends ConsumerWidget {
 
   /// A new transaction starts in this category (a card's fee, say).
   final int? startCategoryId;
+
+  /// The (English) name of a fee category that is not there yet: the form
+  /// offers to make it and take it.
+  final String? suggestCategory;
   final TransactionType? startType;
 
   @override
@@ -131,6 +137,7 @@ class TransactionFormScreen extends ConsumerWidget {
             prefillNote: prefillNote,
             startAccountId: startAccountId,
             startCategoryId: startCategoryId,
+            suggestCategory: suggestCategory,
             startType: startType,
           ),
         );
@@ -148,6 +155,7 @@ class _TransactionForm extends ConsumerStatefulWidget {
     this.prefillNote,
     this.startAccountId,
     this.startCategoryId,
+    this.suggestCategory,
     this.startType,
   });
 
@@ -155,6 +163,10 @@ class _TransactionForm extends ConsumerStatefulWidget {
 
   /// A new transaction starts in this category (a card's fee, say).
   final int? startCategoryId;
+
+  /// The (English) name of a fee category that is not there yet: the form
+  /// offers to make it and take it.
+  final String? suggestCategory;
   final TransactionType? startType;
 
   final TransactionFormArgs args;
@@ -183,6 +195,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   late TransactionType _type;
   int? _categoryId;
+
+  /// The fee category the form offers to make, till it is made or another
+  /// category is chosen.
+  String? _suggestCategory;
   int? _accountId;
   int? _toAccountId;
 
@@ -321,6 +337,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             .any((category) => category.id == startCategory)) {
       _categoryId = startCategory;
     }
+    if (_isAdding && card == null) _suggestCategory = widget.suggestCategory;
 
     for (final node in [_amountFocus, _noteFocus, _feeFocus, _usdFocus]) {
       node.addListener(_onFocusChanged);
@@ -909,6 +926,59 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
   }
 
+  /// Makes the fee category the form offers and takes it.
+  Future<void> _makeSuggestedCategory() async {
+    final name = _suggestCategory;
+    if (name == null) return;
+    final id = await ref.read(categoriesRepositoryProvider).feeCategoryId(name);
+    ref.invalidate(transactionFormDataProvider(widget.args));
+    if (!mounted) return;
+    setState(() {
+      _categoryId = id;
+      _suggestCategory = null;
+      _error = null;
+    });
+  }
+
+  /// Offers to make the fee category that is not there yet, while the
+  /// category is still the one the form started with.
+  Widget _categorySuggestion(BuildContext context) {
+    final name = _suggestCategory;
+    if (name == null ||
+        _type != TransactionType.expense ||
+        _categoryId != widget.startCategoryId) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Card.outlined(
+        key: const ValueKey('category-suggestion'),
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(
+            children: [
+              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  tr('There is no "{name}" category yet.', {'name': tr(name)}),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              TextButton(
+                key: const ValueKey('make-suggested-category'),
+                onPressed: _makeSuggestedCategory,
+                child: Text(tr('Make it')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _chooseCategory() async {
     _amountFocus.unfocus();
     _closeKeypad();
@@ -1312,6 +1382,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ..._transferFields(context, balances)
       else ...[
         _categoryArea(context),
+        _categorySuggestion(context),
         _standingNote(),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),

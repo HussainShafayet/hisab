@@ -144,14 +144,21 @@ abstract final class AppRoutes {
 
   /// A new expense on the credit card [cardId] for a charge of the bank (a
   /// late fee, interest...): [categoryId] and [note] are filled in, the amount
-  /// is typed.
-  static String cardCharge(int cardId, {int? categoryId, String? note}) => Uri(
+  /// is typed. [suggestCategory] is the (English) name of a fee category that
+  /// is not there yet: the form offers to make it.
+  static String cardCharge(
+    int cardId, {
+    int? categoryId,
+    String? note,
+    String? suggestCategory,
+  }) => Uri(
     path: '/add',
     queryParameters: {
       'account': '$cardId',
       'type': 'expense',
       'category': ?categoryId?.toString(),
       'prefillNote': ?note,
+      'suggestCategory': ?suggestCategory,
     },
   ).toString();
 

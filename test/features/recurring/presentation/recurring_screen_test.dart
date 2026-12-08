@@ -333,7 +333,35 @@ void main() {
       );
     });
 
-    testWithDatabase('adding by itself hides the reminder switch', (
+    testWithDatabase('a past first day asks whether the days gone count', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final s = await seed(db);
+      final id = await makeRule(db, s);
+      await pumpAppWithDatabase(tester, db);
+      await openRecurring(tester);
+      await tapKey(tester, 'rule-$id');
+      expect(find.byKey(const ValueKey('count-days-gone')), findsNothing);
+      expect(find.text('Next one: 5 Oct'), findsOneWidget);
+
+      // Weekly from 5 Oct: 5 Oct is gone by Sunday 11 Oct.
+      await tapKey(tester, 'frequency-weekly');
+      expect(find.text('Count the days already gone (1)'), findsOneWidget);
+      expect(find.text('Left off, they are skipped.'), findsOneWidget);
+      expect(find.text('Next one: 12 Oct'), findsOneWidget);
+      await tapKey(tester, 'count-days-gone');
+      expect(find.text('Next one: 5 Oct'), findsOneWidget);
+      await tapKey(tester, 'count-days-gone');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save changes'));
+      await tester.pumpAndSettle();
+
+      final rule = (await RecurringRepository(db).getRule(id))!;
+      expect(rule.nextDue, DateTime(2026, 10, 12));
+    });
+
+    testWithDatabase('adding by itself keeps the reminder, to open the app', (
       tester,
       db,
     ) async {
@@ -347,7 +375,13 @@ void main() {
 
       await tapKey(tester, 'auto-add');
 
-      expect(find.byKey(const ValueKey('remind')), findsNothing);
+      expect(find.byKey(const ValueKey('remind')), findsOneWidget);
+      expect(
+        find.text(
+          'A notification at 9 in the morning: opening Hishab then adds it.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWithDatabase(
@@ -556,7 +590,7 @@ void main() {
     });
 
     testWithDatabase(
-      'are not scheduled for rules that do not ask or add themselves',
+      'are scheduled for a rule that adds itself, not for one that does not ask',
       (tester, db) async {
         final s = await seed(db);
         await makeRule(
@@ -581,7 +615,11 @@ void main() {
           overrides: [reminderSchedulerProvider.overrideWithValue(scheduler)],
         );
 
-        expect(scheduler.scheduled, isEmpty);
+        expect(scheduler.scheduled.map((r) => r.title).toSet(), {'Auto'});
+        expect(
+          scheduler.scheduled.first.body,
+          contains('open Hishab and it is added by itself'),
+        );
       },
     );
 

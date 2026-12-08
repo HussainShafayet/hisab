@@ -102,19 +102,28 @@ class CategoriesRepository {
   /// The photo of a photo icon, or null when it is not there.
   Future<Uint8List?> iconPhoto(int id) => _db.categoryImagesDao.getBytes(id);
 
+  /// The active expense category called [name] (the English name, or its
+  /// translation the person may have typed), or null when there is none.
+  /// Nothing is made.
+  Future<int?> findFeeCategoryId(String name) async {
+    final wanted = {name.trim().toLowerCase(), tr(name).trim().toLowerCase()};
+    for (final category in await getCategories()) {
+      if (category.type == CategoryType.expense &&
+          wanted.contains(category.name.trim().toLowerCase())) {
+        return category.id;
+      }
+    }
+    return null;
+  }
+
   /// The expense category called [name], for a fee or charge: the active one
   /// that exists, or else a new one inside "Fees & charges" (outside any group
   /// when that is gone). So a card's late fee has a place even on an install
   /// from before the fee categories were defaults.
   Future<int> feeCategoryId(String name) async {
+    final found = await findFeeCategoryId(name);
+    if (found != null) return found;
     final all = await getCategories();
-    final wanted = name.trim().toLowerCase();
-    for (final category in all) {
-      if (category.type == CategoryType.expense &&
-          category.name.trim().toLowerCase() == wanted) {
-        return category.id;
-      }
-    }
     final group = all
         .where(
           (category) =>
