@@ -79,9 +79,16 @@ class FakeFileGateway implements FileGateway {
   }
 
   @override
-  Future<PickedFile?> pick({required List<String> extensions}) async {
+  Future<PickedFile?> pick({
+    required List<String> extensions,
+    int? maxBytes,
+  }) async {
     if (failure != null) throw failure!;
     pickRequests.add(extensions);
-    return picked;
+    final file = picked;
+    if (maxBytes != null && file != null && file.bytes.length > maxBytes) {
+      throw FileTooBigException(maxBytes);
+    }
+    return file;
   }
 }

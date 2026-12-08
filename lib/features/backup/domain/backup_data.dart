@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
@@ -40,7 +41,8 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// 16: others' money in an investment (`othersIn` and `othersBack` lines).
 /// 17: goal categories (`goalCategories`, `categoryId` on a goal), the
 /// account a goal's money is kept in (`accountId` on a goal) and the transfer
-/// of an entry (`transactionId` on a goal entry).
+/// of an entry (`transactionId` on a goal entry); photos chosen as category
+/// icons (`categoryImages`, the PNG in base64).
 const backupFormatVersion = 17;
 
 const _appId = 'hishab';
@@ -573,6 +575,41 @@ class BackupTag {
   };
 }
 
+class BackupCategoryImage {
+  const BackupCategoryImage({
+    required this.id,
+    required this.bytes,
+    required this.createdAt,
+  });
+
+  factory BackupCategoryImage.fromJson(Map<String, Object?> json) {
+    const where = 'A category photo';
+    final Uint8List bytes;
+    try {
+      bytes = base64Decode(_string(json, 'bytes', where));
+    } on FormatException {
+      _damaged('a category photo cannot be read.');
+    }
+    return BackupCategoryImage(
+      id: _int(json, 'id', where),
+      bytes: bytes,
+      createdAt: _date(json, 'createdAt', where),
+    );
+  }
+
+  final int id;
+
+  /// A small PNG.
+  final Uint8List bytes;
+  final DateTime createdAt;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'bytes': base64Encode(bytes),
+    'createdAt': _iso(createdAt),
+  };
+}
+
 class BackupGoalCategory {
   const BackupGoalCategory({
     required this.id,
@@ -1063,6 +1100,7 @@ class BackupData {
     this.debtPayments = const [],
     this.debtCharges = const [],
     this.recurringRules = const [],
+    this.categoryImages = const [],
     this.goalCategories = const [],
     this.goals = const [],
     this.goalEntries = const [],
@@ -1141,6 +1179,10 @@ class BackupData {
         for (final item in _optionalList(json, 'recurringRules'))
           BackupRecurringRule.fromJson(_object(item, 'A recurring item')),
       ],
+      categoryImages: [
+        for (final item in _optionalList(json, 'categoryImages'))
+          BackupCategoryImage.fromJson(_object(item, 'A category photo')),
+      ],
       goalCategories: [
         for (final item in _optionalList(json, 'goalCategories'))
           BackupGoalCategory.fromJson(_object(item, 'A goal category')),
@@ -1196,6 +1238,7 @@ class BackupData {
   final List<BackupDebtPayment> debtPayments;
   final List<BackupDebtCharge> debtCharges;
   final List<BackupRecurringRule> recurringRules;
+  final List<BackupCategoryImage> categoryImages;
   final List<BackupGoalCategory> goalCategories;
   final List<BackupGoal> goals;
   final List<BackupGoalEntry> goalEntries;
@@ -1222,6 +1265,7 @@ class BackupData {
     'debtPayments': [for (final p in debtPayments) p.toJson()],
     'debtCharges': [for (final c in debtCharges) c.toJson()],
     'recurringRules': [for (final r in recurringRules) r.toJson()],
+    'categoryImages': [for (final i in categoryImages) i.toJson()],
     'goalCategories': [for (final c in goalCategories) c.toJson()],
     'goals': [for (final g in goals) g.toJson()],
     'goalEntries': [for (final e in goalEntries) e.toJson()],
@@ -1368,6 +1412,7 @@ class BackupData {
         );
       }
     }
+    uniqueIds(categoryImages.map((i) => i.id), 'category photos');
     uniqueIds(goalCategories.map((c) => c.id), 'goal categories');
     final goalCategoryIds = {for (final c in goalCategories) c.id};
     for (final g in goals) {

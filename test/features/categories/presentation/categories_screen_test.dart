@@ -92,6 +92,8 @@ void main() {
         find.widgetWithText(TextFormField, 'Name'),
         ' Pets ',
       );
+      await tester.enterText(find.byKey(const ValueKey('icon-search')), 'pets');
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('icon-pets')));
       await tester.tap(find.byKey(const ValueKey('color-ff42a5f5')));
       await tester.pump();

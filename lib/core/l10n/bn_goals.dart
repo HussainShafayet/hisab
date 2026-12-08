@@ -70,6 +70,5 @@ const bnGoals = <String, String>{
   'The transfer it made is removed too.': 'এর ট্রান্সফারটিও মুছে যাবে।',
   'Where it is': 'টাকা কোথায় আছে',
   '{account} (has {amount})': '{account} ({amount} আছে)',
-  'This money stays in your accounts. Goals only remind you what it is for.':
-      'এই টাকা আপনার অ্যাকাউন্টেই থাকে। লক্ষ্য শুধু মনে করিয়ে দেয় এটি কীসের জন্য।',
+  'This money stays in your accounts. Goals only remind you what it is for.': 'এই টাকা আপনার অ্যাকাউন্টেই থাকে। লক্ষ্য শুধু মনে করিয়ে দেয় এটি কীসের জন্য।',
 };

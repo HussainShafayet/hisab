@@ -4,6 +4,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// A chosen file was bigger than the caller takes, and was not read.
+class FileTooBigException implements Exception {
+  const FileTooBigException(this.maxBytes);
+
+  final int maxBytes;
+}
+
 /// A file the user chose.
 class PickedFile {
   const PickedFile({required this.name, required this.bytes});
@@ -35,8 +42,9 @@ abstract interface class FileGateway {
   Future<void> shareText(String text);
 
   /// Asks the user to choose a file with one of [extensions] (without the
-  /// dot). Returns null when the user cancelled.
-  Future<PickedFile?> pick({required List<String> extensions});
+  /// dot). Returns null when the user cancelled. A file over [maxBytes] is
+  /// not read: [FileTooBigException] says so.
+  Future<PickedFile?> pick({required List<String> extensions, int? maxBytes});
 }
 
 class PluginFileGateway implements FileGateway {
@@ -76,12 +84,18 @@ class PluginFileGateway implements FileGateway {
   }
 
   @override
-  Future<PickedFile?> pick({required List<String> extensions}) async {
+  Future<PickedFile?> pick({
+    required List<String> extensions,
+    int? maxBytes,
+  }) async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: extensions,
     );
     if (file == null) return null;
+    if (maxBytes != null && (await file.length() ?? 0) > maxBytes) {
+      throw FileTooBigException(maxBytes);
+    }
     final bytes = await file.readAsBytes();
     return PickedFile(name: file.name, bytes: bytes);
   }

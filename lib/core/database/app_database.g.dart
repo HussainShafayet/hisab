@@ -6002,6 +6002,255 @@ class SavingsGoalsCompanion extends UpdateCompanion<SavingsGoalRow> {
   }
 }
 
+class $CategoryImagesTable extends CategoryImages
+    with TableInfo<$CategoryImagesTable, CategoryImageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoryImagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, bytes, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'category_images';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CategoryImageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CategoryImageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoryImageRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CategoryImagesTable createAlias(String alias) {
+    return $CategoryImagesTable(attachedDatabase, alias);
+  }
+}
+
+class CategoryImageRow extends DataClass
+    implements Insertable<CategoryImageRow> {
+  final int id;
+  final Uint8List bytes;
+  final DateTime createdAt;
+  const CategoryImageRow({
+    required this.id,
+    required this.bytes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  CategoryImagesCompanion toCompanion(bool nullToAbsent) {
+    return CategoryImagesCompanion(
+      id: Value(id),
+      bytes: Value(bytes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CategoryImageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CategoryImageRow(
+      id: serializer.fromJson<int>(json['id']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  CategoryImageRow copyWith({int? id, Uint8List? bytes, DateTime? createdAt}) =>
+      CategoryImageRow(
+        id: id ?? this.id,
+        bytes: bytes ?? this.bytes,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  CategoryImageRow copyWithCompanion(CategoryImagesCompanion data) {
+    return CategoryImageRow(
+      id: data.id.present ? data.id.value : this.id,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryImageRow(')
+          ..write('id: $id, ')
+          ..write('bytes: $bytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, $driftBlobEquality.hash(bytes), createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CategoryImageRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.createdAt == this.createdAt);
+}
+
+class CategoryImagesCompanion extends UpdateCompanion<CategoryImageRow> {
+  final Value<int> id;
+  final Value<Uint8List> bytes;
+  final Value<DateTime> createdAt;
+  const CategoryImagesCompanion({
+    this.id = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  CategoryImagesCompanion.insert({
+    this.id = const Value.absent(),
+    required Uint8List bytes,
+    this.createdAt = const Value.absent(),
+  }) : bytes = Value(bytes);
+  static Insertable<CategoryImageRow> custom({
+    Expression<int>? id,
+    Expression<Uint8List>? bytes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bytes != null) 'bytes': bytes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  CategoryImagesCompanion copyWith({
+    Value<int>? id,
+    Value<Uint8List>? bytes,
+    Value<DateTime>? createdAt,
+  }) {
+    return CategoryImagesCompanion(
+      id: id ?? this.id,
+      bytes: bytes ?? this.bytes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryImagesCompanion(')
+          ..write('id: $id, ')
+          ..write('bytes: $bytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $GoalEntriesTable extends GoalEntries
     with TableInfo<$GoalEntriesTable, GoalEntryRow> {
   @override
@@ -10610,6 +10859,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecurringRulesTable recurringRules = $RecurringRulesTable(this);
   late final $GoalCategoriesTable goalCategories = $GoalCategoriesTable(this);
   late final $SavingsGoalsTable savingsGoals = $SavingsGoalsTable(this);
+  late final $CategoryImagesTable categoryImages = $CategoryImagesTable(this);
   late final $GoalEntriesTable goalEntries = $GoalEntriesTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $ShoppingItemsTable shoppingItems = $ShoppingItemsTable(this);
@@ -10662,6 +10912,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final DebtsDao debtsDao = DebtsDao(this as AppDatabase);
   late final RecurringDao recurringDao = RecurringDao(this as AppDatabase);
   late final GoalsDao goalsDao = GoalsDao(this as AppDatabase);
+  late final CategoryImagesDao categoryImagesDao = CategoryImagesDao(
+    this as AppDatabase,
+  );
   late final TagsDao tagsDao = TagsDao(this as AppDatabase);
   late final BazarDao bazarDao = BazarDao(this as AppDatabase);
   late final MetalsDao metalsDao = MetalsDao(this as AppDatabase);
@@ -10688,6 +10941,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recurringRules,
     goalCategories,
     savingsGoals,
+    categoryImages,
     goalEntries,
     tags,
     shoppingItems,
@@ -17280,6 +17534,177 @@ typedef $$SavingsGoalsTableProcessedTableManager =
         bool goalEntriesRefs,
       })
     >;
+typedef $$CategoryImagesTableCreateCompanionBuilder =
+    CategoryImagesCompanion Function({
+      Value<int> id,
+      required Uint8List bytes,
+      Value<DateTime> createdAt,
+    });
+typedef $$CategoryImagesTableUpdateCompanionBuilder =
+    CategoryImagesCompanion Function({
+      Value<int> id,
+      Value<Uint8List> bytes,
+      Value<DateTime> createdAt,
+    });
+
+class $$CategoryImagesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoryImagesTable> {
+  $$CategoryImagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CategoryImagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoryImagesTable> {
+  $$CategoryImagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CategoryImagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoryImagesTable> {
+  $$CategoryImagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CategoryImagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoryImagesTable,
+          CategoryImageRow,
+          $$CategoryImagesTableFilterComposer,
+          $$CategoryImagesTableOrderingComposer,
+          $$CategoryImagesTableAnnotationComposer,
+          $$CategoryImagesTableCreateCompanionBuilder,
+          $$CategoryImagesTableUpdateCompanionBuilder,
+          (
+            CategoryImageRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CategoryImagesTable,
+              CategoryImageRow
+            >,
+          ),
+          CategoryImageRow,
+          PrefetchHooks Function()
+        > {
+  $$CategoryImagesTableTableManager(
+    _$AppDatabase db,
+    $CategoryImagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoryImagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoryImagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoryImagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CategoryImagesCompanion(
+                id: id,
+                bytes: bytes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required Uint8List bytes,
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => CategoryImagesCompanion.insert(
+                id: id,
+                bytes: bytes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoryImagesTable, CategoryImageRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CategoryImagesTable,
+                    CategoryImageRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CategoryImagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoryImagesTable,
+      CategoryImageRow,
+      $$CategoryImagesTableFilterComposer,
+      $$CategoryImagesTableOrderingComposer,
+      $$CategoryImagesTableAnnotationComposer,
+      $$CategoryImagesTableCreateCompanionBuilder,
+      $$CategoryImagesTableUpdateCompanionBuilder,
+      (
+        CategoryImageRow,
+        BaseReferences<_$AppDatabase, $CategoryImagesTable, CategoryImageRow>,
+      ),
+      CategoryImageRow,
+      PrefetchHooks Function()
+    >;
 typedef $$GoalEntriesTableCreateCompanionBuilder =
     GoalEntriesCompanion Function({
       Value<int> id,
@@ -20428,6 +20853,8 @@ class $AppDatabaseManager {
       $$GoalCategoriesTableTableManager(_db, _db.goalCategories);
   $$SavingsGoalsTableTableManager get savingsGoals =>
       $$SavingsGoalsTableTableManager(_db, _db.savingsGoals);
+  $$CategoryImagesTableTableManager get categoryImages =>
+      $$CategoryImagesTableTableManager(_db, _db.categoryImages);
   $$GoalEntriesTableTableManager get goalEntries =>
       $$GoalEntriesTableTableManager(_db, _db.goalEntries);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);

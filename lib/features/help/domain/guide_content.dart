@@ -154,7 +154,7 @@ const guideTopics = <GuideTopic>[
         'Social holds your social life that is not family or a festival: Friends (Adda, Treating friends, Reunion), Colleagues (Office chanda, Farewell, Office party), Community (Para chanda, Club fee, Association fee) and Visiting (Patient visit, New baby visit). If you made a Social category yourself, these go inside it.',
       ]),
       GuideSection('Adding your own', steps: true, [
-        'Tap the add button and type a name. Choose an icon and a colour.',
+        'Tap the add button and type a name. Choose an icon and a colour. Icons has over 200 icons with a search, Emoji takes any emoji (tap one or type it), and Photo takes a picture from your phone, up to 10 MB: it is made small and kept in backups.',
         'Under Inside, choose the category it belongs to, or leave it at the top. Hishab suggests a place for a new name, like Looks like it goes inside Fish.',
         'Archive a category you no longer use. Old transactions keep it. It asks nothing: Undo stays on the screen for 8 seconds and brings back only what that archive hid.',
       ]),
