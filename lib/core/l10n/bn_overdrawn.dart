@@ -1,5 +1,12 @@
 /// Bangla for the "below zero" warning.
 const bnOverdrawn = <String, String>{
+  'Category icons: more than 200 icons with search, any emoji, or a photo from your phone.': 'ক্যাটাগরির আইকন: খুঁজে নেওয়া যায় এমন ২০০-র বেশি আইকন, যেকোনো ইমোজি, বা ফোনের ছবি।',
+  'Savings goals in groups of your own, and money put in a goal moves between your accounts, so balances stay right.': 'নিজের বানানো দলে সঞ্চয়ের লক্ষ্য, আর লক্ষ্যে রাখা টাকা আপনার অ্যাকাউন্টের মধ্যে সরে, তাই ব্যালান্স ঠিক থাকে।',
+  'Archiving or deleting no longer asks first: Undo puts it back. Two new challenge badges.': 'আর্কাইভ বা মুছে ফেলার আগে আর জিজ্ঞেস করে না: "ফিরিয়ে নিন" দিয়ে আগের মতো করা যায়। চ্যালেঞ্জে দুটি নতুন ব্যাজ।',
+  'Health and Hospital by person, and a fuller Social category.':
+      'মানুষ ধরে স্বাস্থ্য আর হাসপাতাল, আর আরও গোছানো সামাজিক ক্যাটাগরি।',
+  'Recurring: changing its date never adds a paid month again, it shows the next day before you save, and resuming skips the paused days.': 'রিকারিং: তারিখ বদলালে আগে দেওয়া মাস আর যোগ হয় না, সেভ করার আগেই পরের দিন দেখায়, আর আবার চালু করলে থামানো দিনগুলো বাদ যায়।',
+  "A card's late fee or charge comes with its category chosen, or offers to make one.": 'কার্ডের লেট ফি বা চার্জে ক্যাটাগরি আগেই বাছা থাকে, না থাকলে বানিয়ে নিতে বলে।',
   'A new day or month now shows by itself, without closing the app.':
       'নতুন দিন বা মাস এলে অ্যাপ বন্ধ না করেই নিজে থেকে দেখায়।',
   'Someone else\'s money in an investment: mark whose it is, and hand it back without it counting as spending.': 'বিনিয়োগে অন্যের টাকা: কার টাকা তা লিখে রাখুন, ফেরত দিলে খরচ ধরা হবে না।',

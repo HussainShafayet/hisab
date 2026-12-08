@@ -11,6 +11,24 @@ class Release {
 /// The versions worth telling about, newest first. Every new version adds its
 /// entry at the top (a test checks that the first one is the app's version).
 List<Release> releases() => [
+  Release('1.18.0', [
+    tr(
+      'Category icons: more than 200 icons with search, any emoji, or a photo from your phone.',
+    ),
+    tr(
+      'Savings goals in groups of your own, and money put in a goal moves between your accounts, so balances stay right.',
+    ),
+    tr(
+      'Archiving or deleting no longer asks first: Undo puts it back. Two new challenge badges.',
+    ),
+    tr('Health and Hospital by person, and a fuller Social category.'),
+    tr(
+      'Recurring: changing its date never adds a paid month again, it shows the next day before you save, and resuming skips the paused days.',
+    ),
+    tr(
+      "A card's late fee or charge comes with its category chosen, or offers to make one.",
+    ),
+  ]),
   Release('1.17.1', [
     tr('A new day or month now shows by itself, without closing the app.'),
   ]),
