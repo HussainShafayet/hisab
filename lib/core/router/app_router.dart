@@ -32,6 +32,7 @@ import 'package:hishab/features/debts/presentation/screens/debt_form_screen.dart
 import 'package:hishab/features/debts/presentation/screens/debts_screen.dart';
 import 'package:hishab/features/debts/presentation/screens/person_debts_screen.dart';
 import 'package:hishab/features/debts/presentation/screens/split_bill_screen.dart';
+import 'package:hishab/features/goals/presentation/screens/goal_categories_screen.dart';
 import 'package:hishab/features/goals/presentation/screens/goal_detail_screen.dart';
 import 'package:hishab/features/goals/presentation/screens/goal_form_screen.dart';
 import 'package:hishab/features/goals/presentation/screens/goals_screen.dart';
@@ -377,6 +378,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const GoalsScreen(),
                     routes: [
+                      _Route(
+                        path: 'categories',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) =>
+                            const GoalCategoriesScreen(),
+                      ),
                       _Route(
                         path: 'new',
                         parentNavigatorKey: _rootNavigatorKey,

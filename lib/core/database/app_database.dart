@@ -67,6 +67,7 @@ final _budgetsMonthCategoryUnique = Index(
     DebtPayments,
     DebtCharges,
     RecurringRules,
+    GoalCategories,
     SavingsGoals,
     GoalEntries,
     Tags,
@@ -140,7 +141,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: `transactions.usd_amount` and `accounts.usd_limit` (dollar spending
   /// on credit cards).
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -259,9 +260,21 @@ class AppDatabase extends _$AppDatabase {
         );
       }
       // Health got a group for each person: the old Health things move in,
-      // and an install made with the defaults gets the rest of the groups.
-      if (from < 23) {
+      // and an install made with the defaults gets the rest of the groups
+      // (with Hospital in each person) and the Social tree.
+      if (from < 24) {
         await tidyCategories(this);
+      }
+      // Savings goals can have a category and an account their money is kept
+      // in, and an entry the transfer that moved it. The goal tables made
+      // above (before version 8) have the columns.
+      if (from < 24) {
+        await migrator.createTable(goalCategories);
+      }
+      if (from >= 8 && from < 24) {
+        await migrator.addColumn(savingsGoals, savingsGoals.categoryId);
+        await migrator.addColumn(savingsGoals, savingsGoals.accountId);
+        await migrator.addColumn(goalEntries, goalEntries.transactionId);
       }
     },
     beforeOpen: (details) async {

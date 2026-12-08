@@ -128,8 +128,10 @@ const _expenseWords = <(String, List<String>)>[
   ('Health > Children > Vaccine', ['vaccine', 'tika']),
   ('Health > Dental', ['dental', 'dentist', 'teeth']),
   ('Health > Eye care', ['eye', 'glasses', 'optician']),
-  ('Health > Surgery', ['surgery']),
-  ('Health > Hospital', ['hospital', 'clinic']),
+  (
+    'Health > Myself > Hospital',
+    ['hospital', 'clinic', 'surgery', 'operation'],
+  ),
   ('Health', ['health']),
   ('Education > Tuition & coaching', ['tuition', 'tutor', 'coaching']),
   ('Education > Books', ['book', 'books']),
@@ -213,6 +215,11 @@ const _expenseWords = <(String, List<String>)>[
       'concert',
     ],
   ),
+  ('Social > Friends > Adda', ['adda', 'hangout']),
+  ('Social > Friends > Reunion', ['reunion']),
+  ('Social > Colleagues > Farewell', ['farewell']),
+  ('Social > Community > Para chanda', ['chanda']),
+  ('Social > Community > Club fee', ['club']),
   (
     'Personal care',
     [

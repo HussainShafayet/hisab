@@ -192,6 +192,8 @@ class CategoryTidy {
     'doctor': 'Doctor',
     'doctor & tests': 'Doctor',
     'tests': 'Tests',
+    'hospital': 'Hospital',
+    'surgery': 'Hospital',
     'pregnancy checkup': 'Pregnancy checkup',
     'delivery': 'Delivery',
     'vaccine': 'Vaccine',
@@ -216,14 +218,15 @@ class CategoryTidy {
     _ => 'elderly',
   };
 
-  /// Health by person. The old *Health > Medicine* goes into *Health >
-  /// Myself*, and the old *Doctor & tests* is split there: Doctor visit
-  /// becomes *Doctor*, Lab tests becomes *Tests*, and X-ray and Scans go
-  /// inside Tests when something uses them. Medicine, Doctor, Tests,
-  /// Pregnancy checkup, Delivery and Vaccine inside *Family & gifts > Wife /
-  /// Husband / Children* go into that person's group in Health. A group is
-  /// made when missing. When the place already has one of that name, the two
-  /// are merged. What was inside moves along, and every transaction is kept.
+  /// Health by person. The old *Health > Medicine* and *Hospital* go into
+  /// *Health > Myself* (*Surgery* joins Hospital), and the old *Doctor &
+  /// tests* is split there: Doctor visit becomes *Doctor*, Lab tests becomes
+  /// *Tests*, and X-ray and Scans go inside Tests when something uses them.
+  /// Medicine, Doctor, Tests, Hospital, Surgery, Pregnancy checkup, Delivery
+  /// and Vaccine inside *Family & gifts > Wife / Husband / Children* go into
+  /// that person's group in Health. A group is made when missing. When the
+  /// place already has one of that name, the two are merged. What was inside
+  /// moves along, and every transaction is kept.
   Future<TidyResult> healthByPerson() async {
     var all = await _all();
     final health = _child(all, null, 'Health');
@@ -279,9 +282,17 @@ class CategoryTidy {
       return all.any((c) => !c.isArchived && c.parentId == id);
     }
 
-    // The old Health for everyone becomes Health for Myself.
-    final medicine = _child(all, health.id, 'Medicine');
-    if (medicine != null) await place(medicine, 'Myself', 'Medicine');
+    // The old Health for everyone becomes Health for Myself. Surgery is part
+    // of Hospital: it joins it (or becomes it, when there is none).
+    for (final (name, to) in const [
+      ('Medicine', 'Medicine'),
+      ('Hospital', 'Hospital'),
+      ('Surgery', 'Hospital'),
+    ]) {
+      all = await _all();
+      final old = _child(all, health.id, name);
+      if (old != null) await place(old, 'Myself', to);
+    }
 
     all = await _all();
     final tests = _child(all, health.id, 'Doctor & tests');

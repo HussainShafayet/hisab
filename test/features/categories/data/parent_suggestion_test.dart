@@ -116,6 +116,8 @@ void main() {
       expect(parentOf('Daktar'), 'Myself > Doctor');
       expect(parentOf('Lab test'), 'Myself > Tests');
       expect(parentOf('Tika'), 'Children > Vaccine');
+      expect(parentOf('Surgery'), 'Myself > Hospital');
+      expect(parentOf('Clinic'), 'Myself > Hospital');
     });
 
     test('health and education', () {

@@ -19,6 +19,36 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// were added after [version] back out, so the file looks as that version left
 /// it and the upgrade can add them again.
 Future<void> dropColumnsAfter(AppDatabase db, int version) async {
+  if (version < 24) {
+    // The goal columns have foreign keys, which SQLite cannot drop one by
+    // one: the goal tables are made again without them.
+    final rows = await db
+        .customSelect(
+          'SELECT name, sql FROM sqlite_master WHERE name IN '
+          "('savings_goals', 'goal_entries', 'idx_goal_entries_goal_id')",
+        )
+        .get();
+    final sqlOf = {
+      for (final row in rows) row.read<String>('name'): row.read<String>('sql'),
+    };
+    String without(String sql, List<String> columns) {
+      for (final column in columns) {
+        sql = sql.replaceAll(RegExp(',\\s*"$column"[^,]*(?=,|\\))'), '');
+      }
+      return sql;
+    }
+
+    final goals = sqlOf['savings_goals'];
+    final entries = sqlOf['goal_entries'];
+    if (goals != null && entries != null) {
+      await db.customStatement('DROP TABLE goal_entries');
+      await db.customStatement('DROP TABLE savings_goals');
+      await db.customStatement(without(goals, ['category_id', 'account_id']));
+      await db.customStatement(without(entries, ['transaction_id']));
+      await db.customStatement(sqlOf['idx_goal_entries_goal_id']!);
+    }
+    await db.customStatement('DROP TABLE IF EXISTS goal_categories');
+  }
   if (version < 22) {
     // A test of an old version may have dropped the table already.
     final lines = await db
@@ -157,7 +187,7 @@ void main() {
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
       // Every upgrade step ran, up to the current version.
-      expect(version.read<int>('user_version'), 23);
+      expect(version.read<int>('user_version'), 24);
     },
   );
 
@@ -187,7 +217,7 @@ void main() {
     expect(await db.settingsDao.getAll(), {'language': 'bangla'});
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 3 adds the loan tables', () async {
@@ -230,7 +260,7 @@ void main() {
     expect((await db.debtsDao.getWithPaid(debt))!.paid, 400);
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 5 adds the credit card columns', () async {
@@ -270,7 +300,7 @@ void main() {
     expect(saved.creditLimit, 5000000);
     expect(saved.billDueDay, 15);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 6 adds the dollar columns', () async {
@@ -325,7 +355,7 @@ void main() {
     expect((await db.accountsDao.getById(card))!.usdLimit, 25000);
     expect((await db.transactionsDao.getById(after))!.usdAmount, 2500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 7 adds the savings goal tables', () async {
@@ -358,7 +388,7 @@ void main() {
     );
     expect((await db.goalsDao.getWithSaved(goal))!.saved, 1500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 8 adds tags', () async {
@@ -410,7 +440,7 @@ void main() {
     );
     expect((await db.transactionsDao.getById(after))!.tagId, trip);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 9 adds the bazar list tables', () async {
@@ -441,7 +471,7 @@ void main() {
     expect((await db.bazarDao.getItem(id))!.quantity, 1);
     expect((await db.bazarDao.priceFor('rice'))!.price, 12000);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test(
@@ -468,7 +498,7 @@ void main() {
         contains('app_settings'),
       );
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 23);
+      expect(version.read<int>('user_version'), 24);
       expect(
         tables.map((t) => t.read<String>('name')),
         containsAll(['debts', 'debt_payments', 'recurring_rules']),
@@ -502,7 +532,7 @@ void main() {
     );
     expect((await db.metalsDao.getById(id))!.name, 'Necklace');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 12 adds the investment tables', () async {
@@ -546,7 +576,7 @@ void main() {
         .get();
     expect(indexes, hasLength(1));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 13 adds the notification history', () async {
@@ -578,7 +608,7 @@ void main() {
     expect(rows.single.title, 'Bill');
     expect(rows.single.seen, isFalse);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 23);
+    expect(version.read<int>('user_version'), 24);
   });
 
   test('upgrading from version 14 adds the challenges table', () async {
@@ -768,6 +798,47 @@ void main() {
   );
 
   test(
+    'upgrading from version 23 lets goals have a category and a place',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('hishab_migration_test_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/test.sqlite');
+
+      var db = AppDatabase.withExecutor(
+        NativeDatabase(file),
+        seedDefaults: false,
+      );
+      await dropColumnsAfter(db, 23);
+      await db.customStatement(
+        "INSERT INTO savings_goals (name, target) VALUES ('Umrah', 100)",
+      );
+      await db.customStatement('PRAGMA user_version = 23');
+      await db.close();
+
+      db = AppDatabase.withExecutor(NativeDatabase(file), seedDefaults: false);
+      addTearDown(db.close);
+
+      final goal = (await db.goalsDao.getAllGoals()).single;
+      expect(goal.name, 'Umrah');
+      expect(goal.categoryId, isNull);
+      expect(goal.accountId, isNull);
+      final category = await db.goalsDao.insertCategory(
+        GoalCategoriesCompanion.insert(name: 'Hajj'),
+      );
+      await db.goalsDao.updateGoal(goal.copyWith(categoryId: Value(category)));
+      expect((await db.goalsDao.getAllGoals()).single.categoryId, category);
+      final columns = await db
+          .customSelect("SELECT name FROM pragma_table_info('goal_entries')")
+          .get();
+      expect([
+        for (final c in columns) c.read<String>('name'),
+      ], contains('transaction_id'));
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 24);
+    },
+  );
+
+  test(
     'upgrading from version 22 gives Health a group for each person',
     () async {
       final dir = Directory.systemTemp.createTempSync('hishab_migration_test_');
@@ -794,6 +865,8 @@ void main() {
       final tests = await category('Doctor & tests', parent: health);
       final visit = await category('Doctor visit', parent: tests);
       final lab = await category('Lab tests', parent: tests);
+      final hospital = await category('Hospital', parent: health);
+      final surgery = await category('Surgery', parent: health);
       final family = await category('Family & gifts');
       final wife = await category('Wife', parent: family);
       final checkup = await category('Pregnancy checkup', parent: wife);
@@ -812,9 +885,11 @@ void main() {
         ),
       );
       final entries = {
-        for (final id in [medicine, visit, lab, checkup, vaccine])
+        for (final id in [medicine, visit, lab, hospital, checkup, vaccine])
           id: await spend(id),
       };
+      final operation = await spend(surgery);
+      await dropColumnsAfter(db, 22);
       await db.customStatement('PRAGMA user_version = 22');
       await db.close();
 
@@ -822,7 +897,7 @@ void main() {
       addTearDown(db.close);
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 23);
+      expect(version.read<int>('user_version'), 24);
       // Every entry is still in its own category.
       for (final MapEntry(key: category, value: tx) in entries.entries) {
         expect((await db.transactionsDao.getById(tx))!.categoryId, category);
@@ -841,6 +916,13 @@ void main() {
       expect(pathOf(medicine), 'Health > Myself > Medicine');
       expect(pathOf(visit), 'Health > Myself > Doctor');
       expect(pathOf(lab), 'Health > Myself > Tests');
+      expect(pathOf(hospital), 'Health > Myself > Hospital');
+      // Surgery is part of Hospital now.
+      expect(
+        (await db.transactionsDao.getById(operation))!.categoryId,
+        hospital,
+      );
+      expect(all.firstWhere((c) => c.id == surgery).isArchived, isTrue);
       expect(pathOf(checkup), 'Health > Wife > Pregnancy checkup');
       expect(pathOf(vaccine), 'Health > Children > Vaccine');
       expect(all.firstWhere((c) => c.id == tests).isArchived, isTrue);
@@ -856,7 +938,7 @@ void main() {
         'Children',
         'Parents',
       ]) {
-        for (final part in ['Medicine', 'Doctor', 'Tests']) {
+        for (final part in ['Medicine', 'Doctor', 'Tests', 'Hospital']) {
           expect(active, contains('Health > $person > $part'));
         }
       }

@@ -41,6 +41,7 @@ abstract final class AppRoutes {
 
   static const goals = '/more/goals';
   static const newGoal = '/more/goals/new';
+  static const goalCategories = '/more/goals/categories';
   static String goal(int id) => '/more/goals/$id';
   static String editGoal(int id) => '/more/goals/$id/edit';
 

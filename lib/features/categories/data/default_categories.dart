@@ -289,9 +289,10 @@ const defaultExpenseCategories = [
       ),
     ],
   ),
-  // A group for each person, so Reports show what each one's health cost.
-  // Myself comes first: a typed "medicine 200" goes to the first Medicine.
-  // Big or rare things (Hospital, Surgery...) stay once, for everyone.
+  // A group for each person, so Reports show what each one's health cost,
+  // hospital (and surgery) included. Myself comes first: a typed "medicine
+  // 200" goes to the first Medicine. Small things for everyone (Dental, Eye
+  // care) stay once.
   DefaultCategory(
     'Health',
     icon: 'local_hospital',
@@ -304,6 +305,7 @@ const defaultExpenseCategories = [
           DefaultCategory('Medicine', icon: 'medical_services'),
           DefaultCategory('Doctor'),
           DefaultCategory('Tests'),
+          DefaultCategory('Hospital', icon: 'local_hospital'),
         ],
       ),
       DefaultCategory(
@@ -313,6 +315,7 @@ const defaultExpenseCategories = [
           DefaultCategory('Medicine', icon: 'medical_services'),
           DefaultCategory('Doctor'),
           DefaultCategory('Tests'),
+          DefaultCategory('Hospital', icon: 'local_hospital'),
           DefaultCategory('Pregnancy checkup'),
           DefaultCategory('Delivery'),
         ],
@@ -324,6 +327,7 @@ const defaultExpenseCategories = [
           DefaultCategory('Medicine', icon: 'medical_services'),
           DefaultCategory('Doctor'),
           DefaultCategory('Tests'),
+          DefaultCategory('Hospital', icon: 'local_hospital'),
         ],
       ),
       DefaultCategory(
@@ -333,6 +337,7 @@ const defaultExpenseCategories = [
           DefaultCategory('Medicine', icon: 'medical_services'),
           DefaultCategory('Doctor'),
           DefaultCategory('Tests'),
+          DefaultCategory('Hospital', icon: 'local_hospital'),
           DefaultCategory('Vaccine'),
         ],
       ),
@@ -343,10 +348,9 @@ const defaultExpenseCategories = [
           DefaultCategory('Medicine', icon: 'medical_services'),
           DefaultCategory('Doctor'),
           DefaultCategory('Tests'),
+          DefaultCategory('Hospital', icon: 'local_hospital'),
         ],
       ),
-      DefaultCategory('Hospital'),
-      DefaultCategory('Surgery'),
       DefaultCategory('Dental'),
       DefaultCategory('Eye care', icon: 'spa'),
     ],
@@ -522,6 +526,50 @@ const defaultExpenseCategories = [
       DefaultCategory('Streaming', icon: 'music_note'),
       DefaultCategory('Subscriptions', icon: 'music_note'),
       DefaultCategory('Games', icon: 'sports_esports'),
+    ],
+  ),
+  // Social life outside the family and the festivals: friends, people at
+  // work, the neighbourhood, and going to see someone.
+  DefaultCategory(
+    'Social',
+    icon: 'groups',
+    color: 0xFF7E57C2,
+    children: [
+      DefaultCategory(
+        'Friends',
+        icon: 'groups',
+        children: [
+          DefaultCategory('Adda', icon: 'local_cafe'),
+          DefaultCategory('Treating friends', icon: 'restaurant'),
+          DefaultCategory('Reunion', icon: 'celebration'),
+        ],
+      ),
+      DefaultCategory(
+        'Colleagues',
+        icon: 'work',
+        children: [
+          DefaultCategory('Office chanda'),
+          DefaultCategory('Farewell'),
+          DefaultCategory('Office party', icon: 'celebration'),
+        ],
+      ),
+      DefaultCategory(
+        'Community',
+        icon: 'home',
+        children: [
+          DefaultCategory('Para chanda'),
+          DefaultCategory('Club fee'),
+          DefaultCategory('Association fee'),
+        ],
+      ),
+      DefaultCategory(
+        'Visiting',
+        icon: 'directions_bus',
+        children: [
+          DefaultCategory('Patient visit', icon: 'local_hospital'),
+          DefaultCategory('New baby visit', icon: 'child_care'),
+        ],
+      ),
     ],
   ),
   DefaultCategory(

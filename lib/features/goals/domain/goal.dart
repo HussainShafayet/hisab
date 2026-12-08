@@ -29,6 +29,8 @@ class SavingsGoal {
     required this.icon,
     required this.createdAt,
     this.targetDate,
+    this.categoryId,
+    this.accountId,
   });
 
   final int id;
@@ -42,7 +44,41 @@ class SavingsGoal {
 
   final String icon;
   final DateTime createdAt;
+
+  /// The goal's category, if it has one.
+  final int? categoryId;
+
+  /// The account the goal's money was last put in, offered first next time.
+  final int? accountId;
 }
+
+/// A kind of goal the person keeps, to group the goals by.
+class GoalCategory {
+  const GoalCategory({
+    required this.id,
+    required this.name,
+    required this.icon,
+  });
+
+  final int id;
+  final String name;
+
+  /// A key of [goalIcons].
+  final String icon;
+}
+
+/// Names offered with one tap when making a goal category, with their icons.
+const goalCategoryPicks = [
+  ('Emergency fund', 'emergency'),
+  ('Hajj & Umrah', 'travel'),
+  ('Wedding', 'wedding'),
+  ('Education', 'education'),
+  ('Home', 'home'),
+  ('Vehicle', 'bike'),
+  ('Gadget', 'phone'),
+  ('Travel', 'travel'),
+  ('Health', 'health'),
+];
 
 /// Money put into a goal (above zero) or taken out (below zero).
 class GoalEntry {
@@ -52,6 +88,8 @@ class GoalEntry {
     required this.amount,
     required this.date,
     required this.note,
+    this.fromAccountId,
+    this.toAccountId,
   });
 
   final int id;
@@ -64,7 +102,30 @@ class GoalEntry {
   final DateTime date;
   final String note;
 
+  /// When the money moved between accounts (a transfer): where it left and
+  /// where it went. Both null when it was only recorded.
+  final int? fromAccountId;
+  final int? toAccountId;
+
   bool get isTakeOut => amount < 0;
+
+  bool get moved => fromAccountId != null && toAccountId != null;
+
+  /// The account this entry put the goal's money in, or took it out of.
+  int? get placeId => !moved ? null : (isTakeOut ? fromAccountId : toAccountId);
+}
+
+/// How much of a goal's money is in each account it was moved to, by account
+/// id. Only accounts that still hold some are listed.
+Map<int, int> heldByPlace(Iterable<GoalEntry> entries) {
+  final held = <int, int>{};
+  for (final entry in entries) {
+    final place = entry.placeId;
+    if (place == null) continue;
+    held[place] = (held[place] ?? 0) + entry.amount;
+  }
+  held.removeWhere((_, amount) => amount <= 0);
+  return held;
 }
 
 int _ceilDiv(int a, int b) => (a + b - 1) ~/ b;
@@ -122,3 +183,22 @@ int totalSaved(Iterable<GoalWithSaved> goals) =>
 /// All the goals want, in poisha.
 int totalTarget(Iterable<GoalWithSaved> goals) =>
     goals.fold(0, (sum, g) => sum + g.goal.target);
+
+/// The goals grouped by category, in the order of [categories], with the
+/// goals that have none last. Empty groups are left out; a goal keeps its
+/// place in [goals] inside its group.
+List<({GoalCategory? category, List<GoalWithSaved> goals})> groupGoals(
+  List<GoalWithSaved> goals,
+  List<GoalCategory> categories,
+) {
+  final known = {for (final c in categories) c.id};
+  return [
+    for (final category in categories)
+      if (goals.where((g) => g.goal.categoryId == category.id).toList()
+          case final inside when inside.isNotEmpty)
+        (category: category, goals: inside),
+    if (goals.where((g) => !known.contains(g.goal.categoryId)).toList()
+        case final rest when rest.isNotEmpty)
+      (category: null, goals: rest),
+  ];
+}

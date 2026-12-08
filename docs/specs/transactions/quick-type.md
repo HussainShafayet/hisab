@@ -29,6 +29,16 @@ Add an everyday entry in one line (`rickshaw 50`, `bazar 450 bkash`,
   a category name (shortest name wins: "rickshaw" -> "Bus & rickshaw"); the
   everyday words table of `suggestParent` ("ilish" -> Fish, the nearest
   existing parent when the exact one is gone).
+- **A person's word** (after the whole-name check, so *Baby food* stays Baby
+  food): bou / wife / stri / বউ, swami / husband, baccha / chele / meye / kids,
+  ammu / abbu / baba / parents, nijer / amar / myself (`_personWords`). The
+  other words are matched as above, then the category of that name inside the
+  group named for the person, at any depth, is taken (`_ownOf`): "bou oshudh
+  300" -> Health > Wife > Medicine, "ammu doctor 800" -> Health > Parents >
+  Doctor, "bou pocket money" -> Family & gifts > Wife > Pocket money. When the
+  person has no such category the match stays as it is ("bou rickshaw 50" ->
+  Rickshaw). The person's word stays in the note. "Baby" is not a person's
+  word.
 - **Day** (needs today, which the add form gives): `today`, `aj`, `aaj`,
   `ajke`, `আজ`; `yesterday`, `gotokal`, `gatokal`, `গতকাল`; or a number, `din`
   or `days`, and `age` or `ago` (`2 din age`, `3 days ago`). The day is taken

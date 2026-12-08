@@ -85,5 +85,6 @@ Future<void> _moveFund(
         target: fund.goal.target,
         targetDate: day,
         icon: fund.goal.icon,
+        categoryId: fund.goal.categoryId,
       );
 }

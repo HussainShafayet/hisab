@@ -28,3 +28,8 @@ final goalEntriesProvider = StreamProvider.autoDispose
     .family<List<GoalEntry>, int>(
       (ref, goalId) => ref.watch(goalsRepositoryProvider).watchEntries(goalId),
     );
+
+/// Every goal category, by name.
+final goalCategoriesProvider = StreamProvider<List<GoalCategory>>(
+  (ref) => ref.watch(goalsRepositoryProvider).watchCategories(),
+);

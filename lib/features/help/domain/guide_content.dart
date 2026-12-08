@@ -84,7 +84,7 @@ const guideTopics = <GuideTopic>[
         'Add a note or the day if you like, then Save. Save & new keeps the form open for the next one.',
       ]),
       GuideSection('Faster ways', [
-        'Quick type: write one line like rickshaw 50 or bazar 450 bkash or +salary 30k, and the form fills itself. Add yesterday, gotokal or 2 days ago to set the day.',
+        'Quick type: write one line like rickshaw 50 or bazar 450 bkash or +salary 30k, and the form fills itself. Add yesterday, gotokal or 2 days ago to set the day. Add who it was for, like bou oshudh 300, ammu doctor 800 or baccha hospital 5000, and it goes to that person\'s own category in Health (or in Family & gifts, like bou pocket money).',
         'Paste an SMS: copy a bKash, Nagad or bank message, then tap the SMS button beside the quick line. The amount, fee, account and day fill in, and the note keeps the TrxID, so the same SMS cannot be added twice. A cash out becomes a transfer to Cash with its fee. If the balance in the SMS is not what the app would show, you are told something may be missing.',
         'After you paste an SMS, the notice tells you the type it read and which account it chose, and how sure it is. If it could not tell the account, choose it yourself: the app remembers your choice for the next SMS of the same kind. Bangla SMS work too.',
         'If an SMS is already in your records, or an entry with the same amount, day and account is there, you are told and can open that entry instead of adding it again.',
@@ -150,7 +150,8 @@ const guideTopics = <GuideTopic>[
         'The defaults follow daily life in Bangladesh: kacha bazar, rickshaw, tuition, salami, fitra. Older installs can add them with the Add them card.',
         'Each category has an amount for this month on the Categories screen, so you see where the money went.',
         'Family & gifts has a group for each person: Wife, Husband and Children. Each holds only what belongs to that person: pocket money, and for the children baby food, diapers and toys. Things everyone has, like clothes, gifts and outings, are kept once in their own place (Shopping, Gifts, Entertainment), so write who it was for in the note. Family events holds Aqiqah, Khatna, Wedding, Milad and Funeral.',
-        'Health has a group for each person too: Myself, Wife, Husband, Children and Parents, each with Medicine, Doctor and Tests, so Reports show whose health cost how much. Pregnancy checkup and Delivery are in Wife, Vaccine in Children. Hospital, Surgery, Dental and Eye care are kept once, for everyone. A quick entry like "medicine 200" goes to Myself.',
+        'Health has a group for each person too: Myself, Wife, Husband, Children and Parents, each with Medicine, Doctor, Tests and Hospital (an operation goes in Hospital too), so Reports show whose health cost how much. Pregnancy checkup and Delivery are in Wife, Vaccine in Children. Dental and Eye care are kept once, for everyone. A quick entry like "medicine 200" goes to Myself.',
+        'Social holds your social life that is not family or a festival: Friends (Adda, Treating friends, Reunion), Colleagues (Office chanda, Farewell, Office party), Community (Para chanda, Club fee, Association fee) and Visiting (Patient visit, New baby visit). If you made a Social category yourself, these go inside it.',
       ]),
       GuideSection('Adding your own', steps: true, [
         'Tap the add button and type a name. Choose an icon and a colour.',
@@ -159,7 +160,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Tidying up', [
         'The categories are split so each thing has its own place: Bus and Rickshaw, not Bus & rickshaw. Clothes are in Shopping for everyone, so use a tag to see who the money was for; only Health has a group for each person. An older category that already has entries stays as it is; Data check shows it next to the new ones so you can merge them.',
-        'With the update that split Health by person, the old Health > Medicine and Doctor & tests moved into Health > Myself, with every entry: Doctor visit is now Doctor and Lab tests is now Tests. If some of them were for someone else, select them in Transactions and change their category.',
+        'With the update that split Health by person, the old Health > Medicine, Doctor & tests, Hospital and Surgery moved into Health > Myself, with every entry: Doctor visit is now Doctor, Lab tests is now Tests, and Surgery is part of Hospital. If some of them were for someone else, select them in Transactions and change their category.',
         'Two names for the same thing? Open the menu of a category with no sub-categories and choose Merge into. Pick the category to keep. Its transactions, budgets, repeating entries and challenges move there, and the old one is archived. This cannot be undone here, so make a backup first if you are unsure.',
         'Move a category to another place from its Edit screen, under Inside. What is inside it goes with it.',
         'The wand button at the top of Categories (Merge doubled categories) merges categories with the same name in the same place, moves the old Pocket money of the wife, husband and children into each of them, moves Medicine, Doctor, Vaccine and the like from a person in Family & gifts to that person in Health, folds the Clothes, Gifts and Outings kept inside each person into their one place, and merges categories that are the same words in different layers (Gifts and Gift, Medicine & doctor and Doctor & medicine). The groups of people, and what is in them, are left as they are. Every transaction moves to the category that stays. Names that only share a word, like Bus & rickshaw and Bus, and Other, are left for you to merge.',
@@ -258,13 +259,14 @@ const guideTopics = <GuideTopic>[
     route: AppRoutes.goals,
     sections: [
       GuideSection('Using goals', steps: true, [
-        'Add a goal with a name, a target amount and, if you want, a day to reach it by.',
-        'Open it and tap Put money in whenever you set something aside. Take out if you spend it.',
+        'Add a goal with a name, a target amount and, if you want, a category and a day to reach it by.',
+        'Open it and tap Put money in whenever you set something aside. Choose From (say Wallet) and Keep it in (say Matir bank or Wife\'s keeping): the money moves as a transfer, so Wallet goes down and Matir bank goes up, and it is not spending. Only record it changes no account.',
         'The goal says what to do next, for example how much to put aside each month to make it in time.',
       ]),
       GuideSection('Good to know', [
-        'Goal money is set aside inside the app only. Your account balances and reports do not change.',
+        'A place where you keep money, like Wife\'s keeping, a Matir bank or a locker, is an account: make a Cash account for it once. The goal shows Where it is, how much is in each place. Take out works the other way round, and removing an entry removes its transfer too.',
         'Delete on a goal asks nothing: Undo stays on the screen for 8 seconds and brings the goal back with everything put into it.',
+        'Goal categories (the button at the top of Savings goals) group your goals, like Emergency fund or Hajj & Umrah. Add one, rename it, change its icon or delete it. Delete asks nothing: its goals stay, without a category, and Undo brings it back.',
         'Eid, Qurbani and Pohela Boishakh funds start with one tap, and Home counts down the days.',
         'Each festival card and each goal has a three-dot menu. On a festival: Change the date once the moon is seen (Eid is only a guess until then), Hide this festival if you do not keep it, and Edit or Delete its fund. Hidden festivals come back with Show hidden festivals. On a goal: Edit or Delete. Your own goals come first; the festivals follow as short rows.',
       ]),
@@ -284,8 +286,9 @@ const guideTopics = <GuideTopic>[
         'Choose one: Add it by itself when it is due, or Remind me on the day.',
       ]),
       GuideSection('When it is due', [
-        'Anything waiting shows as a Due now card on Home with Add and Skip.',
+        'Anything waiting shows as a Due now card on Home with Add and Skip. When several days are waiting, Skip all leaves them all out at once.',
         'In the list, a day not yet added or skipped shows as Waiting since that day, and Next is always the day still to come. Skip it on the Due now card if you do not need it.',
+        'Adding by itself is safe to leave on: each day is added once, even when the app opens and comes to the front at the same moment. Changing the first day or how often never brings back days already added or skipped.',
         'Pause a rule to stop it for a while, or delete it. A delete asks nothing: Undo stays on the screen for 8 seconds. What it already added stays.',
       ]),
     ],

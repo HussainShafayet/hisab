@@ -235,6 +235,23 @@ void main() {
       expect((await repo.getRule(id))!.nextDue, DateTime(2026, 12, 20));
     });
 
+    test(
+      'a new day of the month never brings back days already handled',
+      () async {
+        // Rent on the 5th, added by itself for Oct; then moved to the 1st.
+        final id = await makeRent(auto: true);
+        await repo.addAutomatic(today);
+        expect(await transactions(), hasLength(1));
+
+        await update(id, start: DateTime(2026, 10, 1), auto: true);
+        await repo.addAutomatic(today);
+
+        // 1 Oct is before the 5 Oct already added: it is not added again.
+        expect(await transactions(), hasLength(1));
+        expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 1));
+      },
+    );
+
     test('is checked like a new one, and needs a rule that exists', () async {
       final id = await makeRent();
 
@@ -414,6 +431,16 @@ void main() {
       expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 5));
     });
 
+    test('skips every waiting day at once', () async {
+      final id = await makeRent(start: DateTime(2026, 6, 5));
+
+      await repo.skipAllDue(id, today);
+
+      expect(await transactions(), isEmpty);
+      expect((await repo.getRule(id))!.nextDue, DateTime(2026, 11, 5));
+      expect(repo.skipAllDue(id, today), throwsValidation());
+    });
+
     test('is refused when nothing is due', () async {
       final id = await makeRent(start: DateTime(2026, 11, 5));
 
@@ -422,6 +449,30 @@ void main() {
   });
 
   group('adding by itself', () {
+    test('two runs at once add each day only once', () async {
+      await makeRent(auto: true, start: DateTime(2026, 8, 5));
+      await repo.createRule(
+        title: 'Internet',
+        type: TransactionType.expense,
+        amount: 100000,
+        accountId: bkash,
+        categoryId: rent,
+        frequency: RecurrenceFrequency.monthly,
+        startDate: DateTime(2026, 9, 1),
+        autoAdd: true,
+      );
+
+      final added = await Future.wait([
+        repo.addAutomatic(today),
+        repo.addAutomatic(today),
+        repo.addAutomatic(today),
+      ]);
+
+      // Rent: 5 Aug, Sep, Oct. Internet: 1 Sep, Oct.
+      expect(added.fold(0, (a, b) => a + b), 5);
+      expect(await transactions(), hasLength(5));
+    });
+
     test('catches up on every missed day, once', () async {
       final id = await makeRent(start: DateTime(2026, 8, 5), auto: true);
 

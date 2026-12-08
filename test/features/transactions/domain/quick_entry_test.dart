@@ -162,6 +162,72 @@ void main() {
     });
   });
 
+  group('a person\'s word', () {
+    // Health and Family & gifts have a group for each person, as in the
+    // defaults.
+    final people = AddTransactionOptions(
+      accounts: [account(1, 'Cash')],
+      defaultAccountId: 1,
+      expenseCategories: [
+        category(30, 'Health'),
+        category(31, 'Myself', parent: 30),
+        category(32, 'Medicine', parent: 31),
+        category(33, 'Doctor', parent: 31),
+        category(34, 'Wife', parent: 30),
+        category(35, 'Medicine', parent: 34),
+        category(36, 'Doctor', parent: 34),
+        category(37, 'Parents', parent: 30),
+        category(38, 'Medicine', parent: 37),
+        category(39, 'Doctor', parent: 37),
+        category(40, 'Children', parent: 30),
+        category(41, 'Hospital', parent: 40),
+        category(42, 'Hospital', parent: 31),
+        category(50, 'Family & gifts'),
+        category(51, 'Monthly support', parent: 50),
+        category(52, 'Parents', parent: 51),
+        category(53, 'Wife', parent: 50),
+        category(54, 'Pocket money', parent: 53),
+        category(55, 'Children', parent: 50),
+        category(56, 'Baby food', parent: 55),
+        category(60, 'Transport'),
+        category(61, 'Rickshaw', parent: 60),
+      ],
+      incomeCategories: const [],
+    );
+
+    int? categoryOf(String line) => parseQuickEntry(line, people).category?.id;
+
+    test('picks that person\'s own category', () {
+      expect(categoryOf('bou oshudh 300'), 35);
+      expect(categoryOf('wife medicine 300'), 35);
+      expect(categoryOf('ammu doctor 800'), 39);
+      expect(categoryOf('baccha hospital 5000'), 41);
+      expect(categoryOf('বউ medicine 300'), 35);
+    });
+
+    test('works in Family & gifts too', () {
+      expect(categoryOf('bou pocket money 1000'), 54);
+    });
+
+    test('with no person, or myself, it is one\'s own', () {
+      expect(categoryOf('oshudh 300'), 32);
+      expect(categoryOf('nijer hospital 2000'), 42);
+    });
+
+    test('leaves a category with no group for that person as it is', () {
+      expect(categoryOf('bou rickshaw 50'), 61);
+    });
+
+    test('a whole category name comes first', () {
+      expect(categoryOf('baby food 450'), 56);
+      expect(categoryOf('parents 5000'), 37);
+    });
+
+    test('keeps the person in the note', () {
+      expect(parseQuickEntry('bou oshudh 300', people).note, 'Bou oshudh');
+    });
+  });
+
   test('an empty or blank line says nothing', () {
     expect(parseQuickEntry('', options).isEmpty, isTrue);
     expect(parseQuickEntry('   ', options).isEmpty, isTrue);

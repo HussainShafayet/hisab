@@ -2,8 +2,9 @@
 
 ## Goal
 Let someone save up for something (a laptop, a trip, Eid) in small steps and see
-how far they have come. The money is set aside in the app only: no account
-changes, so balances and reports are not touched.
+how far they have come. The money can be only recorded, or moved between
+accounts as a transfer (see goal-categories-and-places.md); reports never count
+it as spending.
 
 ## Behaviour
 - **More > Savings goals** lists the goals, oldest first, under a summary of what
