@@ -442,6 +442,9 @@ void main() {
       final xray = await inside(tests, 'X-ray');
       final scans = await inside(tests, 'Scans');
       final hospital = await inside(health, 'Hospital');
+      final surgery = await inside(health, 'Surgery');
+      final dental = await inside(health, 'Dental');
+      final operation = await spend(surgery, 30000);
       final pills = await spend(medicine, 300);
       final fee = await spend(visit, 500);
       final blood = await spend(lab, 800);
@@ -464,13 +467,18 @@ void main() {
       expect((await row(scans)).name, 'Scans');
       expect((await row(xray)).isArchived, isTrue);
       expect((await row(tests)).isArchived, isTrue);
-      expect(result.moved, 4);
+      // Hospital goes to Myself, and Surgery joins it.
+      expect((await row(hospital)).parentId, myself.id);
+      expect(await categoryOf(operation), hospital);
+      expect((await row(surgery)).isArchived, isTrue);
+      expect(result.moved, 5);
+      expect(result.merged, 1);
       expect(await categoryOf(pills), medicine);
       expect(await categoryOf(fee), visit);
       expect(await categoryOf(blood), lab);
       expect(await categoryOf(ct), scans);
       // Things for everyone stay where they are.
-      expect((await row(hospital)).parentId, health);
+      expect((await row(dental)).parentId, health);
     });
 
     test('an old Doctor & tests with its own entries joins Doctor', () async {
@@ -574,7 +582,8 @@ void main() {
           ..add(group)
           ..add(await inside(group, 'Medicine'))
           ..add(await inside(group, 'Doctor'))
-          ..add(await inside(group, 'Tests'));
+          ..add(await inside(group, 'Tests'))
+          ..add(await inside(group, 'Hospital'));
       }
       final monthly = await inside(family, 'Monthly support');
       kept.add(await inside(monthly, 'Parents'));

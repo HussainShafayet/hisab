@@ -96,6 +96,8 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [investments](investments/) | [Someone else's money in an investment](investments/others-money.md) | 49 |
 | [core](core/) | [A new day while the app is open](core/new-day.md) | 50 |
 | [categories](categories/) | [Health by person](categories/health-by-person.md) | 51 |
+| [goals](goals/) | [Goal categories, and where a goal's money is kept](goals/goal-categories-and-places.md) | 52 |
+| [categories](categories/) | [Social](categories/social-tree.md) | 52 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

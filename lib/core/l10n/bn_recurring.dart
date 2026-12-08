@@ -46,4 +46,7 @@ const bnRecurring = <String, String>{
   '{amount} is due today.': 'আজ {amount} দেওয়ার কথা।',
   '{amount} is expected today.': 'আজ {amount} পাওয়ার কথা।',
   'recurring item': 'নিয়মিত জিনিস',
+  'Skip all': 'সব বাদ দিন',
+  'Skipped every waiting day of {title}.':
+      '{title}-এর অপেক্ষার সব দিন বাদ দেওয়া হলো।',
 };

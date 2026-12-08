@@ -38,7 +38,10 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// 15: a share of an investment's profit paid to someone else (`profitShare`
 /// lines with `sourceEntryId` and `heldTransactionId`).
 /// 16: others' money in an investment (`othersIn` and `othersBack` lines).
-const backupFormatVersion = 16;
+/// 17: goal categories (`goalCategories`, `categoryId` on a goal), the
+/// account a goal's money is kept in (`accountId` on a goal) and the transfer
+/// of an entry (`transactionId` on a goal entry).
+const backupFormatVersion = 17;
 
 const _appId = 'hishab';
 
@@ -570,6 +573,37 @@ class BackupTag {
   };
 }
 
+class BackupGoalCategory {
+  const BackupGoalCategory({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.createdAt,
+  });
+
+  factory BackupGoalCategory.fromJson(Map<String, Object?> json) {
+    const where = 'A goal category';
+    return BackupGoalCategory(
+      id: _int(json, 'id', where),
+      name: _string(json, 'name', where),
+      icon: _string(json, 'icon', where),
+      createdAt: _date(json, 'createdAt', where),
+    );
+  }
+
+  final int id;
+  final String name;
+  final String icon;
+  final DateTime createdAt;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'icon': icon,
+    'createdAt': _iso(createdAt),
+  };
+}
+
 class BackupGoal {
   const BackupGoal({
     required this.id,
@@ -578,6 +612,8 @@ class BackupGoal {
     required this.targetDate,
     required this.icon,
     required this.createdAt,
+    this.categoryId,
+    this.accountId,
   });
 
   factory BackupGoal.fromJson(Map<String, Object?> json) {
@@ -589,6 +625,8 @@ class BackupGoal {
       targetDate: _dateOrNull(json, 'targetDate', where),
       icon: _string(json, 'icon', where),
       createdAt: _date(json, 'createdAt', where),
+      categoryId: _intOrNull(json, 'categoryId', where),
+      accountId: _intOrNull(json, 'accountId', where),
     );
   }
 
@@ -600,6 +638,10 @@ class BackupGoal {
   final DateTime? targetDate;
   final String icon;
   final DateTime createdAt;
+  final int? categoryId;
+
+  /// The account the goal's money was last put in.
+  final int? accountId;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -608,6 +650,8 @@ class BackupGoal {
     'targetDate': targetDate == null ? null : _iso(targetDate!),
     'icon': icon,
     'createdAt': _iso(createdAt),
+    'categoryId': categoryId,
+    'accountId': accountId,
   };
 }
 
@@ -619,6 +663,7 @@ class BackupGoalEntry {
     required this.date,
     required this.note,
     required this.createdAt,
+    this.transactionId,
   });
 
   factory BackupGoalEntry.fromJson(Map<String, Object?> json) {
@@ -630,6 +675,7 @@ class BackupGoalEntry {
       date: _date(json, 'date', where),
       note: _string(json, 'note', where),
       createdAt: _date(json, 'createdAt', where),
+      transactionId: _intOrNull(json, 'transactionId', where),
     );
   }
 
@@ -642,6 +688,9 @@ class BackupGoalEntry {
   final String note;
   final DateTime createdAt;
 
+  /// The transfer that moved this money, if it moved.
+  final int? transactionId;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'goalId': goalId,
@@ -649,6 +698,7 @@ class BackupGoalEntry {
     'date': _iso(date),
     'note': note,
     'createdAt': _iso(createdAt),
+    'transactionId': transactionId,
   };
 }
 
@@ -1013,6 +1063,7 @@ class BackupData {
     this.debtPayments = const [],
     this.debtCharges = const [],
     this.recurringRules = const [],
+    this.goalCategories = const [],
     this.goals = const [],
     this.goalEntries = const [],
     this.tags = const [],
@@ -1090,6 +1141,10 @@ class BackupData {
         for (final item in _optionalList(json, 'recurringRules'))
           BackupRecurringRule.fromJson(_object(item, 'A recurring item')),
       ],
+      goalCategories: [
+        for (final item in _optionalList(json, 'goalCategories'))
+          BackupGoalCategory.fromJson(_object(item, 'A goal category')),
+      ],
       goals: [
         for (final item in _optionalList(json, 'goals'))
           BackupGoal.fromJson(_object(item, 'A savings goal')),
@@ -1141,6 +1196,7 @@ class BackupData {
   final List<BackupDebtPayment> debtPayments;
   final List<BackupDebtCharge> debtCharges;
   final List<BackupRecurringRule> recurringRules;
+  final List<BackupGoalCategory> goalCategories;
   final List<BackupGoal> goals;
   final List<BackupGoalEntry> goalEntries;
   final List<BackupTag> tags;
@@ -1166,6 +1222,7 @@ class BackupData {
     'debtPayments': [for (final p in debtPayments) p.toJson()],
     'debtCharges': [for (final c in debtCharges) c.toJson()],
     'recurringRules': [for (final r in recurringRules) r.toJson()],
+    'goalCategories': [for (final c in goalCategories) c.toJson()],
     'goals': [for (final g in goals) g.toJson()],
     'goalEntries': [for (final e in goalEntries) e.toJson()],
     'tags': [for (final t in tags) t.toJson()],
@@ -1311,6 +1368,24 @@ class BackupData {
         );
       }
     }
+    uniqueIds(goalCategories.map((c) => c.id), 'goal categories');
+    final goalCategoryIds = {for (final c in goalCategories) c.id};
+    for (final g in goals) {
+      final category = g.categoryId;
+      if (category != null && !goalCategoryIds.contains(category)) {
+        _damaged(
+          'savings goal ${g.id} points to a category that is not in the file.',
+        );
+      }
+    }
+    for (final g in goals) {
+      final account = g.accountId;
+      if (account != null && !accountIds.contains(account)) {
+        _damaged(
+          'savings goal ${g.id} points to an account that is not in the file.',
+        );
+      }
+    }
     uniqueIds(goals.map((g) => g.id), 'savings goals');
     uniqueIds(goalEntries.map((e) => e.id), 'savings goal entries');
     final goalIds = {for (final g in goals) g.id};
@@ -1318,6 +1393,13 @@ class BackupData {
       if (!goalIds.contains(e.goalId)) {
         _damaged(
           'savings goal entry ${e.id} points to a goal that is not in the file.',
+        );
+      }
+      final move = e.transactionId;
+      if (move != null && !transactionIds.contains(move)) {
+        _damaged(
+          'savings goal entry ${e.id} points to a transaction that is not in '
+          'the file.',
         );
       }
     }

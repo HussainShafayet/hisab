@@ -114,6 +114,20 @@ class DueRecurringCard extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (item.more > 0) ...[
+                    TextButton(
+                      key: ValueKey('skip-all-${item.rule.id}'),
+                      onPressed: () => _run(
+                        context,
+                        () => repository.skipAllDue(item.rule.id, today),
+                        tr('Skipped every waiting day of {title}.', {
+                          'title': item.rule.title,
+                        }),
+                      ),
+                      child: Text(tr('Skip all')),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   TextButton(
                     key: ValueKey('skip-${item.rule.id}'),
                     onPressed: () => _run(

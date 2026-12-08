@@ -1,7 +1,24 @@
 import 'package:drift/drift.dart';
+import 'package:hishab/features/accounts/data/accounts_table.dart';
+import 'package:hishab/features/transactions/data/transactions_table.dart';
 
-/// Things being saved up for. The money is set aside in the app only: it does
-/// not move out of any account, so balances and reports are not touched.
+/// The kinds of goal the person keeps (Emergency fund, Bike, Umrah...), to
+/// group the goals by. Made, renamed and deleted by the person.
+@DataClassName('GoalCategoryRow')
+class GoalCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+
+  /// A key of the icons a goal can have (see `goalIcons`).
+  TextColumn get icon => text().withDefault(const Constant('target'))();
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Things being saved up for. A goal may say which account its money is kept
+/// in; then putting money in or taking it out can move it as a transfer.
+/// Otherwise the money is set aside in the app only.
 @DataClassName('SavingsGoalRow')
 class SavingsGoals extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -18,6 +35,22 @@ class SavingsGoals extends Table {
   TextColumn get icon => text().withDefault(const Constant('target'))();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// The goal's category, if it has one. Deleting the category leaves the
+  /// goal without one.
+  IntColumn get categoryId => integer().nullable().references(
+    GoalCategories,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+
+  /// The account the goal's money is kept in (Wife's keeping, a bank...), if
+  /// the person chose one.
+  IntColumn get accountId => integer().nullable().references(
+    Accounts,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   @override
   List<String> get customConstraints => ['CHECK (target > 0)'];
@@ -40,6 +73,14 @@ class GoalEntries extends Table {
   TextColumn get note => text().withDefault(const Constant(''))();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// The transfer that moved this money into (or out of) the account the
+  /// goal's money is kept in, if it moved. Removing the entry removes it.
+  IntColumn get transactionId => integer().nullable().references(
+    Transactions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   @override
   List<String> get customConstraints => ['CHECK (amount <> 0)'];

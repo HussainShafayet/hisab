@@ -31,6 +31,7 @@ class BackupRepository {
     final debtPayments = await _db.debtsDao.getAllPayments();
     final debtCharges = await _db.debtsDao.getAllCharges();
     final recurringRules = await _db.recurringDao.getAll();
+    final goalCategories = await _db.goalsDao.getAllCategories();
     final goals = await _db.goalsDao.getAllGoals();
     final goalEntries = await _db.goalsDao.getAllEntries();
     final tags = await _db.tagsDao.getAll();
@@ -200,6 +201,15 @@ class BackupRepository {
         for (final t in tags)
           BackupTag(id: t.id, name: t.name, createdAt: t.createdAt.toUtc()),
       ],
+      goalCategories: [
+        for (final c in goalCategories)
+          BackupGoalCategory(
+            id: c.id,
+            name: c.name,
+            icon: c.icon,
+            createdAt: c.createdAt.toUtc(),
+          ),
+      ],
       goals: [
         for (final g in goals)
           BackupGoal(
@@ -209,6 +219,8 @@ class BackupRepository {
             targetDate: g.targetDate?.toUtc(),
             icon: g.icon,
             createdAt: g.createdAt.toUtc(),
+            categoryId: g.categoryId,
+            accountId: g.accountId,
           ),
       ],
       goalEntries: [
@@ -220,6 +232,7 @@ class BackupRepository {
             date: e.date.toUtc(),
             note: e.note,
             createdAt: e.createdAt.toUtc(),
+            transactionId: e.transactionId,
           ),
       ],
       settings: {
@@ -371,6 +384,15 @@ class BackupRepository {
                 createdAt: Value(t.createdAt),
               ),
           ]);
+          batch.insertAll(_db.goalCategories, [
+            for (final c in data.goalCategories)
+              GoalCategoriesCompanion.insert(
+                id: Value(c.id),
+                name: c.name,
+                icon: Value(c.icon),
+                createdAt: Value(c.createdAt),
+              ),
+          ]);
           batch.insertAll(_db.savingsGoals, [
             for (final g in data.goals)
               SavingsGoalsCompanion.insert(
@@ -380,17 +402,8 @@ class BackupRepository {
                 targetDate: Value(g.targetDate),
                 icon: Value(g.icon),
                 createdAt: Value(g.createdAt),
-              ),
-          ]);
-          batch.insertAll(_db.goalEntries, [
-            for (final e in data.goalEntries)
-              GoalEntriesCompanion.insert(
-                id: Value(e.id),
-                goalId: e.goalId,
-                amount: e.amount,
-                date: e.date,
-                note: Value(e.note),
-                createdAt: Value(e.createdAt),
+                categoryId: Value(g.categoryId),
+                accountId: Value(g.accountId),
               ),
           ]);
           batch.insertAll(_db.transactions, [
@@ -410,6 +423,19 @@ class BackupRepository {
                 feeling: Value(t.feeling),
                 createdAt: Value(t.createdAt),
                 updatedAt: Value(t.updatedAt),
+              ),
+          ]);
+          // After the transactions: an entry may point to its transfer.
+          batch.insertAll(_db.goalEntries, [
+            for (final e in data.goalEntries)
+              GoalEntriesCompanion.insert(
+                id: Value(e.id),
+                goalId: e.goalId,
+                amount: e.amount,
+                date: e.date,
+                note: Value(e.note),
+                createdAt: Value(e.createdAt),
+                transactionId: Value(e.transactionId),
               ),
           ]);
           batch.insertAll(_db.debts, [
@@ -583,6 +609,7 @@ class BackupRepository {
     await _db.delete(_db.itemPrices).go();
     await _db.delete(_db.goalEntries).go();
     await _db.delete(_db.savingsGoals).go();
+    await _db.delete(_db.goalCategories).go();
     await _db.delete(_db.recurringRules).go();
     await _db.delete(_db.debtCharges).go();
     await _db.delete(_db.debtPayments).go();

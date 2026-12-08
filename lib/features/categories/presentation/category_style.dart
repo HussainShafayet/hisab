@@ -47,6 +47,7 @@ const categoryIcons = <String, IconData>{
   'payments': Icons.payments,
   'wallet': Icons.wallet,
   'work': Icons.work,
+  'groups': Icons.groups,
   'store': Icons.store,
   'laptop_mac': Icons.laptop_mac,
   'trending_up': Icons.trending_up,

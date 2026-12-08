@@ -15,6 +15,7 @@ import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
 import 'package:hishab/features/goals/presentation/widgets/festival_tile.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_actions.dart';
+import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_tile.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
@@ -30,7 +31,15 @@ class GoalsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('Savings goals')),
-        actions: const [HelpButton('goals')],
+        actions: [
+          IconButton(
+            key: const ValueKey('goal-categories'),
+            tooltip: tr('Goal categories'),
+            icon: const Icon(Icons.category_outlined),
+            onPressed: () => context.push(AppRoutes.goalCategories),
+          ),
+          const HelpButton('goals'),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.newGoal),
@@ -76,24 +85,32 @@ class GoalsScreen extends ConsumerWidget {
               ],
             );
           }
+          final categories =
+              ref.watch(goalCategoriesProvider).value ?? const [];
+          var index = 0;
+          Widget tile(GoalWithSaved item) => arriving(
+            ++index,
+            GoalTile(
+              key: ValueKey('goal-${item.goal.id}'),
+              item: item,
+              today: today,
+              onTap: () => context.push(AppRoutes.goal(item.goal.id)),
+              onEdit: () => context.push(AppRoutes.editGoal(item.goal.id)),
+              onDelete: () => deleteGoalWithUndo(context, ref, item),
+            ),
+          );
           return ListView(
             padding: const EdgeInsets.only(top: 8, bottom: 96),
             children: [
               // The person's own goals first; the festivals are ideas.
               arriving(0, _Summary(goals: list)),
-              for (final (index, item) in list.indexed)
-                arriving(
-                  index + 1,
-                  GoalTile(
-                    key: ValueKey('goal-${item.goal.id}'),
-                    item: item,
-                    today: today,
-                    onTap: () => context.push(AppRoutes.goal(item.goal.id)),
-                    onEdit: () =>
-                        context.push(AppRoutes.editGoal(item.goal.id)),
-                    onDelete: () => deleteGoalWithUndo(context, ref, item),
-                  ),
-                ),
+              for (final group in groupGoals(list, categories))
+                if (group.category == null && group.goals.length == list.length)
+                  for (final item in group.goals) tile(item)
+                else ...[
+                  _GroupHeader(category: group.category),
+                  for (final item in group.goals) tile(item),
+                ],
               const SizedBox(height: 8),
               _Festivals(
                 festivals: festivals,
@@ -103,6 +120,39 @@ class GoalsScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The name of a goal category above its goals; "No category" for the rest.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.category});
+
+  final GoalCategory? category;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final category = this.category;
+    return Padding(
+      key: ValueKey('goal-group-${category?.id ?? 'none'}'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Row(
+        children: [
+          Icon(
+            category == null
+                ? Icons.folder_open_outlined
+                : goalIconData(category.icon),
+            size: 18,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            category?.name ?? tr('No category'),
+            style: theme.textTheme.titleSmall,
+          ),
+        ],
       ),
     );
   }

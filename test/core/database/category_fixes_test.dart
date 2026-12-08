@@ -112,7 +112,12 @@ void main() {
               !(e.path.length == 3 &&
                   e.path.first == 'Health' &&
                   CategoryTidy.healthPeople.contains(e.path[1]) &&
-                  const {'Medicine', 'Doctor', 'Tests'}.contains(e.name)))
+                  const {
+                    'Medicine',
+                    'Doctor',
+                    'Tests',
+                    'Hospital',
+                  }.contains(e.name)))
             e.name.toLowerCase(),
       ];
       expect(
@@ -140,15 +145,17 @@ void main() {
       }
       expect(paths, contains('Family & gifts > $person > Pocket money'));
     }
-    // Health has a group for each person, each with the same three.
+    // Health has a group for each person, each with the same four.
     for (final person in CategoryTidy.healthPeople) {
-      for (final part in ['Medicine', 'Doctor', 'Tests']) {
+      for (final part in ['Medicine', 'Doctor', 'Tests', 'Hospital']) {
         expect(paths, contains('Health > $person > $part'));
       }
     }
     expect(paths, contains('Health > Wife > Pregnancy checkup'));
     expect(paths, contains('Health > Children > Vaccine'));
     expect(paths, isNot(contains('Health > Medicine')));
+    expect(paths, isNot(contains('Health > Hospital')));
+    expect(paths, isNot(contains('Health > Surgery')));
     expect(paths, isNot(contains('Family & gifts > Wife > Delivery')));
     expect(paths, isNot(contains('Family & gifts > Children > Vaccine')));
     expect(paths, contains('Family & gifts > Gifts'));

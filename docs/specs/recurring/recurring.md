@@ -26,8 +26,11 @@ More → **Recurring** (বাংলা: নিয়মিত).
 - **Due now**: a card at the top of Home (and of the Recurring screen) lists
   what is waiting: "House rent · Due on 5 Oct" with **Add** and **Skip**. A rule
   with several missed days shows the oldest and "and 2 more"; adding or
-  skipping works through them one at a time. Add makes the transaction (dated
-  that day, the rule's amount, the rule's name as its note); Skip leaves it out.
+  skipping works through them one at a time, and **Skip all**
+  (`skip-all-<id>`, shown when more than one is waiting) leaves them all out at
+  once (`skipAllDue`: the rule moves to its first day after today). Add makes
+  the transaction (dated that day, the rule's amount, the rule's name as its
+  note); Skip leaves it out.
 - What is waiting is worked out again when the app comes back to the front
   (`todayProvider`, see [new-day.md](../core/new-day.md)), so a new day shows without a restart.
 - The app does the housekeeping at start, when it comes back to the front, and
@@ -46,7 +49,13 @@ More → **Recurring** (বাংলা: নিয়মিত).
   cannot be saved (the account was archived) stays waiting and shows in
   "Due now".
 - Editing keeps the day the rule was waiting for, unless the first day or the
-  frequency changed, which starts again from the new first day.
+  frequency changed, which starts again from the new first day, but never on
+  or before the last day already added or skipped (`_restartDay`): moving rent
+  from the 5th to the 1st after 5 Oct was added goes on from 1 Nov.
+- Adding by itself does each rule in one database transaction that reads the
+  rule again first (`addAutomatic`). The housekeeping can run twice at once
+  (start and coming to the front, or the rules changing under it); a day is
+  still added only once, and a run cut short leaves nothing half done.
 - Reminders: for each active rule that asks and does not add itself, its next
   three days from today, at most 40 in all (`upcomingReminders`), each at 9:00.
   Past days are not reminded (they are in "Due now"). Scheduling uses inexact

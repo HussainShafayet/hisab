@@ -238,6 +238,87 @@ QuickEntry parseQuickEntry(
   );
 }
 
+/// The words for each person with a group of their own (in Family & gifts
+/// and in Health), by the group's name: "bou oshudh" is the wife's medicine.
+/// "Baby" is not one: "Baby food" is a category.
+const _personWords = <String, Set<String>>{
+  'myself': {'myself', 'nijer', 'amar', 'নিজের', 'আমার'},
+  'wife': {
+    'wife',
+    'bou',
+    'bouer',
+    'bour',
+    'bow',
+    'stri',
+    'biwi',
+    'বউ',
+    'বউয়ের',
+    'বৌ',
+    'স্ত্রী',
+  },
+  'husband': {'husband', 'swami', 'shami', 'shwami', 'স্বামী', 'স্বামীর'},
+  'children': {
+    'child',
+    'children',
+    'kid',
+    'kids',
+    'baccha',
+    'bacha',
+    'bacchar',
+    'chele',
+    'cheler',
+    'meye',
+    'meyer',
+    'বাচ্চা',
+    'বাচ্চার',
+    'ছেলে',
+    'ছেলের',
+    'মেয়ে',
+    'মেয়ের',
+  },
+  'parents': {
+    'parents',
+    'parent',
+    'abba',
+    'abbu',
+    'abbur',
+    'ammu',
+    'ammur',
+    'amma',
+    'baba',
+    'babar',
+    'mayer',
+    'father',
+    'mother',
+    'আব্বু',
+    'আম্মু',
+    'বাবা',
+    'বাবার',
+    'মায়ের',
+  },
+};
+
+/// The category named like [found] inside a group named [person] (at any
+/// depth), from [pool]: the wife's own Medicine for Medicine.
+Category? _ownOf(List<Category> pool, String person, Category found) {
+  final byId = {for (final c in pool) c.id: c};
+  bool isInside(Category c, Category group) {
+    var depth = 0;
+    for (var p = c.parentId; p != null; p = byId[p]?.parentId) {
+      if (p == group.id) return true;
+      if (++depth > 20) break;
+    }
+    return false;
+  }
+
+  for (final group in pool.where((c) => _key(c.name) == person)) {
+    for (final c in pool) {
+      if (_key(c.name) == _key(found.name) && isInside(c, group)) return c;
+    }
+  }
+  return null;
+}
+
 Category? _matchCategory({
   required String whole,
   required List<String> tokens,
@@ -260,6 +341,27 @@ Category? _matchCategory({
   for (final c in pool) {
     if (named(c, whole)) return c;
   }
+
+  // A person's word ("bou oshudh", "ammu doctor"): what the other words name,
+  // in that person's own group when it has one (Health > Wife > Medicine),
+  // or as it is ("bou rickshaw" is Rickshaw).
+  for (final MapEntry(key: person, value: words) in _personWords.entries) {
+    if (!tokens.any(words.contains)) continue;
+    final rest = [
+      for (final t in tokens)
+        if (!words.contains(t)) t,
+    ];
+    if (rest.isEmpty) break;
+    final found = _matchCategory(
+      whole: rest.join(' '),
+      tokens: rest,
+      type: type,
+      options: options,
+    );
+    if (found != null) return _ownOf(pool, person, found) ?? found;
+    break;
+  }
+
   for (final token in tokens) {
     for (final c in pool) {
       if (token.length >= 3 && named(c, token)) return c;

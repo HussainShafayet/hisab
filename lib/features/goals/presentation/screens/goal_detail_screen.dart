@@ -11,6 +11,8 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/features/accounts/domain/account.dart';
+import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_actions.dart';
@@ -49,10 +51,20 @@ class GoalDetailScreen extends ConsumerWidget {
     WidgetRef ref, {
     required bool putIn,
   }) async {
+    final item = ref
+        .read(goalsProvider)
+        .value
+        ?.where((g) => g.goal.id == goalId)
+        .firstOrNull;
+    if (item == null) return;
     final money = await showGoalMoneyDialog(
       context,
       putIn: putIn,
       today: ref.read(clockProvider)(),
+      goal: item.goal,
+      held: heldByPlace(
+        ref.read(goalEntriesProvider(goalId)).value ?? const [],
+      ),
     );
     if (money == null) return;
     try {
@@ -63,6 +75,8 @@ class GoalDetailScreen extends ConsumerWidget {
         amount: putIn ? money.amount : -money.amount,
         date: money.date,
         note: money.note,
+        accountId: money.accountId,
+        placeId: money.placeId,
       );
       // The money that makes the goal: a little celebration.
       final isReached = (await repository.getGoal(goalId))?.isReached ?? false;
@@ -86,9 +100,12 @@ class GoalDetailScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: Text(tr('Remove this entry?')),
         content: Text(
-          tr('{amount} will no longer count towards the goal.', {
-            'amount': formatPoisha(entry.amount.abs()),
-          }),
+          [
+            tr('{amount} will no longer count towards the goal.', {
+              'amount': formatPoisha(entry.amount.abs()),
+            }),
+            if (entry.moved) tr('The transfer it made is removed too.'),
+          ].join(' '),
         ),
         actions: [
           TextButton(
@@ -188,18 +205,7 @@ class GoalDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(
-                  tr(
-                    'This money stays in your accounts. Goals only remind '
-                    'you what it is for.',
-                  ),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+              _WhereItIs(item: item),
               _Entries(
                 goalId: goalId,
                 onDelete: (entry) => _deleteEntry(context, ref, entry),
@@ -315,6 +321,98 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Where the goal's money is: how much is in each account it was moved to,
+/// and how much was only recorded. With nothing moved, how moving works.
+class _WhereItIs extends ConsumerWidget {
+  const _WhereItIs({required this.item});
+
+  final GoalWithSaved item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final entries =
+        ref.watch(goalEntriesProvider(item.goal.id)).value ?? const [];
+    final held = heldByPlace(entries);
+    if (held.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Text(
+          tr(
+            'Put money in from an account to move it, as a transfer, to '
+            'where you keep it. "Only record it" changes no account.',
+          ),
+          style: muted,
+        ),
+      );
+    }
+    final names = _accountNames(ref);
+    final moved = held.values.fold(0, (sum, amount) => sum + amount);
+    final notMoved = item.saved - moved;
+    return Card(
+      key: const ValueKey('goal-where'),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr('Where it is'), style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            for (final MapEntry(key: id, value: amount) in held.entries)
+              _Line(
+                key: ValueKey('goal-where-$id'),
+                label: names[id] ?? '?',
+                amount: amount,
+              ),
+            if (notMoved > 0)
+              _Line(
+                key: const ValueKey('goal-where-not-moved'),
+                label: tr('Only recorded'),
+                amount: notMoved,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.label, required this.amount, super.key});
+
+  final String label;
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(
+            formatPoisha(amount),
+            style: theme.textTheme.bodyMedium?.tabular,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every account's name by id, archived ones too.
+Map<int, String> _accountNames(WidgetRef ref) => {
+  for (final a
+      in ref.watch(accountsProvider(true)).value ??
+          const <AccountWithBalance>[])
+    a.account.id: a.account.name,
+};
+
 class _Entries extends ConsumerWidget {
   const _Entries({required this.goalId, required this.onDelete});
 
@@ -326,6 +424,7 @@ class _Entries extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.financeColors;
     final entries = ref.watch(goalEntriesProvider(goalId)).value ?? const [];
+    final names = _accountNames(ref);
     if (entries.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(24),
@@ -364,6 +463,9 @@ class _Entries extends ConsumerWidget {
             subtitle: Text(
               [
                 DateFormat('d MMM yyyy').format(entry.date),
+                if (entry.moved)
+                  '${names[entry.fromAccountId] ?? '?'} → '
+                      '${names[entry.toAccountId] ?? '?'}',
                 if (entry.note.isNotEmpty) entry.note,
               ].join(' · '),
               maxLines: 1,

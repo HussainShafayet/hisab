@@ -11,6 +11,7 @@ import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
+import 'package:hishab/features/goals/presentation/widgets/goal_category_dialog.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 
@@ -97,10 +98,27 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
       (goalIcons.contains(widget.prefillIcon)
           ? widget.prefillIcon!
           : defaultGoalIcon);
+  late int? _categoryId = widget.initial?.categoryId;
   bool _saving = false;
   String? _error;
 
   bool get _isEditing => widget.initial != null;
+
+  /// A goal still on the plain icon takes its category's icon.
+  void _chooseCategory(GoalCategory? category) => setState(() {
+    _categoryId = category?.id;
+    if (category != null && _icon == defaultGoalIcon) _icon = category.icon;
+  });
+
+  Future<void> _newCategory() async {
+    final id = await showGoalCategoryDialog(context);
+    if (id == null || !mounted) return;
+    final made =
+        (await ref.read(goalsRepositoryProvider).watchCategories().first)
+            .where((c) => c.id == id)
+            .firstOrNull;
+    if (mounted) _chooseCategory(made);
+  }
 
   @override
   void dispose() {
@@ -138,6 +156,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           target: target,
           targetDate: _day,
           icon: _icon,
+          categoryId: _categoryId,
         );
       } else {
         await repository.createGoal(
@@ -145,6 +164,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           target: target,
           targetDate: _day,
           icon: _icon,
+          categoryId: _categoryId,
         );
       }
       if (mounted) context.pop();
@@ -167,6 +187,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
+    final categories = ref.watch(goalCategoriesProvider).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
@@ -224,6 +245,35 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(tr('Category'), style: theme.textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ChoiceChip(
+                        key: const ValueKey('goal-category-none'),
+                        label: Text(tr('None')),
+                        selected: !categories.any((c) => c.id == _categoryId),
+                        onSelected: (_) => _chooseCategory(null),
+                      ),
+                      for (final category in categories)
+                        ChoiceChip(
+                          key: ValueKey('goal-category-chip-${category.id}'),
+                          avatar: Icon(goalIconData(category.icon), size: 18),
+                          label: Text(category.name),
+                          selected: _categoryId == category.id,
+                          onSelected: (_) => _chooseCategory(category),
+                        ),
+                      ActionChip(
+                        key: const ValueKey('goal-category-add'),
+                        avatar: const Icon(Icons.add, size: 18),
+                        label: Text(tr('New category')),
+                        onPressed: _newCategory,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
                   Text(tr('Icon'), style: theme.textTheme.labelLarge),
