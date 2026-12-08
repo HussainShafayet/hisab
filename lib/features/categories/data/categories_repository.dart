@@ -66,23 +66,41 @@ class CategoriesRepository {
     required String icon,
     required int color,
   }) {
-    return _db.transaction(() async {
-      final all = await _db.categoriesDao.getAll(includeArchived: true);
-      final cleanName = _validatedName(name);
-      _validateParent(all, parentId: parentId, type: type);
-      _ensureNameFree(all, cleanName, type: type, parentId: parentId);
-      return _db.categoriesDao.insertCategory(
-        CategoriesCompanion.insert(
-          name: cleanName,
-          type: type,
-          parentId: Value(parentId),
-          icon: Value(icon),
-          color: Value(color),
-          sortOrder: Value(_nextSortOrder(all, type: type, parentId: parentId)),
-        ),
-      );
-    });
+    return _db
+        .transaction(() async {
+          final all = await _db.categoriesDao.getAll(includeArchived: true);
+          final cleanName = _validatedName(name);
+          _validateParent(all, parentId: parentId, type: type);
+          _ensureNameFree(all, cleanName, type: type, parentId: parentId);
+          return _db.categoriesDao.insertCategory(
+            CategoriesCompanion.insert(
+              name: cleanName,
+              type: type,
+              parentId: Value(parentId),
+              icon: Value(icon),
+              color: Value(color),
+              sortOrder: Value(
+                _nextSortOrder(all, type: type, parentId: parentId),
+              ),
+            ),
+          );
+        })
+        .then((id) async {
+          if (icon.startsWith('image:')) {
+            await _db.categoryImagesDao.deleteUnused();
+          }
+          return id;
+        });
   }
+
+  /// Keeps a photo chosen as a category icon (already made small) and returns
+  /// its id, for `imageIconKey`. A photo no category uses is removed when a
+  /// category is next saved.
+  Future<int> saveIconPhoto(Uint8List png) =>
+      _db.categoryImagesDao.insertImage(png);
+
+  /// The photo of a photo icon, or null when it is not there.
+  Future<Uint8List?> iconPhoto(int id) => _db.categoryImagesDao.getBytes(id);
 
   /// The expense category called [name], for a fee or charge: the active one
   /// that exists, or else a new one inside "Fees & charges" (outside any group
@@ -201,6 +219,10 @@ class CategoriesRepository {
               : current.sortOrder,
         ),
       );
+      // A photo the category no longer shows goes.
+      if (icon.startsWith('image:') || current.icon.startsWith('image:')) {
+        await _db.categoryImagesDao.deleteUnused();
+      }
     });
   }
 

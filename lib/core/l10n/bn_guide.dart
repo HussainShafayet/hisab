@@ -114,8 +114,7 @@ const bnGuide = <String, String>{
   'The defaults follow daily life in Bangladesh: kacha bazar, rickshaw, tuition, salami, fitra. Older installs can add them with the Add them card.': 'ডিফল্ট ক্যাটাগরি বাংলাদেশের দৈনন্দিন জীবনের মতো: কাঁচা বাজার, রিকশা, টিউশন, সালামি, ফিতরা। পুরনো ইনস্টলে "যোগ করুন" কার্ড দিয়ে এগুলো আনা যায়।',
   'Each category has an amount for this month on the Categories screen, so you see where the money went.': 'ক্যাটাগরি স্ক্রিনে প্রতিটির পাশে এই মাসের অঙ্ক দেখায়, তাই টাকা কোথায় গেল বোঝা যায়।',
   'Adding your own': 'নিজের ক্যাটাগরি',
-  'Tap the add button and type a name. Choose an icon and a colour.':
-      'যোগ বোতাম চেপে নাম লিখুন। আইকন ও রং বেছে নিন।',
+  'Tap the add button and type a name. Choose an icon and a colour. Icons has over 200 icons with a search, Emoji takes any emoji (tap one or type it), and Photo takes a picture from your phone, up to 10 MB: it is made small and kept in backups.': 'যোগ বোতাম চেপে একটি নাম লিখুন। একটি আইকন ও রং বেছে নিন। আইকনগুলো-তে খোঁজার সুবিধাসহ ২০০-র বেশি আইকন আছে, ইমোজি-তে যেকোনো ইমোজি দেওয়া যায় (চাপুন বা লিখুন), আর ছবি-তে ফোন থেকে ১০ MB পর্যন্ত একটি ছবি নেওয়া যায়: সেটি ছোট করে রাখা হয় আর ব্যাকআপে থাকে।',
   'Under Inside, choose the category it belongs to, or leave it at the top. Hishab suggests a place for a new name, like Looks like it goes inside Fish.': '"ভেতরে" অংশে কোন ক্যাটাগরির ভেতরে যাবে বেছে নিন, অথবা সবার উপরে রাখুন। নতুন নামের জন্য হিসাব জায়গা সুপারিশ করে।',
   'Archive a category you no longer use. Old transactions keep it. It asks nothing: Undo stays on the screen for 8 seconds and brings back only what that archive hid.': 'যে ক্যাটাগরি আর লাগে না তা আর্কাইভ করুন। পুরনো লেনদেনে সেটা থেকে যায়। কোনো প্রশ্ন করা হয় না: "ফিরিয়ে নিন" ৮ সেকেন্ড স্ক্রিনে থাকে, আর এই আর্কাইভে যা লুকিয়েছিল শুধু সেটাই ফিরিয়ে আনে।',
   'Decide how much to spend, and see if it will last.':

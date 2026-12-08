@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
@@ -29,4 +31,10 @@ final missingDefaultCountProvider = Provider.autoDispose<int>(
   (ref) =>
       missingDefaults(ref.watch(categoriesProvider(true)).value ?? const [])
           .length,
+);
+
+/// The photo of a photo category icon, by its id. Photos never change, so it
+/// is kept once read.
+final categoryPhotoProvider = FutureProvider.family<Uint8List?, int>(
+  (ref, id) => ref.watch(categoriesRepositoryProvider).iconPhoto(id),
 );

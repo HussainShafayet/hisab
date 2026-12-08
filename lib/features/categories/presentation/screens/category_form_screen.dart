@@ -13,6 +13,7 @@ import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_icon_picker.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 
@@ -389,19 +390,9 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                   const SizedBox(height: 24),
                   Text(tr('Icon'), style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final entry in categoryIcons.entries)
-                        _PickerCell(
-                          key: ValueKey('icon-${entry.key}'),
-                          label: entry.key.replaceAll('_', ' '),
-                          selected: _icon == entry.key,
-                          onTap: () => setState(() => _icon = entry.key),
-                          child: Icon(entry.value),
-                        ),
-                    ],
+                  CategoryIconPicker(
+                    value: _icon,
+                    onChanged: (key) => setState(() => _icon = key),
                   ),
                   const SizedBox(height: 24),
                   Text(tr('Color'), style: theme.textTheme.titleSmall),

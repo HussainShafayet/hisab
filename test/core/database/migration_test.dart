@@ -48,6 +48,7 @@ Future<void> dropColumnsAfter(AppDatabase db, int version) async {
       await db.customStatement(sqlOf['idx_goal_entries_goal_id']!);
     }
     await db.customStatement('DROP TABLE IF EXISTS goal_categories');
+    await db.customStatement('DROP TABLE IF EXISTS category_images');
   }
   if (version < 22) {
     // A test of an old version may have dropped the table already.

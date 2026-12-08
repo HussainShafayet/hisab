@@ -9,6 +9,8 @@ import 'package:hishab/features/bazar/data/bazar_table.dart';
 import 'package:hishab/features/backup/data/import_batches_table.dart';
 import 'package:hishab/features/budget/data/budgets_dao.dart';
 import 'package:hishab/features/budget/data/budgets_table.dart';
+import 'package:hishab/features/categories/data/category_images_dao.dart';
+import 'package:hishab/features/categories/data/category_images_table.dart';
 import 'package:hishab/features/categories/data/categories_dao.dart';
 import 'package:hishab/features/categories/data/categories_table.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -69,6 +71,7 @@ final _budgetsMonthCategoryUnique = Index(
     RecurringRules,
     GoalCategories,
     SavingsGoals,
+    CategoryImages,
     GoalEntries,
     Tags,
     ShoppingItems,
@@ -90,6 +93,7 @@ final _budgetsMonthCategoryUnique = Index(
     DebtsDao,
     RecurringDao,
     GoalsDao,
+    CategoryImagesDao,
     TagsDao,
     BazarDao,
     MetalsDao,
@@ -259,22 +263,25 @@ class AppDatabase extends _$AppDatabase {
           investmentEntries.heldTransactionId,
         );
       }
-      // Health got a group for each person: the old Health things move in,
-      // and an install made with the defaults gets the rest of the groups
-      // (with Hospital in each person) and the Social tree.
-      if (from < 24) {
-        await tidyCategories(this);
-      }
-      // Savings goals can have a category and an account their money is kept
+      // Category icons can be photos (`category_images`). Savings goals can
+      // have a category and an account their money is kept
       // in, and an entry the transfer that moved it. The goal tables made
       // above (before version 8) have the columns.
       if (from < 24) {
         await migrator.createTable(goalCategories);
+        await migrator.createTable(categoryImages);
       }
       if (from >= 8 && from < 24) {
         await migrator.addColumn(savingsGoals, savingsGoals.categoryId);
         await migrator.addColumn(savingsGoals, savingsGoals.accountId);
         await migrator.addColumn(goalEntries, goalEntries.transactionId);
+      }
+      // After the new tables: saving a category may tidy the photos.
+      // Health got a group for each person: the old Health things move in,
+      // and an install made with the defaults gets the rest of the groups
+      // (with Hospital in each person) and the Social tree.
+      if (from < 24) {
+        await tidyCategories(this);
       }
     },
     beforeOpen: (details) async {
