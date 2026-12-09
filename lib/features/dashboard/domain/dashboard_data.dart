@@ -15,6 +15,8 @@ class DashboardData {
     required this.topCategories,
     required this.recent,
     this.dailyExpense = const [],
+    this.recentSpent = 0,
+    this.historyDays = 0,
   });
 
   /// The first day of the month being shown.
@@ -38,6 +40,12 @@ class DashboardData {
 
   /// Spent on each day of this month up to today, in poisha.
   final List<int> dailyExpense;
+
+  /// What was spent over the [historyDays] full days before today (at most
+  /// 30, and not before the first entry), in poisha: the base of "how long
+  /// the money lasts".
+  final int recentSpent;
+  final int historyDays;
 
   /// The latest transactions of any kind, newest first.
   final List<TransactionItem> recent;

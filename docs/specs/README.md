@@ -99,6 +99,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [goals](goals/) | [Goal categories, and where a goal's money is kept](goals/goal-categories-and-places.md) | 52 |
 | [categories](categories/) | [Social](categories/social-tree.md) | 52 |
 | [categories](categories/) | [Category icons: more icons, emoji and photos](categories/category-icons.md) | 52 |
+| [dashboard](dashboard/) | [How long your money lasts](dashboard/money-lasts.md) | 55 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

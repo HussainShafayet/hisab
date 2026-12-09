@@ -17,6 +17,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/dashboard/domain/dashboard_data.dart';
+import 'package:hishab/features/dashboard/domain/money_lasts.dart';
 import 'package:hishab/features/dashboard/domain/home_layout.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/attention_section.dart';
@@ -24,6 +25,7 @@ import 'package:hishab/features/dashboard/presentation/widgets/customize_home_sh
 import 'package:hishab/features/dashboard/presentation/widgets/setup_checklist_card.dart';
 import 'package:hishab/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/dashboard_cards.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/money_lasts_card.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/safe_to_spend_card.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_more_section.dart';
@@ -100,6 +102,14 @@ class _DashboardContent extends ConsumerWidget {
       today: now,
     );
 
+    final moneyLasts = moneyLastsOf(
+      balance: data.totalBalance,
+      spent: data.recentSpent,
+      historyDays: data.historyDays,
+      today: now,
+      rules: ref.watch(recurringRulesProvider).value ?? const [],
+    );
+
     final accounts =
         ref.watch(accountsProvider(false)).value ??
         const <AccountWithBalance>[];
@@ -130,6 +140,8 @@ class _DashboardContent extends ConsumerWidget {
       if (shows(HomeSection.quick)) const QuickEntryRow(),
       if (shows(HomeSection.safeToSpend))
         SafeToSpendCard(figures: safeToSpend, totalBalance: data.totalBalance),
+      if (shows(HomeSection.moneyLasts))
+        MoneyLastsCard(figures: moneyLasts, today: now),
     ];
     final cards = _arriving([
       ...first,

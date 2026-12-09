@@ -67,6 +67,68 @@ void main() {
   Future<void> expense(int category, int amount, DateTime date) =>
       add(TransactionType.expense, amount, date, category: category);
 
+  group('what the money lasts is counted from', () {
+    test('is nothing before the first entry', () async {
+      final data = await repo.load(now);
+
+      expect(data.historyDays, 0);
+      expect(data.recentSpent, 0);
+    });
+
+    test('takes the spending since the first entry, not today', () async {
+      await expense(food, 300000, DateTime(2026, 10, 1, 9));
+      await expense(food, 200000, DateTime(2026, 10, 5, 20));
+      await expense(food, 100000, DateTime(2026, 10, 11, 9));
+      // Moving money and corrections are not spending.
+      await add(
+        TransactionType.transfer,
+        700000,
+        DateTime(2026, 10, 2),
+        toAccount: bkash,
+      );
+      await add(
+        TransactionType.expense,
+        900000,
+        DateTime(2026, 10, 3),
+        category: food,
+        adjustment: true,
+      );
+
+      final data = await repo.load(now);
+
+      // 1 to 10 Oct: ten full days.
+      expect(data.historyDays, 10);
+      expect(data.recentSpent, 500000);
+    });
+
+    test('never goes back more than 30 days', () async {
+      await expense(food, 400000, DateTime(2026, 8, 1, 9));
+      await expense(food, 600000, DateTime(2026, 9, 10, 9));
+      await expense(food, 250000, DateTime(2026, 10, 10, 9));
+
+      final data = await repo.load(now);
+
+      // 11 Sep to 10 Oct: the entry of 10 Sep is just outside.
+      expect(data.historyDays, 30);
+      expect(data.recentSpent, 250000);
+    });
+
+    test('an income written first starts the count too', () async {
+      await add(
+        TransactionType.income,
+        5000000,
+        DateTime(2026, 10, 1),
+        category: salary,
+      );
+      await expense(food, 70000, DateTime(2026, 10, 8));
+
+      final data = await repo.load(now);
+
+      expect(data.historyDays, 10);
+      expect(data.recentSpent, 70000);
+    });
+  });
+
   test('is empty but complete with no transactions', () async {
     final data = await repo.load(now);
 

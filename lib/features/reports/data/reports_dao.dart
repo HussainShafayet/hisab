@@ -44,6 +44,19 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     return (income: row.read<int>('income'), expense: row.read<int>('expense'));
   }
 
+  /// The day of the oldest income or expense written down (transfers and
+  /// balance adjustments are not counted), or null when there is none.
+  Future<DateTime?> firstEntryDate() async {
+    final income = TransactionType.income.name;
+    final expense = TransactionType.expense.name;
+    final row = await customSelect(
+      'SELECT MIN(date) AS first_date FROM transactions '
+      "WHERE is_adjustment = 0 AND type IN ('$income', '$expense')",
+      readsFrom: {transactions},
+    ).getSingle();
+    return row.readNullable<DateTime>('first_date');
+  }
+
   /// Expenses grouped by top-level category, biggest first. The spending of
   /// a sub-category, at any depth, counts for the top-level category it is in.
   Future<List<CategoryTotalRow>> expenseByCategory(

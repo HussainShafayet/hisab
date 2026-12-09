@@ -31,6 +31,9 @@ class ReportsRepository {
     return PeriodTotals(income: sums.income, expense: sums.expense);
   }
 
+  /// The day of the oldest income or expense written down, or null.
+  Future<DateTime?> firstEntryDate() => _db.reportsDao.firstEntryDate();
+
   /// Expenses by top-level category, biggest first.
   Future<List<CategoryTotal>> expenseByCategory(DateRange range) async {
     final rows = await _db.reportsDao.expenseByCategory(range.start, range.end);
