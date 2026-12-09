@@ -60,6 +60,7 @@ const guideTopics = <GuideTopic>[
         'Total balance is the sum of your accounts. Accounts marked Not in total are left out.',
         'Safe to spend today divides what is left of the month\'s budget by the days left, after the bills still to come. It needs a budget.',
         'Can I afford it? on that card checks a price you type before you buy.',
+        'How your money lasts divides the money in your accounts by what you spent a day lately (the average of the last 30 days, at least a week of entries needed). It says how many days that is and around which day it runs out. If a recurring income is coming, it also says whether the money reaches it. It needs no budget. Transfers do not count as spending. You can put the card away with the button at the top of Home.',
         'Wallets show each account. Loans, Investments and Streak cards appear when you have them.',
         'A warning card means an account holds less than nothing: an entry is probably missing or on the wrong wallet.',
       ]),

@@ -15,7 +15,7 @@ were not already there.
   (`wallets_set`), any account has an opening balance, or there are 10 entries
   already (`establishedEntries`).
 - **Choose what Home shows** (`home-customize`, the slider button in the app bar):
-  a switch for quick buttons, safe to spend, plans and loans, top spending,
+  a switch for quick buttons, safe to spend, how long your money lasts, plans and loans, top spending,
   recent, and the Takka/streak/insights section (`home-section-<name>`), saved as
   `home_hidden`. The total balance, what needs doing and this month's summary
   always stay.

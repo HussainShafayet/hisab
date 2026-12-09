@@ -9,6 +9,7 @@ String homeSectionLabel(HomeSection section) => switch (section) {
   HomeSection.shortcuts => tr('Quick buttons'),
   HomeSection.quick => tr('One tap, written'),
   HomeSection.safeToSpend => tr('Safe to spend today'),
+  HomeSection.moneyLasts => tr('How long your money lasts'),
   HomeSection.plans => tr('Plans and loans'),
   HomeSection.topSpending => tr('Top spending'),
   HomeSection.recent => tr('Recent'),

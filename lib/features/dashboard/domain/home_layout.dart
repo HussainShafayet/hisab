@@ -10,6 +10,9 @@ enum HomeSection {
   /// "Safe to spend today".
   safeToSpend,
 
+  /// "How long your money lasts".
+  moneyLasts,
+
   /// The loans, challenge, investments and festival cards.
   plans,
 

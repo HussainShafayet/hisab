@@ -3,6 +3,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/budget/data/budgets_repository.dart';
 import 'package:hishab/features/dashboard/domain/dashboard_data.dart';
+import 'package:hishab/features/dashboard/domain/money_lasts.dart';
 import 'package:hishab/features/reports/data/reports_repository.dart';
 import 'package:hishab/features/transactions/data/transactions_repository.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -46,7 +47,27 @@ class DashboardRepository {
       if (item.isAdjustment || item.type != TransactionType.expense) continue;
       daily[item.date.toLocal().day - 1] += item.amount;
     }
+    // The spending of the last full days, for "how long the money lasts".
+    final first = await _reports.firstEntryDate();
+    var historyDays = 0;
+    var recentSpent = 0;
+    if (first != null) {
+      final windowStart = DateTime(
+        today.year,
+        today.month,
+        today.day - moneyLastsWindowDays,
+      );
+      final firstDay = dateOnly(first.toLocal());
+      final from = firstDay.isAfter(windowStart) ? firstDay : windowStart;
+      historyDays = daysBetween(from, today);
+      if (historyDays > 0) {
+        recentSpent = (await _reports.totals((start: from, end: today)))
+            .expense;
+      }
+    }
     return DashboardData(
+      recentSpent: recentSpent,
+      historyDays: historyDays,
       month: month.start,
       monthTotals: await _reports.totals(month),
       totalBalance: await _accounts.totalBalance(),
