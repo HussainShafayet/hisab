@@ -27,6 +27,8 @@ import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:intl/intl.dart';
 
 /// The heading of a report card.
@@ -67,6 +69,7 @@ class ReportSummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final incomeHidden = ref.watch(incomeHiddenProvider);
+    final extras = ref.watch(featureOnProvider(AppFeature.reportsExtras));
     final theme = Theme.of(context);
 
     return Column(
@@ -122,7 +125,7 @@ class ReportSummaryCard extends ConsumerWidget {
                   ),
                   // "40% of income" beside the expense would give the income
                   // away.
-                  if (totals.income > 0 && !incomeHidden) ...[
+                  if (totals.income > 0 && !incomeHidden && extras) ...[
                     const SizedBox(width: 8),
                     Flexible(
                       flex: 2,
@@ -472,7 +475,10 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final incomeHidden = ref.watch(incomeHiddenProvider);
-    final showIncome = ref.watch(reportShowsIncomeProvider) && !incomeHidden;
+    // Income by category is a Standard report; in Light only the expenses.
+    final extras = ref.watch(featureOnProvider(AppFeature.reportsExtras));
+    final showIncome =
+        ref.watch(reportShowsIncomeProvider) && !incomeHidden && extras;
     final slices = buildPieSlices(
       showIncome ? widget.incomeCategories : widget.categories,
     );
@@ -503,27 +509,29 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  key: const ValueKey('pie-expense'),
-                  showCheckmark: false,
-                  label: Text(tr('Expense')),
-                  selected: !showIncome,
-                  onSelected: (_) => _show(income: false),
-                ),
-                if (!incomeHidden)
+            if (extras) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
                   ChoiceChip(
-                    key: const ValueKey('pie-income'),
+                    key: const ValueKey('pie-expense'),
                     showCheckmark: false,
-                    label: Text(tr('Income')),
-                    selected: showIncome,
-                    onSelected: (_) => _show(income: true),
+                    label: Text(tr('Expense')),
+                    selected: !showIncome,
+                    onSelected: (_) => _show(income: false),
                   ),
-              ],
-            ),
+                  if (!incomeHidden)
+                    ChoiceChip(
+                      key: const ValueKey('pie-income'),
+                      showCheckmark: false,
+                      label: Text(tr('Income')),
+                      selected: showIncome,
+                      onSelected: (_) => _show(income: true),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             if (slices.isEmpty)
               Text(

@@ -18,6 +18,8 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/transactions/domain/day_groups.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_filter.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_stats.dart';
@@ -357,6 +359,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   Future<void> _showActions(TransactionItem item) {
+    final bulk = ref.read(featuresProvider).contains(AppFeature.bulkEdit);
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
@@ -364,15 +367,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              key: const ValueKey('action-select'),
-              leading: const Icon(Icons.checklist),
-              title: Text(tr('Select several')),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _startSelecting(item.id);
-              },
-            ),
+            if (bulk)
+              ListTile(
+                key: const ValueKey('action-select'),
+                leading: const Icon(Icons.checklist),
+                title: Text(tr('Select several')),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _startSelecting(item.id);
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.edit_outlined),
               title: Text(tr('Edit')),
@@ -442,6 +446,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final range = _filter.range ?? monthRange(_month);
     final transactions = ref.watch(transactionsInRangeProvider(range));
     final optionCount = _filter.sheetOptionCount;
+    final filters = ref
+        .watch(featuresProvider)
+        .contains(AppFeature.searchFilters);
     // What is on the screen now, to count and to act on what is picked.
     final shownNow = applyTransactionFilter([
       for (final item in transactions.value ?? const <TransactionItem>[])
@@ -483,15 +490,18 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     icon: Icon(_searching ? Icons.close : Icons.search),
                     onPressed: _toggleSearch,
                   ),
-                  IconButton(
-                    tooltip: tr('Filter'),
-                    icon: Badge(
-                      isLabelVisible: optionCount > 0,
-                      label: Text(localizeDigits('$optionCount')),
-                      child: const Icon(Icons.filter_list),
+                  // A list opened from a report may carry a filter: the button
+                  // stays then, so it can be looked at and cleared.
+                  if (filters || optionCount > 0)
+                    IconButton(
+                      tooltip: tr('Filter'),
+                      icon: Badge(
+                        isLabelVisible: optionCount > 0,
+                        label: Text(localizeDigits('$optionCount')),
+                        child: const Icon(Icons.filter_list),
+                      ),
+                      onPressed: _openFilterSheet,
                     ),
-                    onPressed: _openFilterSheet,
-                  ),
                 ],
               ),
         body: Column(

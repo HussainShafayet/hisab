@@ -144,7 +144,11 @@ class _DashboardContent extends ConsumerWidget {
       // Above the long card, so a tap reaches them without scrolling.
       if (shows(HomeSection.quick)) const QuickEntryRow(),
       if (shows(HomeSection.safeToSpend))
-        SafeToSpendCard(figures: safeToSpend, totalBalance: data.totalBalance),
+        SafeToSpendCard(
+          figures: safeToSpend,
+          totalBalance: data.totalBalance,
+          canAfford: features.contains(AppFeature.budgetExtras),
+        ),
       if (shows(HomeSection.moneyLasts))
         MoneyLastsCard(figures: moneyLasts, today: now),
     ];

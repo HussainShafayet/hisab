@@ -18,6 +18,8 @@ import 'package:intl/intl.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/presentation/drive_texts.dart';
 import 'package:hishab/features/backup/presentation/widgets/backup_status_card.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 enum _Delivery { save, share }
 
@@ -393,19 +395,20 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 enabled: !_busy,
                 onTap: _exportCsv,
               ),
-              ListTile(
-                key: const ValueKey('import-csv'),
-                leading: const Icon(Icons.upload_file_outlined),
-                title: Text(tr('Import from CSV')),
-                subtitle: Text(
-                  tr(
-                    'Bring in transactions from your sheet. You say which '
-                    'column is which.',
+              if (ref.watch(featureOnProvider(AppFeature.csvImport)))
+                ListTile(
+                  key: const ValueKey('import-csv'),
+                  leading: const Icon(Icons.upload_file_outlined),
+                  title: Text(tr('Import from CSV')),
+                  subtitle: Text(
+                    tr(
+                      'Bring in transactions from your sheet. You say which '
+                      'column is which.',
+                    ),
                   ),
+                  enabled: !_busy,
+                  onTap: () => context.push(AppRoutes.importCsv),
                 ),
-                enabled: !_busy,
-                onTap: () => context.push(AppRoutes.importCsv),
-              ),
               if (ref.watch(lastImportProvider).value case final last?)
                 ListTile(
                   key: const ValueKey('undo-last-import'),

@@ -16,6 +16,8 @@ import 'package:hishab/features/accounts/presentation/widgets/account_card.dart'
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// Creates an account, or edits the one with [accountId].
 class AccountFormScreen extends ConsumerWidget {
@@ -209,6 +211,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
+    // A credit card is a Standard feature: not offered in Light, unless this
+    // account already is one.
+    final cards = ref.watch(featureOnProvider(AppFeature.creditCards));
+    final types = [
+      for (final type in AccountType.values)
+        if (type != AccountType.creditCard || cards || _type == type) type,
+    ];
     final typedName = _name.text.trim().toLowerCase();
     final suggestions = [
       for (final name in accountNameSuggestions(_type))
@@ -242,17 +251,17 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                     style: theme.textTheme.labelLarge,
                   ),
                   const SizedBox(height: 8),
-                  for (var i = 0; i < AccountType.values.length; i += 2)
+                  for (var i = 0; i < types.length; i += 2)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Row(
                         children: [
-                          for (final type in AccountType.values.skip(i).take(2))
+                          for (final type in types.skip(i).take(2))
                             Expanded(
                               child: Padding(
                                 padding: EdgeInsets.only(
-                                  right: type == AccountType.values[i] ? 6 : 0,
-                                  left: type == AccountType.values[i] ? 0 : 6,
+                                  right: type == types[i] ? 6 : 0,
+                                  left: type == types[i] ? 0 : 6,
                                 ),
                                 child: _TypeTile(
                                   type: type,

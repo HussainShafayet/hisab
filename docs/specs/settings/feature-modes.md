@@ -4,12 +4,14 @@
 that first: fewer things on the screen, no question that is not needed, and
 names that say who the mode is for.
 
-**Status:** Steps 1 and 2 are built. Step 1: the registry, `featuresOf`, the
+**Status:** Steps 1 to 3 are built. Step 1: the registry, `featuresOf`, the
 two settings, the providers. Step 2: More (its list, search and recent
 chips), the Home sections and cards, the Home shortcut buttons, the customize
-sheet and the Settings rows all follow the features that are on. Until Step 4
+sheet and the Settings rows all follow the features that are on. Step 3: the
+screens inside (add form, list, Reports, Budget, Accounts, Categories, Loans,
+Backup) and the alerts follow them too (see *What step 3 gates*). Until Step 4
 adds the Modes page there is no way to pick a mode, and a phone with none saved
-is Full, so nothing changes for a person yet. Steps 3 and 4 are not built. The
+is Full, so nothing changes for a person yet. Step 4 is not built. The
 table of
 which feature belongs to which mode is a proposal for the owner to change.
 
@@ -187,9 +189,37 @@ Loans on, and turning Loans off with Split a bill on says so first.
 ## Steps (each one a milestone, each ends with tests and its spec)
 1. Registry, `featuresOf`, the two settings, providers. No screen changes.
 2. More list, the search on More, Home sections, Settings rows. **Built.**
-3. Add form, Budget and Reports, alerts.
+3. Add form, Budget and Reports, alerts. **Built.**
 4. Settings > Modes, the first-run sheet, the *More features* rows, guide chips,
    What's new, Bangla, user guide (English and Bangla).
+
+## What step 3 gates
+- **Add form:** the SMS button (`smsPaste`), the Add several button
+  (`addSeveral`), the dollar field of a card (`dollars`), and the fold *More
+  details*: the trip (`trips`) and the feeling (`feelings`). With neither, the
+  fold is not drawn. A fee on a transfer is not an extra and stays.
+- **Transactions list:** the Filter button (`searchFilters`; it stays while a
+  filter is on, e.g. when a report opened the list, so it can be cleared) and
+  *Select several* in the row menu (`bulkEdit`). Search stays in Light.
+- **Reports** (`reportsExtras`): the Month / Year switch, spending by account,
+  the income side of the category chart and tree, and the savings-rate chip.
+  Light keeps the totals, expenses by category, the top expenses and the
+  month by month bars.
+- **Budget** (`budgetExtras`): the pace chip, *Month may end at*, the carry
+  over switch, and on Home *Can I afford it?*. The bar, the left-per-day figure
+  and the category budgets stay in Light.
+- **Accounts:** *Credit card* is not a kind to pick in Light (`creditCards`),
+  unless the account being edited already is one.
+- **Categories:** *Merge doubled categories* and *Merge into…* (`categoryTidy`).
+- **Loans:** the *Split a bill* button (`splitBill`).
+- **Backup:** *Import from CSV* (`csvImport`). Export stays. *Undo last import*
+  shows whenever an import exists.
+- **Alerts:** the habit alert (`insights`), the month-wrapped alert
+  (`wrapped`) and the weekly count reminder (`balanceAudit`) only come when
+  their feature is on. Bill, loan, credit card and zakat reminders follow
+  their data (Rule 1), and the budget alert is Light. The sync runs again only
+  when one of these features changes, not with every entry.
+- `csvTools` has no screen of its own yet, so nothing is gated by it.
 
 ## Decisions for the owner
 1. The mode of each feature in the table (it is a proposal). ~~Loans and
