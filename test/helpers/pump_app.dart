@@ -140,6 +140,18 @@ void useTallScreen(WidgetTester tester) {
 Future<void> showHomeExtras(AppDatabase db) =>
     db.settingsDao.put('home_more_open', 'true');
 
+/// Scrolls Home (one long, lazily built list) until [finder] is on screen.
+/// The extras at the bottom (streak, insights) are not built until then, and
+/// every card added higher up pushes them further away.
+Future<void> scrollHomeTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+}
+
 /// Opens a page of Settings from its menu ([page] is a `SettingsPage` name).
 Future<void> openSettingsPage(WidgetTester tester, String page) async {
   final row = find.byKey(ValueKey('settings-$page'));

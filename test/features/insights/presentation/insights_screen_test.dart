@@ -110,7 +110,7 @@ void main() {
       await pumpAppWithDatabase(tester, db);
 
       final seeAll = find.byKey(const ValueKey('insights-see-all'));
-      await tester.ensureVisible(seeAll);
+      await scrollHomeTo(tester, seeAll);
       await tester.tap(seeAll);
       await tester.pumpAndSettle();
 

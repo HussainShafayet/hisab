@@ -47,6 +47,7 @@ void main() {
     await showHomeExtras(db);
     await pumpAppWithDatabase(tester, db);
 
+    await scrollHomeTo(tester, find.text('3 days in a row'));
     expect(find.text('3 days in a row'), findsOneWidget);
     // 8 October had no spending (and 1-6 are before the first entry).
     expect(find.text('1 spend-free day this month'), findsOneWidget);
