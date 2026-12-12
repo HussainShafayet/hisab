@@ -4,14 +4,12 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/backup/data/auto_backup_gateway.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
-import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 import '../../../helpers/fake_auto_backup_gateway.dart';
 import '../../../helpers/fake_drive_gateway.dart';
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
-import '../../../helpers/test_database.dart';
 
 final card = find.byKey(const ValueKey('drive-ask-card'));
 final notNow = find.byKey(const ValueKey('drive-ask-no'));
@@ -155,10 +153,7 @@ void main() {
       expect(saved[driveAskedKey], 'false');
     });
 
-    testWithDatabase('a restore does not bring the question back', (
-      tester,
-      db,
-    ) async {
+    test('a restore does not bring the question back', () {
       expect(isDeviceSetting(driveAskedKey), isTrue);
     });
   });
