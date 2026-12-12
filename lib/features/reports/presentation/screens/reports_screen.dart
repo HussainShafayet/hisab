@@ -23,6 +23,8 @@ import 'package:hishab/features/reports/presentation/widgets/category_tree_card.
 import 'package:hishab/features/reports/presentation/widgets/highlights_card.dart';
 import 'package:hishab/features/reports/presentation/widgets/report_cards.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// Where the money went: totals, spending by category, income against expense
 /// over the last months, and the biggest expenses. For a month, or any range
@@ -66,10 +68,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _today = today;
     }
     final now = ref.watchNow();
-    final range =
-        _custom ?? (_yearMode ? yearRange(_year) : monthRange(_month));
+    // The year view, by account and the income side are Standard reports.
+    final extras = ref.watch(featureOnProvider(AppFeature.reportsExtras));
+    final yearMode = _yearMode && extras;
+    final range = _custom ?? (yearMode ? yearRange(_year) : monthRange(_month));
     final report = ref.watch(reportProvider(range));
-    final yearMonths = _yearMode && _custom == null
+    final yearMonths = yearMode && _custom == null
         ? ref.watch(yearMonthsProvider(_year)).value
         : null;
 
@@ -94,30 +98,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               onClear: () => setState(() => _custom = null),
             )
           else ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: SegmentedButton<bool>(
-                key: const ValueKey('report-mode'),
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: Theme.of(context)
-                      .colorScheme
-                      .primary,
-                  selectedForegroundColor: Theme.of(context)
-                      .colorScheme
-                      .onPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+            if (extras)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: SegmentedButton<bool>(
+                  key: const ValueKey('report-mode'),
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: Theme.of(context)
+                        .colorScheme
+                        .primary,
+                    selectedForegroundColor: Theme.of(context)
+                        .colorScheme
+                        .onPrimary,
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                  ),
+                  segments: [
+                    ButtonSegment(value: false, label: Text(tr('Month'))),
+                    ButtonSegment(value: true, label: Text(tr('Year'))),
+                  ],
+                  selected: {yearMode},
+                  onSelectionChanged: (chosen) =>
+                      setState(() => _yearMode = chosen.first),
                 ),
-                segments: [
-                  ButtonSegment(value: false, label: Text(tr('Month'))),
-                  ButtonSegment(value: true, label: Text(tr('Year'))),
-                ],
-                selected: {_yearMode},
-                onSelectionChanged: (chosen) =>
-                    setState(() => _yearMode = chosen.first),
               ),
-            ),
-            if (_yearMode)
+            if (yearMode)
               YearSwitcher(
                 year: _year,
                 canGoNext: _year < now.year,
@@ -144,6 +149,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 data: data,
                 isCustom: _custom != null,
                 now: now,
+                extras: extras,
                 yearMonths: yearMonths,
                 onOpenMonth: (month) => setState(() {
                   _yearMode = false;
@@ -163,6 +169,7 @@ class _ReportContent extends StatefulWidget {
     required this.data,
     required this.isCustom,
     required this.now,
+    required this.extras,
     this.yearMonths,
     this.onOpenMonth,
   });
@@ -170,6 +177,9 @@ class _ReportContent extends StatefulWidget {
   final ReportData data;
   final bool isCustom;
   final DateTime now;
+
+  /// Whether the Standard reports (by account and so on) are on.
+  final bool extras;
 
   /// The twelve months of the year when the report is for a year, else null.
   final List<MonthTotals>? yearMonths;
@@ -274,7 +284,8 @@ class _ReportContentState extends State<_ReportContent> {
           range: data.range,
         ),
         HighlightsCard(range: data.range),
-        AccountBreakdownCard(accounts: data.accounts, range: data.range),
+        if (widget.extras)
+          AccountBreakdownCard(accounts: data.accounts, range: data.range),
         if (!isYear) IncomeExpenseBarCard(months: data.months),
         TopExpensesCard(items: data.topExpenses),
       ].indexed)

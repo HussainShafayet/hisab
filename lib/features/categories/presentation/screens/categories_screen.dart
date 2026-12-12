@@ -21,6 +21,8 @@ import 'package:hishab/features/categories/presentation/widgets/category_picker_
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// The categories as a tree: each one can be opened and closed to show or
 /// hide what is inside it.
@@ -131,6 +133,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesProvider(_showArchived));
+    // Merging doubled categories is a Full feature.
+    final tidyOn = ref.watch(featureOnProvider(AppFeature.categoryTidy));
     final amounts =
         ref.watch(categoryMonthTotalsProvider).value ?? const <int, int>{};
     final month = ref.watchNow();
@@ -149,12 +153,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         title: Text(tr('Categories')),
         actions: [
           const HelpButton('categories'),
-          IconButton(
-            key: const ValueKey('tidy-categories'),
-            tooltip: tr('Merge doubled categories'),
-            icon: const Icon(Icons.auto_fix_high),
-            onPressed: _tidy,
-          ),
+          if (tidyOn)
+            IconButton(
+              key: const ValueKey('tidy-categories'),
+              tooltip: tr('Merge doubled categories'),
+              icon: const Icon(Icons.auto_fix_high),
+              onPressed: _tidy,
+            ),
           if (parents.isNotEmpty)
             IconButton(
               key: const ValueKey('collapse-all'),
@@ -456,7 +461,8 @@ class _CategoryTile extends ConsumerWidget {
                   value: _CategoryAction.addSub,
                   child: Text(tr('Add sub-category')),
                 ),
-              if (!category.isArchived)
+              if (!category.isArchived &&
+                  ref.read(featureOnProvider(AppFeature.categoryTidy)))
                 PopupMenuItem(
                   value: _CategoryAction.merge,
                   child: Text(tr('Merge into…')),

@@ -8,6 +8,8 @@ import 'package:hishab/features/budget/data/budgets_repository.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:hishab/features/reminders/data/alert_queries.dart';
 import 'package:hishab/features/reminders/domain/alerts.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/data/activity_queries.dart';
 
@@ -80,7 +82,9 @@ final alertWatcherProvider = FutureProvider<void>((ref) async {
   }
 
   final categoryId = latest.categoryId;
-  if (preferences.habitAlerts && categoryId != null) {
+  // Habit alerts come with Insights & habits, a Full feature.
+  final habits = ref.read(featuresProvider).contains(AppFeature.insights);
+  if (preferences.habitAlerts && habits && categoryId != null) {
     final since = today.subtract(const Duration(days: habitDays - 1));
     final stats = await db.expensesSince(categoryId, since);
     final key = 'alert_habit_$categoryId';

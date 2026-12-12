@@ -53,6 +53,7 @@ class OverallBudgetCard extends StatelessWidget {
     required this.onTap,
     this.spentOnce = 0,
     this.billsToCome = 0,
+    this.showPace = true,
     super.key,
   });
 
@@ -60,6 +61,10 @@ class OverallBudgetCard extends StatelessWidget {
   final DateTime month;
   final DateTime today;
   final VoidCallback onTap;
+
+  /// Whether the pace chip and where the month may end are shown. They belong
+  /// to Standard; Light keeps the bar and the figures.
+  final bool showPace;
 
   /// Spent on bills and big things, which the pace does not repeat.
   final int spentOnce;
@@ -77,16 +82,19 @@ class OverallBudgetCard extends StatelessWidget {
       month: month,
       today: today,
     );
-    final pace = budgetPace(
-      limit: progress.limit,
-      spent: progress.spent,
-      month: month,
-      today: today,
-      spentOnce: spentOnce,
-      billsToCome: billsToCome,
-    );
+    final pace = !showPace
+        ? null
+        : budgetPace(
+            limit: progress.limit,
+            spent: progress.spent,
+            month: month,
+            today: today,
+            spentOnce: spentOnce,
+            billsToCome: billsToCome,
+          );
     // Only while the month is going: after it, the total is already known.
-    final projected = today.isBefore(addMonths(monthStart(month), 1))
+    final projected =
+        showPace && today.isBefore(addMonths(monthStart(month), 1))
         ? projectedSpend(
             spent: progress.spent,
             month: month,

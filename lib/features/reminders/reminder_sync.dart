@@ -19,6 +19,8 @@ import 'package:hishab/features/recurring/presentation/providers/recurring_provi
 import 'package:hishab/features/reminders/domain/alerts.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/data/activity_queries.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/zakat/data/zakat_settings_repository.dart';
 import 'package:hishab/features/zakat/domain/zakat.dart';
 import 'package:hishab/features/zakat/presentation/providers/zakat_providers.dart';
@@ -144,6 +146,16 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
       ),
     ),
   );
+  // The wrapped and the balance check alerts follow their feature, and the
+  // sync runs again only when one of the two changes, not with every entry.
+  final (wrappedFeature, auditFeature) = ref.watch(
+    featuresProvider.select(
+      (on) => (
+        on.contains(AppFeature.wrapped),
+        on.contains(AppFeature.balanceAudit),
+      ),
+    ),
+  );
   if (rules == null || debts == null) return;
   final repository = ref.read(recurringRepositoryProvider);
   final now = ref.read(clockProvider)();
@@ -170,8 +182,9 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
         minutes: dailyMinutes,
         writtenToday: writtenToday,
       ),
-    if (wrappedOn) ...wrappedReminderFor(now, hasEntries: writtenThisMonth),
-    if (countOn)
+    if (wrappedOn && wrappedFeature)
+      ...wrappedReminderFor(now, hasEntries: writtenThisMonth),
+    if (countOn && auditFeature)
       ...countRemindersFor(
         now: now,
         lastCheck: await BalanceAuditRepository(db).lastCheck(),

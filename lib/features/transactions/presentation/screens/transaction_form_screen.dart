@@ -26,7 +26,9 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
@@ -1228,6 +1230,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   }
 
   Widget _buildForm(BuildContext context) {
+    final on = ref.watch(featuresProvider);
     final options = _data.options;
     final title = Text(
       _isEditing ? tr('Edit transaction') : tr('Add transaction'),
@@ -1291,7 +1294,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           child: QuickTypeBar(
             options: options,
             onApply: _applyQuick,
-            onPasteSms: _pasteSms,
+            onPasteSms: on.contains(AppFeature.smsPaste) ? _pasteSms : null,
             today: dateOnly(ref.read(clockProvider)()),
           ),
         ),
@@ -1389,7 +1392,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           account,
         ],
       ],
-      if (_dollarCard != null && !_masked) ...[
+      if (_dollarCard != null &&
+          !_masked &&
+          on.contains(AppFeature.dollars)) ...[
         const SizedBox(height: 16),
         MoneyFormField(
           key: const ValueKey('usd-field'),
@@ -1444,7 +1449,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       // A transfer only has a fee to add, and only when it is new.
       if (_type != TransactionType.transfer ||
           (!_isEditing && _data.options.accounts.length >= 2))
-        _moreDetails(context),
+        _moreDetails(context, on),
     ];
 
     final keypad = _calculator && _keypadOpen && !textFieldFocused
@@ -1515,7 +1520,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             ),
           if (_isAdding &&
               widget.payCardId == null &&
-              widget.prefillAmount == null)
+              widget.prefillAmount == null &&
+              on.contains(AppFeature.addSeveral))
             IconButton(
               key: const ValueKey('add-several'),
               tooltip: tr('Add several'),
@@ -1741,7 +1747,16 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// The trip or event and the feeling, folded away: most entries have
   /// neither.
-  Widget _moreDetails(BuildContext context) {
+  Widget _moreDetails(BuildContext context, Set<AppFeature> on) {
+    final trips = on.contains(AppFeature.trips);
+    final feelings = on.contains(AppFeature.feelings);
+    // Nothing to fold away: an income or an expense with neither a trip nor a
+    // feeling to give.
+    if (_type != TransactionType.transfer &&
+        !trips &&
+        !(feelings && _type == TransactionType.expense)) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1763,9 +1778,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               helperText: tr('Saved as an expense on the "From" account.'),
             )
           else ...[
-            _tagSection(context),
-            if (_type == TransactionType.expense) ...[
-              const SizedBox(height: 16),
+            if (trips) _tagSection(context),
+            if (feelings && _type == TransactionType.expense) ...[
+              if (trips) const SizedBox(height: 16),
               _feelingSection(),
             ],
           ],

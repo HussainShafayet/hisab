@@ -269,6 +269,22 @@ void main() {
       expect(scheduler.shown, isEmpty);
     });
 
+    for (final mode in ['simple', 'medium']) {
+      testWithDatabase('does not come in $mode mode (a Full feature)', (
+        tester,
+        db,
+      ) async {
+        final b = await seedBasics(db);
+        await fourRickshaws(db, b);
+        await preference(db, PreferenceKeys.featureMode, mode);
+        final scheduler = await start(tester, db);
+
+        await spendNow(tester, db, b, 5000, category: b.transport);
+
+        expect(scheduler.shown, isEmpty);
+      });
+    }
+
     testWithDatabase('can be switched off', (tester, db) async {
       final b = await seedBasics(db);
       await fourRickshaws(db, b);
@@ -354,6 +370,24 @@ void main() {
       );
       expect(wrapped.single.when, DateTime(2026, 10, 28, 9));
     });
+
+    for (final mode in ['simple', 'medium']) {
+      testWithDatabase('is not scheduled in $mode mode (a Full feature)', (
+        tester,
+        db,
+      ) async {
+        final b = await seedBasics(db);
+        await spend(db, b, 5000);
+        await preference(db, PreferenceKeys.featureMode, mode);
+
+        final scheduler = await start(tester, db);
+
+        expect(
+          scheduler.scheduled.where((r) => r.kind == AlertKind.wrapped),
+          isEmpty,
+        );
+      });
+    }
 
     testWithDatabase('is not scheduled when it is switched off', (
       tester,

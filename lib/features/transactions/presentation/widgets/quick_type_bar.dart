@@ -12,7 +12,7 @@ class QuickTypeBar extends StatefulWidget {
   const QuickTypeBar({
     required this.options,
     required this.onApply,
-    required this.onPasteSms,
+    this.onPasteSms,
     required this.today,
     super.key,
   });
@@ -23,8 +23,9 @@ class QuickTypeBar extends StatefulWidget {
   final DateTime today;
   final ValueChanged<QuickEntry> onApply;
 
-  /// The person asks to fill the form from the SMS they copied.
-  final VoidCallback onPasteSms;
+  /// The person asks to fill the form from the SMS they copied. Null when the
+  /// mode does not offer it: the SMS button is then not shown.
+  final VoidCallback? onPasteSms;
 
   @override
   State<QuickTypeBar> createState() => _QuickTypeBarState();
@@ -86,13 +87,15 @@ class _QuickTypeBarState extends State<QuickTypeBar> {
                 ),
               ),
             ),
-            const SizedBox(width: 4),
-            TextButton.icon(
-              key: const ValueKey('paste-sms'),
-              icon: const Icon(Icons.sms_outlined, size: 18),
-              label: Text(tr('SMS')),
-              onPressed: widget.onPasteSms,
-            ),
+            if (widget.onPasteSms != null) ...[
+              const SizedBox(width: 4),
+              TextButton.icon(
+                key: const ValueKey('paste-sms'),
+                icon: const Icon(Icons.sms_outlined, size: 18),
+                label: Text(tr('SMS')),
+                onPressed: widget.onPasteSms,
+              ),
+            ],
           ],
         ),
         if (entry != null)

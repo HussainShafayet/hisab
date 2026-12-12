@@ -63,7 +63,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [core](core/) | [Why Taka Gelo Koi is different](core/why-hishab.md) | 19b |
 | [core](core/) | [The name of the app](core/app-name.md) | 56 |
 | [settings](settings/) | [Search on More](settings/more-search.md) | 19b |
-| [settings](settings/) | [Modes: Light, Standard and Full (steps 1 and 2 built)](settings/feature-modes.md) | 57 |
+| [settings](settings/) | [Modes: Light, Standard and Full (steps 1 to 3 built)](settings/feature-modes.md) | 57 |
 | [backup](backup/) | [Automatic backup](backup/auto-backup.md) | 19b |
 | [backup](backup/) | [Backup to Google Drive](backup/google-drive-backup.md) | 19b |
 | [backup](backup/) | [Ask once about the Google Drive backup](backup/drive-ask.md) | 56 |

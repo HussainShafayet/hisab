@@ -10,6 +10,8 @@ import 'package:hishab/core/utils/percent.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 
 /// Where the money went (or came from), down the category tree: each group
@@ -45,7 +47,9 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
 
   /// Income is not offered while it is hidden.
   bool get _income =>
-      ref.read(reportShowsIncomeProvider) && !ref.read(incomeHiddenProvider);
+      ref.read(reportShowsIncomeProvider) &&
+      !ref.read(incomeHiddenProvider) &&
+      ref.read(featureOnProvider(AppFeature.reportsExtras));
 
   List<CategoryBranch> get _branches =>
       _income ? widget.income : widget.expense;
@@ -78,7 +82,9 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final incomeHidden = ref.watch(incomeHiddenProvider);
-    final showIncome = ref.watch(reportShowsIncomeProvider);
+    final showIncome =
+        ref.watch(reportShowsIncomeProvider) &&
+        ref.watch(featureOnProvider(AppFeature.reportsExtras));
     final branches = _branches;
     final grand = branches.fold<int>(0, (sum, b) => sum + b.total);
     final groups = [
@@ -120,7 +126,9 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
               ],
             ),
             const SizedBox(height: 8),
-            if (!incomeHidden && widget.showSwitch) ...[
+            if (!incomeHidden &&
+                widget.showSwitch &&
+                ref.watch(featureOnProvider(AppFeature.reportsExtras))) ...[
               SegmentedButton<bool>(
                 key: const ValueKey('tree-type'),
                 showSelectedIcon: false,

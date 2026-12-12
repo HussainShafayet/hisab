@@ -28,6 +28,8 @@ import 'package:hishab/features/notifications/presentation/widgets/notification_
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 
@@ -258,6 +260,8 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   }
 
   Widget _buildContent(MonthBudget data, DateTime now) {
+    // Pace, where the month may end and carry over are Standard.
+    final extras = ref.watch(featureOnProvider(AppFeature.budgetExtras));
     final theme = Theme.of(context);
     final overall = data.overall;
     final rollover = ref.watch(
@@ -307,6 +311,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                 limit: overall.progress.limit,
               ),
               billsToCome: upcomingBillsThisMonth(rules, dateOnly(now)),
+              showPace: extras,
               onTap: () => _editOverall(overall),
             ),
           )
@@ -397,18 +402,19 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
               placements: placements,
             ),
           ),
-        SwitchListTile(
-          key: const ValueKey('rollover-switch'),
-          secondary: const Icon(Icons.redo),
-          title: Text(tr('Carry over what is left')),
-          subtitle: Text(_rolloverHint(rollover, leftoverLastMonth)),
-          value: rollover,
-          onChanged: (value) => _run(
-            () => ref
-                .read(settingsRepositoryProvider)
-                .update((p) => p.copyWith(budgetRollover: value)),
+        if (extras)
+          SwitchListTile(
+            key: const ValueKey('rollover-switch'),
+            secondary: const Icon(Icons.redo),
+            title: Text(tr('Carry over what is left')),
+            subtitle: Text(_rolloverHint(rollover, leftoverLastMonth)),
+            value: rollover,
+            onChanged: (value) => _run(
+              () => ref
+                  .read(settingsRepositoryProvider)
+                  .update((p) => p.copyWith(budgetRollover: value)),
+            ),
           ),
-        ),
       ],
     );
   }

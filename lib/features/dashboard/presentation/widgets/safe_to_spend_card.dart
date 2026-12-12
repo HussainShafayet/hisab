@@ -15,8 +15,12 @@ class SafeToSpendCard extends StatelessWidget {
   const SafeToSpendCard({
     required this.figures,
     this.totalBalance = 0,
+    this.canAfford = true,
     super.key,
   });
+
+  /// Whether "Can I afford it?" is offered (a Standard feature).
+  final bool canAfford;
 
   /// Null when the month has no overall budget.
   final SafeToSpend? figures;
@@ -71,19 +75,20 @@ class SafeToSpendCard extends StatelessWidget {
                     ],
                   )
                 : _Figures(safe: safe, expense: colors.expense),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                key: const ValueKey('afford-button'),
-                onPressed: () => showAffordSheet(
-                  context,
-                  safe: safe,
-                  totalBalance: totalBalance,
+            if (canAfford)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const ValueKey('afford-button'),
+                  onPressed: () => showAffordSheet(
+                    context,
+                    safe: safe,
+                    totalBalance: totalBalance,
+                  ),
+                  icon: const Icon(Icons.help_outline, size: 18),
+                  label: Text(tr('Can I afford it?')),
                 ),
-                icon: const Icon(Icons.help_outline, size: 18),
-                label: Text(tr('Can I afford it?')),
               ),
-            ),
           ],
         ),
       ),
