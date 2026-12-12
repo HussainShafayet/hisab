@@ -1,7 +1,7 @@
 # Zakat
 
 ## Goal
-Give a rough answer to "how much zakat do I owe?" from what Hishab already
+Give a rough answer to "how much zakat do I owe?" from what Taka Gelo Koi already
 knows, with the price of silver or gold either typed or fetched from the
 internet, and a yearly reminder of the zakat day.
 

@@ -44,7 +44,7 @@ class AppLockController extends Notifier<bool> {
   /// that has no screen lock (any more) has nothing to ask for, so it opens.
   Future<void> unlock() async {
     if (!state) return;
-    if (await ask(tr('Unlock Hishab'))) state = false;
+    if (await ask(tr('Unlock Taka Gelo Koi'))) state = false;
   }
 
   /// Asks for the phone's lock. True when it was passed, or the phone has none

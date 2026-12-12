@@ -57,19 +57,19 @@ class DriveFile {
 /// The person's Google Drive, behind an interface so tests can give the app a
 /// fake one. Every method throws [DriveException].
 abstract interface class DriveGateway {
-  /// Asks the person to choose a Google account and allow Hishab to keep its
+  /// Asks the person to choose a Google account and allow Taka Gelo Koi to keep its
   /// own files in Drive. Returns the email of the account.
   Future<String> signIn();
 
   /// Forgets the account on this phone.
   Future<void> signOut();
 
-  /// Writes [bytes] as [name], over the file of that name Hishab made before.
+  /// Writes [bytes] as [name], over the file of that name Taka Gelo Koi made before.
   /// Does not ask anything: throws [DriveProblem.needsSignIn] when it would
   /// have to.
   Future<void> upload(String name, Uint8List bytes);
 
-  /// The newest file of that name Hishab made, or null when there is none.
+  /// The newest file of that name Taka Gelo Koi made, or null when there is none.
   Future<DriveFile?> download(String name);
 }
 

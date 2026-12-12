@@ -87,7 +87,7 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard> {
     } on Object catch (error) {
       messenger.showError(
         error is ValidationException || error is FormatException
-            ? tr('The file in Google Drive is not a Hishab backup.')
+            ? tr('The file in Google Drive is not a Taka Gelo Koi backup.')
             : describeError(error),
       );
       return;

@@ -73,7 +73,7 @@ class MoneyLastsCard extends StatelessWidget {
         return [
           Text(
             tr(
-              'Write down your spending for about a week, and Hishab tells '
+              'Write down your spending for about a week, and Taka Gelo Koi tells '
               'you how long your money lasts.',
             ),
             key: const ValueKey('lasts-note'),

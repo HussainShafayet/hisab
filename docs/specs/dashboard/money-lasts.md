@@ -17,7 +17,7 @@ reaches the next income. It needs no budget (Safe to spend today does).
   (green) or *The money runs out 11 days before it.* (red) (`lasts-verdict`).
 - Messages in place of the days (`lasts-note`):
   - less than a week written down: *Write down your spending for about a
-    week, and Hishab tells you how long your money lasts.*
+    week, and Taka Gelo Koi tells you how long your money lasts.*
   - no money in the accounts: *There is no money left in your accounts to
     count.* (red)
   - nothing spent in the days counted: *You did not spend anything in the

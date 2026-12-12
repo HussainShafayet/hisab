@@ -3,8 +3,8 @@ const bnDaily = <String, String>{
   "Over today's share": 'আজকের ভাগের চেয়ে বেশি',
   'Over the budget, counting the bills to come':
       'আসন্ন বিলসহ বাজেটের চেয়ে বেশি',
-  'Set a monthly budget and Hishab tells you how much you can spend each day.':
-      'মাসের বাজেট ঠিক করুন, হিসাব বলে দেবে প্রতিদিন কত খরচ করতে পারবেন।',
+  'Set a monthly budget and Taka Gelo Koi tells you how much you can spend each day.':
+      'মাসের বাজেট ঠিক করুন, টাকা গেল কই বলে দেবে প্রতিদিন কত খরচ করতে পারবেন।',
   'Set budget': 'বাজেট ঠিক করুন',
   'You can spend today': 'আজ খরচ করতে পারবেন',
   'At the start of today {left} of the budget was left for {days} days, after {bills} of bills still to come.': 'আজ শুরুতে বাজেটের {left} বাকি ছিল, আরও {days} দিনের জন্য, আসন্ন বিল {bills} বাদ দিয়ে।',

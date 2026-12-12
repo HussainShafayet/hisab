@@ -23,7 +23,7 @@ const guideTopics = <GuideTopic>[
     icon: Icons.rocket_launch_outlined,
     group: 'start',
     title: 'Start here',
-    summary: 'Five minutes to set Hishab up and write your first entry.',
+    summary: 'Five minutes to set Taka Gelo Koi up and write your first entry.',
     sections: [
       GuideSection('Set up in five steps', steps: true, [
         'On Home, under Get started, tap Say what your wallets hold and type what is in each right now: cash, bKash, bank. Add other wallets under More > Accounts.',
@@ -33,15 +33,15 @@ const guideTopics = <GuideTopic>[
         'Take a backup now and then from More > Backup & export. Your data lives only on this phone.',
       ]),
       GuideSection('Good to know', [
-        'Hishab works without the internet and never sends your data anywhere.',
+        'Taka Gelo Koi works without the internet and never sends your data anywhere.',
         'Money is always in takka. Amounts keep their paisa, like ৳1,250.50.',
         'Every screen has a ? button at the top. It opens the guide for that screen.',
-        'Hishab is made for how money moves in Bangladesh: bKash and Nagad messages, dhar and baki, Eid funds, zakat in bhori and ana, and a screen in Bangla.',
+        'Taka Gelo Koi is made for how money moves in Bangladesh: bKash and Nagad messages, dhar and baki, Eid funds, zakat in bhori and ana, and a screen in Bangla.',
         'The search button at the top of Home looks through all your transactions, accounts, categories and loans at once. Tap a result to open it.',
-        'Press and hold the Hishab icon on your phone to add an expense, add income or search without opening the app first.',
+        'Press and hold the Taka Gelo Koi icon on your phone to add an expense, add income or search without opening the app first.',
         'The More tab has a search box at the top: type zakat, loans or backup to find a place without scrolling.',
         'More also lists the places you opened lately, and shows a short note on a tile when something needs a look, like loans that are late or no backup yet.',
-        'If you go back from a form with something typed, Hishab asks before it throws the typing away.',
+        'If you go back from a form with something typed, Taka Gelo Koi asks before it throws the typing away.',
       ]),
     ],
   ),
@@ -95,7 +95,7 @@ const guideTopics = <GuideTopic>[
         'On Accounts, each wallet card says when its money was last counted or, if it never was, what came in and went out this month. Move money, above the wallets, writes a transfer; credit cards are listed under Cards. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Balance audit and Archive (a credit card has Adjust balance instead of Balance audit).',
         'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the list or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
         'On Loans, the top says how you stand (you will get more than you give, or the other way round), and Coming up lists the next loans to fall due. Use the search and sort buttons to find a person or put the biggest amount first. Open a loan and Pay it off in parts shows what to pay each month to finish in 3, 6 or 12 months.',
-        'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Hishab widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.',
+        'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Taka Gelo Koi widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.',
         'Note suggestions: as you type a note, notes from earlier entries appear under it. Tap one to fill the note, and the category and amount of that entry if they are still empty.',
         'In Add several, the calculator button in an amount adds up a sum like 1200+350 or 450×3 and puts the result in the amount.',
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
@@ -156,7 +156,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Adding your own', steps: true, [
         'Tap the add button and type a name. Choose an icon and a colour. Icons has over 200 icons with a search, Emoji takes any emoji (tap one or type it), and Photo takes a picture from your phone, up to 10 MB: it is made small and kept in backups.',
-        'Under Inside, choose the category it belongs to, or leave it at the top. Hishab suggests a place for a new name, like Looks like it goes inside Fish.',
+        'Under Inside, choose the category it belongs to, or leave it at the top. Taka Gelo Koi suggests a place for a new name, like Looks like it goes inside Fish.',
         'Archive a category you no longer use. Old transactions keep it. It asks nothing: Undo stays on the screen for 8 seconds and brings back only what that archive hid.',
       ]),
       GuideSection('Tidying up', [
@@ -284,7 +284,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Setting one up', steps: true, [
         'Tap add. Choose Expense or Income, a name, an amount, a category and an account.',
         'Say how often (every week, month or year) and Starts on, the first date: it comes every week, month or year from that date. An end day is optional. If the first day is already past, Count the days already gone decides: left off, it starts on the next day still to come; ticked, the days gone are added (or wait in Due now).',
-        'Turn on Add it by itself when it is due, and Remind me on the day if you want a notification at 9 in the morning. For one that adds itself, the notification is there so you open Hishab: it is added the moment the app opens.',
+        'Turn on Add it by itself when it is due, and Remind me on the day if you want a notification at 9 in the morning. For one that adds itself, the notification is there so you open Taka Gelo Koi: it is added the moment the app opens.',
       ]),
       GuideSection('When it is due', [
         'Anything waiting shows as a Due now card on Home with Add and Skip. When several days are waiting, Skip all leaves them all out at once.',
@@ -353,7 +353,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Making a list', steps: true, [
         'Type an item and tap +. The playlist button next to it adds the item with how many and the price.',
-        'Chips under the field are prices Hishab remembers. Tap one to add that item with its price.',
+        'Chips under the field are prices Taka Gelo Koi remembers. Tap one to add that item with its price.',
         'Tick what you buy. Tap a row to edit it. Each row has a menu to edit or delete, and a delete can be undone.',
       ]),
       GuideSection('Finishing', [
@@ -363,8 +363,8 @@ const guideTopics = <GuideTopic>[
       GuideSection('Adding from a Google Form', steps: true, [
         'Make a Google Form (forms.google.com) with one question called Item, paragraph (long answer), required. Add a second one called Quantity if you like. Leave Collect email addresses and Limit to 1 response off, so nobody has to sign in. One answer can hold many things: one on each line, or with commas between.',
         'In the form, open Responses and tap Link to Sheets. In that sheet choose File > Share > Publish to web, pick the form responses sheet and Comma-separated values (.csv), and Publish. Copy the link.',
-        'In Hishab, open the Bazar menu, tap Add from a Google Form and paste that link. The second box is for the link of the form itself (Send > link): paste it too and Send the form link in the menu sends it to the people who should add to the list.',
-        'From then on whatever is answered in the form comes onto the list when you open it, and with Sync now. Each answer comes in once, even after you bought it and took it off the list. Prices, ticking and Done shopping stay in Hishab.',
+        'In Taka Gelo Koi, open the Bazar menu, tap Add from a Google Form and paste that link. The second box is for the link of the form itself (Send > link): paste it too and Send the form link in the menu sends it to the people who should add to the list.',
+        'From then on whatever is answered in the form comes onto the list when you open it, and with Sync now. Each answer comes in once, even after you bought it and took it off the list. Prices, ticking and Done shopping stay in Taka Gelo Koi.',
         'Google takes a few minutes to show a new answer, and the list only gets answers, it does not send anything back. Stop adding from the Google Form in the menu turns it off. Anyone with the link of the sheet can read it, so keep to shopping words.',
       ]),
     ],
@@ -385,7 +385,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Remember', [
         'This is a guide for your own calculation, not a ruling. Ask a scholar if unsure.',
-        'Pick a zakat day and Hishab reminds you every year at 9 in the morning.',
+        'Pick a zakat day and Taka Gelo Koi reminds you every year at 9 in the morning.',
       ]),
     ],
   ),
@@ -416,7 +416,7 @@ const guideTopics = <GuideTopic>[
         'Takka is a small coin who comments on your day. Fun mode in Settings turns Takka, jokes, confetti and the gentle motion on or off.',
         'Writing something every day grows your streak. Days with no spending count too. Badges reward milestones.',
         'Spending challenges have three badges: the first win, 3 wins and 10 wins.',
-        'Insights & habits (More > For fun) shows everything Hishab has noticed this month, the things you spend on again and again with what they come to in a month, and a money tip for the day. Tap an insight to go to what it is about.',
+        'Insights & habits (More > For fun) shows everything Taka Gelo Koi has noticed this month, the things you spend on again and again with what they come to in a month, and a money tip for the day. Tap an insight to go to what it is about.',
         'Month wrapped is a short swipeable story of the month. Near the month\'s end it appears on Home. Share a card as a picture with the share button.',
       ]),
     ],
@@ -468,8 +468,8 @@ const guideTopics = <GuideTopic>[
       GuideSection('Controlling them', steps: true, [
         'Open Settings > Alerts. Each alert has its own switch.',
         'Funny alert sounds off means your phone\'s usual notification sound.',
-        'In Settings > Alerts > Alert sounds you can choose Funny, Phone\'s or Silent for each alert and tap Hear it to try it now. The screen also says if the phone has turned Hishab\'s notifications off. If you hear nothing, check that the phone is not on silent or Do not disturb.',
-        'If a notification never shows up, check that notifications are allowed for Hishab in your phone\'s settings.',
+        'In Settings > Alerts > Alert sounds you can choose Funny, Phone\'s or Silent for each alert and tap Hear it to try it now. The screen also says if the phone has turned Taka Gelo Koi\'s notifications off. If you hear nothing, check that the phone is not on silent or Do not disturb.',
+        'If a notification never shows up, check that notifications are allowed for Taka Gelo Koi in your phone\'s settings.',
       ]),
     ],
   ),
@@ -486,7 +486,7 @@ const guideTopics = <GuideTopic>[
         'Dated in the future: often a wrong year, or a day and month the wrong way round.',
         'Far above the usual: at least 10 times the usual amount of its category and ৳1,000 or more, like a slip of a zero.',
         'In Other: spending that has no real category yet.',
-        'Categories that look alike, like Utility and Utilities, or the same name twice in one place. The categories Hishab made are not listed against each other, only the ones you made. Merge them from the Categories screen.',
+        'Categories that look alike, like Utility and Utilities, or the same name twice in one place. The categories Taka Gelo Koi made are not listed against each other, only the ones you made. Merge them from the Categories screen.',
       ]),
       GuideSection('Good to know', [
         'Nothing is changed unless you say so. Tap an entry to open and fix it.',
@@ -506,7 +506,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('What you can do', [
         'Export a backup saves everything to one file, your settings too. Keep it somewhere safe, like your email or a cloud drive.',
         'Automatic backup (Settings > Data, on by default) saves a copy to Downloads/Hishab when you leave the app after something changed. It stays if the app is removed: reinstall, open Backup & export > Restore and choose Hishab-auto-backup.json from Downloads/Hishab. The file is not locked, and a lost phone takes it too, so keep a copy elsewhere as well.',
-        'Back up to Google Drive (Settings > Data) keeps a copy in your own Google Drive whenever you leave the app and something changed, in one file called Hishab-backup.json that Hishab writes over each time. Sign in once with a Google account. It needs the internet, and tries again the next time if there was none. Hishab sees only the file it made. On a new or reset phone, install Hishab, open Backup & export, tap Restore from Google Drive and sign in.',
+        'Back up to Google Drive (Settings > Data) keeps a copy in your own Google Drive whenever you leave the app and something changed, in one file called Hishab-backup.json that Taka Gelo Koi writes over each time. Sign in once with a Google account. It needs the internet, and tries again the next time if there was none. Taka Gelo Koi sees only the file it made. On a new or reset phone, install Taka Gelo Koi, open Backup & export, tap Restore from Google Drive and sign in.',
         'Home asks you to Send a copy every two weeks. One tap opens the share sheet with the backup ready: choose Google Drive, email or a chat. The copy in Downloads goes with the phone if it is lost or reset, and the one in Drive does not.',
         'The screen shows when you last made one, and Home reminds you after two weeks.',
         'Restore from a backup replaces what is on this phone with the file. Do it on a new phone or after a reset.',
@@ -527,7 +527,7 @@ const guideTopics = <GuideTopic>[
         'Entries you added by hand are never touched.',
       ]),
       GuideSection('Be careful', [
-        'Hishab does not keep a copy online. If you lose the phone without a backup, the data is gone.',
+        'Taka Gelo Koi does not keep a copy online. If you lose the phone without a backup, the data is gone.',
         'Take a backup before you update the app or restore a file.',
       ]),
     ],
@@ -554,7 +554,7 @@ const guideTopics = <GuideTopic>[
         'Remind me to back up shows a card on Home after two weeks without a backup.',
         'Delete all data empties the app like a new install. Export a backup first if you may want anything back.',
         'Open-source licenses lists the libraries the app is built with.',
-        "App lock asks for the phone's own lock (fingerprint, PIN or pattern) when Hishab opens and after a minute away, and hides it in recent apps. Switch it on under Settings, Privacy. Reminder notifications are not hidden by it.",
+        "App lock asks for the phone's own lock (fingerprint, PIN or pattern) when Taka Gelo Koi opens and after a minute away, and hides it in recent apps. Switch it on under Settings, Privacy. Reminder notifications are not hidden by it.",
         'What\'s new, under About, lists what each version changed. After an update, a card on Home leads there until you open it or put it away.',
         'Privacy policy, under About, says what stays on the phone and what uses the internet. Contact and feedback copies the link where you can report a problem or suggest something.',
       ]),
@@ -573,7 +573,7 @@ const guideTopics = <GuideTopic>[
         'Why is my total different from my wallet? Some account may be marked Not in total, or an entry is missing. Use Balance audit to match the real money.',
         'Can I use it without the internet? Yes. Only the price fetch in Zakat and Gold & silver needs it, and you can type the price instead.',
       ]),
-      GuideSection('Words used in Hishab', [
+      GuideSection('Words used in Taka Gelo Koi', [
         'Dhar and baki: money lent and money borrowed.',
         'Kacha bazar: the market for vegetables, fish and meat.',
         'Bhori, ana and roti: the traditional weights for gold. 1 bhori is 16 ana, and 1 ana is 6 roti.',

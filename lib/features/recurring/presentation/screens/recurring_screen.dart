@@ -95,7 +95,7 @@ class RecurringScreen extends ConsumerWidget {
               icon: Icons.repeat,
               title: tr('Nothing repeats yet'),
               message: tr(
-                'Add rent, bills or a salary once, and Hishab reminds you or '
+                'Add rent, bills or a salary once, and Taka Gelo Koi reminds you or '
                 'adds them for you.',
               ),
               action: FilledButton(

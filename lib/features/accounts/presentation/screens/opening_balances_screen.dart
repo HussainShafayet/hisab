@@ -15,7 +15,7 @@ import 'package:hishab/features/accounts/presentation/providers/accounts_provide
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
-/// The start of a new Hishab: what each wallet holds right now, so the
+/// The start of a new Taka Gelo Koi: what each wallet holds right now, so the
 /// balances are true from the first entry on. A card owes money and is set on
 /// its own form; an account with entries is made right with a balance audit.
 class OpeningBalancesScreen extends ConsumerStatefulWidget {

@@ -182,7 +182,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(
               tr(
-                'A rough guide, worked out from what is in Hishab. If you are '
+                'A rough guide, worked out from what is in Taka Gelo Koi. If you are '
                 'unsure, ask a scholar.',
               ),
               style: theme.textTheme.bodySmall?.copyWith(

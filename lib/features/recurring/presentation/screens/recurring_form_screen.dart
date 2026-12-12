@@ -212,7 +212,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
     if (!allowed && mounted) {
       ScaffoldMessenger.of(context).showMessage(
         tr(
-          'Notifications are off for Hishab. Turn them on in the phone settings to get reminders.',
+          'Notifications are off for Taka Gelo Koi. Turn them on in the phone settings to get reminders.',
         ),
       );
     }
@@ -506,7 +506,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                       _autoAdd
                           ? tr(
                               'A notification at 9 in the morning: opening '
-                              'Hishab then adds it.',
+                              'Taka Gelo Koi then adds it.',
                             )
                           : tr('A notification at 9 in the morning.'),
                     ),

@@ -4,18 +4,18 @@ Copy these into Play Console, Grow, Store presence, Main store listing. Default
 language English (United States); add Bangla (bn-BD) as a translation.
 
 ## English
-**App name** (22/30): Hishab - Money Tracker
+**App name** (30/30): Taka Gelo Koi: Expense Tracker
 
-**Short description** (80/80):
-Track income, expenses, loans and budgets. Works offline, in Bangla and English.
+**Short description** (77/80):
+Your hisab: income, expenses, loans, budgets. Offline, in Bangla and English.
 
-**Full description** (1657/4000):
+**Full description** (1715/4000):
 
-Hishab keeps your money in order, on your phone, without an account and without internet.
+Where did my money go? Taka Gelo Koi shows you. It keeps your money in order, on your phone, without an account and without internet.
 
 WRITE DOWN MONEY IN SECONDS
 - Add an expense, income or transfer with a calculator keypad, or add several at once.
-- Paste a bKash, bank or card SMS and Hishab fills in the amount, the account and the type.
+- Paste a bKash, bank or card SMS and Taka Gelo Koi fills in the amount, the account and the type.
 - Cash, bKash, Nagad, bank accounts and credit cards (with limit, bill day and dollar spending).
 - Categories inside categories, made for daily life in Bangladesh: Kacha bazar, rickshaw, house rent, tuition, Salami and more.
 
@@ -42,17 +42,17 @@ YOURS ALONE
 - Back up to a file, share it, or keep it in your own Google Drive. Import and export CSV.
 - Full Bangla and English, light and dark.
 
-Hishab is made for people who want a simple, honest record of their money.
+Taka Gelo Koi is made for people who want a simple, honest record of their money.
 
 ## Bangla (bn-BD)
-**App name** (19/30): হিসাব - টাকার হিসাব
+**App name** (24/30): টাকা গেল কই: খরচের হিসাব
 
 **Short description** (70/80):
 আয়, খরচ, ধার ও বাজেটের হিসাব। ইন্টারনেট ছাড়াই চলে, বাংলা ও ইংরেজিতে।
 
-**Full description** (1510/4000):
+**Full description** (1550/4000):
 
-হিসাব আপনার টাকার হিসাব রাখে আপনার ফোনেই, অ্যাকাউন্ট ছাড়া এবং ইন্টারনেট ছাড়া।
+টাকা কোথায় গেল, জানতে চান? টাকা গেল কই আপনার টাকার হিসাব রাখে আপনার ফোনেই, অ্যাকাউন্ট ছাড়া এবং ইন্টারনেট ছাড়া।
 
 কয়েক সেকেন্ডে লিখে রাখুন
 - ক্যালকুলেটর কিপ্যাডে খরচ, আয় বা ট্রান্সফার যোগ করুন, অথবা একসাথে অনেকগুলো।
@@ -83,7 +83,7 @@ Hishab is made for people who want a simple, honest record of their money.
 - ফাইলে ব্যাকআপ নিন, শেয়ার করুন, অথবা নিজের গুগল ড্রাইভে রাখুন। CSV ইমপোর্ট ও এক্সপোর্ট।
 - পুরোপুরি বাংলা ও ইংরেজি, লাইট ও ডার্ক।
 
-হিসাব তাদের জন্য, যারা নিজের টাকার সহজ ও সৎ হিসাব রাখতে চান।
+টাকা গেল কই তাদের জন্য, যারা নিজের টাকার সহজ ও সৎ হিসাব রাখতে চান।
 
 ## Settings
 - App or game: App. Free.

@@ -134,7 +134,7 @@ void main() {
 
       expect(
         textOf(tester, 'lasts-note'),
-        'Write down your spending for about a week, and Hishab tells you '
+        'Write down your spending for about a week, and Taka Gelo Koi tells you '
         'how long your money lasts.',
       );
       expect(find.byKey(const ValueKey('lasts-days')), findsNothing);

@@ -36,8 +36,8 @@ const bnGoals = <String, String>{
       'এটি সরানো যাবে না: এরপর লক্ষ্য থেকে টাকা তোলা হয়েছে।',
   'This goal no longer exists.': 'এই লক্ষ্যটি আর নেই।',
   'What are you saving for?': 'কীসের জন্য জমাচ্ছেন?',
-  'With a day, Hishab tells you how much to put aside each month.':
-      'তারিখ দিলে হিসাব বলে দেবে প্রতি মাসে কত আলাদা করতে হবে।',
+  'With a day, Taka Gelo Koi tells you how much to put aside each month.':
+      'তারিখ দিলে টাকা গেল কই বলে দেবে প্রতি মাসে কত আলাদা করতে হবে।',
   'of {target}': '{target}-এর মধ্যে',
   'of {target} in {goals}, {reached} reached':
       '{goals}-এ মোট {target}, {reached}টি পূরণ হয়েছে',

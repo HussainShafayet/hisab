@@ -160,7 +160,7 @@ class _HishabAppState extends ConsumerState<HishabApp> {
       // language needs the whole tree to be built again. A new key does that.
       key: ValueKey(preferences.language),
       scaffoldMessengerKey: ref.watch(rootMessengerKeyProvider),
-      onGenerateTitle: (_) => tr('Hishab'),
+      onGenerateTitle: (_) => tr('Taka Gelo Koi'),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

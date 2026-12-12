@@ -57,7 +57,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(const ValueKey('alerts-status-text')))
             .data,
-        'Notifications are off for Hishab.',
+        'Notifications are off for Taka Gelo Koi.',
       );
       await tester.tap(find.byKey(const ValueKey('alerts-allow')));
       await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
 
       expect(scheduler.shown, isEmpty);
       expect(
-        find.textContaining('Notifications are off for Hishab. Turn'),
+        find.textContaining('Notifications are off for Taka Gelo Koi. Turn'),
         findsOneWidget,
       );
     });

@@ -1,7 +1,7 @@
 /// Bangla for "How long your money lasts" on Home.
 const bnMoneyLasts = <String, String>{
   'How long your money lasts': 'আপনার টাকা কতদিন চলবে',
-  'Write down your spending for about a week, and Hishab tells you how long your money lasts.': 'প্রায় এক সপ্তাহ খরচ লিখে রাখুন, তারপর হিসাব বলে দেবে আপনার টাকা কতদিন চলবে।',
+  'Write down your spending for about a week, and Taka Gelo Koi tells you how long your money lasts.': 'প্রায় এক সপ্তাহ খরচ লিখে রাখুন, তারপর টাকা গেল কই বলে দেবে আপনার টাকা কতদিন চলবে।',
   'There is no money left in your accounts to count.':
       'গোনার মতো টাকা অ্যাকাউন্টে আর নেই।',
   'You did not spend anything in the last {days} days, so there is nothing to count from.':

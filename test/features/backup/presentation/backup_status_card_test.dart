@@ -195,7 +195,7 @@ void main() {
       await tapKey(tester, 'status-drive-check');
 
       expect(
-        find.text('The file in Google Drive is not a Hishab backup.'),
+        find.text('The file in Google Drive is not a Taka Gelo Koi backup.'),
         findsOneWidget,
       );
     });

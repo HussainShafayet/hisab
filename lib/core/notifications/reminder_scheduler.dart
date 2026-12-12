@@ -47,7 +47,7 @@ abstract class ReminderScheduler {
     Map<AlertKind, AlertSoundMode> overrides = const {},
   });
 
-  /// Whether the phone lets Hishab show notifications right now.
+  /// Whether the phone lets Taka Gelo Koi show notifications right now.
   Future<bool> notificationsAllowed();
 
   /// Takes the notifications with these ids off the schedule.

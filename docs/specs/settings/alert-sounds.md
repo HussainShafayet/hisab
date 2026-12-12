@@ -13,7 +13,7 @@ find out.
 ## Behaviour
 - **Settings > Alerts > Alert sounds** (`alert-sounds`, `/more/settings/alerts`).
   - A status card (`alerts-status`): *Notifications are allowed.* or *Notifications
-    are off for Hishab.* with an **Allow** button (asks the phone).
+    are off for Taka Gelo Koi.* with an **Allow** button (asks the phone).
   - Each alert (bill, loan, daily reminder, budget almost used, budget crossed,
     habit, month wrapped, zakat) has **Funny / Phone's / Silent**
     (`alert-mode-<channel>`) and a **Hear it** button (`alert-test-<channel>`) that

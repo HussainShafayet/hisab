@@ -1,9 +1,9 @@
 /// Bangla for the privacy policy, contact and the app lock.
 const bnPrivacyPolicy = <String, String>{
   'In short': 'সংক্ষেপে',
-  'Hishab keeps your records on your phone. The developer does not receive them and cannot see them. There is no account to create, no advertising and no analytics or tracking.': 'হিসাব আপনার তথ্য আপনার ফোনেই রাখে। নির্মাতা তা পায় না, দেখতেও পারে না। কোনো অ্যাকাউন্ট খুলতে হয় না, কোনো বিজ্ঞাপন, বিশ্লেষণ বা নজরদারি নেই।',
+  'Taka Gelo Koi keeps your records on your phone. The developer does not receive them and cannot see them. There is no account to create, no advertising and no analytics or tracking.': 'টাকা গেল কই আপনার তথ্য আপনার ফোনেই রাখে। নির্মাতা তা পায় না, দেখতেও পারে না। কোনো অ্যাকাউন্ট খুলতে হয় না, কোনো বিজ্ঞাপন, বিশ্লেষণ বা নজরদারি নেই।',
   'What stays on your phone': 'যা আপনার ফোনে থাকে',
-  'Everything you write in Hishab (accounts, entries, categories, budgets, loans, goals, notes and settings) is stored on your phone, in a database that other apps cannot read.': 'হিসাবে আপনি যা লেখেন (অ্যাকাউন্ট, লেনদেন, ক্যাটাগরি, বাজেট, ধার, লক্ষ্য, নোট ও সেটিংস) সব আপনার ফোনের এমন একটি ডেটাবেসে থাকে যা অন্য অ্যাপ পড়তে পারে না।',
+  'Everything you write in Taka Gelo Koi (accounts, entries, categories, budgets, loans, goals, notes and settings) is stored on your phone, in a database that other apps cannot read.': 'টাকা গেল কই-তে আপনি যা লেখেন (অ্যাকাউন্ট, লেনদেন, ক্যাটাগরি, বাজেট, ধার, লক্ষ্য, নোট ও সেটিংস) সব আপনার ফোনের এমন একটি ডেটাবেসে থাকে যা অন্য অ্যাপ পড়তে পারে না।',
   'Copies of your data': 'আপনার তথ্যের কপি',
   'Automatic backup is on at the start: when you leave the app after something changed, it saves a copy of your data to Downloads/Hishab on your phone. That file is not locked, so someone who can read your files can read it, and it stays when the app is removed. You can switch it off in Settings.': 'অটোমেটিক ব্যাকআপ শুরুতে চালু থাকে: কিছু বদলানোর পর অ্যাপ থেকে বের হলে ফোনের Downloads/Hishab-এ তথ্যের একটি কপি রাখা হয়। ফাইলটি লক করা নয়, তাই যে আপনার ফাইল পড়তে পারে সে এটিও পড়তে পারবে, আর অ্যাপ মুছলেও ফাইলটি থেকে যায়। সেটিংস থেকে এটি বন্ধ করা যায়।',
   'Backups, exports and pictures you make are yours: you decide where to keep or send them. The app does not send them anywhere by itself.': 'আপনার বানানো ব্যাকআপ, এক্সপোর্ট ও ছবি আপনারই: কোথায় রাখবেন বা পাঠাবেন তা আপনি ঠিক করেন। অ্যাপ নিজে থেকে এগুলো কোথাও পাঠায় না।',
@@ -20,7 +20,8 @@ const bnPrivacyPolicy = <String, String>{
   'Deleting your data': 'তথ্য মুছে ফেলা',
   'Delete entries in the app, or use Delete all data in Settings. Removing the app removes its data from your phone, but not the copies: the files in Downloads/Hishab, files you shared and the backup in your Google Drive. Delete those yourself.': 'অ্যাপে লেনদেন মুছুন, অথবা সেটিংসের "সব ডেটা মুছুন" ব্যবহার করুন। অ্যাপ আনইনস্টল করলে ফোন থেকে অ্যাপের তথ্য মুছে যায়, কিন্তু কপিগুলো যায় না: Downloads/Hishab-এর ফাইল, আপনার শেয়ার করা ফাইল ও গুগল ড্রাইভের ব্যাকআপ। সেগুলো আপনাকে নিজে মুছতে হবে।',
   'Children': 'শিশু',
-  'Hishab is not made for children.': 'হিসাব শিশুদের জন্য বানানো নয়।',
+  'Taka Gelo Koi is not made for children.':
+      'টাকা গেল কই শিশুদের জন্য বানানো নয়।',
   'Changes and contact': 'পরিবর্তন ও যোগাযোগ',
   'If this policy changes, the new text appears in the app and at its web address, with a new date.': 'এই নীতি বদলালে নতুন লেখা অ্যাপে ও এর ওয়েব ঠিকানায় নতুন তারিখসহ দেখা যাবে।',
   'Questions, problems and ideas: https://github.com/HussainShafayet/hisab/issues': 'প্রশ্ন, সমস্যা ও পরামর্শ: https://github.com/HussainShafayet/hisab/issues',
@@ -33,7 +34,7 @@ const bnPrivacyPolicy = <String, String>{
       'ফোনের লক দিয়ে খোলে। সাম্প্রতিক অ্যাপে লুকানো থাকে, স্ক্রিনশট হয় না।',
   'Set a screen lock on your phone first.':
       'আগে আপনার ফোনে একটি স্ক্রিন লক দিন।',
-  'Unlock Hishab': 'হিসাব আনলক করুন',
-  'Hishab is locked': 'হিসাব লক করা আছে',
+  'Unlock Taka Gelo Koi': 'টাকা গেল কই আনলক করুন',
+  'Taka Gelo Koi is locked': 'টাকা গেল কই লক করা আছে',
   'Unlock': 'আনলক করুন',
 };

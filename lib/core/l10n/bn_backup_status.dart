@@ -17,8 +17,8 @@ const bnBackupStatus = <String, String>{
   'Saved to Google Drive.': 'গুগল ড্রাইভে সংরক্ষিত হয়েছে।',
   'Nothing to back up yet. Add an entry first.':
       'ব্যাকআপ করার মতো কিছু নেই। আগে একটি লেনদেন যোগ করুন।',
-  'The file in Google Drive is not a Hishab backup.':
-      'গুগল ড্রাইভের ফাইলটি হিসাবের ব্যাকআপ নয়।',
+  'The file in Google Drive is not a Taka Gelo Koi backup.':
+      'গুগল ড্রাইভের ফাইলটি টাকা গেল কই-এর ব্যাকআপ নয়।',
   'Your backup is in Google Drive': 'আপনার ব্যাকআপ গুগল ড্রাইভে আছে',
   'Nothing is saved there yet. Tap Back up now.':
       'সেখানে এখনও কিছু সংরক্ষিত নেই। "এখনই ব্যাকআপ" চাপুন।',

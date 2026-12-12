@@ -7,7 +7,7 @@ import 'package:hishab/features/goals/domain/festival.dart';
 /// holds them).
 const festivalSettingsKey = 'festival_settings';
 
-/// What the person changed about the festivals Hishab shows: the ones they
+/// What the person changed about the festivals Taka Gelo Koi shows: the ones they
 /// hid, and a day they set by hand for the coming one (the days of Eid are a
 /// guess until the moon is seen).
 class FestivalSettings {

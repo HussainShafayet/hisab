@@ -254,7 +254,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } on FormatException {
       await _problem(
         tr('This backup cannot be restored'),
-        tr('This file is not a Hishab backup.'),
+        tr('This file is not a Taka Gelo Koi backup.'),
       );
       return;
     } on Object catch (e) {
@@ -285,7 +285,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       await _problem(
         tr('This backup cannot be restored'),
         error is FormatException
-            ? tr('This file is not a Hishab backup.')
+            ? tr('This file is not a Taka Gelo Koi backup.')
             : describeError(error),
       );
       return;
@@ -295,7 +295,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     if (data == null) {
       await _problem(
         tr('No backup in Google Drive'),
-        tr('Hishab has not saved a backup in this Google account yet.'),
+        tr('Taka Gelo Koi has not saved a backup in this Google account yet.'),
       );
       return;
     }
@@ -429,7 +429,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   tr(
-                    'Hishab never sends your data anywhere. Keep a backup '
+                    'Taka Gelo Koi never sends your data anywhere. Keep a backup '
                     'somewhere safe, like Google Drive, in case you lose or '
                     'change your phone.',
                   ),

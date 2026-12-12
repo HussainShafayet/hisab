@@ -1,7 +1,7 @@
 # Bazar list from a Google Form
 
 ## Goal
-One or two people write what to buy in one place, and Hishab shows it, with no
+One or two people write what to buy in one place, and Taka Gelo Koi shows it, with no
 server. Google Keep cannot be read by other apps, and a Google Tasks list cannot
 be shared. A Google Form can be filled by anyone with its link, no account and no
 app, and it writes each answer as a row of a Google Sheet, which can be published

@@ -58,7 +58,7 @@ class WelcomeCard extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    tr('Welcome to Hishab'),
+                    tr('Welcome to Taka Gelo Koi'),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colors.onPrimaryContainer,
                       fontWeight: FontWeight.w700,

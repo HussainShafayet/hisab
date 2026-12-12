@@ -1,4 +1,4 @@
-/// The first things worth doing in Hishab, in the order to do them.
+/// The first things worth doing in Taka Gelo Koi, in the order to do them.
 enum SetupStep {
   /// Say what the wallets hold, so the balances are true from the start.
   wallets,

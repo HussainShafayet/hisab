@@ -238,7 +238,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       tr(
-                        'With a day, Hishab tells you how much to put aside '
+                        'With a day, Taka Gelo Koi tells you how much to put aside '
                         'each month.',
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
