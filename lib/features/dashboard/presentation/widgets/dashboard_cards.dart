@@ -313,6 +313,9 @@ class WalletStrip extends ConsumerWidget {
             account: accounts[index].account,
             balance: accounts[index].balance,
             hideBalance: hideBalances,
+            // The strip has a fixed height, and the allowance is on the
+            // account's page.
+            showAllowance: false,
             onTap: () =>
                 context.push(AppRoutes.editAccount(accounts[index].account.id)),
           ),

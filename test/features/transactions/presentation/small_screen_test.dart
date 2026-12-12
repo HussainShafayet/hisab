@@ -713,6 +713,10 @@ void main() {
         100,
         scrollable: formList,
       );
+      // The dollar box of an account makes the list longer: built is not yet
+      // on screen.
+      await tester.ensureVisible(find.text('Save'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 

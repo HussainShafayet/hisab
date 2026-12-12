@@ -128,17 +128,15 @@ void main() {
       expect(custom, contains(AppFeature.splitBill));
     });
 
-    test('dollars bring the credit card, and CSV tools bring CSV import', () {
-      final custom = on(FeatureMode.simple, overrides: '+dollars,+csvTools');
-      expect(
-        custom,
-        containsAll([
-          AppFeature.dollars,
-          AppFeature.creditCards,
-          AppFeature.csvTools,
-          AppFeature.csvImport,
-        ]),
-      );
+    test('CSV tools bring CSV import', () {
+      final custom = on(FeatureMode.simple, overrides: '+csvTools');
+      expect(custom, containsAll([AppFeature.csvTools, AppFeature.csvImport]));
+    });
+
+    test('dollars stand alone: a debit card has them too', () {
+      final custom = on(FeatureMode.simple, overrides: '+dollars');
+      expect(custom, contains(AppFeature.dollars));
+      expect(custom, isNot(contains(AppFeature.creditCards)));
     });
   });
 

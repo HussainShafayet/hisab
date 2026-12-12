@@ -8,7 +8,8 @@ void main() {
     test('names the features that would bring one back', () {
       final on = featuresOf(mode: FeatureMode.advanced);
       expect(neededBy(AppFeature.loans, on), {AppFeature.splitBill});
-      expect(neededBy(AppFeature.creditCards, on), {AppFeature.dollars});
+      expect(neededBy(AppFeature.creditCards, on), isEmpty);
+      expect(neededBy(AppFeature.csvImport, on), {AppFeature.csvTools});
       expect(neededBy(AppFeature.zakat, on), isEmpty);
     });
 

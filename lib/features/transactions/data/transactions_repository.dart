@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/accounts/data/account_mapper.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
@@ -248,13 +249,11 @@ class TransactionsRepository {
   }
 
   /// Moves the transactions [ids] to account [accountId]. None may be a
-  /// transfer (it has two accounts) or a balance fix, and one with dollars
-  /// needs a credit card. All or nothing. Returns the account each one had,
-  /// by id, for [restoreAccounts].
+  /// transfer (it has two accounts) or a balance fix. All or nothing. Returns
+  /// the account each one had, by id, for [restoreAccounts].
   Future<Map<int, int>> changeAccounts(Iterable<int> ids, int accountId) {
     return _db.transaction(() async {
       await _requireUsableAccount(accountId);
-      final account = await _db.accountsDao.getById(accountId);
       final before = <int, int>{};
       for (final id in ids) {
         final existing = await _db.transactionsDao.getById(id);
@@ -265,12 +264,6 @@ class TransactionsRepository {
             existing.isAdjustment) {
           throw ValidationException(
             tr('A transfer or a balance fix cannot be moved here.'),
-          );
-        }
-        if (existing.usdAmount != null &&
-            account?.type != AccountType.creditCard) {
-          throw ValidationException(
-            tr('A dollar amount can only be used with a credit card.'),
           );
         }
         before[id] = existing.accountId;
@@ -436,21 +429,30 @@ class TransactionsRepository {
     }
   }
 
-  /// Dollars only make sense on a credit card: the card that is spent on,
-  /// refunded, or paid into.
+  /// Dollars are written beside the taka of an expense on any account, and of
+  /// a refund to it. A transfer takes them only into a credit card whose
+  /// dollars a payment clears: a dollar allowance is not refilled by paying.
   Future<void> _validateDollars(TransactionInput input) async {
     final usd = input.usdAmount;
     if (usd == null) return;
     if (usd <= 0) {
       throw ValidationException(tr('The dollar amount must be above zero.'));
     }
-    final cardId = input.type == TransactionType.transfer
-        ? input.toAccountId
-        : input.accountId;
-    final card = cardId == null ? null : await _db.accountsDao.getById(cardId);
-    if (card == null || card.type != AccountType.creditCard) {
+    if (input.type != TransactionType.transfer) return;
+    final toId = input.toAccountId;
+    final card = toId == null ? null : await _db.accountsDao.getById(toId);
+    final clearsDollars =
+        card != null &&
+        card.type == AccountType.creditCard &&
+        (card.usdLimit == null ||
+            card.usdReset == null ||
+            card.usdReset == DollarReset.bill);
+    if (!clearsDollars) {
       throw ValidationException(
-        tr('A dollar amount can only be used with a credit card.'),
+        tr(
+          'A payment can clear dollars only on a credit card whose dollars '
+          'come back when the bill is paid.',
+        ),
       );
     }
   }

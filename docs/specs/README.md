@@ -103,6 +103,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [categories](categories/) | [Social](categories/social-tree.md) | 52 |
 | [categories](categories/) | [Category icons: more icons, emoji and photos](categories/category-icons.md) | 52 |
 | [dashboard](dashboard/) | [How long your money lasts](dashboard/money-lasts.md) | 55 |
+| [accounts](accounts/) | [Dollars on any account, and the dollar allowance of a card](accounts/dollar-allowance.md) | 58 |
 
 Specs for the earlier milestones (accounts, categories, transactions, budget,
 dashboard, reports, backup) have not been written down yet.

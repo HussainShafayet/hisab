@@ -188,7 +188,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   final _note = TextEditingController();
   final _fee = TextEditingController();
 
-  /// The dollars behind a credit card entry (see [_dollarCard]).
+  /// The dollars behind an entry (see [_dollarAccount]).
   final _usd = TextEditingController();
   final _amountFocus = FocusNode();
   final _noteFocus = FocusNode();
@@ -740,7 +740,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
 
     int? usd;
-    if (_dollarCard != null && _usd.text.trim().isNotEmpty) {
+    if (_dollarAccount != null && _usd.text.trim().isNotEmpty) {
       usd = parseTakaToPoisha(_usd.text);
       if (usd == null || usd <= 0) {
         setState(
@@ -1046,21 +1046,60 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     return null;
   }
 
-  /// The credit card this entry is spent on, refunded to, or paid into, which
-  /// is the only case where the dollars can be entered.
-  Account? get _dollarCard {
-    final id = _type == TransactionType.transfer ? _toAccountId : _accountId;
-    final account = _account(id);
-    return account != null && account.isCreditCard ? account : null;
+  /// The account the dollars are written for: the one an expense is spent
+  /// from or an income refunded to, whatever its kind. A transfer takes
+  /// dollars only into a credit card whose dollars a payment clears; an
+  /// allowance is not refilled by paying.
+  Account? get _dollarAccount {
+    if (_type == TransactionType.transfer) {
+      final to = _account(_toAccountId);
+      return to != null && to.isCreditCard && !to.hasDollarAllowance
+          ? to
+          : null;
+    }
+    return _account(_accountId);
+  }
+
+  /// What the dollar allowance of the account would be after this entry, in
+  /// cents, or null when the account has none, no dollars were typed, or the
+  /// entry falls outside the period the allowance is counted in.
+  int? get _allowanceAfter {
+    final account = _dollarAccount;
+    if (account == null || _type == TransactionType.transfer) return null;
+    final allowance = ref.watch(dollarAllowancesProvider)[account.id];
+    final usd = parseTakaToPoisha(_usd.text);
+    if (allowance == null || usd == null || usd <= 0) return null;
+    final period = allowance.period;
+    if (period != null && !period.contains(_day)) return null;
+    var left = allowance.left;
+    // An entry being changed is already counted in what is used.
+    final source = _data.source;
+    if (_isEditing &&
+        source != null &&
+        source.accountId == account.id &&
+        source.usdAmount != null &&
+        (period == null || period.contains(dateOnly(source.date)))) {
+      left += source.type == TransactionType.income
+          ? -source.usdAmount!
+          : source.usdAmount!;
+    }
+    return _type == TransactionType.income ? left + usd : left - usd;
   }
 
   /// The label and hint of the dollar field, by what is being entered.
   ({String label, String? hint}) get _dollarTexts {
+    final account = _dollarAccount;
+    final creditLine =
+        account != null && account.isCreditCard && !account.hasDollarAllowance;
     switch (_type) {
       case TransactionType.income:
         return (
           label: tr('Refunded in dollars (optional)'),
-          hint: tr('Lowers the dollars you owe on the card.'),
+          hint: creditLine
+              ? tr('Lowers the dollars you owe on the card.')
+              : account != null && account.hasDollarAllowance
+              ? tr('Gives the dollars back to the allowance.')
+              : null,
         );
       case TransactionType.transfer:
         return (
@@ -1392,7 +1431,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           account,
         ],
       ],
-      if (_dollarCard != null &&
+      if (_dollarAccount != null &&
           !_masked &&
           on.contains(AppFeature.dollars)) ...[
         const SizedBox(height: 16),
@@ -1431,6 +1470,25 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             key: const ValueKey('usd-rate-note'),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        if (_allowanceAfter case final after?)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              after < 0
+                  ? tr('Over the dollar allowance by {amount}', {
+                      'amount': formatUsd(-after),
+                    })
+                  : tr('Dollars left after this: {amount}', {
+                      'amount': formatUsd(after),
+                    }),
+              key: const ValueKey('usd-allowance-after'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: after < 0
+                    ? context.financeColors.expense
+                    : theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
       ],

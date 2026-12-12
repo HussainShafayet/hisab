@@ -6,6 +6,7 @@ import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
 import 'package:hishab/features/accounts/domain/credit_card.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 
 final accountsRepositoryProvider = Provider<AccountsRepository>(
   (ref) => AccountsRepository(ref.watch(appDatabaseProvider)),
@@ -35,6 +36,34 @@ final cardDollarsProvider = StreamProvider.autoDispose<Map<int, CardDollars>>((
       .watch(accountsRepositoryProvider)
       .watchCardDollars(month.start, month.end);
 });
+
+/// The dollar expenses and refunds of each account, for the allowances.
+final dollarEntriesProvider =
+    StreamProvider.autoDispose<Map<int, List<DollarEntry>>>(
+      (ref) => ref.watch(accountsRepositoryProvider).watchDollarEntries(),
+    );
+
+/// Where the dollar allowance of each card stands, by account id: the cards
+/// that have one (not a credit line that the bill clears). The period is the
+/// one that holds today.
+final dollarAllowancesProvider =
+    Provider.autoDispose<Map<int, DollarAllowance>>((ref) {
+      final accounts = ref.watch(accountsProvider(false)).value ?? const [];
+      final entries = ref.watch(dollarEntriesProvider).value ?? const {};
+      final today = ref.watchNow();
+      return {
+        for (final item in accounts)
+          if (item.account.hasDollarAllowance)
+            item.account.id: dollarAllowanceOf(
+              limit: item.account.usdLimit!,
+              reset: item.account.dollarReset!,
+              today: today,
+              entries: entries[item.account.id] ?? const [],
+              endorsedOn: item.account.usdCycleStart,
+              usedBefore: item.account.usdUsedBefore ?? 0,
+            )!,
+      };
+    });
 
 /// The credit cards that are not archived, the ones that owe most first.
 final creditCardsProvider = Provider.autoDispose<List<CreditCardStatus>>(

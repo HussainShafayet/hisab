@@ -201,7 +201,7 @@ void main() {
       ),
     );
 
-    testWithDatabase('has no dollar field for a cash account', (
+    testWithDatabase('has a dollar field for a cash account too', (
       tester,
       db,
     ) async {
@@ -210,7 +210,9 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
-      expect(find.byKey(const ValueKey('usd-field')), findsNothing);
+      expect(find.byKey(const ValueKey('usd-field')), findsOneWidget);
+      // A plain account has no allowance to count against.
+      expect(find.byKey(const ValueKey('usd-allowance-after')), findsNothing);
     });
 
     testWithDatabase('has a dollar field for a credit card, with the rate', (

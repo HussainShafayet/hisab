@@ -35,8 +35,15 @@ class CreditCardStatus {
   /// its own money: dollar spending uses it, not the taka limit.
   int? get usdLimit => account.usdLimit;
 
-  /// The card has a dollar limit as well as (or instead of) a taka one.
-  bool get hasDollarLimit => usdLimit != null;
+  /// The card has a dollar limit as well as (or instead of) a taka one, as a
+  /// credit line that paying the bill clears. A dollar allowance is not that:
+  /// the taka limit stays whole and the allowance is shown on its own (see
+  /// `DollarAllowanceBar`).
+  bool get hasDollarLimit => usdLimit != null && !account.hasDollarAllowance;
+
+  /// The dollars a bill payment clears, in US cents: what is still due on a
+  /// credit line. None for an allowance, which a payment does not refill.
+  int get dollarsToPay => account.hasDollarAllowance ? 0 : dollars.due;
 
   /// What is owed in dollars, written in taka at the latest dollar rate, in
   /// poisha. Zero when no dollars are owed. Close, not exact: the rate is the
@@ -59,7 +66,7 @@ class CreditCardStatus {
 
   /// Dollars still free to spend, in US cents. Below zero when the dollar
   /// limit is passed. Null without a dollar limit.
-  int? get usdLeft => usdLimit == null ? null : usdLimit! - dollars.due;
+  int? get usdLeft => hasDollarLimit ? usdLimit! - dollars.due : null;
 
   /// Everything still free, in taka (the dollars at the latest rate), in
   /// poisha. Null without both limits, or while there is no dollar rate yet.
@@ -85,7 +92,8 @@ class CreditCardStatus {
       limit == null ? null : (takaOwed / limit!).clamp(0.0, 1.0).toDouble();
 
   /// Whether the card has anything to show about dollars.
-  bool get showsDollars => usdLimit != null || dollars.isUsed;
+  bool get showsDollars =>
+      hasDollarLimit || (dollars.isUsed && !account.hasDollarAllowance);
 
   /// Something is owed, so there is a bill to pay.
   bool get hasBill => owed > 0;

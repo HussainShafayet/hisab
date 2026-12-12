@@ -4,6 +4,7 @@ import 'package:hishab/core/notifications/alert_kind.dart';
 import 'package:hishab/features/accounts/data/accounts_dao.dart';
 import 'package:hishab/features/accounts/data/accounts_table.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/bazar/data/bazar_dao.dart';
 import 'package:hishab/features/bazar/data/bazar_table.dart';
 import 'package:hishab/features/backup/data/import_batches_table.dart';
@@ -131,6 +132,10 @@ class AppDatabase extends _$AppDatabase {
   /// 4: the `debts` and `debt_payments` tables (dhar / baki).
   /// 5: the `recurring_rules` table.
   /// 6: `accounts.credit_limit` and `accounts.bill_due_day` (credit cards).
+  /// 25: `accounts.usd_reset`, `usd_cycle_start` and `usd_used_before` (the
+  /// dollar allowance of a debit or credit card).
+  /// 24: the `goal_categories` and `category_images` tables, and the account
+  /// and transfer of a goal.
   /// 23: no new columns; Health got a group for each person (see
   /// `CategoryTidy.healthByPerson`), and the categories were tidied again.
   /// 22:`investment_entries.source_entry_id` and `held_transaction_id` (a
@@ -158,7 +163,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: `transactions.usd_amount` and `accounts.usd_limit` (dollar spending
   /// on credit cards).
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -294,6 +299,12 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(savingsGoals, savingsGoals.categoryId);
         await migrator.addColumn(savingsGoals, savingsGoals.accountId);
         await migrator.addColumn(goalEntries, goalEntries.transactionId);
+      }
+      // A card can have a dollar allowance that starts again.
+      if (from < 25) {
+        await migrator.addColumn(accounts, accounts.usdReset);
+        await migrator.addColumn(accounts, accounts.usdCycleStart);
+        await migrator.addColumn(accounts, accounts.usdUsedBefore);
       }
       // After the new tables: saving a category may tidy the photos.
       // Health got a group for each person: the old Health things move in,
