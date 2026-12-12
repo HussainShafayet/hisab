@@ -335,7 +335,10 @@ void main() {
       await tapKey(tester, 'restore-backup');
 
       expect(find.text('This backup cannot be restored'), findsOneWidget);
-      expect(find.text('This file is not a Hishab backup.'), findsOneWidget);
+      expect(
+        find.text('This file is not a Taka Gelo Koi backup.'),
+        findsOneWidget,
+      );
       expect(await db.transactionsDao.getAll(), hasLength(2));
     });
 
@@ -358,7 +361,10 @@ void main() {
 
       await tapKey(tester, 'restore-backup');
 
-      expect(find.text('This file is not a Hishab backup.'), findsOneWidget);
+      expect(
+        find.text('This file is not a Taka Gelo Koi backup.'),
+        findsOneWidget,
+      );
     });
 
     testWithDatabase('refuses a backup from a newer version of the app', (
@@ -379,7 +385,10 @@ void main() {
 
       await tapKey(tester, 'restore-backup');
 
-      expect(find.textContaining('newer version of Hishab'), findsOneWidget);
+      expect(
+        find.textContaining('newer version of Taka Gelo Koi'),
+        findsOneWidget,
+      );
       expect(await db.transactionsDao.getAll(), hasLength(2));
     });
 

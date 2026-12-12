@@ -3,7 +3,7 @@ const bnBalanceAudit = <String, String>{
   'Balance audit': 'হিসাব মেলান',
   'How much is really in {name}?': '{name}-এ আসলে কত টাকা আছে?',
   'Count the notes': 'নোট গুনুন',
-  'Written in Hishab': 'হিসাবে যা লেখা',
+  'Written in Taka Gelo Koi': 'টাকা গেল কই-তে যা লেখা',
   'It matches': 'মিলে গেছে',
   '{amount} is missing': '{amount} কম আছে',
   '{amount} more than written': 'লেখার চেয়ে {amount} বেশি',

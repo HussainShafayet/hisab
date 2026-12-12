@@ -1,6 +1,6 @@
 # Specs
 
-What each part of Hishab is supposed to do, one folder per feature, mirroring
+What each part of Taka Gelo Koi is supposed to do, one folder per feature, mirroring
 `lib/features/`. A spec says what the user sees and what the rules are, and
 lists the tests that check it. Change the spec, and the matching topic of the
 [user guide](help/user-guide.md), in the same commit as the behaviour.
@@ -60,7 +60,8 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [transactions](transactions/) | [Note suggestions](transactions/note-suggestions.md) | 19b |
 | [transactions](transactions/) | [Paste an SMS](transactions/sms-paste.md) | 19b |
 | [settings](settings/) | [Hide income](settings/hide-income.md) | 19b |
-| [core](core/) | [Why Hishab is different](core/why-hishab.md) | 19b |
+| [core](core/) | [Why Taka Gelo Koi is different](core/why-hishab.md) | 19b |
+| [core](core/) | [The name of the app](core/app-name.md) | 56 |
 | [settings](settings/) | [Search on More](settings/more-search.md) | 19b |
 | [backup](backup/) | [Automatic backup](backup/auto-backup.md) | 19b |
 | [backup](backup/) | [Backup to Google Drive](backup/google-drive-backup.md) | 19b |

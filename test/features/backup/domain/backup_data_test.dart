@@ -182,26 +182,26 @@ void main() {
     test('text that is not JSON', () {
       expect(
         () => BackupData.decode('hello'),
-        throwsValidation('not a Hishab backup'),
+        throwsValidation('not a Taka Gelo Koi backup'),
       );
       expect(
         () => BackupData.decode(''),
-        throwsValidation('not a Hishab backup'),
+        throwsValidation('not a Taka Gelo Koi backup'),
       );
     });
 
     test('JSON from somewhere else', () {
       expect(
         () => BackupData.decode('[]'),
-        throwsValidation('not a Hishab backup'),
+        throwsValidation('not a Taka Gelo Koi backup'),
       );
       expect(
         () => BackupData.decode('{"foo": 1}'),
-        throwsValidation('not a Hishab backup'),
+        throwsValidation('not a Taka Gelo Koi backup'),
       );
       expect(
         () => BackupData.decode('{"app": "other", "formatVersion": 1}'),
-        throwsValidation('not a Hishab backup'),
+        throwsValidation('not a Taka Gelo Koi backup'),
       );
     });
 

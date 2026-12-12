@@ -3,7 +3,7 @@ const bnWrapped = <String, String>{
   'Month wrapped': 'মাসের সারসংক্ষেপ',
   'Share this card': 'এই কার্ডটি শেয়ার করুন',
   'Your {month} wrapped is ready': 'আপনার {month} মাসের সারসংক্ষেপ তৈরি',
-  'Your {month} in Hishab': 'হিসাবে আপনার {month}',
+  'Your {month} in Taka Gelo Koi': 'টাকা গেল কই-তে আপনার {month}',
   'Nothing written yet': 'এখনও কিছু লেখা হয়নি',
   'Write a few entries and come back.': 'কয়েকটা এন্ট্রি লিখে আবার আসুন।',
   'This is how you went about money this month.':

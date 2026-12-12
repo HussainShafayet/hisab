@@ -1,7 +1,7 @@
 # Can I afford it?
 
 ## Goal
-Answer the question people ask before a purchase, from what Hishab already
+Answer the question people ask before a purchase, from what Taka Gelo Koi already
 knows: today's safe amount, the month's budget and the money in the accounts.
 
 ## Behaviour

@@ -1,6 +1,6 @@
-# Why Hishab is different
+# Why Taka Gelo Koi is different
 
-Plenty of money apps exist. Hishab is built for one person's money in
+Plenty of money apps exist. Taka Gelo Koi is built for one person's money in
 Bangladesh, and each point below is something the app does that a general app
 does not (or does only after much setup).
 

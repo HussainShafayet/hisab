@@ -1115,7 +1115,7 @@ class BackupData {
   });
 
   /// Reads and checks backup text. Throws a [ValidationException] that says
-  /// what is wrong when it is not a Hishab backup, was made by a newer app, or
+  /// what is wrong when it is not a Taka Gelo Koi backup, was made by a newer app, or
   /// is damaged (a missing field, a transaction that points to an account
   /// that is not in the file, ...). Nothing is changed by reading.
   factory BackupData.decode(String text) {
@@ -1123,14 +1123,14 @@ class BackupData {
     try {
       json = jsonDecode(text);
     } on FormatException {
-      throw ValidationException(tr('This file is not a Hishab backup.'));
+      throw ValidationException(tr('This file is not a Taka Gelo Koi backup.'));
     }
     return BackupData.fromJson(json);
   }
 
   factory BackupData.fromJson(Object? json) {
     if (json is! Map<String, Object?> || json['app'] != _appId) {
-      throw ValidationException(tr('This file is not a Hishab backup.'));
+      throw ValidationException(tr('This file is not a Taka Gelo Koi backup.'));
     }
     final version = json['formatVersion'];
     if (version is! int || version < 1) {
@@ -1139,7 +1139,7 @@ class BackupData {
     if (version > backupFormatVersion) {
       throw ValidationException(
         tr(
-          'This backup was made by a newer version of Hishab. Update the app '
+          'This backup was made by a newer version of Taka Gelo Koi. Update the app '
           'to restore it.',
         ),
       );

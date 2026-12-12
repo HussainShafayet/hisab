@@ -1,4 +1,4 @@
-# Hishab
+# Taka Gelo Koi
 
 Offline personal finance tracker (income, expenses, monthly budget). Android only,
 no backend, no internet permission. All data lives in a local SQLite database.

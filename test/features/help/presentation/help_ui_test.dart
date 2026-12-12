@@ -278,7 +278,7 @@ void main() {
       await pumpAppWithDatabase(tester, db);
 
       expect(find.byKey(const ValueKey('welcome-card')), findsOneWidget);
-      expect(find.text('Welcome to Hishab'), findsOneWidget);
+      expect(find.text('Welcome to Taka Gelo Koi'), findsOneWidget);
     });
 
     testWithDatabase('goes away for good with Not now', (tester, db) async {

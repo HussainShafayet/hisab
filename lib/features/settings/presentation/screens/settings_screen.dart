@@ -79,7 +79,7 @@ class SettingsScreen extends ConsumerWidget {
     final gateway = ref.read(lockGatewayProvider);
     final repository = ref.read(settingsRepositoryProvider);
     if (await gateway.isAvailable()) {
-      if (!await gateway.authenticate(tr('Unlock Hishab'))) return;
+      if (!await gateway.authenticate(tr('Unlock Taka Gelo Koi'))) return;
     } else if (on) {
       messenger.showMessage(tr('Set a screen lock on your phone first.'));
       return;
@@ -111,7 +111,7 @@ class SettingsScreen extends ConsumerWidget {
       messenger.showMessage(tr('Set a screen lock on your phone first.'));
       return;
     }
-    if (!await lock.ask(tr('Unlock Hishab'))) return;
+    if (!await lock.ask(tr('Unlock Taka Gelo Koi'))) return;
     await repository.update(
       (p) => p.copyWith(incomeLock: on, hideIncome: true),
     );
@@ -695,7 +695,7 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.info_outline),
-                  title: Text(tr('Hishab')),
+                  title: Text(tr('Taka Gelo Koi')),
                   subtitle: Text(
                     tr('Version {version}', {'version': appVersion}),
                     key: const ValueKey('app-version'),
@@ -738,7 +738,7 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: tr('Hishab'),
+                    applicationName: tr('Taka Gelo Koi'),
                     applicationVersion: appVersion,
                   ),
                 ),
@@ -746,7 +746,7 @@ class SettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     tr(
-                      'Hishab works without the internet. Your data stays on '
+                      'Taka Gelo Koi works without the internet. Your data stays on '
                       'this phone. Keep a backup somewhere safe.',
                     ),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -1006,7 +1006,7 @@ class _DriveBackupNote extends StatelessWidget {
       children: [
         Text(
           tr(
-            'A copy in your own Google Drive when you leave the app. Hishab sees only the file it makes.',
+            'A copy in your own Google Drive when you leave the app. Taka Gelo Koi sees only the file it makes.',
           ),
         ),
         if (line != null) ...[

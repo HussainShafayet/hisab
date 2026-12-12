@@ -34,7 +34,7 @@ List<Reminder> remindersFor(Iterable<RecurringRule> rules, DateTime now) {
         id: planned.rule.id * 10 + planned.index,
         title: planned.rule.title,
         body: planned.rule.autoAdd
-            ? tr('{amount}: open Hishab and it is added by itself.', {
+            ? tr('{amount}: open Taka Gelo Koi and it is added by itself.', {
                 'amount': formatPoisha(planned.rule.amount),
               })
             : planned.rule.type == TransactionType.income

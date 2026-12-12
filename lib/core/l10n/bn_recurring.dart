@@ -6,7 +6,7 @@ const bnRecurring = <String, String>{
   'Add': 'যোগ করুন',
   'Add it by itself when it is due': 'সময় হলে নিজে থেকেই যোগ করুন',
   'Add recurring': 'নিয়মিত যোগ করুন',
-  'Add rent, bills or a salary once, and Hishab reminds you or adds them for you.': 'ভাড়া, বিল বা বেতন একবার যোগ করুন, হিসাব আপনাকে মনে করিয়ে দেবে বা নিজেই যোগ করে দেবে।',
+  'Add rent, bills or a salary once, and Taka Gelo Koi reminds you or adds them for you.': 'ভাড়া, বিল বা বেতন একবার যোগ করুন, টাকা গেল কই আপনাকে মনে করিয়ে দেবে বা নিজেই যোগ করে দেবে।',
   'Added {title}.': '{title} যোগ করা হয়েছে।',
   'Adds itself': 'নিজে থেকে যোগ হয়',
   'Delete "{name}"?': '"{name}" মুছবেন?',
@@ -31,7 +31,7 @@ const bnRecurring = <String, String>{
   '{n} waiting since {date}': '{date} থেকে {n}টি বাকি',
   'Nothing is due yet.': 'এখনও কিছু করার সময় হয়নি।',
   'Nothing repeats yet': 'এখনও কিছু নিয়মিত নেই',
-  'Notifications are off for Hishab. Turn them on in the phone settings to get reminders.': 'হিসাব-এর নোটিফিকেশন বন্ধ আছে। মনে করিয়ে দেওয়া পেতে ফোনের সেটিংসে চালু করুন।',
+  'Notifications are off for Taka Gelo Koi. Turn them on in the phone settings to get reminders.': 'টাকা গেল কই-এর নোটিফিকেশন বন্ধ আছে। মনে করিয়ে দেওয়া পেতে ফোনের সেটিংসে চালু করুন।',
   'Otherwise it waits in "Due now" for you to add or skip.':
       'না হলে এটি "এখন করার সময়"-এ অপেক্ষা করবে, আপনি যোগ বা বাদ দিতে পারবেন।',
   'Pause': 'থামান',
@@ -52,13 +52,13 @@ const bnRecurring = <String, String>{
   'Skip all': 'সব বাদ দিন',
   'Skipped every waiting day of {title}.':
       '{title}-এর অপেক্ষার সব দিন বাদ দেওয়া হলো।',
-  '{amount}: open Hishab and it is added by itself.':
-      '{amount}: হিসাব খুললেই নিজে থেকে যোগ হবে।',
+  '{amount}: open Taka Gelo Koi and it is added by itself.':
+      '{amount}: টাকা গেল কই খুললেই নিজে থেকে যোগ হবে।',
   'Count the days already gone ({n})': 'চলে যাওয়া দিনগুলোও ধরুন ({n})',
   'They are added at once.': 'এগুলো এখনই যোগ হবে।',
   'They wait in "Due now".': 'এগুলো "এখন দেয়"-তে অপেক্ষা করবে।',
   'Left off, they are skipped.': 'না দিলে এগুলো বাদ যাবে।',
   'Next one: {date}': 'পরেরটা: {date}',
-  'A notification at 9 in the morning: opening Hishab then adds it.':
-      'সকাল ৯টায় একটি নোটিফিকেশন: তখন হিসাব খুললেই এটি যোগ হবে।',
+  'A notification at 9 in the morning: opening Taka Gelo Koi then adds it.':
+      'সকাল ৯টায় একটি নোটিফিকেশন: তখন টাকা গেল কই খুললেই এটি যোগ হবে।',
 };

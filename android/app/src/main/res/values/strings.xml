@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hishab</string>
+    <string name="app_name">Taka Gelo Koi</string>
     <string name="shortcut_add_expense">Add expense</string>
     <string name="shortcut_add_expense_long">Add an expense</string>
     <string name="shortcut_add_income">Add income</string>

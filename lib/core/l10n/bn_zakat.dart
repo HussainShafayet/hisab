@@ -1,7 +1,7 @@
 /// Bangla for zakat, and for fetching today's rate from the internet.
 const bnZakat = <String, String>{
   '2.5% of {amount}': '{amount}-এর ২.৫%',
-  'A rough guide, worked out from what is in Hishab. If you are unsure, ask a scholar.': 'হিসাবে যা আছে তা থেকে একটি মোটামুটি আন্দাজ। নিশ্চিত না হলে আলেমের পরামর্শ নিন।',
+  'A rough guide, worked out from what is in Taka Gelo Koi. If you are unsure, ask a scholar.': 'টাকা গেল কই-তে যা আছে তা থেকে একটি মোটামুটি আন্দাজ। নিশ্চিত না হলে আলেমের পরামর্শ নিন।',
   'Add money others owe you': 'অন্যেরা আপনাকে যা দেবে তা যোগ করুন',
   'Check how much zakat is due, under More > Zakat.':
       'কত যাকাত দিতে হবে দেখুন: আরও > যাকাত।',

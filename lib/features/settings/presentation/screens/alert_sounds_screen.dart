@@ -12,7 +12,7 @@ import 'package:hishab/features/settings/presentation/providers/alert_sound_prov
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// The sound of each alert, with a button to hear it, and whether the phone
-/// lets Hishab show notifications at all.
+/// lets Taka Gelo Koi show notifications at all.
 class AlertSoundsScreen extends ConsumerStatefulWidget {
   const AlertSoundsScreen({super.key});
 
@@ -53,8 +53,8 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
       setState(() => _allowed = false);
       messenger.showError(
         tr(
-          'Notifications are off for Hishab. Turn them on in the phone '
-          'settings, under Apps > Hishab > Notifications.',
+          'Notifications are off for Taka Gelo Koi. Turn them on in the phone '
+          'settings, under Apps > Taka Gelo Koi > Notifications.',
         ),
       );
       return;
@@ -113,7 +113,7 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
                           ? tr('Checking notifications...')
                           : _allowed!
                           ? tr('Notifications are allowed.')
-                          : tr('Notifications are off for Hishab.'),
+                          : tr('Notifications are off for Taka Gelo Koi.'),
                       key: const ValueKey('alerts-status-text'),
                     ),
                   ),
@@ -171,8 +171,8 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
             child: Text(
               tr(
                 'No sound at all? Check that the phone is not on silent or '
-                'Do not disturb, and that Hishab is not muted under Apps > '
-                'Hishab > Notifications in the phone settings.',
+                'Do not disturb, and that Taka Gelo Koi is not muted under Apps > '
+                'Taka Gelo Koi > Notifications in the phone settings.',
               ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

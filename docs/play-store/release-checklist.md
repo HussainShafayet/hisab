@@ -58,7 +58,7 @@ database).
 - **App signing key**: Console, Test and release, App signing. Play re-signs the
   app with its own key, so an install from Play has a different signature from
   your sideloaded APK: **you cannot update one over the other**. Take
-  Backup & export in Hishab, uninstall the APK, install from Play, restore.
+  Backup & export in Taka Gelo Koi, uninstall the APK, install from Play, restore.
 - **Google sign-in for Drive**: the Android OAuth client in Google Cloud needs
   the SHA-1 of that **App signing key** (shown in the same page), or sign-in to
   Drive fails for people who installed from Play. The upload key's SHA-1 above is

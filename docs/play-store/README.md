@@ -1,6 +1,6 @@
 # Google Play
 
-Everything for publishing Hishab (package `com.hishab.app`) to Google Play.
+Everything for publishing Taka Gelo Koi (package `com.hishab.app`) to Google Play.
 
 | File | What |
 | --- | --- |

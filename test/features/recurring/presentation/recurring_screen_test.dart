@@ -378,7 +378,7 @@ void main() {
       expect(find.byKey(const ValueKey('remind')), findsOneWidget);
       expect(
         find.text(
-          'A notification at 9 in the morning: opening Hishab then adds it.',
+          'A notification at 9 in the morning: opening Taka Gelo Koi then adds it.',
         ),
         findsOneWidget,
       );
@@ -406,7 +406,7 @@ void main() {
 
         expect(scheduler.permissionRequests, 1);
         expect(
-          find.textContaining('Notifications are off for Hishab'),
+          find.textContaining('Notifications are off for Taka Gelo Koi'),
           findsOneWidget,
         );
       },
@@ -618,7 +618,7 @@ void main() {
         expect(scheduler.scheduled.map((r) => r.title).toSet(), {'Auto'});
         expect(
           scheduler.scheduled.first.body,
-          contains('open Hishab and it is added by itself'),
+          contains('open Taka Gelo Koi and it is added by itself'),
         );
       },
     );

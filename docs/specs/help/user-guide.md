@@ -1,7 +1,7 @@
 # User guide
 
 ## Goal
-Anyone can learn what a part of Hishab is for and how to use it without asking
+Anyone can learn what a part of Taka Gelo Koi is for and how to use it without asking
 anyone: one guide for the whole app and a page for every feature, in English and
 Bangla, offline.
 
@@ -27,7 +27,7 @@ Bangla, offline.
   words used: dhar, baki, kacha bazar, bhori, ana, roti, nisab, salami, fitra).
 - **More** is in groups (Money, Plans and shopping, Trips and sharing, Faith, For
   fun, Setup) and each row has one line saying what it is for.
-- **Home** shows a *Welcome to Hishab* card to someone who has written no entry
+- **Home** shows a *Welcome to Taka Gelo Koi* card to someone who has written no entry
   yet, with *Take the tour* (opens *Start here*) and *Not now*. Either puts it
   away for good (`app_settings` key `welcome_dismissed`). Someone with entries
   never sees it.

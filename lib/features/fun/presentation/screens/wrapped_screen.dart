@@ -52,7 +52,7 @@ List<WrapPage> wrappedPages(MonthWrapped w, {bool hideIncome = false}) {
   if (w.isEmpty) {
     return [
       WrapPage(
-        title: tr('Your {month} in Hishab', {'month': label}),
+        title: tr('Your {month} in Taka Gelo Koi', {'month': label}),
         big: tr('Nothing written yet'),
         caption: tr('Write a few entries and come back.'),
         mood: TakkaMood.sleepy,
@@ -64,7 +64,7 @@ List<WrapPage> wrappedPages(MonthWrapped w, {bool hideIncome = false}) {
   final biggest = w.biggest;
   return [
     WrapPage(
-      title: tr('Your {month} in Hishab', {'month': label}),
+      title: tr('Your {month} in Taka Gelo Koi', {'month': label}),
       big: wrappedPersona(top),
       caption: tr('This is how you went about money this month.'),
       mood: TakkaMood.party,
@@ -366,7 +366,7 @@ class _Card extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        'Hishab',
+                        tr('Taka Gelo Koi'),
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: colors.onSurfaceVariant,
                           letterSpacing: 1.2,

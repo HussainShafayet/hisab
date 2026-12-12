@@ -17,7 +17,7 @@ a year-in-review, so looking back is a treat and not a chore.
   marked: regret, needed, wanted, Takka's line), then *See you next month!* with
   a **Done** button. An empty month is one card saying nothing was written.
 - A **Share** button in the app bar (not shown for an empty month) sends the
-  card on screen as a picture (PNG, with a small *Hishab* name tag) through the
+  card on screen as a picture (PNG, with a small *Taka Gelo Koi* name tag) through the
   phone's share sheet, so it can go to WhatsApp, Messenger and so on. The Done
   button is not in the picture. If the share sheet cannot open, a message says
   so.

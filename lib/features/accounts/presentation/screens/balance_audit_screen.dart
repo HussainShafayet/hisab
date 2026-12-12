@@ -393,7 +393,7 @@ class _Result extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line(tr('Written in Hishab'), written),
+            line(tr('Written in Taka Gelo Koi'), written),
             line(tr('What you have'), counted),
             const Divider(height: 24),
             // Read out as soon as the count changes it.

@@ -1,19 +1,19 @@
-# Hishab privacy policy
+# Taka Gelo Koi privacy policy
 
 Last updated: 29 November 2026
 
-Hishab ("the app") is a personal money tracker for Android. The same text is
+Taka Gelo Koi ("the app") is a personal money tracker for Android. The same text is
 in the app under Settings > About > Privacy policy.
 
 ## In short
 
-Hishab keeps your records on your phone. The developer does not receive them
+Taka Gelo Koi keeps your records on your phone. The developer does not receive them
 and cannot see them. There is no account to create, no advertising and no
 analytics or tracking.
 
 ## What stays on your phone
 
-Everything you write in Hishab (accounts, entries, categories, budgets, loans,
+Everything you write in Taka Gelo Koi (accounts, entries, categories, budgets, loans,
 goals, notes and settings) is stored on your phone, in a database that other
 apps cannot read.
 
@@ -71,7 +71,7 @@ those yourself.
 
 ## Children
 
-Hishab is not made for children.
+Taka Gelo Koi is not made for children.
 
 ## Changes and contact
 

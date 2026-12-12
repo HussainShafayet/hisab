@@ -14,7 +14,7 @@ List<PolicySection> privacyPolicy() => [
     title: tr('In short'),
     paragraphs: [
       tr(
-        'Hishab keeps your records on your phone. The developer does not '
+        'Taka Gelo Koi keeps your records on your phone. The developer does not '
         'receive them and cannot see them. There is no account to create, '
         'no advertising and no analytics or tracking.',
       ),
@@ -24,7 +24,7 @@ List<PolicySection> privacyPolicy() => [
     title: tr('What stays on your phone'),
     paragraphs: [
       tr(
-        'Everything you write in Hishab (accounts, entries, categories, '
+        'Everything you write in Taka Gelo Koi (accounts, entries, categories, '
         'budgets, loans, goals, notes and settings) is stored on your '
         'phone, in a database that other apps cannot read.',
       ),
@@ -114,7 +114,10 @@ List<PolicySection> privacyPolicy() => [
       ),
     ],
   ),
-  (title: tr('Children'), paragraphs: [tr('Hishab is not made for children.')]),
+  (
+    title: tr('Children'),
+    paragraphs: [tr('Taka Gelo Koi is not made for children.')],
+  ),
   (
     title: tr('Changes and contact'),
     paragraphs: [

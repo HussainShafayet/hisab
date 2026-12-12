@@ -52,7 +52,7 @@ class SafeToSpendCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               tr(
-                                'Set a monthly budget and Hishab tells you how '
+                                'Set a monthly budget and Taka Gelo Koi tells you how '
                                 'much you can spend each day.',
                               ),
                               style: theme.textTheme.bodyMedium,

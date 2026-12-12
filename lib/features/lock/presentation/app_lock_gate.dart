@@ -103,7 +103,7 @@ class _LockScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                tr('Hishab is locked'),
+                tr('Taka Gelo Koi is locked'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),

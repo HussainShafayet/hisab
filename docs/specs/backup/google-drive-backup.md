@@ -1,17 +1,17 @@
 # Backup to Google Drive
 
 ## Goal
-The copy in Downloads goes with the phone when it is lost or reset. Hishab has no
+The copy in Downloads goes with the phone when it is lost or reset. Taka Gelo Koi has no
 server, so the copy that survives the phone goes to the person's own Google
 Drive, on its own, with nothing to remember.
 
 ## Behaviour
 - Settings > Data > **Back up to Google Drive**, off to begin with. Switching it
-  on opens Google's sign-in (choose an account, allow Hishab to keep its own
+  on opens Google's sign-in (choose an account, allow Taka Gelo Koi to keep its own
   files in Drive) and saves a first copy. Closing the sign-in leaves it off.
 - When the app is left and something changed, the backup (the same JSON as
   *Export a backup*) is written to Drive as **Hishab-backup.json**, over the
-  file Hishab made before. No entry yet: nothing is written.
+  file Taka Gelo Koi made before. No entry yet: nothing is written.
 - The row says how it went: *Signed in as me@gmail.com. Saved 24 Oct, 3:30 pm.*,
   *Not saved yet...*, or the problem in red, with the line Google answered
   (*Google did not allow it...  (HTTP 403 ...)*), so a mistake in the Google
@@ -65,7 +65,7 @@ backup was only a small line in Settings. Backup & export now starts with a card
   JSON list, kept out of backups).
 
 ## Rules
-- Scope `https://www.googleapis.com/auth/drive.file`: Hishab sees only files it
+- Scope `https://www.googleapis.com/auth/drive.file`: Taka Gelo Koi sees only files it
   made. A non-sensitive scope, so Google does not need to review the app.
 - `google_sign_in` 7 (Credential Manager on Android): `serverClientId` is the
   *web* OAuth client of the Google Cloud project; the *Android* client (package

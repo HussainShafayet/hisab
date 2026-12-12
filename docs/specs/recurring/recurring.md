@@ -22,7 +22,7 @@ More → **Recurring** (বাংলা: নিয়মিত).
   - *Add it by itself when it is due*: the transaction is added without
     asking.
   - *Remind me on the day*: a notification at 9 in the morning. For a rule
-    that adds itself it says opening Hishab adds it (the adding happens only
+    that adds itself it says opening Taka Gelo Koi adds it (the adding happens only
     when the app runs). Turning it on asks to allow notifications; if they
     are refused a note says where to turn them on.
 - **A first day already past** (a new rule, or the first day or how often
