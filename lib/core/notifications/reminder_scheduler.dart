@@ -155,7 +155,9 @@ class PluginReminderScheduler implements ReminderScheduler {
   Future<void> _initializeNow() async {
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // The small icon of a notification is a white shape (ic_stat_notify): the
+        // status bar shows only its shape, so the colour icon would be a square.
+        android: AndroidInitializationSettings('ic_stat_notify'),
       ),
       // A tap on a notification opens the screen it is about.
       onDidReceiveNotificationResponse: (response) =>

@@ -8,6 +8,8 @@ Writes
                                                Android 8 (rounded square)
   .../ic_launcher_foreground.png               the adaptive icon (Android 8+)
   .../ic_launcher_monochrome.png               the themed icon (Android 13+)
+  android/app/src/main/res/drawable-*/ic_stat_notify.png   the small icon of a
+                                               notification (white, 24 dp)
   docs/play-store/assets/logo-*.png            the mark alone, with the name,
                                                on a colour or see-through
 
@@ -130,15 +132,17 @@ def mark_colour(hook):
     return img
 
 
-def mark_mono():
-    """A white silhouette for the themed icon: the phone colours it. The taka
-    sign is cut out of the coin."""
+def mark_mono(cut_sign=True):
+    """A white silhouette: the phone colours it (the themed icon, the small
+    icon of a notification). The taka sign is cut out of the coin, unless
+    [cut_sign] is False (too small to read in the status bar)."""
     n = 512 * S
     mask = Image.new('L', (n, n), 0)
     d = ImageDraw.Draw(mask)
     stamp(d, STROKE / 2, 255)
     disc(d, COIN_R, 255)
-    taka_sign(d, 58, 0)
+    if cut_sign:
+        taka_sign(d, 58, 0)
     img = Image.new('RGBA', (n, n), WHITE + (0,))
     img.putalpha(mask)
     return img
@@ -205,6 +209,16 @@ def main():
             os.path.join(folder, 'ic_launcher_foreground.png'), optimize=True)
         placed(mono, adaptive, ADAPTIVE).save(
             os.path.join(folder, 'ic_launcher_monochrome.png'), optimize=True)
+
+    # The small icon of a notification: 24 dp, white on see-through. The status
+    # bar shows only its shape, so the coin is a plain disc.
+    status = mark_mono(cut_sign=False)
+    for density, px in (('mdpi', 24), ('hdpi', 36), ('xhdpi', 48),
+                        ('xxhdpi', 72), ('xxxhdpi', 96)):
+        folder = os.path.join(RES, 'drawable-' + density)
+        os.makedirs(folder, exist_ok=True)
+        placed(status, px, 0.88).save(
+            os.path.join(folder, 'ic_stat_notify.png'), optimize=True)
 
     # The logo, for the listing, a web page or a post.
     placed(teal_mark, 1024, 0.8).save(os.path.join(ASSETS, 'logo-mark-teal.png'))
