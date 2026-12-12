@@ -6,10 +6,10 @@ language English (United States); add Bangla (bn-BD) as a translation.
 ## English
 **App name** (30/30): Taka Gelo Koi: Expense Tracker
 
-**Short description** (77/80):
-Your hisab: income, expenses, loans, budgets. Offline, in Bangla and English.
+**Short description** (76/80):
+Your hisab: income, expenses, budgets, dhar. Offline, in Bangla and English.
 
-**Full description** (1922/4000):
+**Full description** (2185/4000):
 
 Where did my money go? Taka Gelo Koi shows you. It keeps your money in order, on your phone, without an account and without internet.
 
@@ -30,8 +30,8 @@ SEE WHERE IT GOES
 - A short "Month wrapped" story, spending insights and streaks.
 
 DHAR AND BAKI
-- Loans you gave and loans you took, with due dates, part payments and reminders.
-- Add a late fee or interest to a loan you took, and the transfer charge when you pay it back.
+- Keep a record of money you lent and money you borrowed, with due dates, part payments and reminders.
+- Note a late fee or interest on money you borrowed, and the transfer charge when you pay it back.
 - Set off what two people owe each other, and split a bill with friends.
 
 PLAN AHEAD
@@ -48,13 +48,15 @@ YOURS ALONE
 
 Taka Gelo Koi is made for people who want a simple, honest record of their money.
 
+Taka Gelo Koi only keeps your own records. It does not lend money, make payments or connect you with lenders. It is not affiliated with bKash, Nagad or any bank; their names are used only to describe the kinds of account you can record.
+
 ## Bangla (bn-BD)
 **App name** (24/30): টাকা গেল কই: খরচের হিসাব
 
 **Short description** (70/80):
 আয়, খরচ, ধার ও বাজেটের হিসাব। ইন্টারনেট ছাড়াই চলে, বাংলা ও ইংরেজিতে।
 
-**Full description** (1739/4000):
+**Full description** (1992/4000):
 
 টাকা কোথায় গেল, জানতে চান? টাকা গেল কই আপনার টাকার হিসাব রাখে আপনার ফোনেই, অ্যাকাউন্ট ছাড়া এবং ইন্টারনেট ছাড়া।
 
@@ -75,7 +77,7 @@ Taka Gelo Koi is made for people who want a simple, honest record of their money
 - ছোট্ট "মাসের গল্প", খরচের অন্তর্দৃষ্টি ও ধারাবাহিকতা।
 
 ধার ও বাকি
-- যা ধার দিয়েছেন আর যা ধার নিয়েছেন, ফেরতের দিন, কিস্তি ও রিমাইন্ডারসহ।
+- যা ধার দিয়েছেন আর যা ধার নিয়েছেন, তার হিসাব রাখুন, ফেরতের দিন, কিস্তি ও রিমাইন্ডারসহ।
 - নেওয়া ধারে লেট ফি বা সুদ যোগ করুন, আর ফেরত দেওয়ার সময়ের ট্রান্সফার চার্জও।
 - দুজনের পাওনা-দেনা মিটিয়ে নিন, আর বন্ধুদের সাথে বিল ভাগ করুন।
 
@@ -93,10 +95,14 @@ Taka Gelo Koi is made for people who want a simple, honest record of their money
 
 টাকা গেল কই তাদের জন্য, যারা নিজের টাকার সহজ ও সৎ হিসাব রাখতে চান।
 
+টাকা গেল কই শুধু আপনার নিজের হিসাব রাখে। এটা টাকা ধার দেয় না, পেমেন্ট করে না, আর ঋণদাতার সাথে যোগাযোগও করিয়ে দেয় না। বিকাশ, নগদ বা কোনো ব্যাংকের সাথে এর কোনো সম্পর্ক নেই; তাদের নাম শুধু বোঝানোর জন্য, কোন ধরনের অ্যাকাউন্ট লেখা যায়।
+
 ## Settings
 - App or game: App. Free.
 - Category: Finance. Tags: Personal finance, Budgeting, Expense tracker.
-- Contact email: the one you want shown publicly (required). Website: optional.
+- Contact email: `support.takagelokoi@gmail.com` (shown publicly; Play sends a
+  verification there, so sign in to it). Developer name: Shafayet Hussain.
+  Website: optional.
 - Privacy policy URL: required, see `privacy-policy.md`.
 
 ## Graphics
@@ -120,7 +126,7 @@ written with the tags below.
 ```
 <en-US>
 First release on Google Play. Write down your money in seconds, see where it
-went, keep track of loans and plans. Starts in Light mode, simple and quiet;
+went, keep track of dhar and plans. Starts in Light mode, simple and quiet;
 pick Standard or Full in Settings, Modes when you want more.
 </en-US>
 <bn-BD>

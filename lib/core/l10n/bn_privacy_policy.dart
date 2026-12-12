@@ -37,4 +37,8 @@ const bnPrivacyPolicy = <String, String>{
   'Unlock Taka Gelo Koi': 'টাকা গেল কই আনলক করুন',
   'Taka Gelo Koi is locked': 'টাকা গেল কই লক করা আছে',
   'Unlock': 'আনলক করুন',
+  'Taka Gelo Koi is made by Shafayet Hussain, an independent developer.':
+      'টাকা গেল কই বানিয়েছেন Shafayet Hussain, একজন স্বাধীন ডেভেলপার।',
+  'Privacy questions and any other message: support.takagelokoi@gmail.com':
+      'গোপনীয়তা নিয়ে প্রশ্ন বা যেকোনো বার্তা: support.takagelokoi@gmail.com',
 };
