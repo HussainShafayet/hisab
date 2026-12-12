@@ -56,6 +56,7 @@ void main() {
         AppRoutes.categories,
         AppRoutes.backup,
         AppRoutes.settings,
+        AppRoutes.settingsPage('modes'),
         AppRoutes.debts,
         AppRoutes.tags,
         AppRoutes.investments,

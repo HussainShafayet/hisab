@@ -38,6 +38,8 @@ import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/reports/data/reports_dao.dart';
 import 'package:hishab/features/settings/data/app_settings_table.dart';
 import 'package:hishab/features/settings/data/settings_dao.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/tags/data/tags_dao.dart';
 import 'package:hishab/features/tags/data/tags_table.dart';
 import 'package:hishab/features/transactions/data/transactions_dao.dart';
@@ -103,14 +105,25 @@ final _budgetsMonthCategoryUnique = Index(
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  /// The real database file on the phone.
-  AppDatabase() : this.withExecutor(driftDatabase(name: 'hishab'));
+  /// The real database file on the phone. A new install starts in Light mode
+  /// (a phone that had the app before modes has no saved mode, and that means
+  /// Full, so it keeps everything).
+  AppDatabase()
+    : this.withExecutor(driftDatabase(name: 'hishab'), startInLight: true);
 
   /// Used by tests with `NativeDatabase.memory()`. Pass `seedDefaults: false`
-  /// to start with empty tables.
-  AppDatabase.withExecutor(super.executor, {this.seedDefaults = true});
+  /// to start with empty tables, and `startInLight: true` to save Light mode
+  /// when the database is created, as a new install does.
+  AppDatabase.withExecutor(
+    super.executor, {
+    this.seedDefaults = true,
+    this.startInLight = false,
+  });
 
   final bool seedDefaults;
+
+  /// Whether creating the database also saves Light mode.
+  final bool startInLight;
 
   /// 1: first version.
   /// 2: `transactions.is_adjustment`.
@@ -155,6 +168,12 @@ class AppDatabase extends _$AppDatabase {
       if (seedDefaults) {
         await accountsDao.insertDefaults();
         await categoriesDao.insertDefaults();
+      }
+      if (startInLight) {
+        await settingsDao.put(
+          PreferenceKeys.featureMode,
+          FeatureMode.simple.name,
+        );
       }
     },
     onUpgrade: (migrator, from, to) async {

@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/help/domain/guide.dart';
 import 'package:hishab/features/help/domain/guide_content.dart';
+import 'package:hishab/features/settings/presentation/feature_texts.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// One page of the guide.
-class GuideTopicScreen extends StatelessWidget {
+class GuideTopicScreen extends ConsumerWidget {
   const GuideTopicScreen({required this.topicId, super.key});
 
   final String topicId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final topic = guideTopicById(guideTopics, topicId);
     if (topic == null) {
       return Scaffold(
@@ -32,6 +35,9 @@ class GuideTopicScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final route = topic.route;
+    final feature = topic.feature;
+    final away =
+        feature != null && !ref.watch(featuresProvider).contains(feature);
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(topic.title))),
@@ -68,7 +74,36 @@ class GuideTopicScreen extends StatelessWidget {
             for (final (i, point) in section.points.indexed)
               _Point(text: tr(point), number: section.steps ? i + 1 : null),
           ],
-          if (route != null) ...[
+          if (away) ...[
+            const SizedBox(height: 28),
+            Card(
+              key: const ValueKey('guide-off'),
+              color: colors.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('{name} starts in {mode}. It is off now.', {
+                        'name': tr(topic.title),
+                        'mode': modeTitle(feature.startsIn),
+                      }),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSecondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      key: const ValueKey('guide-turn-on'),
+                      onPressed: () => turnFeatureOn(ref, feature),
+                      child: Text(tr('Turn on')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else if (route != null) ...[
             const SizedBox(height: 28),
             FilledButton.tonalIcon(
               key: const ValueKey('guide-open'),

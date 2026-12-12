@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/help/domain/guide.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 
 /// The groups the guide is listed under.
 const guideGroups = <GuideGroup>[
@@ -42,6 +43,29 @@ const guideTopics = <GuideTopic>[
         'The More tab has a search box at the top: type zakat, loans or backup to find a place without scrolling.',
         'More also lists the places you opened lately, and shows a short note on a tile when something needs a look, like loans that are late or no backup yet.',
         'If you go back from a form with something typed, Taka Gelo Koi asks before it throws the typing away.',
+      ]),
+    ],
+  ),
+  GuideTopic(
+    id: 'modes',
+    icon: Icons.tune,
+    group: 'start',
+    title: 'Modes: Light, Standard and Full',
+    summary: 'Choose how much of the app you see.',
+    route: '${AppRoutes.settings}/page/modes',
+    sections: [
+      GuideSection('What a mode is', [
+        'A mode decides how much of Taka Gelo Koi you see. It only shows or puts away. It never deletes what you wrote, and a bill or a loan reminder still comes if you already have one.',
+        'Light is for writing down what you spend and earn: accounts, categories, a budget, reports and a backup. A new install starts here.',
+        'Standard adds recurring bills, loans, savings goals, credit cards, zakat, the bazar list, SMS paste and more reports.',
+        'Full is everything: investments, gold and silver, trips, split a bill, insights, challenges, badges and checks. A phone that had the app before modes keeps Full.',
+      ]),
+      GuideSection('Changing it', [
+        'Open Settings, then Modes (or More, then More features: change mode) and tap Light, Standard or Full. It changes at once.',
+        'Under the three modes there is a switch for every feature, to add one or two things to a mode or to put one away. How many you changed shows, with Use the mode only to go back.',
+        'A feature that already has data stays on, and its switch is locked with Kept because you have data.',
+        'After some use of Light, Home asks once if you want more. Take a look opens the Modes page, and Not now puts the question away for good.',
+        'The guide keeps every topic. The ones your mode does not show have a chip with the mode they start in, and a Turn on button.',
       ]),
     ],
   ),
@@ -219,6 +243,7 @@ const guideTopics = <GuideTopic>[
     title: 'Loans',
     summary: 'Dhar and baki: money you lent and money you borrowed.',
     route: AppRoutes.debts,
+    feature: AppFeature.loans,
     sections: [
       GuideSection('Using it', steps: true, [
         'Tap add and choose I lent (they will pay you) or I borrowed (you will pay them). Enter the person, the amount and, if you like, a pay back day.',
@@ -243,6 +268,7 @@ const guideTopics = <GuideTopic>[
     title: 'Split a bill',
     summary: 'Paid for friends? Record it in one go.',
     route: AppRoutes.splitBill,
+    feature: AppFeature.splitBill,
     sections: [
       GuideSection('How it works', steps: true, [
         'Enter what it was for, the bill total, the account you paid from and the category of your part.',
@@ -258,6 +284,7 @@ const guideTopics = <GuideTopic>[
     title: 'Savings goals',
     summary: 'Save for a laptop, a trip or Eid in small steps.',
     route: AppRoutes.goals,
+    feature: AppFeature.goals,
     sections: [
       GuideSection('Using goals', steps: true, [
         'Add a goal with a name, a target amount and, if you want, a category and a day to reach it by.',
@@ -280,6 +307,7 @@ const guideTopics = <GuideTopic>[
     title: 'Recurring',
     summary: 'Rent, bills and salary: enter once, never forget.',
     route: AppRoutes.recurring,
+    feature: AppFeature.recurring,
     sections: [
       GuideSection('Setting one up', steps: true, [
         'Tap add. Choose Expense or Income, a name, an amount, a category and an account.',
@@ -301,6 +329,7 @@ const guideTopics = <GuideTopic>[
     title: 'Trips & events',
     summary: 'See what a trip, Eid or a wedding cost in all.',
     route: AppRoutes.tags,
+    feature: AppFeature.trips,
     sections: [
       GuideSection('How to use tags', steps: true, [
         'When you add an income or expense, pick a chip under Trip or event, or make one with New tag.',
@@ -316,6 +345,7 @@ const guideTopics = <GuideTopic>[
     title: 'Investments',
     summary: 'Money put into a shop, farm or partnership: is it paying?',
     route: AppRoutes.investments,
+    feature: AppFeature.investments,
     sections: [
       GuideSection('How it is going', [
         'Open an investment to see how long money has been in, how much of it has come back, about what it makes a year, and when all of it is back at the same pace. A chart shows the profit of each month.',
@@ -350,6 +380,7 @@ const guideTopics = <GuideTopic>[
     title: 'Bazar list',
     summary: 'Plan the shopping, know the cost, then save it as one expense.',
     route: AppRoutes.bazar,
+    feature: AppFeature.bazar,
     sections: [
       GuideSection('Making a list', steps: true, [
         'Type an item and tap +. The playlist button next to it adds the item with how many and the price.',
@@ -376,6 +407,7 @@ const guideTopics = <GuideTopic>[
     title: 'Zakat',
     summary: 'A rough answer to how much zakat is due.',
     route: AppRoutes.zakat,
+    feature: AppFeature.zakat,
     sections: [
       GuideSection('Working it out', steps: true, [
         'Tick the accounts that count. Switch on Add money others owe you if it applies. Type any gold, silver or other savings.',
@@ -396,6 +428,7 @@ const guideTopics = <GuideTopic>[
     title: 'Gold & silver',
     summary: 'Your gold and silver in bhori, ana and roti, valued today.',
     route: AppRoutes.metals,
+    feature: AppFeature.metals,
     sections: [
       GuideSection('Using it', steps: true, [
         'Tap Add piece: choose gold or silver, a name like Necklace, how pure it is, and the weight in bhori, ana and roti (or in grams).',
@@ -411,6 +444,7 @@ const guideTopics = <GuideTopic>[
     title: 'Takka, streaks and wrapped',
     summary: 'The playful side: a coin mascot, streaks, badges and a story of your month.',
     route: AppRoutes.badges,
+    feature: AppFeature.badges,
     sections: [
       GuideSection('The fun parts', [
         'Takka is a small coin who comments on your day. Fun mode in Settings turns Takka, jokes, confetti and the gentle motion on or off.',
@@ -428,6 +462,7 @@ const guideTopics = <GuideTopic>[
     title: 'Challenges',
     summary: 'Dare yourself to spend less, and see if you can do it.',
     route: AppRoutes.challenges,
+    feature: AppFeature.challenges,
     sections: [
       GuideSection('Starting one', steps: true, [
         'Open More > Challenges and press New challenge.',
@@ -480,6 +515,7 @@ const guideTopics = <GuideTopic>[
     title: 'Data check',
     summary: 'Find entries that may be mistakes, after an import or any time.',
     route: AppRoutes.dataCheck,
+    feature: AppFeature.dataCheck,
     sections: [
       GuideSection('What it looks for', [
         'Entered twice: the same day, kind, amount, account and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.',

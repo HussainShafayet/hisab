@@ -27,10 +27,12 @@ import 'package:hishab/features/backup/presentation/drive_texts.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/modes_page.dart';
 
 /// Language, look, and how new transactions and weeks start.
 /// The pages Settings is split into, in the order of its menu.
 enum SettingsPage {
+  modes(Icons.tune),
   appearance(Icons.palette_outlined),
   entries(Icons.edit_note),
   privacy(Icons.lock_outline),
@@ -43,6 +45,7 @@ enum SettingsPage {
   final IconData icon;
 
   String get title => switch (this) {
+    modes => tr('Modes'),
     appearance => tr('Appearance'),
     entries => tr('Entries and budget'),
     privacy => tr('Privacy'),
@@ -53,6 +56,7 @@ enum SettingsPage {
 
   /// What is found on the page, for the menu.
   String get hint => switch (this) {
+    modes => tr('How much of the app you see'),
     appearance => tr('Language, theme, text size'),
     entries => tr('New entries, week start, budget'),
     privacy => tr('App lock, hidden amounts'),
@@ -270,6 +274,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           if (page == null)
             for (final entry in SettingsPage.values) _PageRow(page: entry),
+          if (page == SettingsPage.modes) const ModesPage(),
           if (page == SettingsPage.appearance)
             _Section(
               title: tr('Appearance'),
