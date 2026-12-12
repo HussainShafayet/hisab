@@ -5,4 +5,5 @@ const bnWhatsNew = <String, String>{
   'How long your money lasts: a card on Home that tells how many days your money will last at the pace you spend.': 'টাকা কতদিন চলবে: হোমের একটি কার্ড, যা বলে আপনি যে হারে খরচ করছেন সেই হারে আপনার টাকা কত দিন চলবে।',
   'Home asks once if you want a copy of your records in your own Google Drive.': 'আপনার তথ্যের একটি কপি নিজের গুগল ড্রাইভে রাখতে চান কি না, হোম একবার জিজ্ঞেস করে।',
   'The app is now called Taka Gelo Koi (টাকা গেল কই). Your records and backups work as before.': 'অ্যাপের নাম এখন টাকা গেল কই (Taka Gelo Koi)। আপনার তথ্য আর ব্যাকআপ আগের মতোই কাজ করবে।',
+  'Dollars on any account, and a dollar allowance for a debit or credit card: it shows how much of what your bank endorsed is left, and when it starts again.': 'যেকোনো অ্যাকাউন্টে ডলার লেখা যায়, আর ডেবিট বা ক্রেডিট কার্ডে ডলারের অ্যালাউন্স: ব্যাংক যত এনডোর্স করেছে তার কত বাকি আর কবে আবার শুরু, তা দেখায়।',
 };
