@@ -33,15 +33,16 @@
   adaptive icon is drawn smaller (53% tall) so no round or squircle mask cuts it.
   Not on the phone yet: look at it on the phone (and with Themed icons on).
 - [x] **Build a new bundle** (version 1.19.0+34, name Taka Gelo Koi, the new
-  icon): built 2026-12-12, `build/app/outputs/bundle/release/app-release.aab`
-  (70.6 MB), debug symbols in `build/symbols/1.19.0` (keep them). It was built
-  from the branch `play-store-1-19`; if anything in the app changes before the
-  upload, build it again. The old one from 22 November is gone (it was 1.10.1,
-  still called Hishab).
+  icon and the white notification icon): built 2026-12-12 from `main` (merge
+  commit `0067101`), `build/app/outputs/bundle/release/app-release.aab`
+  (70.6 MB), debug symbols in `build/symbols/1.19.0` (keep them: they belong to
+  this bundle). If anything in the app changes before the upload, build it
+  again. The old one from 22 November is gone (it was 1.10.1, still called
+  Hishab).
 - [x] **Checked the new bundle**: merged manifest (versionCode 34, versionName
   1.19.0, only normal permissions), 64-bit libraries 16 KB aligned, signed with
-  the upload key (SHA-1 `BB:7D:AE:CE:...:63:69:A7`, as above), and the icons,
-  including the monochrome one, are inside.
+  the upload key (SHA-1 `BB:7D:AE:CE:...:63:69:A7`, as above), and the icons
+  (the monochrome one and the notification one too) are inside.
 - [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Light
   mode, so the first screenshots show Light; one or two in Full show the rest.
 - [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
