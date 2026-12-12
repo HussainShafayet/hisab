@@ -17,6 +17,7 @@ class MoneyFormField extends StatelessWidget {
     this.helperText,
     this.focusNode,
     this.prefix = '৳ ',
+    this.suffixIcon,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class MoneyFormField extends StatelessWidget {
 
   /// Shown before the number: the taka sign, or `\$ ` for dollars.
   final String prefix;
+
+  /// A button after the number, such as one that closes the field.
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class MoneyFormField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         prefixText: prefix,
+        suffixIcon: suffixIcon,
         helperText: helperText,
       ),
       validator: (value) {

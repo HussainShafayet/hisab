@@ -190,6 +190,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// The dollars behind an entry (see [_dollarAccount]).
   final _usd = TextEditingController();
+
+  /// Whether the dollar box is open. Most entries are in taka alone, so it
+  /// stays folded behind a button until it is asked for, or until the entry
+  /// already has dollars.
+  bool _dollarsOpen = false;
   final _amountFocus = FocusNode();
   final _noteFocus = FocusNode();
   final _feeFocus = FocusNode();
@@ -274,6 +279,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _moreOpen = _tagId != null || _feeling != null;
     final usd = source?.usdAmount;
     _usd.text = usd == null ? '' : poishaToInput(usd);
+    _dollarsOpen = usd != null;
     _day = dateOnly(_isEditing ? source!.date : now);
     if (_isEditing) _time = TimeOfDay.fromDateTime(source!.date);
 
@@ -313,7 +319,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       final owed = widget.payAmount;
       if (owed != null && owed > 0) _amount.text = poishaToInput(owed);
       final dollars = widget.payUsd;
-      if (dollars != null && dollars > 0) _usd.text = poishaToInput(dollars);
+      if (dollars != null && dollars > 0) {
+        _usd.text = poishaToInput(dollars);
+        _dollarsOpen = true;
+      }
     }
 
     final prefill = widget.prefillAmount;
@@ -846,6 +855,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _note.clear();
       _fee.clear();
       _usd.clear();
+      _dollarsOpen = false;
     });
   }
 
@@ -884,6 +894,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _note.clear();
       _fee.clear();
       _usd.clear();
+      _dollarsOpen = false;
     });
     if (!_calculator) _amountFocus.requestFocus();
   }
@@ -1085,6 +1096,34 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
     return _type == TransactionType.income ? left + usd : left - usd;
   }
+
+  /// The dollar box is shown: opened, or it already holds something.
+  bool get _showDollars => _dollarsOpen || _usd.text.trim().isNotEmpty;
+
+  /// Opens the dollar box and puts the cursor in it.
+  void _openDollars() {
+    setState(() => _dollarsOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _usdFocus.requestFocus();
+    });
+  }
+
+  /// Folds the dollar box away and forgets what was in it.
+  void _closeDollars() {
+    setState(() {
+      _usd.clear();
+      _dollarsOpen = false;
+      _rateNote = null;
+      _error = null;
+    });
+  }
+
+  /// What the button that opens the dollar box says, by what is entered.
+  String get _dollarAsk => switch (_type) {
+    TransactionType.income => tr('Refunded in dollars?'),
+    TransactionType.transfer => tr('Dollars this payment clears?'),
+    TransactionType.expense => tr('Paid in dollars?'),
+  };
 
   /// The label and hint of the dollar field, by what is being entered.
   ({String label, String? hint}) get _dollarTexts {
@@ -1434,63 +1473,81 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       if (_dollarAccount != null &&
           !_masked &&
           on.contains(AppFeature.dollars)) ...[
-        const SizedBox(height: 16),
-        MoneyFormField(
-          key: const ValueKey('usd-field'),
-          controller: _usd,
-          focusNode: _usdFocus,
-          label: _dollarTexts.label,
-          prefix: '\$ ',
-          isRequired: false,
-          onChanged: (_) => setState(() {
-            _error = null;
-            _notice = null;
-          }),
-          helperText: _dollarTexts.hint,
-        ),
-        if (_type == TransactionType.expense)
+        if (!_showDollars)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              key: const ValueKey('usd-rate'),
-              onPressed: _fetchingRate ? null : _useTodaysRate,
-              icon: _fetchingRate
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.cloud_download_outlined, size: 18),
-              label: Text(tr('Use today\'s rate')),
+              key: const ValueKey('usd-add'),
+              onPressed: _openDollars,
+              icon: const Icon(Icons.attach_money, size: 18),
+              label: Text(_dollarAsk),
+            ),
+          )
+        else ...[
+          const SizedBox(height: 16),
+          MoneyFormField(
+            key: const ValueKey('usd-field'),
+            controller: _usd,
+            focusNode: _usdFocus,
+            label: _dollarTexts.label,
+            prefix: '\$ ',
+            isRequired: false,
+            onChanged: (_) => setState(() {
+              _error = null;
+              _notice = null;
+            }),
+            helperText: _dollarTexts.hint,
+            suffixIcon: IconButton(
+              key: const ValueKey('usd-close'),
+              tooltip: tr('Remove the dollars'),
+              icon: const Icon(Icons.close),
+              onPressed: _closeDollars,
             ),
           ),
-        if (_rateNote != null && _type == TransactionType.expense)
-          Text(
-            _rateNote!,
-            key: const ValueKey('usd-rate-note'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        if (_allowanceAfter case final after?)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              after < 0
-                  ? tr('Over the dollar allowance by {amount}', {
-                      'amount': formatUsd(-after),
-                    })
-                  : tr('Dollars left after this: {amount}', {
-                      'amount': formatUsd(after),
-                    }),
-              key: const ValueKey('usd-allowance-after'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: after < 0
-                    ? context.financeColors.expense
-                    : theme.colorScheme.onSurfaceVariant,
+          if (_type == TransactionType.expense)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('usd-rate'),
+                onPressed: _fetchingRate ? null : _useTodaysRate,
+                icon: _fetchingRate
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.cloud_download_outlined, size: 18),
+                label: Text(tr('Use today\'s rate')),
               ),
             ),
-          ),
+          if (_rateNote != null && _type == TransactionType.expense)
+            Text(
+              _rateNote!,
+              key: const ValueKey('usd-rate-note'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (_allowanceAfter case final after?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                after < 0
+                    ? tr('Over the dollar allowance by {amount}', {
+                        'amount': formatUsd(-after),
+                      })
+                    : tr('Dollars left after this: {amount}', {
+                        'amount': formatUsd(after),
+                      }),
+                key: const ValueKey('usd-allowance-after'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: after < 0
+                      ? context.financeColors.expense
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+        ],
       ],
       const SizedBox(height: 16),
       _SectionLabel(tr('Date')),

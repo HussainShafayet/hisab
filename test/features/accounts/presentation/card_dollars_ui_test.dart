@@ -201,7 +201,7 @@ void main() {
       ),
     );
 
-    testWithDatabase('has a dollar field for a cash account too', (
+    testWithDatabase('has a dollar field for a cash account too, on request', (
       tester,
       db,
     ) async {
@@ -210,6 +210,10 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
+      // Most entries are in taka alone: the dollar box waits behind a button.
+      expect(find.byKey(const ValueKey('usd-field')), findsNothing);
+      expect(find.byKey(const ValueKey('usd-add')), findsOneWidget);
+      await showDollars(tester);
       expect(find.byKey(const ValueKey('usd-field')), findsOneWidget);
       // A plain account has no allowance to count against.
       expect(find.byKey(const ValueKey('usd-allowance-after')), findsNothing);
@@ -225,10 +229,12 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
+      await showDollars(tester);
       expect(find.byKey(const ValueKey('usd-field')), findsOneWidget);
       expect(find.text('Spent in dollars (optional)'), findsOneWidget);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '25');
       await tester.pump();
 
@@ -243,6 +249,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '25.50');
       await tester.pump();
       await chooseCategory(tester, b.food);
@@ -266,6 +273,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '0');
       await tester.pump();
       await chooseCategory(tester, b.food);
@@ -329,6 +337,8 @@ void main() {
       );
       await openAddForm(tester);
 
+      await showDollars(tester);
+
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '20');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('usd-rate')));
@@ -356,6 +366,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '2500');
+      await showDollars(tester);
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '20');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('usd-rate')));
@@ -376,6 +387,7 @@ void main() {
         overrides: [rateServiceProvider.overrideWithValue(rates)],
       );
       await openAddForm(tester);
+      await showDollars(tester);
 
       await tester.tap(find.byKey(const ValueKey('usd-rate')));
       await tester.pumpAndSettle();
@@ -399,6 +411,8 @@ void main() {
         ],
       );
       await openAddForm(tester);
+
+      await showDollars(tester);
 
       await tester.enterText(find.byKey(const ValueKey('usd-field')), '20');
       await tester.pump();
