@@ -4,18 +4,23 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/more_status.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/more_providers.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 
 /// One place in the More list.
 class _Entry {
-  const _Entry(this.icon, this.title, this.subtitle, this.route);
+  const _Entry(this.icon, this.title, this.subtitle, this.route, this.feature);
 
   final IconData icon;
   final String title;
   final String subtitle;
   final String route;
+
+  /// The feature that has to be on for the entry to be listed.
+  final AppFeature feature;
 }
 
 /// The "More" tab: entry points to everything that is not a main tab, in
@@ -38,8 +43,26 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     super.dispose();
   }
 
-  /// The groups, each with its heading, in the order they are listed.
-  List<(String, List<_Entry>)> _groups() => [
+  /// The groups the mode offers: an entry whose feature is off is left out,
+  /// and so is a group with nothing left. The search and the list of places
+  /// opened lately use this too, so a feature that is off is found nowhere.
+  List<(String, List<_Entry>)> _groups() {
+    final on = ref.watch(featuresProvider);
+    return [
+      for (final (heading, entries) in _allGroups())
+        if (entries.any((entry) => on.contains(entry.feature)))
+          (
+            heading,
+            [
+              for (final entry in entries)
+                if (on.contains(entry.feature)) entry,
+            ],
+          ),
+    ];
+  }
+
+  /// Every group, each with its heading, in the order they are listed.
+  List<(String, List<_Entry>)> _allGroups() => [
     (
       tr('Money'),
       [
@@ -48,24 +71,28 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Accounts'),
           tr('Cash, bKash, bank and cards'),
           AppRoutes.accounts,
+          AppFeature.accounts,
         ),
         _Entry(
           Icons.handshake_outlined,
           tr('Loans'),
           tr('Money you lent or borrowed'),
           AppRoutes.debts,
+          AppFeature.loans,
         ),
         _Entry(
           Icons.storefront_outlined,
           tr('Investments'),
           tr('Money put into a business'),
           AppRoutes.investments,
+          AppFeature.investments,
         ),
         _Entry(
           Icons.diamond_outlined,
           tr('Gold & silver'),
           tr('Your gold and silver, valued today'),
           AppRoutes.metals,
+          AppFeature.metals,
         ),
       ],
     ),
@@ -77,18 +104,21 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Savings goals'),
           tr('Save up for Eid, a laptop or a trip'),
           AppRoutes.goals,
+          AppFeature.goals,
         ),
         _Entry(
           Icons.repeat,
           tr('Recurring'),
           tr('Rent, bills and salary, entered once'),
           AppRoutes.recurring,
+          AppFeature.recurring,
         ),
         _Entry(
           Icons.shopping_basket_outlined,
           tr('Bazar list'),
           tr('A shopping list with prices'),
           AppRoutes.bazar,
+          AppFeature.bazar,
         ),
       ],
     ),
@@ -100,12 +130,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Trips & events'),
           tr('What a trip or an occasion cost'),
           AppRoutes.tags,
+          AppFeature.trips,
         ),
         _Entry(
           Icons.call_split,
           tr('Split a bill'),
           tr('Share a bill with friends'),
           AppRoutes.splitBill,
+          AppFeature.splitBill,
         ),
       ],
     ),
@@ -117,6 +149,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Zakat'),
           tr('How much zakat is due'),
           AppRoutes.zakat,
+          AppFeature.zakat,
         ),
       ],
     ),
@@ -128,24 +161,28 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Insights & habits'),
           tr('What your spending says'),
           AppRoutes.insights,
+          AppFeature.insights,
         ),
         _Entry(
           Icons.auto_awesome_outlined,
           tr('Month wrapped'),
           tr('Your month as a short story'),
           AppRoutes.wrapped(),
+          AppFeature.wrapped,
         ),
         _Entry(
           Icons.timer_outlined,
           tr('Challenges'),
           tr('Dare yourself to spend less'),
           AppRoutes.challenges,
+          AppFeature.challenges,
         ),
         _Entry(
           Icons.emoji_events_outlined,
           tr('Badges'),
           tr('Streaks and rewards'),
           AppRoutes.badges,
+          AppFeature.badges,
         ),
       ],
     ),
@@ -157,24 +194,28 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           tr('Categories'),
           tr('Food, transport and the rest'),
           AppRoutes.categories,
+          AppFeature.categories,
         ),
         _Entry(
           Icons.fact_check_outlined,
           tr('Data check'),
           tr('Duplicates, odd dates and amounts'),
           AppRoutes.dataCheck,
+          AppFeature.dataCheck,
         ),
         _Entry(
           Icons.backup_outlined,
           tr('Backup & export'),
           tr('Keep your data safe'),
           AppRoutes.backup,
+          AppFeature.backup,
         ),
         _Entry(
           Icons.settings_outlined,
           tr('Settings'),
           tr('Language, look and alerts'),
           AppRoutes.settings,
+          AppFeature.settings,
         ),
       ],
     ),
@@ -185,6 +226,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     tr('Help & guide'),
     tr('Start here, and a guide for every part'),
     AppRoutes.help,
+    AppFeature.settings,
   );
 
   bool _matches(_Entry entry, String query) =>

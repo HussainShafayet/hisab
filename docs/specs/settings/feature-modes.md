@@ -4,8 +4,13 @@
 that first: fewer things on the screen, no question that is not needed, and
 names that say who the mode is for.
 
-**Status:** Step 1 is built (the registry, `featuresOf`, the two settings, the
-providers; nothing on a screen changes). Steps 2 to 4 are not. The table of
+**Status:** Steps 1 and 2 are built. Step 1: the registry, `featuresOf`, the
+two settings, the providers. Step 2: More (its list, search and recent
+chips), the Home sections and cards, the Home shortcut buttons, the customize
+sheet and the Settings rows all follow the features that are on. Until Step 4
+adds the Modes page there is no way to pick a mode, and a phone with none saved
+is Full, so nothing changes for a person yet. Steps 3 and 4 are not built. The
+table of
 which feature belongs to which mode is a proposal for the owner to change.
 
 ## Why
@@ -181,14 +186,15 @@ Loans on, and turning Loans off with Split a bill on says so first.
 
 ## Steps (each one a milestone, each ends with tests and its spec)
 1. Registry, `featuresOf`, the two settings, providers. No screen changes.
-2. More list, the search on More, Home sections, Settings rows.
+2. More list, the search on More, Home sections, Settings rows. **Built.**
 3. Add form, Budget and Reports, alerts.
 4. Settings > Modes, the first-run sheet, the *More features* rows, guide chips,
    What's new, Bangla, user guide (English and Bangla).
 
 ## Decisions for the owner
-1. The mode of each feature in the table (it is a proposal). Likely to move:
-   Loans and Zakat (Simple or Medium?), Month wrapped (Medium?), Split a bill.
+1. The mode of each feature in the table (it is a proposal). ~~Loans and
+   Zakat~~ Decided: Standard (medium). Still open: Month wrapped (Standard?),
+   Split a bill.
 2. ~~The names~~ Decided: Light, Standard, Full (হালকা, মাঝারি, পুরো). See Names.
 3. Ask on first run (as above) or start silently in Simple with a hint on More.
    Given the goal of ease, the better choice is probably **no question at
