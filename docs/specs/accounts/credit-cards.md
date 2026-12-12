@@ -95,6 +95,19 @@ never instead of it.
   dollars at the latest rate, once there is one). On the wallet card itself a
   card with a dollar limit says `Limits X and $Y` instead of a bar.
 - A transaction with dollars shows `$25.00` in its row.
+- **Dollar tracking** (`card-dollar-tracking`) on the account page of a card
+  with a dollar limit or any dollar entry (not a card with an allowance, which
+  has its own box): the dollar limit, spent, refunded, cleared by bills, still
+  due and left in dollars, one line each, and a short line that says how still
+  due is worked out. Under it *Entries with dollars*, newest first (six, then
+  *Show all*): the day, what it was (*Spent*, *Refund*, *Bill payment*), the
+  dollars, the taka beside them and the dollars still due after it. Tapping an
+  entry opens it to be changed. A refund or payment that cleared more dollars
+  than were due then says so (*Cleared $17.55 more than was due. It counts for
+  the spending after it.*): that is what makes the dollars due less than the
+  dollars spent, and it is the thing to look for when a card shows less due
+  than expected. The steps follow the same sum as the card (`cardDollarSteps`),
+  so the last one ends where the card does.
 
 ## Rules
 - Only a credit card keeps a limit and a bill day; another kind saves none. The

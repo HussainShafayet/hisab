@@ -4,6 +4,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
+import 'package:hishab/features/accounts/domain/card_dollar_history.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
 import 'package:hishab/features/accounts/domain/credit_card.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
@@ -36,6 +37,13 @@ final cardDollarsProvider = StreamProvider.autoDispose<Map<int, CardDollars>>((
       .watch(accountsRepositoryProvider)
       .watchCardDollars(month.start, month.end);
 });
+
+/// The entries with dollars of one credit card, oldest first.
+final cardDollarHistoryProvider = StreamProvider.autoDispose
+    .family<List<CardDollarEntry>, int>(
+      (ref, cardId) =>
+          ref.watch(accountsRepositoryProvider).watchCardDollarHistory(cardId),
+    );
 
 /// The dollar expenses and refunds of each account, for the allowances.
 final dollarEntriesProvider =

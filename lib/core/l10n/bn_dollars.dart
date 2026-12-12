@@ -83,4 +83,21 @@ const bnDollars = <String, String>{
   'Refunded in dollars?': 'ডলারে ফেরত পেয়েছেন?',
   'Dollars this payment clears?': 'এই পেমেন্টে ডলার শোধ হচ্ছে?',
   'Remove the dollars': 'ডলার সরান',
+  'Refund': 'ফেরত',
+  'Bill payment': 'বিল শোধ',
+  'Dollar tracking': 'ডলারের হিসাব',
+  'Dollar limit': 'ডলারের লিমিট',
+  'Refunded': 'ফেরত পেয়েছেন',
+  'Cleared by bills': 'বিলে শোধ হয়েছে',
+  'Still due': 'এখনও বাকি',
+  'Left in dollars': 'ডলারে বাকি আছে',
+  'Still due is what was spent, less refunds and what bills cleared.':
+      'এখনও বাকি = যত খরচ হয়েছে, তা থেকে ফেরত আর বিলে শোধ বাদ দিয়ে।',
+  'Entries with dollars': 'ডলারের এন্ট্রি',
+  '{taka} · still due {amount}': '{taka} · এখনও বাকি {amount}',
+  'Cleared {amount} more than was due. It counts for the spending after it.':
+      'বাকি ছিল তার চেয়ে {amount} বেশি শোধ হয়েছে। পরের খরচে সেটা কাজে লাগে।',
+  'Show fewer': 'কম দেখান',
+  'Show all': 'সব দেখান',
+  'On a credit card\'s page, Dollar tracking shows how the dollars add up and every entry with dollars, with the dollars still due after each one. A payment or refund that cleared more than was due is marked: look there when the dollars due are not what you expect.': 'ক্রেডিট কার্ডের পাতায় ডলারের হিসাব দেখায় ডলার কীভাবে মিলছে, আর ডলারের প্রতিটি এন্ট্রি, প্রতিটির পরে এখনও কত ডলার বাকি। বাকি ছিল তার চেয়ে বেশি শোধ বা ফেরত হলে সেটা চিহ্নিত থাকে: ডলারে বাকি আপনার আন্দাজের সাথে না মিললে সেখানে দেখুন।',
 };

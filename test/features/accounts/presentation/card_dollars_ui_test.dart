@@ -428,4 +428,125 @@ void main() {
       expect(amountText(tester), isEmpty);
     });
   });
+
+  group('the dollar tracking on the page of a card', () {
+    /// The card of a person whose dollars due were less than what was spent:
+    /// an earlier bill payment had cleared $17.55 that was never written down
+    /// as spent, and then $25 were spent.
+    Future<({int card, int payment, int spend})> eblCard(AppDatabase db) async {
+      final b = await seedBasics(db);
+      final card = await db.accountsDao.insertAccount(
+        AccountsCompanion.insert(
+          name: 'EBL CC',
+          type: AccountType.creditCard,
+          openingBalance: const Value(-11463319),
+          creditLimit: const Value(11112000),
+          usdLimit: const Value(7400),
+          billDueDay: const Value(20),
+        ),
+      );
+      final payment = await db.transactionsDao.insertTransaction(
+        TransactionsCompanion.insert(
+          type: TransactionType.transfer,
+          amount: 300000,
+          accountId: b.cash,
+          toAccountId: Value(card),
+          date: DateTime(2026, 9, 20, 9),
+          usdAmount: const Value(1755),
+        ),
+      );
+      final spend = await db.transactionsDao.insertTransaction(
+        TransactionsCompanion.insert(
+          type: TransactionType.expense,
+          amount: 349000,
+          accountId: card,
+          categoryId: Value(b.food),
+          date: DateTime(2026, 10, 10, 9),
+          usdAmount: const Value(2500),
+        ),
+      );
+      return (card: card, payment: payment, spend: spend);
+    }
+
+    Future<void> openCard(WidgetTester tester) async {
+      await openFromMore(tester, 'Accounts');
+      await tester.tap(find.text('EBL CC').first);
+      await tester.pumpAndSettle();
+    }
+
+    testWithDatabase('shows how the dollars add up', (tester, db) async {
+      useTallScreen(tester);
+      await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      expect(
+        find.byKey(const ValueKey('card-dollar-tracking')),
+        findsOneWidget,
+      );
+      expect(textOf(tester, 'dollars-limit'), '\$74.00');
+      expect(textOf(tester, 'dollars-spent'), '\$25.00');
+      expect(textOf(tester, 'dollars-refunded'), '\$0.00');
+      expect(textOf(tester, 'dollars-cleared'), '\$17.55');
+      expect(textOf(tester, 'dollars-due'), '\$7.45');
+      expect(textOf(tester, 'dollars-left'), '\$66.55');
+    });
+
+    testWithDatabase(
+      'lists the entries and marks the payment that cleared too much',
+      (tester, db) async {
+        useTallScreen(tester);
+        final ids = await eblCard(db);
+        await pumpAppWithDatabase(tester, db);
+        await openCard(tester);
+
+        // Newest first, with what was due after each.
+        expect(
+          find.byKey(ValueKey('dollar-entry-${ids.spend}')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(ValueKey('dollar-entry-${ids.payment}')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('still due \$7.45'), findsOneWidget);
+        expect(find.textContaining('still due \$0.00'), findsOneWidget);
+        expect(find.textContaining('Bill payment'), findsOneWidget);
+        expect(
+          textOf(tester, 'dollar-extra-${ids.payment}'),
+          'Cleared \$17.55 more than was due. It counts for the spending after it.',
+        );
+        expect(find.byKey(ValueKey('dollar-extra-${ids.spend}')), findsNothing);
+      },
+    );
+
+    testWithDatabase('an entry opens to be changed', (tester, db) async {
+      useTallScreen(tester);
+      final ids = await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      await tester.tap(find.byKey(ValueKey('dollar-entry-${ids.payment}')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit transaction'), findsOneWidget);
+    });
+
+    testWithDatabase('a card without dollars has no such box', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      await db.accountsDao.insertAccount(
+        AccountsCompanion.insert(name: 'Visa', type: AccountType.creditCard),
+      );
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Accounts');
+      await tester.tap(find.text('Visa').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('card-dollar-tracking')), findsNothing);
+    });
+  });
 }

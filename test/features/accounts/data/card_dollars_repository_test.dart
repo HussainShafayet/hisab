@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/card_dollar_history.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
 import 'package:hishab/features/backup/data/backup_repository.dart';
 import 'package:hishab/features/backup/domain/backup_data.dart';
@@ -248,6 +249,75 @@ void main() {
       await spend(305000, 2500);
 
       expect(await spent, 2500);
+    });
+  });
+
+  group('the history of a card', () {
+    test('lists what was spent, refunded and cleared, oldest first', () async {
+      await spend(1220000, 10000, on: DateTime(2026, 10, 3));
+      await transactions.addTransaction(
+        TransactionInput(
+          type: TransactionType.income,
+          amount: 122000,
+          accountId: card,
+          categoryId: salary,
+          date: DateTime(2026, 10, 7),
+          usdAmount: 1000,
+        ),
+      );
+      await payBill(610000, 5000);
+
+      final history = await accounts.watchCardDollarHistory(card).first;
+
+      expect(history.map((e) => e.kind), [
+        CardDollarKind.spent,
+        CardDollarKind.refunded,
+        CardDollarKind.paid,
+      ]);
+      expect(history.map((e) => e.cents), [10000, 1000, 5000]);
+      expect(history.first.poisha, 1220000);
+    });
+
+    test('leaves out entries without dollars and other accounts', () async {
+      await spend(1220000, 10000);
+      await transactions.addTransaction(
+        TransactionInput(
+          type: TransactionType.expense,
+          amount: 5000,
+          accountId: card,
+          categoryId: shopping,
+          date: DateTime(2026, 10, 4),
+        ),
+      );
+      await payBill(500000, null);
+      await transactions.addTransaction(
+        TransactionInput(
+          type: TransactionType.expense,
+          amount: 5000,
+          accountId: bank,
+          categoryId: shopping,
+          date: DateTime(2026, 10, 4),
+          usdAmount: 100,
+        ),
+      );
+
+      final history = await accounts.watchCardDollarHistory(card).first;
+
+      expect(history, hasLength(1));
+      expect(history.single.cents, 10000);
+    });
+
+    test('follows what is written', () async {
+      final seen = accounts.watchCardDollarHistory(card).map((h) => h.length);
+      final lengths = <int>[];
+      final sub = seen.listen(lengths.add);
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(Duration.zero);
+
+      await spend(1220000, 10000);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(lengths, containsAllInOrder([0, 1]));
     });
   });
 
