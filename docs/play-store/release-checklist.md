@@ -3,7 +3,7 @@
 ## What is set up in the project (done)
 - **Package** `com.hishab.app`, **minSdk 24**, **target and compile SDK 36**
   (Google Play needs a recent target; this is Flutter's default).
-- **Version** from `pubspec.yaml` (`1.10.1+21`): the part after `+` is the
+- **Version** from `pubspec.yaml` (`1.19.0+34`): the part after `+` is the
   versionCode. Every upload needs a higher number than the last one.
 - **Upload key**: `~/hishab-release-key/upload-keystore.jks` (alias `upload`,
   RSA 2048, valid until 2056). Its passwords are in `android/key.properties`
@@ -18,10 +18,38 @@
   (`flutter build appbundle`) is signed with the upload key. An *APK* build keeps
   the debug key, so an APK for your phone still installs over the one already
   there.
-- **Checked** on the 1.10.1 build: all native libraries are 16 KB page aligned
-  (needed for Android 15+), R8 rules for notifications come with the plugin, no
-  sensitive permissions (internet, notifications, boot completed, vibrate).
+- **Checked** on the 1.19.0+34 bundle (2026-12-12): all 64-bit native libraries
+  are aligned to 16 KB or 64 KB (needed for Android 15+), no sensitive
+  permissions (internet, notifications, boot completed, vibrate, biometric and
+  the old fingerprint one, both from the App lock plugin), minSdk 24, target 36.
 - **Texts, graphics, policy, declarations**: the other files in this folder.
+
+## Before the first upload (state on 2026-12-12)
+- [x] **Icon.** A question mark whose dot is a taka coin (2026-12-12). Made by
+  `python3 -I tool/make_app_icon.py`: the Play icon, the launcher icons (old,
+  adaptive and the monochrome layer for Android 13+ themed icons) and the logo
+  files; then `python3 -I tool/make_feature_graphic.py` for the two feature
+  graphics. Change the mark in the first script and run both again. The
+  adaptive icon is drawn smaller (53% tall) so no round or squircle mask cuts it.
+  Not on the phone yet: look at it on the phone (and with Themed icons on).
+- [x] **Build a new bundle** (version 1.19.0+34, name Taka Gelo Koi, the new
+  icon): built 2026-12-12, `build/app/outputs/bundle/release/app-release.aab`
+  (70.6 MB), debug symbols in `build/symbols/1.19.0` (keep them). It was built
+  from the branch `play-store-1-19`; if anything in the app changes before the
+  upload, build it again. The old one from 22 November is gone (it was 1.10.1,
+  still called Hishab).
+- [x] **Checked the new bundle**: merged manifest (versionCode 34, versionName
+  1.19.0, only normal permissions), 64-bit libraries 16 KB aligned, signed with
+  the upload key (SHA-1 `BB:7D:AE:CE:...:63:69:A7`, as above), and the icons,
+  including the monochrome one, are inside.
+- [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Light
+  mode, so the first screenshots show Light; one or two in Full show the rest.
+- [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
+  the file is on `main`).
+- [x] **Texts and graphics** match the new name: `store-listing.md` (with the
+  modes in the description and the release notes), both feature graphics.
+- [ ] **Keep the upload key safe**: copy `~/hishab-release-key` and
+  `android/key.properties` somewhere else, before the first upload.
 
 ## Build the bundle
 ```

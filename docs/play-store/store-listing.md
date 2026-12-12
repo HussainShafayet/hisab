@@ -9,9 +9,13 @@ language English (United States); add Bangla (bn-BD) as a translation.
 **Short description** (77/80):
 Your hisab: income, expenses, loans, budgets. Offline, in Bangla and English.
 
-**Full description** (1715/4000):
+**Full description** (1922/4000):
 
 Where did my money go? Taka Gelo Koi shows you. It keeps your money in order, on your phone, without an account and without internet.
+
+SIMPLE TO START
+- Starts in Light mode: write down what you spend and earn, nothing else.
+- Want more? Pick Standard or Full in Settings, or switch on one feature at a time. Nothing you wrote is ever lost.
 
 WRITE DOWN MONEY IN SECONDS
 - Add an expense, income or transfer with a calculator keypad, or add several at once.
@@ -50,9 +54,13 @@ Taka Gelo Koi is made for people who want a simple, honest record of their money
 **Short description** (70/80):
 আয়, খরচ, ধার ও বাজেটের হিসাব। ইন্টারনেট ছাড়াই চলে, বাংলা ও ইংরেজিতে।
 
-**Full description** (1550/4000):
+**Full description** (1739/4000):
 
 টাকা কোথায় গেল, জানতে চান? টাকা গেল কই আপনার টাকার হিসাব রাখে আপনার ফোনেই, অ্যাকাউন্ট ছাড়া এবং ইন্টারনেট ছাড়া।
+
+সহজ করে শুরু
+- হালকা মোডে শুরু হয়: শুধু খরচ আর আয় লিখে রাখুন, আর কিছু না।
+- আরও চান? সেটিংসে মাঝারি বা পুরো মোড বেছে নিন, অথবা একটা একটা করে ফিচার চালু করুন। আপনার লেখা কিছুই হারায় না।
 
 কয়েক সেকেন্ডে লিখে রাখুন
 - ক্যালকুলেটর কিপ্যাডে খরচ, আয় বা ট্রান্সফার যোগ করুন, অথবা একসাথে অনেকগুলো।
@@ -92,12 +100,32 @@ Taka Gelo Koi is made for people who want a simple, honest record of their money
 - Privacy policy URL: required, see `privacy-policy.md`.
 
 ## Graphics
-- App icon 512 x 512: `assets/icon-512.png`
-- Feature graphic 1024 x 500: `assets/feature-graphic-1024x500.png`
+- App icon 512 x 512: `assets/icon-512.png`: a question mark whose dot is a taka
+  coin, white on the green. The logo files (`assets/logo-*.png`) show it alone and
+  with the name. `tool/make_app_icon.py` makes the icon, the launcher icons and the
+  logo; run it again after changing the mark.
+- Feature graphic 1024 x 500: `assets/feature-graphic-1024x500.png` (English,
+  the default listing) and `assets/feature-graphic-1024x500-bn.png` (upload it
+  under the Bangla translation). Made by `tool/make_feature_graphic.py`; run
+  it again after changing the name, a line or the icon.
 - Phone screenshots (at least 2, up to 8; both sides between 320 and 3840 px, the
   long side at most twice the short side): take them on the phone, for example
   Home, Add transaction, Budget, Reports, Loans, a loan with a charge, Categories,
   Backup. Do not show real names or amounts you want private.
 
-## What's new (first release)
-First release on Google Play.
+## Release notes (first release, version 1.19.0)
+Play Console, Release, Release notes. At most 500 characters for each language,
+written with the tags below.
+
+```
+<en-US>
+First release on Google Play. Write down your money in seconds, see where it
+went, keep track of loans and plans. Starts in Light mode, simple and quiet;
+pick Standard or Full in Settings, Modes when you want more.
+</en-US>
+<bn-BD>
+গুগল প্লেতে প্রথম রিলিজ। কয়েক সেকেন্ডে টাকার হিসাব লিখুন, দেখুন টাকা কোথায় গেল,
+ধার আর পরিকল্পনার খোঁজ রাখুন। হালকা মোডে সহজভাবে শুরু হয়; আরও চাইলে সেটিংস, মোড
+থেকে মাঝারি বা পুরো বেছে নিন।
+</bn-BD>
+```

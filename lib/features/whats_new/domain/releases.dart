@@ -11,6 +11,25 @@ class Release {
 /// The versions worth telling about, newest first. Every new version adds its
 /// entry at the top (a test checks that the first one is the app's version).
 List<Release> releases() => [
+  Release('1.19.0', [
+    tr(
+      'Light, Standard and Full: three modes for how much of the app you '
+      'see. A new install starts in Light. If you had the app before, nothing '
+      'was put away: you keep Full. Pick yours under Settings, Modes.',
+    ),
+    tr(
+      'How long your money lasts: a card on Home that tells how many days '
+      'your money will last at the pace you spend.',
+    ),
+    tr(
+      'Home asks once if you want a copy of your records in your own Google '
+      'Drive.',
+    ),
+    tr(
+      'The app is now called Taka Gelo Koi (টাকা গেল কই). Your records and '
+      'backups work as before.',
+    ),
+  ]),
   Release('1.18.0', [
     tr(
       'Category icons: more than 200 icons with search, any emoji, or a photo from your phone.',
