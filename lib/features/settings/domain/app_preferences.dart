@@ -1,4 +1,5 @@
 import 'package:hishab/core/l10n/app_language.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 
 /// How the app looks: follow the phone, or always light or dark.
 enum ThemePreference { system, light, dark }
@@ -62,6 +63,8 @@ abstract final class PreferenceKeys {
   static const backupReminder = 'backup_reminder';
   static const autoBackup = 'auto_backup';
   static const homeMoreOpen = 'home_more_open';
+  static const featureMode = 'feature_mode';
+  static const featureOverrides = 'feature_overrides';
 }
 
 /// What the user chose in Settings.
@@ -89,6 +92,8 @@ class AppPreferences {
     this.backupReminder = true,
     this.autoBackup = true,
     this.homeMoreOpen = false,
+    this.featureMode = FeatureMode.advanced,
+    this.featureOverrides = const FeatureOverrides(),
   });
 
   static const defaults = AppPreferences();
@@ -163,6 +168,14 @@ class AppPreferences {
   /// closed until the person opens it.
   final bool homeMoreOpen;
 
+  /// How much of the app is offered (Simple, Medium or Advanced). A phone that
+  /// never saved one had the app before modes, so it is Advanced: nothing that
+  /// was there goes away.
+  final FeatureMode featureMode;
+
+  /// The features switched on or off by hand, on top of [featureMode].
+  final FeatureOverrides featureOverrides;
+
   AppPreferences copyWith({
     ThemePreference? theme,
     AppLanguage? language,
@@ -186,6 +199,8 @@ class AppPreferences {
     bool? backupReminder,
     bool? autoBackup,
     bool? homeMoreOpen,
+    FeatureMode? featureMode,
+    FeatureOverrides? featureOverrides,
   }) => AppPreferences(
     theme: theme ?? this.theme,
     language: language ?? this.language,
@@ -211,6 +226,8 @@ class AppPreferences {
     backupReminder: backupReminder ?? this.backupReminder,
     autoBackup: autoBackup ?? this.autoBackup,
     homeMoreOpen: homeMoreOpen ?? this.homeMoreOpen,
+    featureMode: featureMode ?? this.featureMode,
+    featureOverrides: featureOverrides ?? this.featureOverrides,
   );
 
   /// Reads saved preferences. Anything missing or not understood (a value
@@ -274,6 +291,11 @@ class AppPreferences {
       autoBackup: saved[PreferenceKeys.autoBackup] != 'false',
       // Closed until the person opens it.
       homeMoreOpen: saved[PreferenceKeys.homeMoreOpen] == 'true',
+      // Missing or not understood: the app was there before modes.
+      featureMode: featureModeFromSaved(saved[PreferenceKeys.featureMode]),
+      featureOverrides: FeatureOverrides.parse(
+        saved[PreferenceKeys.featureOverrides],
+      ),
     );
   }
 
@@ -302,6 +324,10 @@ class AppPreferences {
     PreferenceKeys.backupReminder: backupReminder.toString(),
     PreferenceKeys.autoBackup: autoBackup.toString(),
     PreferenceKeys.homeMoreOpen: homeMoreOpen.toString(),
+    PreferenceKeys.featureMode: featureMode.name,
+    PreferenceKeys.featureOverrides: featureOverrides.isEmpty
+        ? null
+        : featureOverrides.encode(),
   };
 
   /// A saved time of day, or [fallback] when it is missing or not a time.
@@ -336,7 +362,9 @@ class AppPreferences {
       other.appLock == appLock &&
       other.backupReminder == backupReminder &&
       other.autoBackup == autoBackup &&
-      other.homeMoreOpen == homeMoreOpen;
+      other.homeMoreOpen == homeMoreOpen &&
+      other.featureMode == featureMode &&
+      other.featureOverrides == featureOverrides;
 
   @override
   int get hashCode => Object.hashAll([
@@ -362,5 +390,7 @@ class AppPreferences {
     backupReminder,
     autoBackup,
     homeMoreOpen,
+    featureMode,
+    featureOverrides,
   ]);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/l10n/app_language.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 
 void main() {
@@ -111,6 +112,8 @@ void main() {
         PreferenceKeys.backupReminder: 'true',
         PreferenceKeys.autoBackup: 'true',
         PreferenceKeys.homeMoreOpen: 'false',
+        PreferenceKeys.featureMode: 'advanced',
+        PreferenceKeys.featureOverrides: null,
       });
     });
 
@@ -391,6 +394,75 @@ void main() {
       expect(changed.hideBalances, isTrue);
       expect(changed.backupReminder, isFalse);
       expect(changed, isNot(AppPreferences.defaults));
+    });
+  });
+  group('the mode and the features chosen by hand', () {
+    test('a phone that never saved one is Advanced, with no choices', () {
+      expect(AppPreferences.defaults.featureMode, FeatureMode.advanced);
+      expect(AppPreferences.defaults.featureOverrides.isEmpty, isTrue);
+      expect(AppPreferences.fromMap({}).featureMode, FeatureMode.advanced);
+    });
+
+    test('are read from what is saved', () {
+      final preferences = AppPreferences.fromMap({
+        PreferenceKeys.featureMode: 'simple',
+        PreferenceKeys.featureOverrides: '+zakat,-bazar',
+      });
+
+      expect(preferences.featureMode, FeatureMode.simple);
+      expect(preferences.featureOverrides.encode(), '-bazar,+zakat');
+    });
+
+    test('fall back to Advanced and no choices when not understood', () {
+      final preferences = AppPreferences.fromMap({
+        PreferenceKeys.featureMode: 'expert',
+        PreferenceKeys.featureOverrides: 'nonsense,+flying',
+      });
+
+      expect(preferences.featureMode, FeatureMode.advanced);
+      expect(preferences.featureOverrides.isEmpty, isTrue);
+    });
+
+    test('are saved by their keys, and no choices remove the key', () {
+      final map = const AppPreferences(featureMode: FeatureMode.medium).toMap();
+      expect(map[PreferenceKeys.featureMode], 'medium');
+      expect(map.containsKey(PreferenceKeys.featureOverrides), isTrue);
+      expect(map[PreferenceKeys.featureOverrides], isNull);
+
+      final chosen = const AppPreferences(
+        featureOverrides: FeatureOverrides({AppFeature.zakat: true}),
+      ).toMap();
+      expect(chosen[PreferenceKeys.featureOverrides], '+zakat');
+    });
+
+    test('come back the same after a save and a read', () {
+      final preferences = AppPreferences.defaults.copyWith(
+        featureMode: FeatureMode.simple,
+        featureOverrides: const FeatureOverrides({AppFeature.loans: true}),
+      );
+      final saved = {
+        for (final entry in preferences.toMap().entries)
+          if (entry.value != null) entry.key: entry.value!,
+      };
+
+      expect(AppPreferences.fromMap(saved), preferences);
+    });
+
+    test('count in equality and copyWith keeps them', () {
+      final simple = AppPreferences.defaults.copyWith(
+        featureMode: FeatureMode.simple,
+      );
+      expect(simple, isNot(AppPreferences.defaults));
+      expect(
+        simple.copyWith(theme: ThemePreference.dark).featureMode,
+        FeatureMode.simple,
+      );
+      expect(
+        simple.copyWith(
+          featureOverrides: const FeatureOverrides({AppFeature.zakat: true}),
+        ),
+        isNot(simple),
+      );
     });
   });
 }
