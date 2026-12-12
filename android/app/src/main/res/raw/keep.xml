@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The notification sounds are found by name, so the build must not strip them. -->
+<!-- The notification sounds and the small icon are found by name, so the build
+     must not strip them. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/alert_*" />
+    tools:keep="@raw/alert_*,@drawable/ic_stat_notify" />
