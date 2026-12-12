@@ -20,6 +20,7 @@ import 'package:hishab/core/l10n/bn_daily.dart';
 import 'package:hishab/core/l10n/bn_data_check.dart';
 import 'package:hishab/core/l10n/bn_drive_ask.dart';
 import 'package:hishab/core/l10n/bn_modes.dart';
+import 'package:hishab/core/l10n/bn_whats_new.dart';
 import 'package:hishab/core/l10n/bn_data_privacy.dart';
 import 'package:hishab/core/l10n/bn_debts.dart';
 import 'package:hishab/core/l10n/bn_dollars.dart';
@@ -82,6 +83,7 @@ const bnStrings = <String, String>{
   ...bnDataCheck,
   ...bnDriveAsk,
   ...bnModes,
+  ...bnWhatsNew,
   ...bnDataPrivacy,
   ...bnDebts,
   ...bnDollars,

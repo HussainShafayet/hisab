@@ -3,7 +3,7 @@
 ## What is set up in the project (done)
 - **Package** `com.hishab.app`, **minSdk 24**, **target and compile SDK 36**
   (Google Play needs a recent target; this is Flutter's default).
-- **Version** from `pubspec.yaml` (`1.10.1+21`): the part after `+` is the
+- **Version** from `pubspec.yaml` (`1.19.0+34`): the part after `+` is the
   versionCode. Every upload needs a higher number than the last one.
 - **Upload key**: `~/hishab-release-key/upload-keystore.jks` (alias `upload`,
   RSA 2048, valid until 2056). Its passwords are in `android/key.properties`
@@ -18,10 +18,33 @@
   (`flutter build appbundle`) is signed with the upload key. An *APK* build keeps
   the debug key, so an APK for your phone still installs over the one already
   there.
-- **Checked** on the 1.10.1 build: all native libraries are 16 KB page aligned
-  (needed for Android 15+), R8 rules for notifications come with the plugin, no
-  sensitive permissions (internet, notifications, boot completed, vibrate).
+- **Checked** on the 1.10.1 build (check again on the 1.19.0 bundle, see below):
+  all native libraries are 16 KB page aligned (needed for Android 15+), R8 rules
+  for notifications come with the plugin, no sensitive permissions (internet,
+  notifications, boot completed, vibrate, and biometric for App lock).
 - **Texts, graphics, policy, declarations**: the other files in this folder.
+
+## Before the first upload (state on 2026-12-12)
+- [ ] **Icon.** The icon is the taka sign on green. A new one is being chosen;
+  if it changes, replace `assets/icon-512.png`, the launcher icons under
+  `android/app/src/main/res/mipmap-*`, then run `python3 -I
+  tool/make_feature_graphic.py` for the two feature graphics. The adaptive icon
+  has a background colour and a foreground but **no monochrome layer**, so
+  Android 13+ cannot theme it: add one with the new icon.
+- [ ] **Build a new bundle** from `main` (version 1.19.0+34, name Taka Gelo Koi).
+  The one in `build/app/outputs/bundle/release` is from 22 November (1.10.1,
+  still called Hishab): do not upload it.
+- [ ] **Check the new bundle**: the permissions in the merged manifest (no
+  surprise), 16 KB alignment, the version, and that it is signed with the upload
+  key.
+- [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Light
+  mode, so the first screenshots show Light; one or two in Full show the rest.
+- [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
+  the file is on `main`).
+- [x] **Texts and graphics** match the new name: `store-listing.md` (with the
+  modes in the description and the release notes), both feature graphics.
+- [ ] **Keep the upload key safe**: copy `~/hishab-release-key` and
+  `android/key.properties` somewhere else, before the first upload.
 
 ## Build the bundle
 ```
