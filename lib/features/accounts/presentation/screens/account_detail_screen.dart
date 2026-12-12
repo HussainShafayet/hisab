@@ -25,6 +25,7 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
+import 'package:hishab/features/accounts/presentation/widgets/dollar_allowance_details.dart';
 
 /// "Checked 5 days ago, it matched."
 String lastCheckedText(BalanceAudit audit, DateTime now) {
@@ -149,6 +150,8 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                   balance: item.balance,
                   hideBalance: hidden,
                 ),
+                if (account.hasDollarAllowance)
+                  DollarAllowanceDetails(account: account, today: now),
                 if (card != null)
                   CreditCardDetails(
                     card: card,
@@ -157,7 +160,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                       AppRoutes.payCardBill(
                         account.id,
                         card.owed,
-                        usd: card.dollars.due,
+                        usd: card.dollarsToPay,
                       ),
                     ),
                   ),

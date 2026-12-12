@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
@@ -11,6 +13,7 @@ import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_suggestions.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
@@ -18,6 +21,7 @@ import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:intl/intl.dart';
 
 /// Creates an account, or edits the one with [accountId].
 class AccountFormScreen extends ConsumerWidget {
@@ -90,6 +94,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
         : poishaToInput(widget.initial!.usdLimit!),
   );
   late int? _billDueDay = widget.initial?.billDueDay;
+  late DollarReset? _usdReset = widget.initial?.dollarReset;
+  late DateTime? _endorsedOn = widget.initial?.usdCycleStart;
+  late final _usdUsedBefore = TextEditingController(
+    text: widget.initial?.usdUsedBefore == null
+        ? ''
+        : poishaToInput(widget.initial!.usdUsedBefore!),
+  );
   late AccountType _type = widget.initial?.type ?? AccountType.cash;
   late bool _includeInTotal = widget.initial?.includeInTotal ?? true;
   bool _saving = false;
@@ -103,10 +114,46 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     _openingBalance.dispose();
     _creditLimit.dispose();
     _usdLimit.dispose();
+    _usdUsedBefore.dispose();
     super.dispose();
   }
 
   bool get _isCard => _type == AccountType.creditCard;
+
+  bool get _isDebit => _type == AccountType.card;
+
+  /// A card, debit or credit: the kinds that can have a dollar limit.
+  bool get _isAnyCard => _isCard || _isDebit;
+
+  /// How the dollar limit starts again, as the form stands. A credit card
+  /// starts again when its bill is paid, as a dollar limit did before; a debit
+  /// card every year.
+  DollarReset get _reset {
+    final chosen = _usdReset;
+    if (chosen == null || (chosen == DollarReset.bill && !_isCard)) {
+      return _isCard ? DollarReset.bill : DollarReset.yearly;
+    }
+    return chosen;
+  }
+
+  /// The dollar limit typed, in cents, when it is a number above zero.
+  int? get _usdLimitCents {
+    if (!_isAnyCard) return null;
+    final typed = parseTakaToPoisha(_usdLimit.text);
+    return typed == null || typed <= 0 ? null : typed;
+  }
+
+  Future<void> _pickEndorsedOn() async {
+    final today = dateOnly(ref.read(clockProvider)());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _endorsedOn ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+      helpText: tr('The day the card was endorsed'),
+    );
+    if (picked != null) setState(() => _endorsedOn = picked);
+  }
 
   /// The opening balance in poisha. A credit card's field holds what is owed,
   /// which is a balance below zero.
@@ -137,8 +184,15 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     final repository = ref.read(accountsRepositoryProvider);
     final openingBalance = _openingPoisha;
     final limit = _isCard ? parseTakaToPoisha(_creditLimit.text) : null;
-    final usdLimit = _isCard ? parseTakaToPoisha(_usdLimit.text) : null;
+    final usdLimit = _isAnyCard ? parseTakaToPoisha(_usdLimit.text) : null;
     final dueDay = _isCard ? _billDueDay : null;
+    final reset = usdLimit == null ? null : _reset;
+    final endorsedOn = reset != null && reset.hasPeriod
+        ? (_endorsedOn ?? dateOnly(ref.read(clockProvider)()))
+        : null;
+    final usedBefore = reset == null || reset == DollarReset.bill
+        ? null
+        : parseTakaToPoisha(_usdUsedBefore.text);
     try {
       if (_isEditing) {
         await repository.updateAccount(
@@ -149,6 +203,9 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
           includeInTotal: _includeInTotal,
           creditLimit: limit,
           usdLimit: usdLimit,
+          usdReset: reset,
+          usdCycleStart: endorsedOn,
+          usdUsedBefore: usedBefore,
           billDueDay: dueDay,
         );
       } else {
@@ -159,6 +216,9 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
           includeInTotal: _includeInTotal,
           creditLimit: limit,
           usdLimit: usdLimit,
+          usdReset: reset,
+          usdCycleStart: endorsedOn,
+          usdUsedBefore: usedBefore,
           billDueDay: dueDay,
         );
       }
@@ -184,9 +244,96 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     includeInTotal: _includeInTotal,
     isArchived: false,
     creditLimit: _isCard ? parseTakaToPoisha(_creditLimit.text) : null,
-    usdLimit: _isCard ? parseTakaToPoisha(_usdLimit.text) : null,
+    usdLimit: _usdLimitCents,
+    usdReset: _usdLimitCents == null ? null : _reset,
+    usdCycleStart: _endorsedOn,
+    usdUsedBefore: parseTakaToPoisha(_usdUsedBefore.text),
     billDueDay: _isCard ? _billDueDay : null,
   );
+
+  /// How the dollars start again, the day it was endorsed and what was used
+  /// before: under the dollar limit once there is one.
+  List<Widget> _allowanceFields(ThemeData theme) {
+    final reset = _reset;
+    final endorsed = _endorsedOn ?? dateOnly(ref.read(clockProvider)());
+    final day = endorsed.day;
+    final onDay = reset == DollarReset.yearly
+        ? tr('Starts again every year on {date}.', {
+            'date': DateFormat('d MMMM').format(endorsed),
+          })
+        : tr('Starts again on day {day} of every month.', {'day': day});
+    return [
+      const SizedBox(height: 16),
+      DropdownButtonFormField<DollarReset>(
+        key: const ValueKey('usd-reset'),
+        initialValue: reset,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: tr('Starts again'),
+          helperText: switch (reset) {
+            DollarReset.bill => tr(
+              'Paying the bill brings the dollar limit back.',
+            ),
+            DollarReset.never => tr(
+              'One total: it only goes down as you spend.',
+            ),
+            DollarReset.monthly => tr(
+              'Every month from the day it was endorsed.',
+            ),
+            DollarReset.yearly => tr(
+              'Every year from the day it was endorsed.',
+            ),
+          },
+          helperMaxLines: 2,
+        ),
+        items: [
+          for (final option in DollarReset.values)
+            if (option != DollarReset.bill || _isCard)
+              DropdownMenuItem(value: option, child: Text(_resetLabel(option))),
+        ],
+        onChanged: (value) => setState(() => _usdReset = value),
+      ),
+      if (reset.hasPeriod) ...[
+        const SizedBox(height: 8),
+        ListTile(
+          key: const ValueKey('usd-endorsed-on'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.event),
+          title: Text(tr('Endorsed on')),
+          subtitle: Text(
+            '${localizeDigits(DateFormat('d MMM yyyy').format(endorsed))}\n'
+            '$onDay',
+          ),
+          isThreeLine: true,
+          onTap: _pickEndorsedOn,
+        ),
+      ],
+      if (reset != DollarReset.bill) ...[
+        const SizedBox(height: 8),
+        MoneyFormField(
+          key: const ValueKey('usd-used-before'),
+          controller: _usdUsedBefore,
+          label: reset == DollarReset.never
+              ? tr('Already used (optional)')
+              : tr('Already used in this period (optional)'),
+          prefix: '\$ ',
+          isRequired: false,
+          onChanged: (_) => setState(() {}),
+          helperText: tr(
+            'Dollars spent before you added the card here, so it matches '
+            'your bank.',
+          ),
+        ),
+      ],
+    ];
+  }
+
+  String _resetLabel(DollarReset reset) => switch (reset) {
+    DollarReset.bill => tr('When the bill is paid'),
+    DollarReset.never => tr('Never'),
+    DollarReset.monthly => tr('Every month'),
+    DollarReset.yearly => tr('Every year'),
+  };
 
   void _useSuggestion(String name) {
     setState(() {
@@ -203,6 +350,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     _openingBalance,
     _creditLimit,
     _usdLimit,
+    _usdUsedBefore,
   ]);
 
   @override
@@ -214,6 +362,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     // A credit card is a Standard feature: not offered in Light, unless this
     // account already is one.
     final cards = ref.watch(featureOnProvider(AppFeature.creditCards));
+    final dollarsOn = ref.watch(featureOnProvider(AppFeature.dollars));
     final types = [
       for (final type in AccountType.values)
         if (type != AccountType.creditCard || cards || _type == type) type,
@@ -356,20 +505,6 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    MoneyFormField(
-                      key: const ValueKey('usd-limit'),
-                      controller: _usdLimit,
-                      label: tr('Limit in dollars (optional)'),
-                      prefix: '\$ ',
-                      isRequired: false,
-                      onChanged: (_) => setState(() {}),
-                      helperText: tr(
-                        'For a dual currency card: the dollar limit your bank '
-                        'shows, like 74. Then the limit above is the taka '
-                        'limit only, like 111200.',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                     DropdownButtonFormField<int?>(
                       key: const ValueKey('bill-due-day'),
                       initialValue: _billDueDay,
@@ -397,6 +532,33 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                       ],
                       onChanged: (value) => setState(() => _billDueDay = value),
                     ),
+                  ],
+                  if (_isAnyCard &&
+                      (_isCard ||
+                          dollarsOn ||
+                          widget.initial?.usdLimit != null)) ...[
+                    const SizedBox(height: 16),
+                    MoneyFormField(
+                      key: const ValueKey('usd-limit'),
+                      controller: _usdLimit,
+                      label: _isCard
+                          ? tr('Limit in dollars (optional)')
+                          : tr('Dollar allowance (optional)'),
+                      prefix: '\$ ',
+                      isRequired: false,
+                      onChanged: (_) => setState(() {}),
+                      helperText: _isCard
+                          ? tr(
+                              'For a dual currency card: the dollar limit '
+                              'your bank shows, like 74. Then the limit above '
+                              'is the taka limit only, like 111200.',
+                            )
+                          : tr(
+                              'The dollars your bank endorsed this card for, '
+                              'like 300. Every dollar you spend uses it up.',
+                            ),
+                    ),
+                    if (_usdLimitCents != null) ..._allowanceFields(theme),
                   ],
                   const SizedBox(height: 8),
                   SwitchListTile(

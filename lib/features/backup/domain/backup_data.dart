@@ -7,6 +7,7 @@ import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart'
     show maxCategoryDepth;
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -43,7 +44,10 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// account a goal's money is kept in (`accountId` on a goal) and the transfer
 /// of an entry (`transactionId` on a goal entry); photos chosen as category
 /// icons (`categoryImages`, the PNG in base64).
-const backupFormatVersion = 17;
+/// 18: the dollar allowance of a card (`usdReset`, `usdCycleStart` and
+/// `usdUsedBefore` on an account). An older file has none, and a credit card
+/// with a dollar limit is then read as before.
+const backupFormatVersion = 18;
 
 const _appId = 'hishab';
 
@@ -149,6 +153,9 @@ class BackupAccount {
     required this.createdAt,
     this.creditLimit,
     this.usdLimit,
+    this.usdReset,
+    this.usdCycleStart,
+    this.usdUsedBefore,
     this.billDueDay,
   });
 
@@ -164,6 +171,11 @@ class BackupAccount {
       createdAt: _date(json, 'createdAt', where),
       creditLimit: _intOrNull(json, 'creditLimit', where),
       usdLimit: _intOrNull(json, 'usdLimit', where),
+      usdReset: DollarReset.fromName(
+        json['usdReset'] is String ? json['usdReset'] as String : null,
+      ),
+      usdCycleStart: _dateOrNull(json, 'usdCycleStart', where),
+      usdUsedBefore: _intOrNull(json, 'usdUsedBefore', where),
       billDueDay: _intOrNull(json, 'billDueDay', where),
     );
   }
@@ -181,6 +193,11 @@ class BackupAccount {
 
   /// In US cents (format 5 and later).
   final int? usdLimit;
+
+  /// The dollar allowance (format 18 and later).
+  final DollarReset? usdReset;
+  final DateTime? usdCycleStart;
+  final int? usdUsedBefore;
   final int? billDueDay;
 
   Map<String, Object?> toJson() => {
@@ -193,6 +210,9 @@ class BackupAccount {
     'createdAt': _iso(createdAt),
     'creditLimit': creditLimit,
     'usdLimit': usdLimit,
+    'usdReset': usdReset?.name,
+    'usdCycleStart': usdCycleStart == null ? null : _iso(usdCycleStart!),
+    'usdUsedBefore': usdUsedBefore,
     'billDueDay': billDueDay,
   };
 }

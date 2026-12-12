@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/overdrawn.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
+import 'package:hishab/features/accounts/presentation/widgets/dollar_allowance_bar.dart';
 
 /// An account as a colored wallet card: its name and kind on the left, its
 /// balance on the right, and, when [balanceAfter] is given, what the balance
@@ -24,6 +25,7 @@ class AccountCard extends StatelessWidget {
     this.slim = false,
     this.plain = false,
     this.hideBalance = false,
+    this.showAllowance = true,
     this.footer,
     super.key,
   });
@@ -65,6 +67,10 @@ class AccountCard extends StatelessWidget {
   /// Shows dots instead of the balance (Settings > Privacy).
   final bool hideBalance;
 
+  /// Whether a card with a dollar allowance shows what is left of it. Off
+  /// where the card has a fixed height (the strip on Home).
+  final bool showAllowance;
+
   /// More about the account, inside the card, under everything else.
   final Widget? footer;
 
@@ -84,6 +90,9 @@ class AccountCard extends StatelessWidget {
         balance != null &&
         isOverdrawn(AccountWithBalance(account: account, balance: balance!));
     final limit = account.creditLimit;
+    // A dollar limit that is a credit line next to the taka one: the card then
+    // shows both limits and no bar. An allowance leaves the taka limit whole.
+    final twoLimits = account.usdLimit != null && !account.hasDollarAllowance;
     final tail =
         trailing ??
         (selected ? const Icon(Icons.check_circle, color: _white) : null);
@@ -246,10 +255,7 @@ class AccountCard extends StatelessWidget {
                       Alignment.centerLeft,
                     ),
                   ],
-                  if (!slim &&
-                      !hideBalance &&
-                      card &&
-                      account.usdLimit != null) ...[
+                  if (!slim && !hideBalance && card && twoLimits) ...[
                     const SizedBox(height: 8),
                     Text(
                       limit == null
@@ -274,6 +280,13 @@ class AccountCard extends StatelessWidget {
                       limit: limit,
                       plain: plain,
                     ),
+                  ],
+                  if (!slim &&
+                      !hideBalance &&
+                      showAllowance &&
+                      account.hasDollarAllowance) ...[
+                    const SizedBox(height: 10),
+                    DollarAllowanceBar(account: account, plain: plain),
                   ],
                   ?footer,
                   if (after != null) ...[
@@ -306,7 +319,7 @@ class AccountCard extends StatelessWidget {
                             children: [
                               if (card
                                   ? (limit != null &&
-                                        account.usdLimit == null &&
+                                        !twoLimits &&
                                         -after > limit)
                                   : after < 0) ...[
                                 const Icon(
@@ -334,8 +347,7 @@ class AccountCard extends StatelessWidget {
                                           color:
                                               (card
                                                   ? (limit != null &&
-                                                        account.usdLimit ==
-                                                            null &&
+                                                        !twoLimits &&
                                                         -after > limit)
                                                   : after < 0)
                                               ? const Color(0xFFFFE082)

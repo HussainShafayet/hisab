@@ -160,6 +160,12 @@ const guideTopics = <GuideTopic>[
         'Add a late fee or charge sits under every credit card (on Accounts, on the account page and in the Credit cards list in Loans). Choose late fee, annual fee, interest, over-limit fee, tax or another bank charge, type the amount, and it is written as an expense on the card. It adds to what you owe. Its own category (Late fee, Card interest...) is already chosen; when you do not have that category, Fees & charges is chosen and a "Make it" button makes the category for you.',
         'If the limit is passed, nothing is blocked. The card says by how much, with three ways on: Pay the extra (a transfer of the part that is over), Change the limit (when the bank has raised it), and Add a late fee or charge for the fee the bank put on.',
       ]),
+      GuideSection('Dollars', [
+        'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate. The balance stays in taka.',
+        'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.',
+        'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.',
+        'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.',
+      ]),
     ],
   ),
   GuideTopic(

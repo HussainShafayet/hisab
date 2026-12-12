@@ -8,6 +8,7 @@ import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
@@ -77,6 +78,36 @@ class AccountsRepository {
         );
   }
 
+  /// The dollar expenses and refunds of each account, by account id, for the
+  /// dollar allowances (see `dollarAllowanceOf`). Dollars on a transfer belong
+  /// to a credit line, not an allowance, so they are left out.
+  Stream<Map<int, List<DollarEntry>>> watchDollarEntries() {
+    final expense = TransactionType.expense.name;
+    final income = TransactionType.income.name;
+    return _db
+        .customSelect(
+          'SELECT account_id, type, usd_amount, date FROM transactions '
+          "WHERE usd_amount IS NOT NULL AND type IN ('$expense', '$income')",
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map((rows) {
+          final byAccount = <int, List<DollarEntry>>{};
+          for (final row in rows) {
+            byAccount
+                .putIfAbsent(row.read<int>('account_id'), () => [])
+                .add(
+                  DollarEntry(
+                    date: row.read<DateTime>('date'),
+                    cents: row.read<int>('usd_amount'),
+                    isRefund: row.read<String>('type') == income,
+                  ),
+                );
+          }
+          return byAccount;
+        });
+  }
+
   /// The balance of all accounts that count in the total: active ones that
   /// are not left out with "include in total". See [calculateTotalBalance].
   Future<int> totalBalance() async {
@@ -103,10 +134,21 @@ class AccountsRepository {
     bool includeInTotal = true,
     int? creditLimit,
     int? usdLimit,
+    DollarReset? usdReset,
+    DateTime? usdCycleStart,
+    int? usdUsedBefore,
     int? billDueDay,
   }) async {
     final cleanName = await _validatedName(name);
-    final card = _validatedCard(type, creditLimit, usdLimit, billDueDay);
+    final card = _validatedCard(
+      type,
+      creditLimit,
+      usdLimit,
+      billDueDay,
+      usdReset: usdReset,
+      usdCycleStart: usdCycleStart,
+      usdUsedBefore: usdUsedBefore,
+    );
     return _db.accountsDao.insertAccount(
       AccountsCompanion.insert(
         name: cleanName,
@@ -115,6 +157,9 @@ class AccountsRepository {
         includeInTotal: Value(includeInTotal),
         creditLimit: Value(card.limit),
         usdLimit: Value(card.usdLimit),
+        usdReset: Value(card.usdReset),
+        usdCycleStart: Value(card.usdCycleStart),
+        usdUsedBefore: Value(card.usdUsedBefore),
         billDueDay: Value(card.dueDay),
       ),
     );
@@ -128,11 +173,22 @@ class AccountsRepository {
     required bool includeInTotal,
     int? creditLimit,
     int? usdLimit,
+    DollarReset? usdReset,
+    DateTime? usdCycleStart,
+    int? usdUsedBefore,
     int? billDueDay,
   }) async {
     final current = await _requireRow(id);
     final cleanName = await _validatedName(name, excludeId: id);
-    final card = _validatedCard(type, creditLimit, usdLimit, billDueDay);
+    final card = _validatedCard(
+      type,
+      creditLimit,
+      usdLimit,
+      billDueDay,
+      usdReset: usdReset,
+      usdCycleStart: usdCycleStart,
+      usdUsedBefore: usdUsedBefore,
+    );
     await _db.accountsDao.updateAccount(
       current.copyWith(
         name: cleanName,
@@ -141,6 +197,9 @@ class AccountsRepository {
         includeInTotal: includeInTotal,
         creditLimit: Value(card.limit),
         usdLimit: Value(card.usdLimit),
+        usdReset: Value(card.usdReset),
+        usdCycleStart: Value(card.usdCycleStart),
+        usdUsedBefore: Value(card.usdUsedBefore),
         billDueDay: Value(card.dueDay),
       ),
     );
@@ -181,27 +240,85 @@ class AccountsRepository {
     });
   }
 
-  /// The limit and bill day to save: only a credit card has them, and they
-  /// must make sense.
-  ({int? limit, int? usdLimit, int? dueDay}) _validatedCard(
+  /// What to save of a card: a credit card has a taka limit and a bill day; a
+  /// debit or credit card has a dollar limit, and how it starts again. They
+  /// must make sense. Another kind saves none of it.
+  ({
+    int? limit,
+    int? usdLimit,
+    DollarReset? usdReset,
+    DateTime? usdCycleStart,
+    int? usdUsedBefore,
+    int? dueDay,
+  })
+  _validatedCard(
     AccountType type,
     int? creditLimit,
     int? usdLimit,
-    int? billDueDay,
-  ) {
-    if (type != AccountType.creditCard) {
-      return (limit: null, usdLimit: null, dueDay: null);
+    int? billDueDay, {
+    DollarReset? usdReset,
+    DateTime? usdCycleStart,
+    int? usdUsedBefore,
+  }) {
+    const none = (
+      limit: null,
+      usdLimit: null,
+      usdReset: null,
+      usdCycleStart: null,
+      usdUsedBefore: null,
+      dueDay: null,
+    );
+    final credit = type == AccountType.creditCard;
+    if (!credit && type != AccountType.card) return none;
+    if (credit) {
+      if (creditLimit != null && creditLimit <= 0) {
+        throw ValidationException(tr('The credit limit must be above zero.'));
+      }
+      if (billDueDay != null && (billDueDay < 1 || billDueDay > 31)) {
+        throw ValidationException(tr('The bill day must be from 1 to 31.'));
+      }
     }
-    if (creditLimit != null && creditLimit <= 0) {
-      throw ValidationException(tr('The credit limit must be above zero.'));
+    if (usdLimit == null) {
+      return (
+        limit: credit ? creditLimit : null,
+        usdLimit: null,
+        usdReset: null,
+        usdCycleStart: null,
+        usdUsedBefore: null,
+        dueDay: credit ? billDueDay : null,
+      );
     }
-    if (usdLimit != null && usdLimit <= 0) {
-      throw ValidationException(tr('The dollar limit must be above zero.'));
+    if (usdLimit <= 0) {
+      throw ValidationException(
+        credit
+            ? tr('The dollar limit must be above zero.')
+            : tr('The dollar allowance must be above zero.'),
+      );
     }
-    if (billDueDay != null && (billDueDay < 1 || billDueDay > 31)) {
-      throw ValidationException(tr('The bill day must be from 1 to 31.'));
+    // A card with a dollar limit and no choice starts again as before: a credit
+    // card when its bill is paid, a debit card never.
+    final reset = usdReset ?? (credit ? DollarReset.bill : DollarReset.never);
+    if (reset == DollarReset.bill && !credit) {
+      throw ValidationException(
+        tr('Only a credit card can start again when its bill is paid.'),
+      );
     }
-    return (limit: creditLimit, usdLimit: usdLimit, dueDay: billDueDay);
+    if (reset.hasPeriod && usdCycleStart == null) {
+      throw ValidationException(tr('Choose the day the card was endorsed.'));
+    }
+    if (usdUsedBefore != null && usdUsedBefore < 0) {
+      throw ValidationException(
+        tr('The dollars already used cannot be below zero.'),
+      );
+    }
+    return (
+      limit: credit ? creditLimit : null,
+      usdLimit: usdLimit,
+      usdReset: reset,
+      usdCycleStart: reset.hasPeriod ? usdCycleStart : null,
+      usdUsedBefore: reset == DollarReset.bill ? null : usdUsedBefore,
+      dueDay: credit ? billDueDay : null,
+    );
   }
 
   /// Hides the account from lists. Its transactions are untouched.

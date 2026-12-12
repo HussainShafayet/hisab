@@ -11,6 +11,9 @@ extension AccountRowToDomain on AccountRow {
     isArchived: isArchived,
     creditLimit: creditLimit,
     usdLimit: usdLimit,
+    usdReset: usdReset,
+    usdCycleStart: usdCycleStart,
+    usdUsedBefore: usdUsedBefore,
     billDueDay: billDueDay,
   );
 }

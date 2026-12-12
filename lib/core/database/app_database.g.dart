@@ -78,6 +78,38 @@ class $AccountsTable extends Accounts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<DollarReset?, String> usdReset =
+      GeneratedColumn<String>(
+        'usd_reset',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<DollarReset?>($AccountsTable.$converterusdResetn);
+  static const VerificationMeta _usdCycleStartMeta = const VerificationMeta(
+    'usdCycleStart',
+  );
+  @override
+  late final GeneratedColumn<DateTime> usdCycleStart =
+      GeneratedColumn<DateTime>(
+        'usd_cycle_start',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _usdUsedBeforeMeta = const VerificationMeta(
+    'usdUsedBefore',
+  );
+  @override
+  late final GeneratedColumn<int> usdUsedBefore = GeneratedColumn<int>(
+    'usd_used_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _billDueDayMeta = const VerificationMeta(
     'billDueDay',
   );
@@ -139,6 +171,9 @@ class $AccountsTable extends Accounts
     openingBalance,
     creditLimit,
     usdLimit,
+    usdReset,
+    usdCycleStart,
+    usdUsedBefore,
     billDueDay,
     includeInTotal,
     isArchived,
@@ -189,6 +224,24 @@ class $AccountsTable extends Accounts
       context.handle(
         _usdLimitMeta,
         usdLimit.isAcceptableOrUnknown(data['usd_limit']!, _usdLimitMeta),
+      );
+    }
+    if (data.containsKey('usd_cycle_start')) {
+      context.handle(
+        _usdCycleStartMeta,
+        usdCycleStart.isAcceptableOrUnknown(
+          data['usd_cycle_start']!,
+          _usdCycleStartMeta,
+        ),
+      );
+    }
+    if (data.containsKey('usd_used_before')) {
+      context.handle(
+        _usdUsedBeforeMeta,
+        usdUsedBefore.isAcceptableOrUnknown(
+          data['usd_used_before']!,
+          _usdUsedBeforeMeta,
+        ),
       );
     }
     if (data.containsKey('bill_due_day')) {
@@ -256,6 +309,20 @@ class $AccountsTable extends Accounts
         DriftSqlType.int,
         data['${effectivePrefix}usd_limit'],
       ),
+      usdReset: $AccountsTable.$converterusdResetn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}usd_reset'],
+        ),
+      ),
+      usdCycleStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}usd_cycle_start'],
+      ),
+      usdUsedBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usd_used_before'],
+      ),
       billDueDay: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}bill_due_day'],
@@ -282,6 +349,10 @@ class $AccountsTable extends Accounts
 
   static JsonTypeConverter2<AccountType, String, String> $convertertype =
       const EnumNameConverter<AccountType>(AccountType.values);
+  static JsonTypeConverter2<DollarReset, String, String> $converterusdReset =
+      const EnumNameConverter<DollarReset>(DollarReset.values);
+  static JsonTypeConverter2<DollarReset?, String?, String?>
+  $converterusdResetn = JsonTypeConverter2.asNullable($converterusdReset);
 }
 
 class AccountRow extends DataClass implements Insertable<AccountRow> {
@@ -295,10 +366,25 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
   /// A credit card only: the most it may owe, in poisha. Null when not set.
   final int? creditLimit;
 
-  /// A credit card only: the part of the limit held in dollars, in US cents.
-  /// Dollar spending is taken from it, and [creditLimit] is the taka part.
-  /// Null when the card has no dollar part.
+  /// A debit or credit card: the dollars the card may be spent in, in US
+  /// cents. For a credit card that starts again [DollarReset.bill] it is the
+  /// part of the limit held in dollars, and [creditLimit] is the taka part;
+  /// for an allowance it is what the bank endorsed. Null when the card has no
+  /// dollar limit.
   final int? usdLimit;
+
+  /// How the dollar limit starts again. Null on a card saved before
+  /// allowances: a credit card with a dollar limit then means
+  /// [DollarReset.bill].
+  final DollarReset? usdReset;
+
+  /// The day an allowance was endorsed (monthly and yearly ones): periods
+  /// count from it. Null otherwise.
+  final DateTime? usdCycleStart;
+
+  /// Dollars used before the card was added, in US cents, counted in the first
+  /// period (always, for an allowance that never starts again). Null if none.
+  final int? usdUsedBefore;
 
   /// A credit card only: the day of the month the bill is due, 1 to 31. In a
   /// shorter month it is the last day. Null when not set.
@@ -313,6 +399,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     required this.openingBalance,
     this.creditLimit,
     this.usdLimit,
+    this.usdReset,
+    this.usdCycleStart,
+    this.usdUsedBefore,
     this.billDueDay,
     required this.includeInTotal,
     required this.isArchived,
@@ -332,6 +421,17 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     }
     if (!nullToAbsent || usdLimit != null) {
       map['usd_limit'] = Variable<int>(usdLimit);
+    }
+    if (!nullToAbsent || usdReset != null) {
+      map['usd_reset'] = Variable<String>(
+        $AccountsTable.$converterusdResetn.toSql(usdReset),
+      );
+    }
+    if (!nullToAbsent || usdCycleStart != null) {
+      map['usd_cycle_start'] = Variable<DateTime>(usdCycleStart);
+    }
+    if (!nullToAbsent || usdUsedBefore != null) {
+      map['usd_used_before'] = Variable<int>(usdUsedBefore);
     }
     if (!nullToAbsent || billDueDay != null) {
       map['bill_due_day'] = Variable<int>(billDueDay);
@@ -354,6 +454,15 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       usdLimit: usdLimit == null && nullToAbsent
           ? const Value.absent()
           : Value(usdLimit),
+      usdReset: usdReset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usdReset),
+      usdCycleStart: usdCycleStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usdCycleStart),
+      usdUsedBefore: usdUsedBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usdUsedBefore),
       billDueDay: billDueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(billDueDay),
@@ -377,6 +486,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       openingBalance: serializer.fromJson<int>(json['openingBalance']),
       creditLimit: serializer.fromJson<int?>(json['creditLimit']),
       usdLimit: serializer.fromJson<int?>(json['usdLimit']),
+      usdReset: $AccountsTable.$converterusdResetn.fromJson(
+        serializer.fromJson<String?>(json['usdReset']),
+      ),
+      usdCycleStart: serializer.fromJson<DateTime?>(json['usdCycleStart']),
+      usdUsedBefore: serializer.fromJson<int?>(json['usdUsedBefore']),
       billDueDay: serializer.fromJson<int?>(json['billDueDay']),
       includeInTotal: serializer.fromJson<bool>(json['includeInTotal']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
@@ -395,6 +509,11 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
       'openingBalance': serializer.toJson<int>(openingBalance),
       'creditLimit': serializer.toJson<int?>(creditLimit),
       'usdLimit': serializer.toJson<int?>(usdLimit),
+      'usdReset': serializer.toJson<String?>(
+        $AccountsTable.$converterusdResetn.toJson(usdReset),
+      ),
+      'usdCycleStart': serializer.toJson<DateTime?>(usdCycleStart),
+      'usdUsedBefore': serializer.toJson<int?>(usdUsedBefore),
       'billDueDay': serializer.toJson<int?>(billDueDay),
       'includeInTotal': serializer.toJson<bool>(includeInTotal),
       'isArchived': serializer.toJson<bool>(isArchived),
@@ -409,6 +528,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     int? openingBalance,
     Value<int?> creditLimit = const Value.absent(),
     Value<int?> usdLimit = const Value.absent(),
+    Value<DollarReset?> usdReset = const Value.absent(),
+    Value<DateTime?> usdCycleStart = const Value.absent(),
+    Value<int?> usdUsedBefore = const Value.absent(),
     Value<int?> billDueDay = const Value.absent(),
     bool? includeInTotal,
     bool? isArchived,
@@ -420,6 +542,13 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     openingBalance: openingBalance ?? this.openingBalance,
     creditLimit: creditLimit.present ? creditLimit.value : this.creditLimit,
     usdLimit: usdLimit.present ? usdLimit.value : this.usdLimit,
+    usdReset: usdReset.present ? usdReset.value : this.usdReset,
+    usdCycleStart: usdCycleStart.present
+        ? usdCycleStart.value
+        : this.usdCycleStart,
+    usdUsedBefore: usdUsedBefore.present
+        ? usdUsedBefore.value
+        : this.usdUsedBefore,
     billDueDay: billDueDay.present ? billDueDay.value : this.billDueDay,
     includeInTotal: includeInTotal ?? this.includeInTotal,
     isArchived: isArchived ?? this.isArchived,
@@ -437,6 +566,13 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ? data.creditLimit.value
           : this.creditLimit,
       usdLimit: data.usdLimit.present ? data.usdLimit.value : this.usdLimit,
+      usdReset: data.usdReset.present ? data.usdReset.value : this.usdReset,
+      usdCycleStart: data.usdCycleStart.present
+          ? data.usdCycleStart.value
+          : this.usdCycleStart,
+      usdUsedBefore: data.usdUsedBefore.present
+          ? data.usdUsedBefore.value
+          : this.usdUsedBefore,
       billDueDay: data.billDueDay.present
           ? data.billDueDay.value
           : this.billDueDay,
@@ -459,6 +595,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           ..write('openingBalance: $openingBalance, ')
           ..write('creditLimit: $creditLimit, ')
           ..write('usdLimit: $usdLimit, ')
+          ..write('usdReset: $usdReset, ')
+          ..write('usdCycleStart: $usdCycleStart, ')
+          ..write('usdUsedBefore: $usdUsedBefore, ')
           ..write('billDueDay: $billDueDay, ')
           ..write('includeInTotal: $includeInTotal, ')
           ..write('isArchived: $isArchived, ')
@@ -475,6 +614,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
     openingBalance,
     creditLimit,
     usdLimit,
+    usdReset,
+    usdCycleStart,
+    usdUsedBefore,
     billDueDay,
     includeInTotal,
     isArchived,
@@ -490,6 +632,9 @@ class AccountRow extends DataClass implements Insertable<AccountRow> {
           other.openingBalance == this.openingBalance &&
           other.creditLimit == this.creditLimit &&
           other.usdLimit == this.usdLimit &&
+          other.usdReset == this.usdReset &&
+          other.usdCycleStart == this.usdCycleStart &&
+          other.usdUsedBefore == this.usdUsedBefore &&
           other.billDueDay == this.billDueDay &&
           other.includeInTotal == this.includeInTotal &&
           other.isArchived == this.isArchived &&
@@ -503,6 +648,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
   final Value<int> openingBalance;
   final Value<int?> creditLimit;
   final Value<int?> usdLimit;
+  final Value<DollarReset?> usdReset;
+  final Value<DateTime?> usdCycleStart;
+  final Value<int?> usdUsedBefore;
   final Value<int?> billDueDay;
   final Value<bool> includeInTotal;
   final Value<bool> isArchived;
@@ -514,6 +662,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.openingBalance = const Value.absent(),
     this.creditLimit = const Value.absent(),
     this.usdLimit = const Value.absent(),
+    this.usdReset = const Value.absent(),
+    this.usdCycleStart = const Value.absent(),
+    this.usdUsedBefore = const Value.absent(),
     this.billDueDay = const Value.absent(),
     this.includeInTotal = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -526,6 +677,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     this.openingBalance = const Value.absent(),
     this.creditLimit = const Value.absent(),
     this.usdLimit = const Value.absent(),
+    this.usdReset = const Value.absent(),
+    this.usdCycleStart = const Value.absent(),
+    this.usdUsedBefore = const Value.absent(),
     this.billDueDay = const Value.absent(),
     this.includeInTotal = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -539,6 +693,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Expression<int>? openingBalance,
     Expression<int>? creditLimit,
     Expression<int>? usdLimit,
+    Expression<String>? usdReset,
+    Expression<DateTime>? usdCycleStart,
+    Expression<int>? usdUsedBefore,
     Expression<int>? billDueDay,
     Expression<bool>? includeInTotal,
     Expression<bool>? isArchived,
@@ -551,6 +708,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       if (openingBalance != null) 'opening_balance': openingBalance,
       if (creditLimit != null) 'credit_limit': creditLimit,
       if (usdLimit != null) 'usd_limit': usdLimit,
+      if (usdReset != null) 'usd_reset': usdReset,
+      if (usdCycleStart != null) 'usd_cycle_start': usdCycleStart,
+      if (usdUsedBefore != null) 'usd_used_before': usdUsedBefore,
       if (billDueDay != null) 'bill_due_day': billDueDay,
       if (includeInTotal != null) 'include_in_total': includeInTotal,
       if (isArchived != null) 'is_archived': isArchived,
@@ -565,6 +725,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     Value<int>? openingBalance,
     Value<int?>? creditLimit,
     Value<int?>? usdLimit,
+    Value<DollarReset?>? usdReset,
+    Value<DateTime?>? usdCycleStart,
+    Value<int?>? usdUsedBefore,
     Value<int?>? billDueDay,
     Value<bool>? includeInTotal,
     Value<bool>? isArchived,
@@ -577,6 +740,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
       openingBalance: openingBalance ?? this.openingBalance,
       creditLimit: creditLimit ?? this.creditLimit,
       usdLimit: usdLimit ?? this.usdLimit,
+      usdReset: usdReset ?? this.usdReset,
+      usdCycleStart: usdCycleStart ?? this.usdCycleStart,
+      usdUsedBefore: usdUsedBefore ?? this.usdUsedBefore,
       billDueDay: billDueDay ?? this.billDueDay,
       includeInTotal: includeInTotal ?? this.includeInTotal,
       isArchived: isArchived ?? this.isArchived,
@@ -607,6 +773,17 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
     if (usdLimit.present) {
       map['usd_limit'] = Variable<int>(usdLimit.value);
     }
+    if (usdReset.present) {
+      map['usd_reset'] = Variable<String>(
+        $AccountsTable.$converterusdResetn.toSql(usdReset.value),
+      );
+    }
+    if (usdCycleStart.present) {
+      map['usd_cycle_start'] = Variable<DateTime>(usdCycleStart.value);
+    }
+    if (usdUsedBefore.present) {
+      map['usd_used_before'] = Variable<int>(usdUsedBefore.value);
+    }
     if (billDueDay.present) {
       map['bill_due_day'] = Variable<int>(billDueDay.value);
     }
@@ -631,6 +808,9 @@ class AccountsCompanion extends UpdateCompanion<AccountRow> {
           ..write('openingBalance: $openingBalance, ')
           ..write('creditLimit: $creditLimit, ')
           ..write('usdLimit: $usdLimit, ')
+          ..write('usdReset: $usdReset, ')
+          ..write('usdCycleStart: $usdCycleStart, ')
+          ..write('usdUsedBefore: $usdUsedBefore, ')
           ..write('billDueDay: $billDueDay, ')
           ..write('includeInTotal: $includeInTotal, ')
           ..write('isArchived: $isArchived, ')
@@ -11077,6 +11257,9 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<int> openingBalance,
   Value<int?> creditLimit,
   Value<int?> usdLimit,
+  Value<DollarReset?> usdReset,
+  Value<DateTime?> usdCycleStart,
+  Value<int?> usdUsedBefore,
   Value<int?> billDueDay,
   Value<bool> includeInTotal,
   Value<bool> isArchived,
@@ -11089,6 +11272,9 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<int> openingBalance,
   Value<int?> creditLimit,
   Value<int?> usdLimit,
+  Value<DollarReset?> usdReset,
+  Value<DateTime?> usdCycleStart,
+  Value<int?> usdUsedBefore,
   Value<int?> billDueDay,
   Value<bool> includeInTotal,
   Value<bool> isArchived,
@@ -11267,6 +11453,22 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<int> get usdLimit => $composableBuilder(
     column: $table.usdLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DollarReset?, DollarReset, String>
+  get usdReset => $composableBuilder(
+    column: $table.usdReset,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get usdCycleStart => $composableBuilder(
+    column: $table.usdCycleStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usdUsedBefore => $composableBuilder(
+    column: $table.usdUsedBefore,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11505,6 +11707,21 @@ class $$AccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get usdReset => $composableBuilder(
+    column: $table.usdReset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get usdCycleStart => $composableBuilder(
+    column: $table.usdCycleStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usdUsedBefore => $composableBuilder(
+    column: $table.usdUsedBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get billDueDay => $composableBuilder(
     column: $table.billDueDay,
     builder: (column) => ColumnOrderings(column),
@@ -11556,6 +11773,19 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<int> get usdLimit =>
       $composableBuilder(column: $table.usdLimit, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DollarReset?, String> get usdReset =>
+      $composableBuilder(column: $table.usdReset, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get usdCycleStart => $composableBuilder(
+    column: $table.usdCycleStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get usdUsedBefore => $composableBuilder(
+    column: $table.usdUsedBefore,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get billDueDay => $composableBuilder(
     column: $table.billDueDay,
@@ -11794,6 +12024,9 @@ class $$AccountsTableTableManager
                 Value<int> openingBalance = const Value.absent(),
                 Value<int?> creditLimit = const Value.absent(),
                 Value<int?> usdLimit = const Value.absent(),
+                Value<DollarReset?> usdReset = const Value.absent(),
+                Value<DateTime?> usdCycleStart = const Value.absent(),
+                Value<int?> usdUsedBefore = const Value.absent(),
                 Value<int?> billDueDay = const Value.absent(),
                 Value<bool> includeInTotal = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -11805,6 +12038,9 @@ class $$AccountsTableTableManager
                 openingBalance: openingBalance,
                 creditLimit: creditLimit,
                 usdLimit: usdLimit,
+                usdReset: usdReset,
+                usdCycleStart: usdCycleStart,
+                usdUsedBefore: usdUsedBefore,
                 billDueDay: billDueDay,
                 includeInTotal: includeInTotal,
                 isArchived: isArchived,
@@ -11818,6 +12054,9 @@ class $$AccountsTableTableManager
                 Value<int> openingBalance = const Value.absent(),
                 Value<int?> creditLimit = const Value.absent(),
                 Value<int?> usdLimit = const Value.absent(),
+                Value<DollarReset?> usdReset = const Value.absent(),
+                Value<DateTime?> usdCycleStart = const Value.absent(),
+                Value<int?> usdUsedBefore = const Value.absent(),
                 Value<int?> billDueDay = const Value.absent(),
                 Value<bool> includeInTotal = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -11829,6 +12068,9 @@ class $$AccountsTableTableManager
                 openingBalance: openingBalance,
                 creditLimit: creditLimit,
                 usdLimit: usdLimit,
+                usdReset: usdReset,
+                usdCycleStart: usdCycleStart,
+                usdUsedBefore: usdUsedBefore,
                 billDueDay: billDueDay,
                 includeInTotal: includeInTotal,
                 isArchived: isArchived,

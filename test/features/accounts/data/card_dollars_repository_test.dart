@@ -156,20 +156,19 @@ void main() {
       await expectLater(spend(305000, 0), throwsValidation('dollar amount'));
     });
 
-    test('are refused on an account that is not a credit card', () async {
-      await expectLater(
-        transactions.addTransaction(
-          TransactionInput(
-            type: TransactionType.expense,
-            amount: 1000,
-            accountId: bank,
-            categoryId: shopping,
-            date: DateTime(2026, 10, 5),
-            usdAmount: 100,
-          ),
+    test('are accepted on an account that is not a credit card', () async {
+      final id = await transactions.addTransaction(
+        TransactionInput(
+          type: TransactionType.expense,
+          amount: 1000,
+          accountId: bank,
+          categoryId: shopping,
+          date: DateTime(2026, 10, 5),
+          usdAmount: 100,
         ),
-        throwsValidation('credit card'),
       );
+
+      expect((await transactions.getTransaction(id))!.usdAmount, 100);
     });
 
     test('on a transfer must go into a credit card', () async {

@@ -438,7 +438,7 @@ class _AccountCardTile extends ConsumerWidget {
               AppRoutes.payCardBill(
                 status.account.id,
                 status.owed,
-                usd: status.dollars.due,
+                usd: status.dollarsToPay,
               ),
             ),
           )

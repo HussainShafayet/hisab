@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 
 /// Rows are never deleted, only archived (see [isArchived]), so old
 /// transactions always keep a valid account.
@@ -17,10 +18,25 @@ class Accounts extends Table {
   /// A credit card only: the most it may owe, in poisha. Null when not set.
   IntColumn get creditLimit => integer().nullable()();
 
-  /// A credit card only: the part of the limit held in dollars, in US cents.
-  /// Dollar spending is taken from it, and [creditLimit] is the taka part.
-  /// Null when the card has no dollar part.
+  /// A debit or credit card: the dollars the card may be spent in, in US
+  /// cents. For a credit card that starts again [DollarReset.bill] it is the
+  /// part of the limit held in dollars, and [creditLimit] is the taka part;
+  /// for an allowance it is what the bank endorsed. Null when the card has no
+  /// dollar limit.
   IntColumn get usdLimit => integer().nullable()();
+
+  /// How the dollar limit starts again. Null on a card saved before
+  /// allowances: a credit card with a dollar limit then means
+  /// [DollarReset.bill].
+  TextColumn get usdReset => textEnum<DollarReset>().nullable()();
+
+  /// The day an allowance was endorsed (monthly and yearly ones): periods
+  /// count from it. Null otherwise.
+  DateTimeColumn get usdCycleStart => dateTime().nullable()();
+
+  /// Dollars used before the card was added, in US cents, counted in the first
+  /// period (always, for an allowance that never starts again). Null if none.
+  IntColumn get usdUsedBefore => integer().nullable()();
 
   /// A credit card only: the day of the month the bill is due, 1 to 31. In a
   /// shorter month it is the last day. Null when not set.

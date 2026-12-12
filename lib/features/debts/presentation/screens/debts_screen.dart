@@ -264,7 +264,7 @@ class _LoanList extends ConsumerWidget {
                   AppRoutes.payCardBill(
                     card.account.id,
                     card.owed,
-                    usd: card.dollars.due,
+                    usd: card.dollarsToPay,
                   ),
                 ),
               ),

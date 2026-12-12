@@ -1,12 +1,11 @@
-/// Bangla for the dollar side of credit cards.
+/// Bangla for the dollars on cards: the dollar limit of a credit card and the
+/// dollar allowance of a debit or credit card.
 const bnDollars = <String, String>{
   'About {amount} left in all': 'সব মিলিয়ে প্রায় {amount} বাকি',
   'For a dual currency card: the dollar limit your bank shows, like 74. Then the limit above is the taka limit only, like 111200.': 'ডুয়াল কারেন্সি কার্ডের জন্য: ব্যাংক যে ডলার লিমিট দেখায়, যেমন 74। তখন উপরের লিমিট শুধু টাকার লিমিট, যেমন 111200।',
   'Limit in dollars (optional)': 'ডলারে লিমিট (ঐচ্ছিক)',
   'Limits {taka} and {usd}': 'লিমিট {taka} ও {usd}',
   'To spend on this card, add an expense with it. For a purchase in dollars, fill in the dollar box too. When the bill comes, tap Pay bill under the card.': 'এই কার্ডে খরচ করতে এটি দিয়ে একটি খরচ যোগ করুন। ডলারে কেনাকাটা হলে ডলারের ঘরটিও পূরণ করুন। বিল এলে কার্ডের নিচে Pay bill চাপুন।',
-  'A dollar amount can only be used with a credit card.':
-      'ডলারের অঙ্ক শুধু ক্রেডিট কার্ডে দেওয়া যায়।',
   'About {rate} for each dollar.': 'প্রতি ডলারে প্রায় {rate}।',
   'Dollars still due: {amount}': 'ডলারে এখনও বাকি: {amount}',
   'Dollars this payment clears (optional)':
@@ -25,4 +24,59 @@ const bnDollars = <String, String>{
   'The dollar limit must be above zero.': 'ডলারের লিমিট শূন্যের বেশি হতে হবে।',
   'The taka above stays what the bank charges.':
       'উপরের টাকার অঙ্ক ব্যাংক যা কাটে তা-ই থাকবে।',
+  'Only a credit card can start again when its bill is paid.':
+      'শুধু ক্রেডিট কার্ডই বিল শোধ করলে আবার শুরু হতে পারে।',
+  'Choose the day the card was endorsed.':
+      'কার্ডে যেদিন এনডোর্স করা হয়েছিল, সেই দিন বেছে নিন।',
+  'The dollars already used cannot be below zero.':
+      'আগে খরচ হওয়া ডলার শূন্যের কম হতে পারে না।',
+  'The day the card was endorsed': 'কার্ডে এনডোর্স করার দিন',
+  'Starts again every year on {date}.':
+      'প্রতি বছর {date} তারিখে আবার শুরু হয়।',
+  'Starts again on day {day} of every month.':
+      'প্রতি মাসের {day} তারিখে আবার শুরু হয়।',
+  'Starts again': 'আবার শুরু হবে',
+  'Paying the bill brings the dollar limit back.':
+      'বিল শোধ করলে ডলারের লিমিট ফিরে আসে।',
+  'One total: it only goes down as you spend.':
+      'একটাই মোট অঙ্ক: খরচ করলে শুধু কমতে থাকে।',
+  'Every month from the day it was endorsed.':
+      'এনডোর্স করার দিন থেকে প্রতি মাসে।',
+  'Every year from the day it was endorsed.':
+      'এনডোর্স করার দিন থেকে প্রতি বছরে।',
+  'Endorsed on': 'এনডোর্স করা হয়েছে',
+  'Already used (optional)': 'আগেই খরচ হয়েছে (ঐচ্ছিক)',
+  'Already used in this period (optional)':
+      'এই মেয়াদে আগেই খরচ হয়েছে (ঐচ্ছিক)',
+  'Dollars spent before you added the card here, so it matches your bank.':
+      'কার্ডটি এখানে যোগ করার আগে যত ডলার খরচ হয়েছে, যাতে ব্যাংকের সাথে মেলে।',
+  'When the bill is paid': 'বিল শোধ করলে',
+  'Never': 'কখনো না',
+  'Dollar allowance (optional)': 'ডলারের অ্যালাউন্স (ঐচ্ছিক)',
+  'The dollars your bank endorsed this card for, like 300. Every dollar you spend uses it up.': 'ব্যাংক এই কার্ডে যত ডলার এনডোর্স করেছে, যেমন 300। যত ডলার খরচ করবেন, ততই কমবে।',
+  'Over the dollar allowance by {amount}':
+      'ডলারের অ্যালাউন্স ছাড়িয়ে গেছে {amount}',
+  '{left} left of {limit}': '{limit}-এর মধ্যে {left} বাকি',
+  'Starts again today': 'আজ আবার শুরু',
+  'Starts again in 1 day': '1 দিন পরে আবার শুরু',
+  'Starts again in {n} days': '{n} দিন পরে আবার শুরু',
+  'The dollar allowance must be above zero.':
+      'ডলারের অ্যালাউন্স শূন্যের বেশি হতে হবে।',
+  'A payment can clear dollars only on a credit card whose dollars come back when the bill is paid.': 'ডলার শোধ দেখানো যায় শুধু সেই ক্রেডিট কার্ডে, যার ডলার বিল শোধ করলে ফিরে আসে।',
+  'Gives the dollars back to the allowance.': 'ডলারগুলো অ্যালাউন্সে ফিরে যাবে।',
+  'Dollars left after this: {amount}': 'এর পরে ডলারে বাকি থাকবে: {amount}',
+  'Dollar allowance': 'ডলারের অ্যালাউন্স',
+  'Allowance': 'অ্যালাউন্স',
+  'Used': 'খরচ হয়েছে',
+  'Over by': 'ছাড়িয়ে গেছে',
+  'Left': 'বাকি',
+  'This period': 'এই মেয়াদ',
+  '{from} to {to}': '{from} থেকে {to}',
+  'In 1 day': '1 দিন পরে',
+  'In {n} days': '{n} দিন পরে',
+  'Dollars': 'ডলার',
+  'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate. The balance stays in taka.': 'ডলারে কিছু কিনেছেন? খরচ লেখার ফর্মে প্রতিটি অ্যাকাউন্টে ডলারের ঘর আছে (পুরো মোডে)। অঙ্কের ঘরে লিখুন অ্যাকাউন্ট থেকে যত টাকা গেছে, আর তার পাশে ডলার। "আজকের দর নিন" বাজারদরে টাকা বসিয়ে দিতে পারে। ব্যালেন্স টাকাতেই থাকে।',
+  'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.': 'ডেবিট বা ক্রেডিট কার্ডে ডলারের অ্যালাউন্স রাখা যায়: ব্যাংক কার্ডে যত ডলার এনডোর্স করেছে। কখন আবার শুরু হবে বেছে নিন: এনডোর্সের দিন থেকে প্রতি বছর বা প্রতি মাসে, কখনো না (একটাই মোট, শুধু কমে), অথবা ক্রেডিট কার্ডে বিল শোধ করলে।',
+  'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.': 'কার্ডে দেখায় কত বাকি আর কবে আবার শুরু, আর কার্ডের পাতায় কত খরচ হয়েছে ও মেয়াদ। খরচ লেখার ফর্ম বলে এই খরচের পরে কত ডলার বাকি থাকবে, আর ছাড়িয়ে গেলে সাবধান করে, কিন্তু কখনো আটকায় না।',
+  'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.': 'অ্যাকাউন্টের ফর্মের "আগেই খরচ হয়েছে" সেই কার্ডের জন্য, যা মেয়াদের মাঝখানে যোগ করছেন: ব্যাংক যা গুনেছে তা লিখুন, যাতে অঙ্ক মেলে।',
 };

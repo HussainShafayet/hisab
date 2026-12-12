@@ -226,7 +226,7 @@ void main() {
       );
     });
 
-    test('dollars need a credit card', () async {
+    test('a dollar entry can move to any account', () async {
       final card = await insertTestAccount(
         db,
         name: 'EBL card',
@@ -243,17 +243,11 @@ void main() {
         ),
       );
 
-      await expectLater(
-        repo.changeAccounts([usd], b.cash),
-        throwsA(isA<ValidationException>()),
-      );
-      final other = await insertTestAccount(
-        db,
-        name: 'City card',
-        type: AccountType.creditCard,
-      );
-      await repo.changeAccounts([usd], other);
-      expect((await row(usd)).accountId, other);
+      await repo.changeAccounts([usd], b.cash);
+
+      final moved = await row(usd);
+      expect(moved.accountId, b.cash);
+      expect(moved.usdAmount, 1000);
     });
   });
 }

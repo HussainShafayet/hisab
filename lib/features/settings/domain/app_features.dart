@@ -60,11 +60,7 @@ enum AppFeature {
   reminders(FeatureGroup.alerts, FeatureMode.medium),
 
   // Advanced.
-  dollars(
-    FeatureGroup.money,
-    FeatureMode.advanced,
-    requires: {AppFeature.creditCards},
-  ),
+  dollars(FeatureGroup.money, FeatureMode.advanced),
   investments(FeatureGroup.money, FeatureMode.advanced),
   metals(FeatureGroup.money, FeatureMode.advanced),
   trips(FeatureGroup.trips, FeatureMode.advanced),
