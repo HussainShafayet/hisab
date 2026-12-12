@@ -25,12 +25,13 @@
 - **Texts, graphics, policy, declarations**: the other files in this folder.
 
 ## Before the first upload (state on 2026-12-12)
-- [ ] **Icon.** The icon is the taka sign on green. A new one is being chosen;
-  if it changes, replace `assets/icon-512.png`, the launcher icons under
-  `android/app/src/main/res/mipmap-*`, then run `python3 -I
-  tool/make_feature_graphic.py` for the two feature graphics. The adaptive icon
-  has a background colour and a foreground but **no monochrome layer**, so
-  Android 13+ cannot theme it: add one with the new icon.
+- [x] **Icon.** A question mark whose dot is a taka coin (2026-12-12). Made by
+  `python3 -I tool/make_app_icon.py`: the Play icon, the launcher icons (old,
+  adaptive and the monochrome layer for Android 13+ themed icons) and the logo
+  files; then `python3 -I tool/make_feature_graphic.py` for the two feature
+  graphics. Change the mark in the first script and run both again. The
+  adaptive icon is drawn smaller (53% tall) so no round or squircle mask cuts it.
+  Not on the phone yet: look at it on the phone (and with Themed icons on).
 - [ ] **Build a new bundle** from `main` (version 1.19.0+34, name Taka Gelo Koi).
   The one in `build/app/outputs/bundle/release` is from 22 November (1.10.1,
   still called Hishab): do not upload it.

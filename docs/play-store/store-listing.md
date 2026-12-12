@@ -100,7 +100,10 @@ Taka Gelo Koi is made for people who want a simple, honest record of their money
 - Privacy policy URL: required, see `privacy-policy.md`.
 
 ## Graphics
-- App icon 512 x 512: `assets/icon-512.png`
+- App icon 512 x 512: `assets/icon-512.png`: a question mark whose dot is a taka
+  coin, white on the green. The logo files (`assets/logo-*.png`) show it alone and
+  with the name. `tool/make_app_icon.py` makes the icon, the launcher icons and the
+  logo; run it again after changing the mark.
 - Feature graphic 1024 x 500: `assets/feature-graphic-1024x500.png` (English,
   the default listing) and `assets/feature-graphic-1024x500-bn.png` (upload it
   under the Bangla translation). Made by `tool/make_feature_graphic.py`; run
