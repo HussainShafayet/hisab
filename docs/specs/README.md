@@ -65,6 +65,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [settings](settings/) | [Search on More](settings/more-search.md) | 19b |
 | [backup](backup/) | [Automatic backup](backup/auto-backup.md) | 19b |
 | [backup](backup/) | [Backup to Google Drive](backup/google-drive-backup.md) | 19b |
+| [backup](backup/) | [Ask once about the Google Drive backup](backup/drive-ask.md) | 56 |
 | [bazar](bazar/) | [Bazar list from a Google Form](bazar/google-form-inbox.md) | 19b |
 | [budget](budget/) | [Where a category budget sits](budget/category-placement.md) | 24 |
 | [categories](categories/) | [Split categories, one place for each thing](categories/split-and-deduplicate.md) | 34 |

@@ -7,6 +7,7 @@ import 'package:hishab/features/accounts/presentation/providers/accounts_provide
 import 'package:hishab/features/accounts/presentation/widgets/overdrawn_card.dart';
 import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
 import 'package:hishab/features/backup/presentation/widgets/backup_reminder_card.dart';
+import 'package:hishab/features/backup/presentation/widgets/drive_ask_card.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
 
@@ -26,7 +27,7 @@ class AttentionOpen extends Notifier<bool> {
 }
 
 /// What needs the person: an account below zero, a bill that is due, a backup
-/// that is overdue. One of them is shown as it is. More than one share a bar
+/// that is overdue, a first question about the Drive backup. One of them is shown as it is. More than one share a bar
 /// that opens them, so they do not push the money off the screen.
 class AttentionSection extends ConsumerWidget {
   const AttentionSection({super.key});
@@ -38,6 +39,7 @@ class AttentionSection extends ConsumerWidget {
     );
     final due = ref.watch(dueItemsProvider);
     final backup = ref.watch(backupDueProvider);
+    final askDrive = ref.watch(driveAskDueProvider);
     final waiting = <({String label, Widget card})>[
       if (low.isNotEmpty)
         (label: tr('Below zero'), card: const OverdrawnCard()),
@@ -45,6 +47,7 @@ class AttentionSection extends ConsumerWidget {
         (label: tr('Due now'), card: const DueRecurringCard()),
       if (backup != null)
         (label: tr('Time to back up'), card: const BackupReminderCard()),
+      if (askDrive) (label: tr('Back up to Drive'), card: const DriveAskCard()),
     ];
     if (waiting.length < 2) {
       // Someone working on the one card (Add on a bill) keeps seeing it if
