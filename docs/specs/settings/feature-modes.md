@@ -1,4 +1,4 @@
-# Simple, Medium and Advanced modes
+# Modes: Light, Standard and Full
 
 **Main goal: the app is easy for the person.** Every choice below is made for
 that first: fewer things on the screen, no question that is not needed, and
@@ -18,11 +18,27 @@ the person: a new person starts **Simple**, and can go up whenever they want.
 - A mode decides **what is offered** (entries on More, cards on Home, optional
   parts of the add form, rows in Settings). It never deletes or changes data,
   and nothing stops working in the background.
-- Three modes, each containing the one before it:
-  **Simple** (সহজ), **Medium** (মাঝারি), **Advanced** (সব কিছু).
+- Three modes, each containing the one before it: **Light** (হালকা),
+  **Standard** (মাঝারি) and **Full** (পুরো). See Names.
 - **Custom**: in Settings the person can switch single features on or off,
   whatever the mode. The mode then reads *Medium, 2 changed* and the choices
   are kept when the mode is changed again.
+
+## Names
+The owner chose these (2026-12-12), from five sets of names: they say how much
+of the app is there, and nothing about the person.
+
+| Shown as | Bangla | A line under the name | In code and in the saved setting |
+|---|---|---|---|
+| Light | হালকা | *Write down what you spend and earn. Nothing else.* | `simple` |
+| Standard | মাঝারি | *Plan bills, loans and goals too.* | `medium` |
+| Full | পুরো | *Everything the app can do.* | `advanced` |
+
+The rest of this spec, the table of features and the code say Simple, Medium and
+Advanced: they are the code names of Light, Standard and Full. The words on a
+screen are the ones in this table (and in `bn_modes.dart` for the Bangla). The
+saved names do not change, so a name can be changed later without touching a
+saved setting.
 
 ## Rules
 1. **Used means shown.** A feature that already has data stays on, in every
@@ -173,7 +189,7 @@ Loans on, and turning Loans off with Split a bill on says so first.
 ## Decisions for the owner
 1. The mode of each feature in the table (it is a proposal). Likely to move:
    Loans and Zakat (Simple or Medium?), Month wrapped (Medium?), Split a bill.
-2. The names: Simple / Medium / Advanced, and সহজ / মাঝারি / সব কিছু.
+2. ~~The names~~ Decided: Light, Standard, Full (হালকা, মাঝারি, পুরো). See Names.
 3. Ask on first run (as above) or start silently in Simple with a hint on More.
    Given the goal of ease, the better choice is probably **no question at
    first run**: it is one more thing to decide before the person has written a
