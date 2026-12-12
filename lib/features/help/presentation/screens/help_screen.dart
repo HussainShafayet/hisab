@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/help/domain/guide.dart';
 import 'package:hishab/features/help/domain/guide_content.dart';
+import 'package:hishab/features/settings/presentation/feature_texts.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// The user guide: a place to start, every part of the app by group, and a
 /// search over all of it.
@@ -88,19 +91,35 @@ class _HelpScreenState extends State<HelpScreen> {
   }
 }
 
-class _TopicTile extends StatelessWidget {
+class _TopicTile extends ConsumerWidget {
   const _TopicTile({required this.topic});
 
   final GuideTopic topic;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A topic of a feature that the mode puts away stays in the guide, so a
+    // person can learn what is there, with a chip that says where it starts.
+    final feature = topic.feature;
+    final away =
+        feature != null && !ref.watch(featuresProvider).contains(feature);
     return ListTile(
       key: ValueKey('help-topic-${topic.id}'),
       leading: Icon(topic.icon),
       title: Text(tr(topic.title)),
       subtitle: Text(tr(topic.summary)),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (away)
+            Chip(
+              key: ValueKey('help-chip-${topic.id}'),
+              visualDensity: VisualDensity.compact,
+              label: Text(modeTitle(feature.startsIn)),
+            ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
       onTap: () => context.push(AppRoutes.helpTopic(topic.id)),
     );
   }

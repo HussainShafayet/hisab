@@ -13,6 +13,8 @@ import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/metals/domain/metals.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/domain/app_preferences.dart';
 
 /// Saving everything to a file and bringing it back, and exporting the
 /// transactions as a spreadsheet.
@@ -611,6 +613,11 @@ class BackupRepository {
       }
       await _db.accountsDao.insertDefaults();
       await _db.categoriesDao.insertDefaults();
+      // A new install starts in Light mode.
+      await _db.settingsDao.put(
+        PreferenceKeys.featureMode,
+        FeatureMode.simple.name,
+      );
     });
   }
 

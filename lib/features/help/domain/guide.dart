@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
 
 /// A heading in the guide's list, with the topics under it.
 class GuideGroup {
@@ -32,6 +33,7 @@ class GuideTopic {
     required this.summary,
     required this.sections,
     this.route,
+    this.feature,
   });
 
   /// What a help button names it by.
@@ -46,6 +48,11 @@ class GuideTopic {
 
   /// Where the feature is in the app, so the guide can open it.
   final String? route;
+
+  /// The feature a mode can put away that this page is about. While it is off
+  /// the page says so and offers to turn it on. Null for a part that is always
+  /// there.
+  final AppFeature? feature;
 }
 
 /// The topic with this id, or null.

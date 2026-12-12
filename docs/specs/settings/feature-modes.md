@@ -4,15 +4,15 @@
 that first: fewer things on the screen, no question that is not needed, and
 names that say who the mode is for.
 
-**Status:** Steps 1 to 3 are built. Step 1: the registry, `featuresOf`, the
+**Status:** All four steps are built. Step 1: the registry, `featuresOf`, the
 two settings, the providers. Step 2: More (its list, search and recent
 chips), the Home sections and cards, the Home shortcut buttons, the customize
 sheet and the Settings rows all follow the features that are on. Step 3: the
 screens inside (add form, list, Reports, Budget, Accounts, Categories, Loans,
-Backup) and the alerts follow them too (see *What step 3 gates*). Until Step 4
-adds the Modes page there is no way to pick a mode, and a phone with none saved
-is Full, so nothing changes for a person yet. Step 4 is not built. The
-table of
+Backup) and the alerts follow them too (see *What step 3 gates*). Step 4: the
+Modes page, the way in from More and Home, a new install starting in Light with
+one offer later, and the guide (see *What step 4 does*). A phone with no saved
+mode is Full, so a person who had the app sees no change. The table of
 which feature belongs to which mode is a proposal for the owner to change.
 
 ## Why
@@ -115,11 +115,8 @@ Splitting a bill makes loans, so Split a bill needs Loans: turning it on turns
 Loans on, and turning Loans off with Split a bill on says so first.
 
 ## Screens
-- **First run** (new install only): once, a sheet *How do you want to use Taka
-  Gelo Koi?* with three cards, each with a line and three examples of what it
-  has. Simple is marked *Recommended* and is the choice when the sheet is
-  dismissed. It says *You can change this any time in Settings*. It sits
-  before the Get started list.
+- **First run** (new install only): no question. The app starts in Light (see
+  Decision 3). After twenty entries Home offers once to look at more.
 - **Settings > Modes** (a new first page of the Settings menu, `SettingsPage.modes`):
   the three modes as radio cards, each with what it adds. Under them *Pick
   features one by one*: switches grouped like More (Money, Plans and shopping,
@@ -190,9 +187,47 @@ Loans on, and turning Loans off with Split a bill on says so first.
 1. Registry, `featuresOf`, the two settings, providers. No screen changes.
 2. More list, the search on More, Home sections, Settings rows. **Built.**
 3. Add form, Budget and Reports, alerts. **Built.**
-4. Settings > Modes, the first-run sheet, the *More features* rows, guide chips,
-   What's new, Bangla, user guide (English and Bangla).
+4. Settings > Modes, a new install in Light and the offer on Home, the *More
+   features* rows, guide chips, Bangla, user guide (English and Bangla).
+   **Built.** What's new is left for the release that ships it.
 
+## What step 4 does
+- **Settings > Modes** is the first page of the Settings menu
+  (`SettingsPage.modes`). Three cards (*Light mode*, *Standard mode*, *Full
+  mode*) each with its line and what it adds; tapping one changes the mode at
+  once and keeps the choices made by hand. *Kept because you have data: …*
+  names what the mode would put away but has data in it. When some features
+  were changed by hand it says *N features changed by hand* with *Use the mode
+  only* to clear them. Under that, *Pick features one by one*: a switch for
+  each of the 31 features, in groups. A feature with data is locked on with
+  *Kept because you have data* (Rule 1). Turning a feature off that another
+  needs (Loans for Split a bill) asks first and turns the other off too. A
+  hand choice that equals what the mode gives is not kept, so *changed by
+  hand* counts real changes only.
+- **The way in:** the quiet row *More features: change mode* ends More (also
+  under the search results) and *Choose what Home shows*. It shows the mode
+  now and is not shown in Full.
+- **A new install starts in Light:** the real `AppDatabase()` saves Light when
+  it creates the database (`startInLight`), and *Delete all data* does the
+  same, as it puts back "what a new install has". A phone that had the app
+  before has no saved mode, which is Full. A backup restore brings the mode of
+  the backup, or none (Full) for one made before modes.
+- **The offer on Home:** in Light, with no feature picked by hand, after
+  twenty entries, once, a card *Want more from Taka Gelo Koi?* with *Take a
+  look* (opens the Modes page) and *Not now*. Either puts it away for good
+  (`mode_asked`, which travels in a backup, unlike `drive_asked`). It sits in
+  Home's attention bar. Only the entries count (not 14 days), because the
+  count is already at hand.
+- **Guide:** a topic *Modes: Light, Standard and Full*. A topic of a feature
+  that is off keeps its place and carries a chip with the mode it starts in;
+  its page says so and has *Turn on*, which switches the feature on by hand.
+  The topics tied to a feature: loans, split, goals, recurring, trips,
+  investments, bazar, zakat, metals, challenges, data-check and fun (badges).
+- **Names:** the cards say *Light mode*, not *Light*, because *Light* is the
+  light theme and has its own Bangla word (লাইট). Bangla is in `bn_modes.dart`.
+- Not done: the *Turn on in Modes* line in the search on More (the quiet row at
+  the end of the results does the job), the 14-day part of the offer, and a
+  What's new line.
 ## What step 3 gates
 - **Add form:** the SMS button (`smsPaste`), the Add several button
   (`addSeveral`), the dollar field of a card (`dollars`), and the fold *More
@@ -226,12 +261,8 @@ Loans on, and turning Loans off with Split a bill on says so first.
    Zakat~~ Decided: Standard (medium). Still open: Month wrapped (Standard?),
    Split a bill.
 2. ~~The names~~ Decided: Light, Standard, Full (হালকা, মাঝারি, পুরো). See Names.
-3. Ask on first run (as above) or start silently in Simple with a hint on More.
-   Given the goal of ease, the better choice is probably **no question at
-   first run**: it is one more thing to decide before the person has written a
-   single entry. Start in Simple, keep *More features: change mode* at the end
-   of More, and offer Medium once, with a card on Home, after some use (say 20
-   entries or 14 days) that can be put away for good.
-4. Fun mode (Takka) on or off to begin with in Simple. Today it is on.
+3. ~~Ask on first run~~ Decided (2026-12-12): **start in Light with no
+   question**, and offer more once, with a card on Home, later.
+4. ~~Fun mode in Simple~~ Decided: on, as today. Fun mode stays its own switch.
 5. Rule 1 (a feature in use stays on). It is the safe choice; the cost is that a
    long-time user sees little change when they pick Simple.

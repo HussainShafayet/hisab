@@ -10,6 +10,8 @@ import 'package:hishab/features/backup/presentation/widgets/backup_reminder_card
 import 'package:hishab/features/backup/presentation/widgets/drive_ask_card.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/mode_ask_card.dart';
 
 /// Whether the bar of things that need a look is open. Only while the app
 /// runs: it starts closed again the next time.
@@ -40,6 +42,7 @@ class AttentionSection extends ConsumerWidget {
     final due = ref.watch(dueItemsProvider);
     final backup = ref.watch(backupDueProvider);
     final askDrive = ref.watch(driveAskDueProvider);
+    final askMode = ref.watch(modeAskDueProvider);
     final waiting = <({String label, Widget card})>[
       if (low.isNotEmpty)
         (label: tr('Below zero'), card: const OverdrawnCard()),
@@ -48,6 +51,7 @@ class AttentionSection extends ConsumerWidget {
       if (backup != null)
         (label: tr('Time to back up'), card: const BackupReminderCard()),
       if (askDrive) (label: tr('Back up to Drive'), card: const DriveAskCard()),
+      if (askMode) (label: tr('More features'), card: const ModeAskCard()),
     ];
     if (waiting.length < 2) {
       // Someone working on the one card (Add on a bill) keeps seeing it if

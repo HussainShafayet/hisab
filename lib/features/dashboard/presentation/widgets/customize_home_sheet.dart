@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/dashboard/domain/home_layout.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/change_mode_row.dart';
 
 /// What a part of Home is called in the sheet.
 String homeSectionLabel(HomeSection section) => switch (section) {
@@ -59,6 +60,10 @@ class _CustomizeHomeSheet extends ConsumerWidget {
                     away: !on,
                   ),
                 ),
+            ChangeModeRow(
+              key: const ValueKey('home-change-mode'),
+              onBeforeOpen: () => Navigator.of(context).pop(),
+            ),
           ],
         ),
       ),

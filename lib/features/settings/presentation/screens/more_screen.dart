@@ -9,6 +9,7 @@ import 'package:hishab/features/settings/domain/more_status.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/more_providers.dart';
 import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
+import 'package:hishab/features/settings/presentation/widgets/change_mode_row.dart';
 
 /// One place in the More list.
 class _Entry {
@@ -329,6 +330,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           ),
         ),
       ],
+      const ChangeModeRow(key: ValueKey('more-change-mode')),
     ];
   }
 
@@ -353,11 +355,13 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             ),
           ),
         ),
+        const ChangeModeRow(key: ValueKey('more-change-mode')),
       ];
     }
     return [
       const SizedBox(height: 8),
       for (final entry in found) _MoreTile(entry: entry),
+      const ChangeModeRow(key: ValueKey('more-change-mode')),
     ];
   }
 }
