@@ -1,0 +1,165 @@
+# Simple, Medium and Advanced modes
+
+**Status: spec only, nothing is built.** The table of which feature belongs to
+which mode is a proposal for the owner to change before building.
+
+## Why
+Taka Gelo Koi has grown to loans, goals, zakat, trips, investments, gold, split
+a bill, challenges, audits and more. Someone who only wants to write down what
+they spend opens More and sees all of it. A mode puts the app at the size of
+the person: a new person starts **Simple**, and can go up whenever they want.
+
+## What a mode is
+- A mode decides **what is offered** (entries on More, cards on Home, optional
+  parts of the add form, rows in Settings). It never deletes or changes data,
+  and nothing stops working in the background.
+- Three modes, each containing the one before it:
+  **Simple** (সহজ), **Medium** (মাঝারি), **Advanced** (সব কিছু).
+- **Custom**: in Settings the person can switch single features on or off,
+  whatever the mode. The mode then reads *Medium, 2 changed* and the choices
+  are kept when the mode is changed again.
+
+## Rules
+1. **Used means shown.** A feature that already has data stays on, in every
+   mode: loans that exist, recurring rules, goals, investments, trips, a zakat
+   day. Going down from Advanced to Simple hides what is not in use and says
+   what it kept and why (*Kept because you have data: Loans, Recurring*). So a
+   due bill or a loan reminder is never hidden. In Custom, turning such a
+   feature off is allowed after a question that says the data stays saved and
+   its reminders stop.
+2. **Routes are never blocked.** A notification, the home-screen widget or a
+   launcher shortcut that points at a screen opens it, mode or not. A mode
+   removes the ways in, not the screens.
+3. **Existing phones keep everything.** The saved mode is missing on a phone
+   that had the app before modes, and *missing means Advanced*. Only a new
+   install is asked (see First run). A backup made before modes restores as
+   Advanced for the same reason.
+4. **Instant and lossless.** Changing the mode needs no restart. Raising it
+   brings back what was put away.
+5. **Home is both.** What Home shows is the cards the mode offers minus the
+   ones the person put away with *Choose what Home shows*. That sheet lists only
+   the cards the mode offers.
+6. **Fun mode stays its own switch** (Takka, jokes, motion, sounds). Hide
+   income, hide balances and app lock are privacy, not features: they are in
+   every mode.
+
+## Which feature starts in which mode
+"Starts in" is the lowest mode that has it. The Bangla names of the features are
+the ones in the app already.
+
+| Feature | Where it shows | Starts in |
+|---|---|---|
+| Add income, expense, transfer; calculator keypad, quick categories, note suggestions, the one-line quick type | Add form | Simple |
+| Accounts: cash, bank, mobile wallet; opening balances; below-zero warning | More, Home | Simple |
+| Categories (the ready tree, add, edit, icons) | More | Simple |
+| Transactions list, month switch, search | Tab | Simple |
+| Budget: month budget and category budgets; budget alerts (nearly used, crossed) | Tab, alerts | Simple |
+| Reports: where the money went, month by month | Tab | Simple |
+| Home: balance, wallet strip, quick entries, safe to spend, top spending, recent, Get started | Home | Simple |
+| Backup and export, automatic backup, Google Drive backup and its first question | More, Home | Simple |
+| Settings, Help & guide, What's new, language, theme, text size | More | Simple |
+| Launcher shortcuts and the home-screen widget | Phone | Simple |
+| Search filters (by account, category, amount, date) | Search | Medium |
+| Paste an SMS; Add several | Add form | Medium |
+| Recurring rent, bills and salary; their reminders | More, Home | Medium |
+| Loans (dhar / baki): parts, charges, reminders | More, Home | Medium |
+| Savings goals and festival funds | More, Home | Medium |
+| Credit cards: limit, bill day, bill reminders | Accounts, alerts | Medium |
+| Budget extras: carry over, pace, *Can I afford it?* | Budget, Home | Medium |
+| Reports extras: by account, income by category, savings rate, the year view | Reports | Medium |
+| How long your money lasts | Home | Medium |
+| Home shortcuts row | Home | Medium |
+| Bazar list with remembered prices | More | Medium |
+| Zakat and its yearly reminder | More, alerts | Medium |
+| CSV import | Backup | Medium |
+| Daily reminder, alert sounds, notification history (the bell) | Settings, Home | Medium |
+| Dollar spending on a card (USD, the rate) | Add form, Accounts | Advanced |
+| Investments, a share of a profit, someone else's money in one | More, Home | Advanced |
+| Gold & silver | More | Advanced |
+| Trips & events (tags); Split a bill | More, Add form | Advanced |
+| Bazar list from a Google Form | Bazar | Advanced |
+| How it felt and the regret meter | Add form, Home | Advanced |
+| Insights & habits, Month wrapped, Challenges, Badges and streaks; habit and wrapped alerts | More, Home, alerts | Advanced |
+| Balance audit and its weekly nudge, Data check | More, alerts | Advanced |
+| Choosing several transactions, bulk edit, merge and tidy categories, CSV import tools | Lists, Categories, Backup | Advanced |
+
+Splitting a bill makes loans, so Split a bill needs Loans: turning it on turns
+Loans on, and turning Loans off with Split a bill on says so first.
+
+## Screens
+- **First run** (new install only): once, a sheet *How do you want to use Taka
+  Gelo Koi?* with three cards, each with a line and three examples of what it
+  has. Simple is marked *Recommended* and is the choice when the sheet is
+  dismissed. It says *You can change this any time in Settings*. It sits
+  before the Get started list.
+- **Settings > Modes** (a new first page of the Settings menu, `SettingsPage.modes`):
+  the three modes as radio cards, each with what it adds. Under them *Pick
+  features one by one*: switches grouped like More (Money, Plans and shopping,
+  Trips and sharing, Faith, For fun, Entering, Reports, Alerts). A switch that is
+  on because of Rule 1 is locked on, with *Kept because you have data*.
+- **More** in Simple and Medium ends with a quiet row *More features:
+  change mode*. The search on More (`More list` spec) only finds what the mode
+  offers, plus *Turn on in Modes* for a feature that is off.
+- **Choose what Home shows** gets the same row at its end.
+- **Help & guide** keeps every topic visible so a person can learn what is
+  there; a topic whose feature is off carries a small chip (*Medium*,
+  *Advanced*) and a *Turn on* button.
+- **What's new**: one line when the version ships. Existing phones get no
+  question and lose nothing.
+
+## How it is built
+- `AppFeature` (enum, one value per row above) in
+  `lib/features/settings/domain/app_features.dart`, each with its group, the
+  lowest `FeatureMode` and an `inUse` rule (what makes Rule 1 true).
+- `FeatureMode { simple, medium, advanced }` and the pure function
+  `featuresOf(mode, overrides, inUse) -> Set<AppFeature>`: the mode's set, plus
+  or minus the overrides, plus what is in use. No Flutter, easy to test.
+- Two settings, in the backup (the person's choices, not device settings):
+  `feature_mode` (`simple`, `medium`, `advanced`; missing = advanced) and
+  `feature_overrides` (comma separated, `+zakat,-bazar`).
+- `featureOnProvider(AppFeature)` (a family) and `featuresProvider`, watching the
+  two settings and the counts that say *in use* (loans, recurring rules, goals,
+  investments, trips, a zakat day, and so on, each from its own repository).
+- One place per surface reads it; nothing else knows the modes:
+  - **More**: the entry list is filtered (and the search on More).
+  - **Home**: `HomeSection` gets a feature for each section; the hidden set the
+    screen uses is `homeHidden` plus the sections of features that are off.
+  - **Add form**: the buttons and fields for SMS, Add several, dollars, tag and
+    feeling are built only when their feature is on.
+  - **Budget and Reports**: the extra cards and tabs.
+  - **Settings**: rows of an off feature are left out.
+  - **Alerts and reminders**: nothing to filter, because a feature with a
+    reminder is in use (Rule 1). The alert kinds of a feature that was never
+    used are not sent.
+- Routes keep working (Rule 2): there is no route guard.
+
+## Tests (planned)
+- `featuresOf`: each mode holds the one below it; overrides add and remove;
+  Rule 1 keeps a feature that has data; a missing mode gives Advanced; Split a
+  bill pulls Loans in.
+- The registry: every `AppFeature` has a group, a mode and a Bangla name; every
+  More entry and every `HomeSection` is tied to a feature (so a new screen
+  cannot be added without a mode).
+- Widget tests: Simple hides Loans on More and the Home plans card; Advanced
+  shows them; a phone with loans in Simple still shows Loans; changing the mode
+  changes Home at once; the first-run sheet appears once on a new install and
+  never on a phone that had the app.
+- The test helper `pumpAppWithDatabase` sets the mode to Advanced unless a test
+  says otherwise, so the existing tests keep what they see.
+- The Bangla coverage test (new texts in `bn_modes.dart`).
+
+## Steps (each one a milestone, each ends with tests and its spec)
+1. Registry, `featuresOf`, the two settings, providers. No screen changes.
+2. More list, the search on More, Home sections, Settings rows.
+3. Add form, Budget and Reports, alerts.
+4. Settings > Modes, the first-run sheet, the *More features* rows, guide chips,
+   What's new, Bangla, user guide (English and Bangla).
+
+## Decisions for the owner
+1. The mode of each feature in the table (it is a proposal). Likely to move:
+   Loans and Zakat (Simple or Medium?), Month wrapped (Medium?), Split a bill.
+2. The names: Simple / Medium / Advanced, and সহজ / মাঝারি / সব কিছু.
+3. Ask on first run (as above) or start silently in Simple with a hint on More.
+4. Fun mode (Takka) on or off to begin with in Simple. Today it is on.
+5. Rule 1 (a feature in use stays on). It is the safe choice; the cost is that a
+   long-time user sees little change when they pick Simple.
