@@ -22,6 +22,11 @@ List<Release> releases() => [
       'your money will last at the pace you spend.',
     ),
     tr(
+      'Dollars on any account, and a dollar allowance for a debit or credit '
+      'card: it shows how much of what your bank endorsed is left, and when '
+      'it starts again.',
+    ),
+    tr(
       'Home asks once if you want a copy of your records in your own Google '
       'Drive.',
     ),
