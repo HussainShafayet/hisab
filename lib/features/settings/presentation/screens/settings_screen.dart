@@ -25,6 +25,8 @@ import 'package:hishab/features/backup/data/drive_backup_service.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/presentation/drive_texts.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// Language, look, and how new transactions and weeks start.
 /// The pages Settings is split into, in the order of its menu.
@@ -247,6 +249,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preferences = ref.watch(preferencesProvider);
+    // What the mode offers: rows of a feature that is off are left out.
+    final on = ref.watch(featuresProvider);
     final accounts = ref.watch(accountsProvider(false)).value ?? const [];
     Account? defaultAccount;
     for (final item in accounts) {
@@ -391,7 +395,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          if (page == SettingsPage.entries)
+          if (page == SettingsPage.entries &&
+              on.contains(AppFeature.budgetExtras))
             _Section(
               title: tr('Budget'),
               children: [
@@ -511,17 +516,18 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: (value) =>
                       _change(ref, (p) => p.copyWith(funSounds: value)),
                 ),
-                ListTile(
-                  key: const ValueKey('alert-sounds'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.tune),
-                  title: Text(tr('Alert sounds')),
-                  subtitle: Text(
-                    tr('Choose the sound of each alert, and hear it.'),
+                if (on.contains(AppFeature.reminders))
+                  ListTile(
+                    key: const ValueKey('alert-sounds'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.tune),
+                    title: Text(tr('Alert sounds')),
+                    subtitle: Text(
+                      tr('Choose the sound of each alert, and hear it.'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.alertSounds),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push(AppRoutes.alertSounds),
-                ),
                 SwitchListTile(
                   key: const ValueKey('budget-alerts'),
                   contentPadding: EdgeInsets.zero,
@@ -540,73 +546,78 @@ class SettingsScreen extends ConsumerWidget {
                     (p, on) => p.copyWith(budgetAlerts: on),
                   ),
                 ),
-                SwitchListTile(
-                  key: const ValueKey('habit-alerts'),
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.repeat),
-                  title: Text(tr('Habit alerts')),
-                  subtitle: Text(
-                    tr(
-                      'When the same kind of spending keeps coming back, like '
-                      'the fifth rickshaw this week.',
+                if (on.contains(AppFeature.insights))
+                  SwitchListTile(
+                    key: const ValueKey('habit-alerts'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.repeat),
+                    title: Text(tr('Habit alerts')),
+                    subtitle: Text(
+                      tr(
+                        'When the same kind of spending keeps coming back, like '
+                        'the fifth rickshaw this week.',
+                      ),
+                    ),
+                    value: preferences.habitAlerts,
+                    onChanged: (value) => _setAlert(
+                      ref,
+                      value,
+                      (p, on) => p.copyWith(habitAlerts: on),
                     ),
                   ),
-                  value: preferences.habitAlerts,
-                  onChanged: (value) => _setAlert(
-                    ref,
-                    value,
-                    (p, on) => p.copyWith(habitAlerts: on),
-                  ),
-                ),
-                SwitchListTile(
-                  key: const ValueKey('wrapped-alert'),
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.auto_awesome_outlined),
-                  title: Text(tr('Month wrapped alert')),
-                  subtitle: Text(
-                    tr("A nudge when your month's wrapped is ready."),
-                  ),
-                  value: preferences.wrappedAlert,
-                  onChanged: (value) => _setAlert(
-                    ref,
-                    value,
-                    (p, on) => p.copyWith(wrappedAlert: on),
-                  ),
-                ),
-                SwitchListTile(
-                  key: const ValueKey('count-reminder'),
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.fact_check_outlined),
-                  title: Text(tr('Weekly count reminder')),
-                  subtitle: Text(
-                    tr('On Fridays, to count your money and check it.'),
-                  ),
-                  value: preferences.countReminder,
-                  onChanged: (value) => _setAlert(
-                    ref,
-                    value,
-                    (p, on) => p.copyWith(countReminder: on),
-                  ),
-                ),
-                SwitchListTile(
-                  key: const ValueKey('daily-reminder'),
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.edit_notifications_outlined),
-                  title: Text(tr('Daily reminder')),
-                  subtitle: Text(
-                    tr(
-                      "An evening nudge to write the day's entries, only on "
-                      'days you have not.',
+                if (on.contains(AppFeature.wrapped))
+                  SwitchListTile(
+                    key: const ValueKey('wrapped-alert'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(tr('Month wrapped alert')),
+                    subtitle: Text(
+                      tr("A nudge when your month's wrapped is ready."),
+                    ),
+                    value: preferences.wrappedAlert,
+                    onChanged: (value) => _setAlert(
+                      ref,
+                      value,
+                      (p, on) => p.copyWith(wrappedAlert: on),
                     ),
                   ),
-                  value: preferences.dailyReminder,
-                  onChanged: (value) => _setAlert(
-                    ref,
-                    value,
-                    (p, on) => p.copyWith(dailyReminder: on),
+                if (on.contains(AppFeature.balanceAudit))
+                  SwitchListTile(
+                    key: const ValueKey('count-reminder'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.fact_check_outlined),
+                    title: Text(tr('Weekly count reminder')),
+                    subtitle: Text(
+                      tr('On Fridays, to count your money and check it.'),
+                    ),
+                    value: preferences.countReminder,
+                    onChanged: (value) => _setAlert(
+                      ref,
+                      value,
+                      (p, on) => p.copyWith(countReminder: on),
+                    ),
                   ),
-                ),
-                if (preferences.dailyReminder)
+                if (on.contains(AppFeature.reminders))
+                  SwitchListTile(
+                    key: const ValueKey('daily-reminder'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.edit_notifications_outlined),
+                    title: Text(tr('Daily reminder')),
+                    subtitle: Text(
+                      tr(
+                        "An evening nudge to write the day's entries, only on "
+                        'days you have not.',
+                      ),
+                    ),
+                    value: preferences.dailyReminder,
+                    onChanged: (value) => _setAlert(
+                      ref,
+                      value,
+                      (p, on) => p.copyWith(dailyReminder: on),
+                    ),
+                  ),
+                if (preferences.dailyReminder &&
+                    on.contains(AppFeature.reminders))
                   ListTile(
                     key: const ValueKey('daily-reminder-time'),
                     contentPadding: EdgeInsets.zero,

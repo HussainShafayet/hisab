@@ -1,3 +1,5 @@
+import 'package:hishab/features/settings/domain/app_features.dart';
+
 /// The parts of Home the person can put away. The cards at the very top (the
 /// total balance, what needs doing) and this month's summary always stay.
 enum HomeSection {
@@ -23,7 +25,26 @@ enum HomeSection {
   recent,
 
   /// The closed section with the streak, regret and insights.
-  extras,
+  extras;
+
+  /// The features behind the section. It is offered when one of them is on.
+  Set<AppFeature> get features => switch (this) {
+    shortcuts => {AppFeature.homeShortcuts},
+    quick || safeToSpend || topSpending || recent => {AppFeature.homeBasics},
+    moneyLasts => {AppFeature.moneyLasts},
+    plans => {
+      AppFeature.loans,
+      AppFeature.challenges,
+      AppFeature.investments,
+      AppFeature.goals,
+    },
+    extras => {AppFeature.badges, AppFeature.feelings, AppFeature.insights},
+  };
+
+  /// Whether the mode offers the section, given the features that are [on].
+  /// A section that is not offered is not on Home and not in the list of what
+  /// Home can show.
+  bool isOffered(Set<AppFeature> on) => features.any(on.contains);
 }
 
 /// The sections that were put away, from the saved text (names, comma

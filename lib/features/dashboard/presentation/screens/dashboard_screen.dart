@@ -17,6 +17,8 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/dashboard/domain/dashboard_data.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/dashboard/domain/money_lasts.dart';
 import 'package:hishab/features/dashboard/domain/home_layout.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
@@ -121,7 +123,10 @@ class _DashboardContent extends ConsumerWidget {
     );
 
     final hidden = ref.watch(homeHiddenProvider).value ?? const <HomeSection>{};
-    bool shows(HomeSection section) => !hidden.contains(section);
+    // What the mode offers, and what the person has not put away.
+    final features = ref.watch(featuresProvider);
+    bool shows(HomeSection section) =>
+        !hidden.contains(section) && section.isOffered(features);
 
     // What matters first: where the money stands, how the month goes, and
     // what can be spent. What needs doing comes after.
@@ -148,7 +153,7 @@ class _DashboardContent extends ConsumerWidget {
       const AttentionSection(),
       const WelcomeCard(),
       const SetupChecklistCard(),
-      const WrappedHomeCard(),
+      if (features.contains(AppFeature.wrapped)) const WrappedHomeCard(),
       if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
       DashboardHeading(
         tr('This month · {month}', {'month': monthLabel(data.month)}),
@@ -156,10 +161,11 @@ class _DashboardContent extends ConsumerWidget {
       SpendingTiles(today: data.todayExpense, week: data.weekExpense),
       if (shows(HomeSection.plans)) ...[
         DashboardHeading(tr('Plans and loans')),
-        const LoansHomeCard(),
-        const ChallengeHomeCard(),
-        const InvestmentsHomeCard(),
-        const FestivalHomeCard(),
+        if (features.contains(AppFeature.loans)) const LoansHomeCard(),
+        if (features.contains(AppFeature.challenges)) const ChallengeHomeCard(),
+        if (features.contains(AppFeature.investments))
+          const InvestmentsHomeCard(),
+        if (features.contains(AppFeature.goals)) const FestivalHomeCard(),
       ],
       if (shows(HomeSection.topSpending)) ...[
         DashboardHeading(tr('Top spending')),
@@ -182,9 +188,9 @@ class _DashboardContent extends ConsumerWidget {
       if (shows(HomeSection.extras))
         HomeMoreSection(
           children: [
-            const StreakCard(),
-            const RegretMeterCard(),
-            const InsightsCard(),
+            if (features.contains(AppFeature.badges)) const StreakCard(),
+            if (features.contains(AppFeature.feelings)) const RegretMeterCard(),
+            if (features.contains(AppFeature.insights)) const InsightsCard(),
           ],
         ),
     ]);

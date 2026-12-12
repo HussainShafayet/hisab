@@ -7,6 +7,8 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// A row of big buttons on Home for the things used most that live under More:
 /// Loans (with a red dot when one is late), the bazar list, splitting a bill
@@ -17,6 +19,8 @@ class HomeShortcuts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(debtsProvider).value ?? const <DebtItem>[];
+    // A button for a feature that is off is not shown.
+    final features = ref.watch(featuresProvider);
     final today = ref.watchNow();
     final late = debtTotals(items, today).overdueCount > 0;
 
@@ -24,31 +28,35 @@ class HomeShortcuts extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Row(
         children: [
-          _Shortcut(
-            key: const ValueKey('shortcut-loans'),
-            icon: Icons.handshake_outlined,
-            label: tr('Loans'),
-            route: AppRoutes.debts,
-            alert: late,
-          ),
-          _Shortcut(
-            key: const ValueKey('shortcut-bazar'),
-            icon: Icons.shopping_basket_outlined,
-            label: tr('Bazar list'),
-            route: AppRoutes.bazar,
-          ),
-          _Shortcut(
-            key: const ValueKey('shortcut-split'),
-            icon: Icons.call_split,
-            label: tr('Split a bill'),
-            route: AppRoutes.splitBill,
-          ),
-          _Shortcut(
-            key: const ValueKey('shortcut-goals'),
-            icon: Icons.flag_outlined,
-            label: tr('Savings goals'),
-            route: AppRoutes.goals,
-          ),
+          if (features.contains(AppFeature.loans))
+            _Shortcut(
+              key: const ValueKey('shortcut-loans'),
+              icon: Icons.handshake_outlined,
+              label: tr('Loans'),
+              route: AppRoutes.debts,
+              alert: late,
+            ),
+          if (features.contains(AppFeature.bazar))
+            _Shortcut(
+              key: const ValueKey('shortcut-bazar'),
+              icon: Icons.shopping_basket_outlined,
+              label: tr('Bazar list'),
+              route: AppRoutes.bazar,
+            ),
+          if (features.contains(AppFeature.splitBill))
+            _Shortcut(
+              key: const ValueKey('shortcut-split'),
+              icon: Icons.call_split,
+              label: tr('Split a bill'),
+              route: AppRoutes.splitBill,
+            ),
+          if (features.contains(AppFeature.goals))
+            _Shortcut(
+              key: const ValueKey('shortcut-goals'),
+              icon: Icons.flag_outlined,
+              label: tr('Savings goals'),
+              route: AppRoutes.goals,
+            ),
         ],
       ),
     );

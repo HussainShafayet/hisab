@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/dashboard/domain/home_layout.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 
 /// What a part of Home is called in the sheet.
 String homeSectionLabel(HomeSection section) => switch (section) {
@@ -32,6 +33,7 @@ class _CustomizeHomeSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hidden = ref.watch(homeHiddenProvider).value ?? const <HomeSection>{};
+    final features = ref.watch(featuresProvider);
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(
@@ -46,16 +48,17 @@ class _CustomizeHomeSheet extends ConsumerWidget {
               ),
             ),
             for (final section in HomeSection.values)
-              SwitchListTile(
-                key: ValueKey('home-section-${section.name}'),
-                title: Text(homeSectionLabel(section)),
-                value: !hidden.contains(section),
-                onChanged: (on) => setHomeSectionHidden(
-                  ProviderScope.containerOf(context),
-                  section,
-                  away: !on,
+              if (section.isOffered(features))
+                SwitchListTile(
+                  key: ValueKey('home-section-${section.name}'),
+                  title: Text(homeSectionLabel(section)),
+                  value: !hidden.contains(section),
+                  onChanged: (on) => setHomeSectionHidden(
+                    ProviderScope.containerOf(context),
+                    section,
+                    away: !on,
+                  ),
                 ),
-              ),
           ],
         ),
       ),
