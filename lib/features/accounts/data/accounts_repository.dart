@@ -7,6 +7,7 @@ import 'package:hishab/features/accounts/data/accounts_dao.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
+import 'package:hishab/features/accounts/domain/card_dollar_history.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
@@ -75,6 +76,42 @@ class AccountsRepository {
                 lastRate: row.readNullable<double>('last_rate'),
               ),
           },
+        );
+  }
+
+  /// Every entry with dollars on a credit card, oldest first: what was spent
+  /// with it, refunded to it and cleared by payments into it. Shown on the
+  /// card's page, to see where its dollars went.
+  Stream<List<CardDollarEntry>> watchCardDollarHistory(int cardId) {
+    final expense = TransactionType.expense.name;
+    final income = TransactionType.income.name;
+    final transfer = TransactionType.transfer.name;
+    return _db
+        .customSelect(
+          'SELECT id, type, amount, usd_amount, date FROM transactions '
+          'WHERE usd_amount IS NOT NULL AND ('
+          "(type IN ('$expense', '$income') AND account_id = ?1) OR "
+          "(type = '$transfer' AND to_account_id = ?1)) "
+          'ORDER BY date ASC, id ASC',
+          variables: [Variable.withInt(cardId)],
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              CardDollarEntry(
+                id: row.read<int>('id'),
+                date: row.read<DateTime>('date'),
+                kind: switch (row.read<String>('type')) {
+                  final t when t == income => CardDollarKind.refunded,
+                  final t when t == transfer => CardDollarKind.paid,
+                  _ => CardDollarKind.spent,
+                },
+                cents: row.read<int>('usd_amount'),
+                poisha: row.read<int>('amount'),
+              ),
+          ],
         );
   }
 

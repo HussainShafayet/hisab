@@ -165,6 +165,7 @@ const guideTopics = <GuideTopic>[
         'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.',
         'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.',
         'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.',
+        'On a credit card\'s page, Dollar tracking shows how the dollars add up and every entry with dollars, with the dollars still due after each one. A payment or refund that cleared more than was due is marked: look there when the dollars due are not what you expect.',
       ]),
     ],
   ),
