@@ -79,4 +79,8 @@ const bnDollars = <String, String>{
   'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.': 'ডেবিট বা ক্রেডিট কার্ডে ডলারের অ্যালাউন্স রাখা যায়: ব্যাংক কার্ডে যত ডলার এনডোর্স করেছে। কখন আবার শুরু হবে বেছে নিন: এনডোর্সের দিন থেকে প্রতি বছর বা প্রতি মাসে, কখনো না (একটাই মোট, শুধু কমে), অথবা ক্রেডিট কার্ডে বিল শোধ করলে।',
   'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.': 'কার্ডে দেখায় কত বাকি আর কবে আবার শুরু, আর কার্ডের পাতায় কত খরচ হয়েছে ও মেয়াদ। খরচ লেখার ফর্ম বলে এই খরচের পরে কত ডলার বাকি থাকবে, আর ছাড়িয়ে গেলে সাবধান করে, কিন্তু কখনো আটকায় না।',
   'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.': 'অ্যাকাউন্টের ফর্মের "আগেই খরচ হয়েছে" সেই কার্ডের জন্য, যা মেয়াদের মাঝখানে যোগ করছেন: ব্যাংক যা গুনেছে তা লিখুন, যাতে অঙ্ক মেলে।',
+  'Paid in dollars?': 'ডলারে দিয়েছেন?',
+  'Refunded in dollars?': 'ডলারে ফেরত পেয়েছেন?',
+  'Dollars this payment clears?': 'এই পেমেন্টে ডলার শোধ হচ্ছে?',
+  'Remove the dollars': 'ডলার সরান',
 };

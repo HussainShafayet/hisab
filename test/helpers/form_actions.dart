@@ -32,6 +32,15 @@ Future<void> typeAmount(WidgetTester tester, String text) async {
   await tester.pump();
 }
 
+/// Opens the dollar box of the add form: it is folded behind a button until it
+/// is asked for.
+Future<void> showDollars(WidgetTester tester) async {
+  final ask = find.byKey(const ValueKey('usd-add'));
+  if (ask.evaluate().isEmpty) return;
+  await tester.tap(ask);
+  await tester.pumpAndSettle();
+}
+
 /// What the amount field holds.
 String amountText(WidgetTester tester) =>
     tester.widget<TextField>(amountField).controller!.text;

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
+import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
@@ -352,6 +353,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(key('usd-field'), '25');
       await tester.pump();
 
@@ -372,6 +374,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(key('usd-field'), '25');
       await tester.pump();
 
@@ -392,6 +395,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '3050');
+      await showDollars(tester);
       await tester.enterText(key('usd-field'), '25');
       await tester.pump();
       expect(key('usd-allowance-after'), findsOneWidget);
@@ -409,6 +413,7 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '1250');
+      await showDollars(tester);
       await tester.enterText(key('usd-field'), '10');
       await tester.pump();
       expect(find.text('About ৳125.00 for each dollar.'), findsOneWidget);
@@ -430,8 +435,96 @@ void main() {
         await pumpAppWithDatabase(tester, db);
         await openAddForm(tester);
         expect(key('usd-field'), findsNothing, reason: mode);
+        expect(key('usd-add'), findsNothing, reason: mode);
         await tester.pumpWidget(const SizedBox.shrink());
       }
+    });
+  });
+
+  group('the dollar box of the add form', () {
+    testWithDatabase('waits behind a button on every kind of account', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await debitCard(db);
+      await seedBasics(db);
+      await pumpAppWithDatabase(tester, db);
+      await openAddForm(tester);
+
+      expect(key('usd-field'), findsNothing);
+      expect(find.text('Paid in dollars?'), findsOneWidget);
+
+      await tester.tap(key('usd-add'));
+      await tester.pumpAndSettle();
+
+      expect(key('usd-field'), findsOneWidget);
+      expect(key('usd-add'), findsNothing);
+    });
+
+    testWithDatabase('asks about a refund in its own words', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      await pumpAppWithDatabase(tester, db);
+      await openAddForm(tester);
+
+      await tester.tap(find.text('Income'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Refunded in dollars?'), findsOneWidget);
+    });
+
+    testWithDatabase('the close button folds it away and forgets the dollars', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      await pumpAppWithDatabase(tester, db);
+      await openAddForm(tester);
+      await showDollars(tester);
+      await tester.enterText(key('usd-field'), '25');
+      await tester.pump();
+
+      await tester.tap(key('usd-close'));
+      await tester.pumpAndSettle();
+
+      expect(key('usd-field'), findsNothing);
+      expect(key('usd-add'), findsOneWidget);
+      await showDollars(tester);
+      expect(
+        tester.widget<MoneyFormField>(key('usd-field')).controller.text,
+        isEmpty,
+      );
+    });
+
+    testWithDatabase('an entry that already has dollars shows them', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final id = await debitCard(db);
+      final b = await seedBasics(db);
+      await spendUsd(db, id, b.food, 2500);
+      await pumpAppWithDatabase(tester, db);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Transactions'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile).first);
+      await tester.pumpAndSettle();
+
+      expect(key('usd-field'), findsOneWidget);
+      expect(
+        tester.widget<MoneyFormField>(key('usd-field')).controller.text,
+        '25',
+      );
     });
   });
 }
