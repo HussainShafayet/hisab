@@ -1,7 +1,12 @@
 # Simple, Medium and Advanced modes
 
-**Status: spec only, nothing is built.** The table of which feature belongs to
-which mode is a proposal for the owner to change before building.
+**Main goal: the app is easy for the person.** Every choice below is made for
+that first: fewer things on the screen, no question that is not needed, and
+names that say who the mode is for.
+
+**Status:** Step 1 is built (the registry, `featuresOf`, the two settings, the
+providers; nothing on a screen changes). Steps 2 to 4 are not. The table of
+which feature belongs to which mode is a proposal for the owner to change.
 
 ## Why
 Taka Gelo Koi has grown to loans, goals, zakat, trips, investments, gold, split
@@ -95,7 +100,7 @@ Loans on, and turning Loans off with Split a bill on says so first.
 - **Settings > Modes** (a new first page of the Settings menu, `SettingsPage.modes`):
   the three modes as radio cards, each with what it adds. Under them *Pick
   features one by one*: switches grouped like More (Money, Plans and shopping,
-  Trips and sharing, Faith, For fun, Entering, Reports, Alerts). A switch that is
+  Trips and sharing, Faith, For fun, Entering, Reports, Home, Tools, Alerts). A switch that is
   on because of Rule 1 is locked on, with *Kept because you have data*.
 - **More** in Simple and Medium ends with a quiet row *More features:
   change mode*. The search on More (`More list` spec) only finds what the mode
@@ -110,16 +115,26 @@ Loans on, and turning Loans off with Split a bill on says so first.
 ## How it is built
 - `AppFeature` (enum, one value per row above) in
   `lib/features/settings/domain/app_features.dart`, each with its group, the
-  lowest `FeatureMode` and an `inUse` rule (what makes Rule 1 true).
+  lowest `FeatureMode`, whether it has a switch (what is always there has none)
+  and what it needs (`requires`: splitting a bill needs loans, dollars need a
+  credit card, CSV tools need CSV import, the bazar Google Form needs bazar).
+- `FeatureUsage` (`settings/data/feature_usage.dart`) says what has data
+  (Rule 1): loans, recurring rules, goals, investments, trips, bazar items, gold,
+  challenges, a CSV import, a credit card that is not archived, dollars, a
+  feeling written on an entry, a zakat choice, the bazar Google Form, a budget
+  that carries over, the daily reminder. A tool with nothing to keep (Insights,
+  Add several, bulk edit) is never "in use".
 - `FeatureMode { simple, medium, advanced }` and the pure function
   `featuresOf(mode, overrides, inUse) -> Set<AppFeature>`: the mode's set, plus
   or minus the overrides, plus what is in use. No Flutter, easy to test.
 - Two settings, in the backup (the person's choices, not device settings):
   `feature_mode` (`simple`, `medium`, `advanced`; missing = advanced) and
   `feature_overrides` (comma separated, `+zakat,-bazar`).
-- `featureOnProvider(AppFeature)` (a family) and `featuresProvider`, watching the
-  two settings and the counts that say *in use* (loans, recurring rules, goals,
-  investments, trips, a zakat day, and so on, each from its own repository).
+- `featureOnProvider(AppFeature)` (a family) and `featuresProvider`
+  (`presentation/providers/feature_providers.dart`), watching the two settings
+  and `featuresInUseProvider`, which follows the database and only emits when
+  the set changes. Until it is known what is in use, every feature counts as
+  on, so nothing in use is put away for a moment at start.
 - One place per surface reads it; nothing else knows the modes:
   - **More**: the entry list is filtered (and the search on More).
   - **Home**: `HomeSection` gets a feature for each section; the hidden set the
@@ -160,6 +175,11 @@ Loans on, and turning Loans off with Split a bill on says so first.
    Loans and Zakat (Simple or Medium?), Month wrapped (Medium?), Split a bill.
 2. The names: Simple / Medium / Advanced, and সহজ / মাঝারি / সব কিছু.
 3. Ask on first run (as above) or start silently in Simple with a hint on More.
+   Given the goal of ease, the better choice is probably **no question at
+   first run**: it is one more thing to decide before the person has written a
+   single entry. Start in Simple, keep *More features: change mode* at the end
+   of More, and offer Medium once, with a card on Home, after some use (say 20
+   entries or 14 days) that can be put away for good.
 4. Fun mode (Takka) on or off to begin with in Simple. Today it is on.
 5. Rule 1 (a feature in use stays on). It is the safe choice; the cost is that a
    long-time user sees little change when they pick Simple.
