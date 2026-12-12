@@ -4,6 +4,8 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/backup/data/backup_repository.dart';
 import 'package:hishab/features/backup/data/csv_import_repository.dart';
 import 'package:hishab/features/backup/domain/backup_reminder.dart';
+import 'package:hishab/features/backup/domain/backup_settings.dart';
+import 'package:hishab/features/backup/domain/drive_ask.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/data/activity_queries.dart';
 import 'package:hishab/features/backup/data/auto_backup_gateway.dart';
@@ -70,6 +72,25 @@ final _entryCountProvider = FutureProvider.autoDispose<int>((ref) {
   return ref
       .read(appDatabaseProvider)
       .entryCount(DateTime(2000), DateTime(2100));
+});
+
+/// Whether Home already asked about the backup to Google Drive.
+final _driveAskedProvider = StreamProvider.autoDispose<bool>(
+  (ref) => ref
+      .watch(appDatabaseProvider)
+      .settingsDao
+      .watchAll()
+      .map((saved) => saved[driveAskedKey] == 'true'),
+);
+
+/// Whether Home should ask, once, if the person wants a copy in their own
+/// Google Drive.
+final driveAskDueProvider = Provider.autoDispose<bool>((ref) {
+  final count = ref.watch(_entryCountProvider).value;
+  final asked = ref.watch(_driveAskedProvider).value;
+  final driveOn = ref.watch(driveBackupStatusProvider).value?.enabled;
+  if (count == null || asked == null || driveOn == null) return false;
+  return driveAskDue(entryCount: count, driveOn: driveOn, asked: asked);
 });
 
 /// Whether Home should ask for a backup, and since when. Null when not.

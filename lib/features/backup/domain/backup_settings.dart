@@ -32,6 +32,10 @@ const lastDriveBackupKey = 'last_drive_backup_at';
 const driveProblemKey = 'drive_backup_problem';
 const driveDetailKey = 'drive_backup_detail';
 
+/// Home asked, once, whether to back up to Google Drive (answered or put
+/// away). It belongs to this phone, so a restore does not ask again.
+const driveAskedKey = 'drive_asked';
+
 /// The last few tries of the Drive backup (a JSON list), so the person can see
 /// that it ran and when.
 const driveLogKey = 'drive_backup_log';
@@ -74,6 +78,7 @@ bool isDeviceSetting(String key) =>
     key == driveProblemKey ||
     key == driveDetailKey ||
     key == driveLogKey ||
+    key == driveAskedKey ||
     key == formCsvKey ||
     key == formLinkKey ||
     key == formImportedKey ||

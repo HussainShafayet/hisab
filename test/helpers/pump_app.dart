@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/app.dart';
 import 'package:hishab/core/database/app_database.dart';
+import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -57,6 +58,12 @@ Future<void> pumpAppWithDatabase(
   List<Override> overrides = const [],
 }) async {
   final time = now ?? testNow;
+  // Home asks once about the Google Drive backup after the first entry. A test
+  // of something else does not want that card in the way, so it counts as
+  // asked unless the test says otherwise (`drive_asked` = `false`).
+  if ((await db.settingsDao.getAll())[driveAskedKey] == null) {
+    await db.settingsDao.put(driveAskedKey, 'true');
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
