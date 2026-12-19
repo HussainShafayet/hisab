@@ -47,10 +47,11 @@
   1.19.0, only normal permissions), 64-bit libraries 16 KB aligned, signed with
   the upload key (SHA-1 `BB:7D:AE:CE:...:63:69:A7`, as above), and the icons
   (the monochrome one and the notification one too) are inside.
-- [ ] **Build the bundle again.** The one of 13 December is out of date: on 19
-  December the app got the rate service's credit and a clearer privacy policy.
-  Nothing was uploaded yet, so it can keep 1.19.0+34.
-- [ ] **Push the new privacy policy to `main`**, so the page Play links to says
+- [x] **Build the bundle again**: built 2026-12-19 from `main` (merge commit
+  `04aaae4`), with the rate service's credit and the clearer privacy policy.
+  Still 1.19.0+34, signed with the upload key; debug symbols in
+  `build/symbols/1.19.0`. The bundle of 13 December is replaced.
+- [x] **The new privacy policy is on `main`**, so the page Play links to says
   the same as the app.
 - [ ] **Package name**: open
   https://play.google.com/store/apps/details?id=com.hishab.app and see that
