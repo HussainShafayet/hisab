@@ -7,6 +7,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/metals/domain/metals.dart';
 import 'package:hishab/features/metals/presentation/providers/metals_providers.dart';
@@ -311,6 +312,10 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
                 ),
               ),
             ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: RateCredit(),
+          ),
           heading(tr('Your pieces')),
           if (holdings.isEmpty)
             EmptyState(

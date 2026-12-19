@@ -24,7 +24,7 @@
   the old fingerprint one, both from the App lock plugin), minSdk 24, target 36.
 - **Texts, graphics, policy, declarations**: the other files in this folder.
 
-## Before the first upload (state on 2026-12-12)
+## Before the first upload (state on 2026-12-19)
 - [x] **Icon.** A question mark whose dot is a taka coin (2026-12-12). Made by
   `python3 -I tool/make_app_icon.py`: the Play icon, the launcher icons (old,
   adaptive and the monochrome layer for Android 13+ themed icons) and the logo
@@ -47,6 +47,17 @@
   1.19.0, only normal permissions), 64-bit libraries 16 KB aligned, signed with
   the upload key (SHA-1 `BB:7D:AE:CE:...:63:69:A7`, as above), and the icons
   (the monochrome one and the notification one too) are inside.
+- [ ] **Build the bundle again.** The one of 13 December is out of date: on 19
+  December the app got the rate service's credit and a clearer privacy policy.
+  Nothing was uploaded yet, so it can keep 1.19.0+34.
+- [ ] **Push the new privacy policy to `main`**, so the page Play links to says
+  the same as the app.
+- [ ] **Package name**: open
+  https://play.google.com/store/apps/details?id=com.hishab.app and see that
+  nobody else has it. It cannot be changed after the first upload.
+- [ ] **Google Cloud** (before the testers install): consent screen name Taka
+  Gelo Koi; publishing status **In production** (in "Testing" only listed test
+  users get in, and their permission ends after 7 days).
 - [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Light
   mode, so the first screenshots show Light; one or two in Full show the rest.
 - [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
@@ -79,11 +90,18 @@ database).
    access, ads, content rating, target audience, data safety and financial
    features: answers in `data-safety.md`. The store listing also asks for a
    developer contact email, which Play shows to everyone.
+   - **Trader status** (EEA and UK consumer law): a new account declares it at
+     once. A free app without ads or purchases, made as a hobby, is usually
+     not a trader; a trader's address and phone number are shown to the public.
+     It is your own legal statement:
+     https://support.google.com/googleplay/android-developer/answer/17594752
 4. **Store listing**: `store-listing.md` and `assets/`; add 2 to 8 phone
    screenshots from your phone.
 5. **Release**: Testing, Closed testing (or Internal testing first), Create new
    release. Choose **Play App Signing** (the default): upload `app-release.aab`.
    Add release notes. Send to testers (add their Google emails to a list).
+   At least 12 must stay opted in for 14 days in a row. Write down what they
+   said and what you changed: the form for production access asks.
 6. After the test period: Production, Create release, the same bundle or a newer
    one, countries (Bangladesh and others), and send for review.
 
@@ -96,6 +114,9 @@ database).
   the SHA-1 of that **App signing key** (shown in the same page), or sign-in to
   Drive fails for people who installed from Play. The upload key's SHA-1 above is
   for the bundle only. (Noted as a reminder: nothing in the app needs to change.)
+- **Android vitals**: from 15 February 2027 Play holds apps to limits on memory
+  use; look at it after the testers have used the app. (The other new limit, on
+  code size, starts at 10 MB of DEX; this app has about 1.5 MB.)
 - Later updates: raise the version (`+N`), build the bundle, upload to a new
   release.
 

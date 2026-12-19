@@ -1,6 +1,6 @@
 # Taka Gelo Koi privacy policy
 
-Last updated: 13 December 2026
+Last updated: 19 December 2026
 
 Taka Gelo Koi ("the app") is a personal money tracker for Android. The same text is
 in the app under Settings > About > Privacy policy.
@@ -25,7 +25,8 @@ file is not locked, so someone who can read your files can read it, and it
 stays when the app is removed. You can switch it off in Settings.
 
 Backups, exports and pictures you make are yours: you decide where to keep or
-send them. The app does not send them anywhere by itself.
+send them. By itself, the app sends your records off your phone in one case
+only: Google Drive backup, if you switch it on.
 
 ## When the app uses the internet
 
@@ -37,14 +38,17 @@ address to that service.
 Google Drive backup, only if you switch it on: you sign in with your Google
 account and let the app keep its own files in your Drive (the permission
 drive.file). The app writes one backup file, Hishab-backup.json, to your Drive
-and reads it back when you restore. It keeps the email address of that account
-on your phone to show it. The file goes straight between your phone and
+and reads it back when you restore. Once it is on, the app also writes that file
+again by itself when you leave the app, until you switch Drive backup off. It
+keeps the email address of that account on your phone to show it. The file goes straight between your phone and
 Google, and the developer cannot see it. Google's privacy policy applies to
 your account and your Drive.
 
 Google Form for the bazar list, only if you link one: the app reads the
 published answers sheet of your form from Google when you open the bazar list.
 Nothing from your records is sent to the form.
+
+All of these connections are encrypted on the way (HTTPS).
 
 ## Text messages
 
@@ -63,6 +67,8 @@ Internet is for the things above. Notifications, vibration and starting after
 a restart are for the reminders you set. Biometric is for App lock.
 
 ## Deleting your data
+
+Your records stay until you delete them. The developer has no copy of them.
 
 Delete entries in the app, or use Delete all data in Settings. Removing the
 app removes its data from your phone, but not the copies: the files in

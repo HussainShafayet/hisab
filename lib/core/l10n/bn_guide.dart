@@ -220,7 +220,7 @@ const bnGuide = <String, String>{
   'Tick the accounts that count. Switch on Add money others owe you if it applies. Type any gold, silver or other savings.': 'যে অ্যাকাউন্ট ধরবেন তাতে টিক দিন। প্রযোজ্য হলে "অন্যের কাছে পাওনা যোগ করুন" চালু করুন। সোনা, রুপা বা অন্য সঞ্চয় হাতে লিখুন।',
   'Switch on Take off your debts and card bills to subtract what you owe.':
       '"ধার ও কার্ডের বিল বাদ দিন" চালু করলে আপনার দেনা বাদ যায়।',
-  'Choose the nisab by silver or gold and type the price of one gram, or tap Today\'s price to fetch it when you are online.': 'রুপা বা সোনা দিয়ে নিসাব বেছে নিন এবং এক গ্রামের দাম লিখুন, অথবা অনলাইনে থাকলে "আজকের দাম" চাপুন।',
+  'Choose the nisab by silver or gold and type the price of one gram, or tap Today\'s price to fetch it when you are online. Rates By Exchange Rate API, below it, opens the site the dollar rate comes from.': 'রুপা বা সোনা দিয়ে নিসাব বেছে নিন এবং এক গ্রামের দাম লিখুন, অথবা অনলাইনে থাকলে "আজকের দাম" চাপুন। নিচের "Rates By Exchange Rate API" চাপলে ডলারের রেট যে সাইট থেকে আসে সেটি খোলে।',
   'The result shows the zakat due, 2.5% of what is left, or says you are under the nisab.': 'ফলাফলে যাকাত কত দেখায়, অর্থাৎ বাকিটার ২.৫%, অথবা জানায় আপনি নিসাবের নিচে।',
   'Remember': 'মনে রাখুন',
   'This is a guide for your own calculation, not a ruling. Ask a scholar if unsure.': 'এটা আপনার নিজের হিসাবের সহায়ক, ফতোয়া নয়। সন্দেহ থাকলে আলেমের কাছে জেনে নিন।',
@@ -229,7 +229,7 @@ const bnGuide = <String, String>{
   'Your gold and silver in bhori, ana and roti, valued today.':
       'ভরি, আনা ও রতিতে আপনার সোনা-রুপা, আজকের দামে।',
   'Tap Add piece: choose gold or silver, a name like Necklace, how pure it is, and the weight in bhori, ana and roti (or in grams).': '"জিনিস যোগ করুন" চেপে সোনা বা রুপা, "হার"-এর মতো নাম, খাঁটিত্ব এবং ভরি-আনা-রতিতে (বা গ্রামে) ওজন দিন।',
-  'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more. Until a price is set, the total shows a dash.': 'সোনা ও রুপার এক ভরির দাম লিখুন, অথবা অনলাইনে থাকলে "আজকের দাম" চাপুন। জুয়েলার সাধারণত বেশি নেয়। দাম না দেওয়া পর্যন্ত মোট জায়গায় একটি ড্যাশ থাকে।',
+  'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more. Until a price is set, the total shows a dash. Rates By Exchange Rate API, under the prices, opens the site the dollar rate comes from.': 'সোনা ও রুপার এক ভরির দাম লিখুন, অথবা অনলাইনে থাকলে "আজকের দাম" চাপুন। জুয়েলার সাধারণত বেশি নেয়। দাম না দেওয়া পর্যন্ত মোট জায়গায় একটি ড্যাশ থাকে। দামের নিচের "Rates By Exchange Rate API" চাপলে ডলারের রেট যে সাইট থেকে আসে সেটি খোলে।',
   'The total shows the worth. Zakat counts it for you.':
       'মোট মূল্য দেখায়। যাকাতের হিসাবে এটা নিজে থেকে ধরা হয়।',
   'Takka, streaks and wrapped': 'টাক্কা, ধারা ও সারসংক্ষেপ',

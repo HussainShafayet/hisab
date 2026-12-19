@@ -127,6 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('metals-fetched')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rate-credit')), findsOneWidget);
     expect((await MetalsRepository(db).prices()).gold, 1200000);
   });
 

@@ -4,7 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 typedef PolicySection = ({String title, List<String> paragraphs});
 
 /// When the text below last changed.
-final privacyPolicyDate = DateTime(2026, 12, 13);
+final privacyPolicyDate = DateTime(2026, 12, 19);
 
 /// The privacy policy, in the chosen language. The same English text is in
 /// docs/play-store/privacy-policy.md, which Google Play links to; a test keeps
@@ -41,9 +41,10 @@ List<PolicySection> privacyPolicy() => [
         ' app is removed. You can switch it off in Settings.',
       ),
       tr(
-        'Backups, exports and pictures you make are yours: you decide where'
-        ' to keep or send them. The app does not send them anywhere by '
-        'itself.',
+        'Backups, exports and pictures you make are yours: you decide where '
+        'to keep or send them. By itself, the app sends your records off '
+        'your phone in one case only: Google Drive backup, if you switch it '
+        'on.',
       ),
     ],
   ),
@@ -61,7 +62,9 @@ List<PolicySection> privacyPolicy() => [
         'your Google account and let the app keep its own files in your '
         'Drive (the permission drive.file). The app writes one backup file,'
         ' Hishab-backup.json, to your Drive and reads it back when you '
-        'restore. It keeps the email address of that account on your phone '
+        'restore. Once it is on, the app also writes that file again by '
+        'itself when you leave the app, until you switch Drive backup off. '
+        'It keeps the email address of that account on your phone '
         'to show it. The file goes straight between your phone and Google, '
         "and the developer cannot see it. Google's privacy policy applies "
         'to your account and your Drive.',
@@ -72,6 +75,7 @@ List<PolicySection> privacyPolicy() => [
         'you open the bazar list. Nothing from your records is sent to the '
         'form.',
       ),
+      tr('All of these connections are encrypted on the way (HTTPS).'),
     ],
   ),
   (
@@ -106,6 +110,10 @@ List<PolicySection> privacyPolicy() => [
   (
     title: tr('Deleting your data'),
     paragraphs: [
+      tr(
+        'Your records stay until you delete them. The developer has no copy '
+        'of them.',
+      ),
       tr(
         'Delete entries in the app, or use Delete all data in Settings. '
         'Removing the app removes its data from your phone, but not the '

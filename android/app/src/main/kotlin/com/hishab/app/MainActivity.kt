@@ -49,6 +49,26 @@ class MainActivity : FlutterActivity() {
                     result.error("failed", e.message, null)
                 }
             }
+        // The credit of the rate service: the one web page the app opens.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/links")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "open") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val url = call.argument<String>("url")
+                if (url == null || !url.startsWith("https://")) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    result.success(true)
+                } catch (e: Exception) {
+                    // No browser on the phone.
+                    result.success(false)
+                }
+            }
         // App lock: the phone's own screen lock.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/app_lock")
             .setMethodCallHandler { call, result ->

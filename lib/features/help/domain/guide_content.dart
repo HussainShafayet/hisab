@@ -419,7 +419,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Working it out', steps: true, [
         'Tick the accounts that count. Switch on Add money others owe you if it applies. Type any gold, silver or other savings.',
         'Switch on Take off your debts and card bills to subtract what you owe.',
-        'Choose the nisab by silver or gold and type the price of one gram, or tap Today\'s price to fetch it when you are online.',
+        'Choose the nisab by silver or gold and type the price of one gram, or tap Today\'s price to fetch it when you are online. Rates By Exchange Rate API, below it, opens the site the dollar rate comes from.',
         'The result shows the zakat due, 2.5% of what is left, or says you are under the nisab.',
       ]),
       GuideSection('Remember', [
@@ -439,7 +439,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Using it', steps: true, [
         'Tap Add piece: choose gold or silver, a name like Necklace, how pure it is, and the weight in bhori, ana and roti (or in grams).',
-        'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more. Until a price is set, the total shows a dash.',
+        'Type the price of one bhori of gold and of silver, or tap Today\'s price to fetch it when you are online. A jeweller usually charges more. Until a price is set, the total shows a dash. Rates By Exchange Rate API, under the prices, opens the site the dollar rate comes from.',
         'The total shows the worth. Zakat counts it for you.',
       ]),
     ],

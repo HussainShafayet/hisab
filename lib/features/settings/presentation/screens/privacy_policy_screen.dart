@@ -6,8 +6,7 @@ import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/settings/domain/privacy_policy.dart';
 import 'package:intl/intl.dart';
 
-/// Puts [feedbackUrl] on the clipboard and says so. The app opens no web page
-/// itself.
+/// Puts [feedbackUrl] on the clipboard and says so.
 Future<void> copyFeedbackLink(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   await Clipboard.setData(const ClipboardData(text: feedbackUrl));
