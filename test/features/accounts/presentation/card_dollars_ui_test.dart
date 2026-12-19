@@ -349,6 +349,7 @@ void main() {
         find.textContaining('The market rate today is about ৳122.50'),
         findsOneWidget,
       );
+      expect(find.byKey(const ValueKey('rate-credit')), findsOneWidget);
     });
 
     testWithDatabase('keeps a taka amount that was typed already', (

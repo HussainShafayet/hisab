@@ -44,3 +44,11 @@ internet, and a yearly reminder of the zakat day.
 - `test/features/zakat/data/zakat_settings_test.dart` (settings, the reminder)
 - `test/features/zakat/presentation/zakat_screen_test.dart`
 - `test/core/net/rate_service_test.dart`
+- `test/core/widgets/rate_credit_test.dart`
+
+## Rate credit
+The terms of `open.er-api.com` ask for the link *Rates By Exchange Rate API*
+wherever its rates are used: Zakat, Gold & silver, and a dollar entry once
+*Use today's rate* was tapped (`RateCredit`, key `rate-credit`). It is in
+English in both languages. A tap opens the site (channel `hishab/links` in
+`MainActivity`, https only); when that fails the address is copied.

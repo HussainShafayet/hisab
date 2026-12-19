@@ -243,6 +243,7 @@ void main() {
         '231.49',
       );
       expect(find.byKey(const ValueKey('zakat-fetched')), findsOneWidget);
+      expect(find.byKey(const ValueKey('rate-credit')), findsOneWidget);
       expect((await ZakatSettingsRepository(db).load()).gramPrice, 23149);
       expect(rates.calls, 2);
     });

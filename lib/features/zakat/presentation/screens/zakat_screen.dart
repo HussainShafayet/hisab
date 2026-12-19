@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
@@ -342,6 +343,10 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
                 ),
               ),
             ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: RateCredit(),
+          ),
           heading(tr('Result')),
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 16),

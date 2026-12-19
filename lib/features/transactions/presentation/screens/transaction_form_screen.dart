@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
@@ -1520,7 +1521,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 label: Text(tr('Use today\'s rate')),
               ),
             ),
-          if (_rateNote != null && _type == TransactionType.expense)
+          if (_rateNote != null && _type == TransactionType.expense) ...[
             Text(
               _rateNote!,
               key: const ValueKey('usd-rate-note'),
@@ -1528,6 +1529,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            const RateCredit(),
+          ],
           if (_allowanceAfter case final after?)
             Padding(
               padding: const EdgeInsets.only(top: 4),
