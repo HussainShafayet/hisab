@@ -161,11 +161,11 @@ const guideTopics = <GuideTopic>[
         'If the limit is passed, nothing is blocked. The card says by how much, with three ways on: Pay the extra (a transfer of the part that is over), Change the limit (when the bank has raised it), and Add a late fee or charge for the fee the bank put on.',
       ]),
       GuideSection('Dollars', [
-        'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate. The balance stays in taka.',
+        'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate, and after it the taka follows the dollars you type. A taka you typed yourself is left as it is. The balance stays in taka.',
         'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.',
         'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.',
         'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.',
-        'On a credit card\'s page, Dollar tracking shows how the dollars add up and every entry with dollars, with the dollars still due after each one. A payment or refund that cleared more than was due is marked: look there when the dollars due are not what you expect.',
+        'On a credit card\'s page, Dollar tracking shows the dollars due and what is left. Tap Details for how they add up and every entry with dollars. When the figure differs from your bank\'s, tap Match with the bank and type the dollar due it shows.',
       ]),
     ],
   ),

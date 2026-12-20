@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/net/rate_service.dart';
+import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
@@ -352,6 +356,91 @@ void main() {
       expect(find.byKey(const ValueKey('rate-credit')), findsOneWidget);
     });
 
+    testWithDatabase('the taka follows the dollars after the rate', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await makeCard(db);
+      await seedBasics(db);
+      await pumpAppWithDatabase(
+        tester,
+        db,
+        overrides: [
+          rateServiceProvider.overrideWithValue(
+            FakeRateService(bdtPerUsd: 122.5),
+          ),
+        ],
+      );
+      await openAddForm(tester);
+      await showDollars(tester);
+      final dollars = find.byKey(const ValueKey('usd-field'));
+      await tester.enterText(dollars, '20');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('usd-rate')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(dollars, '30');
+      await tester.pump();
+      expect(amountText(tester), '3675');
+      await tester.enterText(dollars, '');
+      await tester.pump();
+      expect(amountText(tester), '');
+      await tester.enterText(dollars, '10');
+      await tester.pump();
+      expect(amountText(tester), '1225');
+
+      // What the bank charged, typed by hand, is left alone.
+      await typeAmount(tester, '1300');
+      await tester.enterText(dollars, '40');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('usd-rate')));
+      await tester.pumpAndSettle();
+      expect(amountText(tester), '1300');
+    });
+
+    testWithDatabase('a saved entry is worked out again for new dollars', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final card = await makeCard(db);
+      final b = await seedBasics(db);
+      final id = await db.transactionsDao.insertTransaction(
+        TransactionsCompanion.insert(
+          type: TransactionType.expense,
+          amount: 245000,
+          accountId: card,
+          categoryId: Value(b.food),
+          date: DateTime(2026, 10, 10, 9),
+          usdAmount: const Value(2000),
+        ),
+      );
+      await pumpAppWithDatabase(
+        tester,
+        db,
+        overrides: [
+          rateServiceProvider.overrideWithValue(
+            FakeRateService(bdtPerUsd: 122.5),
+          ),
+        ],
+      );
+      unawaited(
+        GoRouter.of(tester.element(find.byType(Scaffold).first))
+            .push(AppRoutes.editTransaction(id)),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const ValueKey('usd-field')), '30');
+      await tester.pump();
+      // No rate yet: the saved taka stays until it is asked for.
+      expect(amountText(tester), '2450');
+      await tester.tap(find.byKey(const ValueKey('usd-rate')));
+      await tester.pumpAndSettle();
+
+      expect(amountText(tester), '3675');
+    });
+
     testWithDatabase('keeps a taka amount that was typed already', (
       tester,
       db,
@@ -475,11 +564,88 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> openDetails(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('dollars-details')));
+      await tester.pumpAndSettle();
+    }
+
+    testWithDatabase('the page says the dollars due and left once', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final ids = await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      expect(find.byKey(ValueKey('card-usd-due-${ids.card}')), findsNothing);
+      expect(
+        textOf(tester, 'card-usd-left-${ids.card}'),
+        startsWith('Left in taka: '),
+      );
+      expect(
+        find.byKey(ValueKey('card-usd-spent-${ids.card}')),
+        findsOneWidget,
+      );
+    });
+
+    testWithDatabase('shows the due and what is left first', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      expect(textOf(tester, 'dollars-summary'), '\$7.45 due · \$66.55 left');
+      expect(find.byKey(const ValueKey('dollars-spent')), findsNothing);
+      expect(find.text('Entries with dollars'), findsNothing);
+    });
+
+    testWithDatabase('matches the due with the bank, and back', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      await tester.tap(find.byKey(const ValueKey('dollars-match')));
+      await tester.pumpAndSettle();
+      // Nothing typed yet.
+      await tester.tap(find.byKey(const ValueKey('bank-match-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bank-due-error')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('bank-due')), '25');
+      await tester.tap(find.byKey(const ValueKey('bank-match-save')));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'dollars-summary'), '\$25.00 due · \$49.00 left');
+      expect(find.byKey(const ValueKey('dollars-matched')), findsOneWidget);
+      await openDetails(tester);
+      expect(find.byKey(const ValueKey('dollar-match-step')), findsOneWidget);
+      // The entries are inside the bank's figure: no old due, no warning.
+      expect(find.textContaining('· still due'), findsNothing);
+      expect(find.textContaining('more than was due'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('dollars-match')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('bank-match-remove')));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'dollars-summary'), '\$7.45 due · \$66.55 left');
+      expect(find.byKey(const ValueKey('dollars-matched')), findsNothing);
+    });
+
     testWithDatabase('shows how the dollars add up', (tester, db) async {
       useTallScreen(tester);
       await eblCard(db);
       await pumpAppWithDatabase(tester, db);
       await openCard(tester);
+      await openDetails(tester);
 
       expect(
         find.byKey(const ValueKey('card-dollar-tracking')),
@@ -487,7 +653,8 @@ void main() {
       );
       expect(textOf(tester, 'dollars-limit'), '\$74.00');
       expect(textOf(tester, 'dollars-spent'), '\$25.00');
-      expect(textOf(tester, 'dollars-refunded'), '\$0.00');
+      // Nothing was refunded, so that line is left out.
+      expect(find.byKey(const ValueKey('dollars-refunded')), findsNothing);
       expect(textOf(tester, 'dollars-cleared'), '\$17.55');
       expect(textOf(tester, 'dollars-due'), '\$7.45');
       expect(textOf(tester, 'dollars-left'), '\$66.55');
@@ -500,6 +667,7 @@ void main() {
         final ids = await eblCard(db);
         await pumpAppWithDatabase(tester, db);
         await openCard(tester);
+        await openDetails(tester);
 
         // Newest first, with what was due after each.
         expect(
@@ -526,6 +694,7 @@ void main() {
       final ids = await eblCard(db);
       await pumpAppWithDatabase(tester, db);
       await openCard(tester);
+      await openDetails(tester);
 
       await tester.tap(find.byKey(ValueKey('dollar-entry-${ids.payment}')));
       await tester.pumpAndSettle();

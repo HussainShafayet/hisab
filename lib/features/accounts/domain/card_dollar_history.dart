@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:hishab/features/accounts/domain/card_dollars.dart';
+
 /// What an entry with dollars did to a credit card's dollars.
 enum CardDollarKind {
   /// Dollars spent with the card (an expense).
@@ -10,6 +12,10 @@ enum CardDollarKind {
 
   /// Dollars a bill payment cleared (a transfer into the card).
   paid,
+
+  /// Not an entry: where the card was matched with the bank. Its dollars are
+  /// the bank's figure and its id is 0.
+  matched,
 }
 
 /// One entry of a credit card that has dollars.
@@ -54,13 +60,39 @@ class CardDollarStep {
 
 /// The history of a card's dollars, oldest first, with the dollars due after
 /// each entry. It is the same sum the card uses (spent less refunded less
-/// cleared, never below zero), so the last step ends where the card does; the
-/// steps show where a payment or refund went past what was due.
-List<CardDollarStep> cardDollarSteps(List<CardDollarEntry> entries) {
+/// cleared, never below zero, starting over from the bank's figure at
+/// [match]), so the last step ends where the card does; the steps show where a
+/// payment or refund went past what was due.
+List<CardDollarStep> cardDollarSteps(
+  List<CardDollarEntry> entries, {
+  DollarMatch? match,
+}) {
   final steps = <CardDollarStep>[];
   // Spent less cleared: below zero means more was cleared than spent.
   var net = 0;
+  var pending = match;
+
+  void takeBankFigure(DollarMatch bank) {
+    net = bank.due;
+    pending = null;
+    steps.add(
+      CardDollarStep(
+        entry: CardDollarEntry(
+          id: 0,
+          date: bank.at,
+          kind: CardDollarKind.matched,
+          cents: bank.due,
+          poisha: 0,
+        ),
+        dueAfter: bank.due,
+        extra: 0,
+      ),
+    );
+  }
+
   for (final entry in entries) {
+    final bank = pending;
+    if (bank != null && entry.date.isAfter(bank.at)) takeBankFigure(bank);
     final creditBefore = math.max(0, -net);
     net += entry.kind == CardDollarKind.spent ? entry.cents : -entry.cents;
     final creditAfter = math.max(0, -net);
@@ -74,5 +106,7 @@ List<CardDollarStep> cardDollarSteps(List<CardDollarEntry> entries) {
       ),
     );
   }
+  final bank = pending;
+  if (bank != null) takeBankFigure(bank);
   return steps;
 }

@@ -159,6 +159,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                   CreditCardDetails(
                     card: card,
                     today: now,
+                    dollarsShownAbove: card.showsDollars,
                     onPay: () => context.push(
                       AppRoutes.payCardBill(
                         account.id,

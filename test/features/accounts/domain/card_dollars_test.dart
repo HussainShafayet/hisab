@@ -183,4 +183,16 @@ void main() {
       expect(cards.single.dollars.spent, 4000);
     });
   });
+
+  test('a matched card owes the bank figure and what came after', () {
+    final dollars = CardDollars(
+      spent: 2500,
+      settled: 1755,
+      match: (due: 2500, at: DateTime(2026, 10, 4)),
+      sinceMatch: -500,
+    );
+
+    expect(dollars.due, 2000);
+    expect(dollars.isUsed, isTrue);
+  });
 }

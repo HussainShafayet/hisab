@@ -38,6 +38,12 @@ class Accounts extends Table {
   /// period (always, for an allowance that never starts again). Null if none.
   IntColumn get usdUsedBefore => integer().nullable()();
 
+  /// The dollars the bank said were due when the card was last matched with
+  /// it, in US cents, and when. Entries dated up to then are part of that
+  /// figure; later ones are added to it. Null when never matched.
+  IntColumn get usdMatchedDue => integer().nullable()();
+  DateTimeColumn get usdMatchedAt => dateTime().nullable()();
+
   /// A credit card only: the day of the month the bill is due, 1 to 31. In a
   /// shorter month it is the last day. Null when not set.
   IntColumn get billDueDay => integer().nullable()();

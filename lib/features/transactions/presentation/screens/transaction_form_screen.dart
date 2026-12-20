@@ -238,6 +238,16 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   bool _fetchingRate = false;
   String? _rateNote;
 
+  /// The rate "Use today's rate" fetched for this entry, and the taka it last
+  /// filled. The taka follows the dollars while it still shows that (or is
+  /// empty): a taka typed by hand, such as what the bank charged, is left.
+  double? _rate;
+  String? _ratedAmount;
+
+  /// The dollars and the taka of the entry being changed or copied.
+  int? _savedUsd;
+  String? _savedTaka;
+
   /// An income opened to change or copy while income is hidden: its amount
   /// stays covered until the eye is tapped.
   bool _masked = false;
@@ -280,6 +290,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _moreOpen = _tagId != null || _feeling != null;
     final usd = source?.usdAmount;
     _usd.text = usd == null ? '' : poishaToInput(usd);
+    _savedUsd = usd;
+    _savedTaka = usd == null ? null : _amount.text;
     _dollarsOpen = usd != null;
     _day = dateOnly(_isEditing ? source!.date : now);
     if (_isEditing) _time = TimeOfDay.fromDateTime(source!.date);
@@ -857,6 +869,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _fee.clear();
       _usd.clear();
       _dollarsOpen = false;
+      _forgetRate();
     });
   }
 
@@ -896,6 +909,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _fee.clear();
       _usd.clear();
       _dollarsOpen = false;
+      _forgetRate();
     });
     if (!_calculator) _amountFocus.requestFocus();
   }
@@ -1114,7 +1128,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     setState(() {
       _usd.clear();
       _dollarsOpen = false;
-      _rateNote = null;
+      _forgetRate();
       _error = null;
     });
   }
@@ -1496,6 +1510,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             onChanged: (_) => setState(() {
               _error = null;
               _notice = null;
+              _followDollars();
             }),
             helperText: _dollarTexts.hint,
             suffixIcon: IconButton(
@@ -1979,6 +1994,30 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// Looks up today's market rate for a dollar. With the taka amount still
   /// empty it fills it in from the dollars; the bank's own rate is what is
   /// charged, so the figure is only a start.
+  /// Writes the taka of the dollars now typed, at the rate of this entry,
+  /// unless the taka was typed by hand.
+  void _followDollars() {
+    final rate = _rate;
+    if (rate == null || _type != TransactionType.expense) return;
+    final taka = _amount.text.trim();
+    if (taka.isNotEmpty && taka != _ratedAmount) return;
+    final usd = _usd.text.trim().isEmpty ? 0 : parseTakaToPoisha(_usd.text);
+    // A half typed number, such as "2.", changes nothing.
+    if (usd != null) _fillTaka(usd, rate);
+  }
+
+  void _fillTaka(int usd, double rate) {
+    final text = usd <= 0 ? '' : poishaToInput((usd * rate).round());
+    _ratedAmount = text;
+    _setAmountText(text);
+  }
+
+  void _forgetRate() {
+    _rate = null;
+    _ratedAmount = null;
+    _rateNote = null;
+  }
+
   Future<void> _useTodaysRate() async {
     final usd = parseTakaToPoisha(_usd.text);
     if (usd == null || usd <= 0) {
@@ -1993,8 +2032,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       final rate = await ref.read(rateServiceProvider).usdToBdt();
       if (!mounted) return;
       setState(() {
-        if (_amount.text.trim().isEmpty) {
-          _setAmountText(poishaToInput((usd * rate).round()));
+        _rate = rate;
+        // The dollars may have been typed on while the rate was fetched.
+        final dollars = parseTakaToPoisha(_usd.text) ?? usd;
+        final taka = _amount.text.trim();
+        // A saved taka belongs to its saved dollars: with others it is old.
+        final outOfDate = taka == _savedTaka && dollars != _savedUsd;
+        if (taka.isEmpty || taka == _ratedAmount || outOfDate) {
+          _fillTaka(dollars, rate);
         }
         _rateNote = tr(
           'The market rate today is about {rate} for each dollar. Your '

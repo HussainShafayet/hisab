@@ -71,12 +71,17 @@ class CreditCardDetails extends ConsumerWidget {
     required this.card,
     required this.today,
     required this.onPay,
+    this.dollarsShownAbove = false,
     super.key,
   });
 
   final CreditCardStatus card;
   final DateTime today;
   final VoidCallback onPay;
+
+  /// The page has the dollar box above (see `CardDollarTracking`), which says
+  /// the dollars due and left, so the lines here leave them out.
+  final bool dollarsShownAbove;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,7 +134,8 @@ class CreditCardDetails extends ConsumerWidget {
         ),
         // These are amounts too.
         if (card.isOverLimit && !hidden) _OverLimit(card: card),
-        if (card.showsDollars && !hidden) _DollarLines(card: card),
+        if (card.showsDollars && !hidden)
+          _DollarLines(card: card, withDueAndLeft: !dollarsShownAbove),
       ],
     );
   }
@@ -208,9 +214,12 @@ class _OverLimit extends StatelessWidget {
 /// The dollar side of a card: spent this month, still due, and what is left
 /// to spend in taka and in dollars.
 class _DollarLines extends StatelessWidget {
-  const _DollarLines({required this.card});
+  const _DollarLines({required this.card, required this.withDueAndLeft});
 
   final CreditCardStatus card;
+
+  /// False where the dollars due and left are already said above.
+  final bool withDueAndLeft;
 
   @override
   Widget build(BuildContext context) {
@@ -250,14 +259,15 @@ class _DollarLines extends StatelessWidget {
                 'amount': formatUsd(card.dollars.spentThisMonth),
               }),
             ),
-            line(
-              'card-usd-due',
-              tr('Dollars still due: {amount}', {
-                'amount': formatUsd(card.dollars.due),
-              }),
-              strong: card.dollars.due > 0,
-            ),
-            if (usdLeft != null)
+            if (withDueAndLeft)
+              line(
+                'card-usd-due',
+                tr('Dollars still due: {amount}', {
+                  'amount': formatUsd(card.dollars.due),
+                }),
+                strong: card.dollars.due > 0,
+              ),
+            if (usdLeft != null && withDueAndLeft)
               line(
                 'card-usd-left',
                 takaLeft == null
@@ -266,6 +276,11 @@ class _DollarLines extends StatelessWidget {
                         'taka': formatPoisha(takaLeft),
                         'usd': formatUsd(usdLeft),
                       }),
+              )
+            else if (usdLeft != null && takaLeft != null)
+              line(
+                'card-usd-left',
+                tr('Left in taka: {taka}', {'taka': formatPoisha(takaLeft)}),
               ),
             if (totalLeft != null)
               line(

@@ -13,6 +13,7 @@ const bnDollars = <String, String>{
   'Enter a valid dollar amount, like 25 or 25.50.':
       'সঠিক ডলারের অঙ্ক লিখুন, যেমন 25 বা 25.50।',
   'Left in dollars: {usd}': 'ডলারে বাকি আছে: {usd}',
+  'Left in taka: {taka}': 'টাকায় বাকি আছে: {taka}',
   'Left: {taka} in taka and {usd} in dollars':
       'বাকি আছে: টাকায় {taka} আর ডলারে {usd}',
   'Lowers the dollars you owe on the card.':
@@ -75,7 +76,7 @@ const bnDollars = <String, String>{
   'In 1 day': '1 দিন পরে',
   'In {n} days': '{n} দিন পরে',
   'Dollars': 'ডলার',
-  'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate. The balance stays in taka.': 'ডলারে কিছু কিনেছেন? খরচ লেখার ফর্মে প্রতিটি অ্যাকাউন্টে ডলারের ঘর আছে (পুরো মোডে)। অঙ্কের ঘরে লিখুন অ্যাকাউন্ট থেকে যত টাকা গেছে, আর তার পাশে ডলার। "আজকের দর নিন" বাজারদরে টাকা বসিয়ে দিতে পারে। ব্যালেন্স টাকাতেই থাকে।',
+  'Bought something in dollars? In the add form the dollar box is on every account (in Full mode). Write the taka the account lost as the amount, and the dollars beside it. Use today\'s rate can fill the taka from the market rate, and after it the taka follows the dollars you type. A taka you typed yourself is left as it is. The balance stays in taka.': 'ডলারে কিছু কিনেছেন? খরচ লেখার ফর্মে প্রতিটি অ্যাকাউন্টে ডলারের ঘর আছে (পুরো মোডে)। অঙ্কের ঘরে লিখুন অ্যাকাউন্ট থেকে যত টাকা গেছে, আর তার পাশে ডলার। "আজকের দর নিন" বাজারদরে টাকা বসিয়ে দিতে পারে, আর তারপর ডলার বদলালে টাকাও বদলায়। আপনি নিজে টাকা লিখলে সেটা আর বদলায় না। ব্যালেন্স টাকাতেই থাকে।',
   'A debit or credit card can have a dollar allowance: the dollars your bank endorsed it for. Choose how it starts again: Every year or Every month from the day it was endorsed, Never (one total that only goes down), or, for a credit card, When the bill is paid.': 'ডেবিট বা ক্রেডিট কার্ডে ডলারের অ্যালাউন্স রাখা যায়: ব্যাংক কার্ডে যত ডলার এনডোর্স করেছে। কখন আবার শুরু হবে বেছে নিন: এনডোর্সের দিন থেকে প্রতি বছর বা প্রতি মাসে, কখনো না (একটাই মোট, শুধু কমে), অথবা ক্রেডিট কার্ডে বিল শোধ করলে।',
   'The card shows how much is left and when it starts again, and its page shows what is used and the period. The add form says how many dollars would be left after the entry, and warns when it goes over, but never stops you.': 'কার্ডে দেখায় কত বাকি আর কবে আবার শুরু, আর কার্ডের পাতায় কত খরচ হয়েছে ও মেয়াদ। খরচ লেখার ফর্ম বলে এই খরচের পরে কত ডলার বাকি থাকবে, আর ছাড়িয়ে গেলে সাবধান করে, কিন্তু কখনো আটকায় না।',
   'Already used, in the account form, is for a card you add in the middle of a period: type what the bank already counted, so the numbers match.': 'অ্যাকাউন্টের ফর্মের "আগেই খরচ হয়েছে" সেই কার্ডের জন্য, যা মেয়াদের মাঝখানে যোগ করছেন: ব্যাংক যা গুনেছে তা লিখুন, যাতে অঙ্ক মেলে।',
@@ -99,5 +100,22 @@ const bnDollars = <String, String>{
       'বাকি ছিল তার চেয়ে {amount} বেশি শোধ হয়েছে। পরের খরচে সেটা কাজে লাগে।',
   'Show fewer': 'কম দেখান',
   'Show all': 'সব দেখান',
-  'On a credit card\'s page, Dollar tracking shows how the dollars add up and every entry with dollars, with the dollars still due after each one. A payment or refund that cleared more than was due is marked: look there when the dollars due are not what you expect.': 'ক্রেডিট কার্ডের পাতায় ডলারের হিসাব দেখায় ডলার কীভাবে মিলছে, আর ডলারের প্রতিটি এন্ট্রি, প্রতিটির পরে এখনও কত ডলার বাকি। বাকি ছিল তার চেয়ে বেশি শোধ বা ফেরত হলে সেটা চিহ্নিত থাকে: ডলারে বাকি আপনার আন্দাজের সাথে না মিললে সেখানে দেখুন।',
+  'Details': 'বিস্তারিত',
+  '{due} due': '{due} বাকি',
+  '{due} due · {amount} left': '{due} বাকি · আর {amount} খরচ করা যাবে',
+  '{due} due · {amount} over the limit': '{due} বাকি · লিমিট {amount} পার',
+  'Match with the bank': 'ব্যাংকের সাথে মিলান',
+  'Matched with the bank': 'ব্যাংকের সাথে মেলানো',
+  'Matched with the bank on {date}.':
+      '{date} তারিখে ব্যাংকের সাথে মেলানো হয়েছে।',
+  'Type the dollar due your bank shows now. Everything dated up to now counts as part of it; later entries are added to it.': 'ব্যাংক এখন যত ডলার বাকি দেখাচ্ছে সেটি লিখুন। এখন পর্যন্ত তারিখের সব এন্ট্রি এর মধ্যে ধরা হবে; পরের এন্ট্রি এর সাথে যোগ হবে।',
+  'Dollar due at the bank': 'ব্যাংকে ডলার বাকি',
+  'Remove the match': 'মেলানো বাদ দিন',
+  'Type the dollar due. Type 0 if nothing is due.':
+      'বাকি ডলার লিখুন। কিছু বাকি না থাকলে ০ লিখুন।',
+  'The dollar due cannot be below zero.': 'বাকি ডলার শূন্যের নিচে হতে পারে না।',
+  'Only a card whose dollars a bill clears can be matched with the bank.':
+      'যে কার্ডের ডলার বিল দিলে শোধ হয়, শুধু সেটিই ব্যাংকের সাথে মেলানো যায়।',
+  'Still due is what the bank said, plus what was spent after that, less what was refunded or cleared after it.': 'এখনও বাকি = ব্যাংক যা বলেছিল, তার সাথে পরের খরচ যোগ করে, পরের ফেরত ও বিল শোধ বাদ দিয়ে।',
+  'On a credit card\'s page, Dollar tracking shows the dollars due and what is left. Tap Details for how they add up and every entry with dollars. When the figure differs from your bank\'s, tap Match with the bank and type the dollar due it shows.': 'ক্রেডিট কার্ডের পাতায় ডলারের হিসাব দেখায় কত ডলার বাকি আর কত খরচ করা যাবে। হিসাব কীভাবে মিলছে আর ডলারের সব এন্ট্রি দেখতে "বিস্তারিত" চাপুন। ব্যাংকের অঙ্কের সাথে না মিললে "ব্যাংকের সাথে মিলান" চেপে ব্যাংক যত ডলার বাকি দেখায় সেটি লিখুন।',
 };

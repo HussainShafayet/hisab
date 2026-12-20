@@ -42,27 +42,39 @@ class AccountsRepository {
     final transfer = TransactionType.transfer.name;
     // The type names come from our own enum, never from user input. A
     // transfer counts for the card it goes into, the rest for their account.
+    // A matched card gets an empty row too, so it shows without any entry.
     return _db
         .customSelect(
-          'SELECT agg.*, (SELECT t2.amount * 1.0 / t2.usd_amount '
+          'SELECT agg.*, m.usd_matched_due AS matched_due, '
+          'm.usd_matched_at AS matched_at, '
+          '(SELECT t2.amount * 1.0 / t2.usd_amount '
           "FROM transactions t2 WHERE t2.type = '$expense' "
           'AND t2.account_id = agg.card_id AND t2.usd_amount IS NOT NULL '
           'ORDER BY t2.date DESC, t2.id DESC LIMIT 1) AS last_rate '
+          'FROM (SELECT e.card_id AS card_id, '
+          "SUM(CASE WHEN e.type = '$expense' THEN e.usd_amount ELSE 0 END) "
+          'AS spent, '
+          "SUM(CASE WHEN e.type = '$income' THEN e.usd_amount ELSE 0 END) "
+          'AS refunded, '
+          "SUM(CASE WHEN e.type = '$transfer' THEN e.usd_amount ELSE 0 END) "
+          'AS settled, '
+          "SUM(CASE WHEN e.type = '$expense' AND e.date >= ? AND e.date < ? "
+          'THEN e.usd_amount ELSE 0 END) AS month_spent, '
+          'SUM(CASE WHEN c.usd_matched_at IS NULL '
+          'OR e.date <= c.usd_matched_at THEN 0 '
+          "WHEN e.type = '$expense' THEN e.usd_amount "
+          'ELSE -e.usd_amount END) AS since_match '
           'FROM (SELECT '
           "CASE WHEN type = '$transfer' THEN to_account_id ELSE account_id END "
-          'AS card_id, '
-          "SUM(CASE WHEN type = '$expense' THEN usd_amount ELSE 0 END) "
-          'AS spent, '
-          "SUM(CASE WHEN type = '$income' THEN usd_amount ELSE 0 END) "
-          'AS refunded, '
-          "SUM(CASE WHEN type = '$transfer' THEN usd_amount ELSE 0 END) "
-          'AS settled, '
-          "SUM(CASE WHEN type = '$expense' AND date >= ? AND date < ? "
-          'THEN usd_amount ELSE 0 END) AS month_spent '
+          'AS card_id, type, usd_amount, date '
           'FROM transactions WHERE usd_amount IS NOT NULL '
-          'GROUP BY card_id) agg',
+          "UNION ALL SELECT id, '', 0, 0 FROM accounts "
+          'WHERE usd_matched_at IS NOT NULL) e '
+          'JOIN accounts c ON c.id = e.card_id '
+          'GROUP BY e.card_id) agg '
+          'JOIN accounts m ON m.id = agg.card_id',
           variables: [Variable.withDateTime(start), Variable.withDateTime(end)],
-          readsFrom: {_db.transactions},
+          readsFrom: {_db.transactions, _db.accounts},
         )
         .watch()
         .map(
@@ -74,10 +86,65 @@ class AccountsRepository {
                 settled: row.read<int>('settled'),
                 spentThisMonth: row.read<int>('month_spent'),
                 lastRate: row.readNullable<double>('last_rate'),
+                match: switch ((
+                  row.readNullable<int>('matched_due'),
+                  row.readNullable<DateTime>('matched_at'),
+                )) {
+                  (final due?, final at?) => (due: due, at: at),
+                  _ => null,
+                },
+                sinceMatch: row.read<int>('since_match'),
               ),
           },
         );
   }
+
+  /// Takes [due] US cents as the dollars owed on a card at [at], the figure the
+  /// bank shows: entries dated up to then are part of it and later ones are
+  /// added to it. Only for a card whose dollars a bill payment clears.
+  Future<void> matchCardDollars(
+    int cardId, {
+    required int due,
+    required DateTime at,
+  }) async {
+    if (due < 0) {
+      throw ValidationException(tr('The dollar due cannot be below zero.'));
+    }
+    final card = await _db.accountsDao.getById(cardId);
+    if (card == null) throw ValidationException(tr('Account not found.'));
+    if (!_billClearsDollars(card.type, card.usdLimit, card.usdReset)) {
+      throw ValidationException(
+        tr(
+          'Only a card whose dollars a bill clears can be matched with the bank.',
+        ),
+      );
+    }
+    await _db.accountsDao.updateAccount(
+      card.copyWith(usdMatchedDue: Value(due), usdMatchedAt: Value(at)),
+    );
+  }
+
+  /// Goes back to counting a card's dollars due from its entries alone.
+  Future<void> removeCardDollarMatch(int cardId) async {
+    final card = await _db.accountsDao.getById(cardId);
+    if (card == null) throw ValidationException(tr('Account not found.'));
+    await _db.accountsDao.updateAccount(
+      card.copyWith(
+        usdMatchedDue: const Value(null),
+        usdMatchedAt: const Value(null),
+      ),
+    );
+  }
+
+  /// A credit card whose dollars come back when the bill is paid, not one with
+  /// an allowance.
+  static bool _billClearsDollars(
+    AccountType type,
+    int? usdLimit,
+    DollarReset? usdReset,
+  ) =>
+      type == AccountType.creditCard &&
+      (usdLimit == null || usdReset == null || usdReset == DollarReset.bill);
 
   /// Every entry with dollars on a credit card, oldest first: what was spent
   /// with it, refunded to it and cleared by payments into it. Shown on the
@@ -238,6 +305,12 @@ class AccountsRepository {
         usdCycleStart: Value(card.usdCycleStart),
         usdUsedBefore: Value(card.usdUsedBefore),
         billDueDay: Value(card.dueDay),
+        usdMatchedDue: _billClearsDollars(type, card.usdLimit, card.usdReset)
+            ? const Value.absent()
+            : const Value(null),
+        usdMatchedAt: _billClearsDollars(type, card.usdLimit, card.usdReset)
+            ? const Value.absent()
+            : const Value(null),
       ),
     );
   }
