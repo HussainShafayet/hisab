@@ -63,6 +63,8 @@ class BackupRepository {
             usdReset: a.usdReset,
             usdCycleStart: a.usdCycleStart?.toUtc(),
             usdUsedBefore: a.usdUsedBefore,
+            usdMatchedDue: a.usdMatchedDue,
+            usdMatchedAt: a.usdMatchedAt?.toUtc(),
             billDueDay: a.billDueDay,
           ),
       ],
@@ -323,6 +325,8 @@ class BackupRepository {
                 usdReset: Value(a.usdReset),
                 usdCycleStart: Value(a.usdCycleStart),
                 usdUsedBefore: Value(a.usdUsedBefore),
+                usdMatchedDue: Value(a.usdMatchedDue),
+                usdMatchedAt: Value(a.usdMatchedAt),
                 billDueDay: Value(a.billDueDay),
               ),
           ]);

@@ -47,7 +47,9 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// 18: the dollar allowance of a card (`usdReset`, `usdCycleStart` and
 /// `usdUsedBefore` on an account). An older file has none, and a credit card
 /// with a dollar limit is then read as before.
-const backupFormatVersion = 18;
+/// 19: a card's dollars matched with the bank (`usdMatchedDue`,
+/// `usdMatchedAt`).
+const backupFormatVersion = 19;
 
 const _appId = 'hishab';
 
@@ -156,6 +158,8 @@ class BackupAccount {
     this.usdReset,
     this.usdCycleStart,
     this.usdUsedBefore,
+    this.usdMatchedDue,
+    this.usdMatchedAt,
     this.billDueDay,
   });
 
@@ -176,6 +180,8 @@ class BackupAccount {
       ),
       usdCycleStart: _dateOrNull(json, 'usdCycleStart', where),
       usdUsedBefore: _intOrNull(json, 'usdUsedBefore', where),
+      usdMatchedDue: _intOrNull(json, 'usdMatchedDue', where),
+      usdMatchedAt: _dateOrNull(json, 'usdMatchedAt', where),
       billDueDay: _intOrNull(json, 'billDueDay', where),
     );
   }
@@ -198,6 +204,10 @@ class BackupAccount {
   final DollarReset? usdReset;
   final DateTime? usdCycleStart;
   final int? usdUsedBefore;
+
+  /// The dollars matched with the bank (format 19 and later).
+  final int? usdMatchedDue;
+  final DateTime? usdMatchedAt;
   final int? billDueDay;
 
   Map<String, Object?> toJson() => {
@@ -213,6 +223,8 @@ class BackupAccount {
     'usdReset': usdReset?.name,
     'usdCycleStart': usdCycleStart == null ? null : _iso(usdCycleStart!),
     'usdUsedBefore': usdUsedBefore,
+    'usdMatchedDue': usdMatchedDue,
+    'usdMatchedAt': usdMatchedAt == null ? null : _iso(usdMatchedAt!),
     'billDueDay': billDueDay,
   };
 }

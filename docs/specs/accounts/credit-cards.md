@@ -97,17 +97,35 @@ never instead of it.
 - A transaction with dollars shows `$25.00` in its row.
 - **Dollar tracking** (`card-dollar-tracking`) on the account page of a card
   with a dollar limit or any dollar entry (not a card with an allowance, which
-  has its own box): the dollar limit, spent, refunded, cleared by bills, still
-  due and left in dollars, one line each, and a short line that says how still
-  due is worked out. Under it *Entries with dollars*, newest first (six, then
-  *Show all*): the day, what it was (*Spent*, *Refund*, *Bill payment*), the
-  dollars, the taka beside them and the dollars still due after it. Tapping an
-  entry opens it to be changed. A refund or payment that cleared more dollars
-  than were due then says so (*Cleared $17.55 more than was due. It counts for
-  the spending after it.*): that is what makes the dollars due less than the
-  dollars spent, and it is the thing to look for when a card shows less due
-  than expected. The steps follow the same sum as the card (`cardDollarSteps`),
-  so the last one ends where the card does.
+  has its own box): one line, *$7.45 due · $66.55 left* (`dollars-summary`; past
+  the limit *… over the limit*), and two buttons.
+  - **Match with the bank** (`dollars-match`): type the dollar due the bank shows
+    (`bank-due`; 0 is fine). That figure is the due from that moment: entries
+    dated up to then are part of it, later spending is added and later refunds
+    and payments are taken off. It does not change any entry or the taka
+    balance, but the taka part of what is owed, and so the taka limit, follows
+    the dollars due. The box then says the day it was matched
+    (`dollars-matched`). Matching again replaces it; *Remove the match* goes
+    back to counting from the entries. Only the latest match is kept. A card
+    that gets a dollar allowance, or is no longer a credit card, forgets it.
+  - **Details** (`dollars-details`), closed at first: the dollar limit, spent,
+    refunded (only when something was), cleared by bills, still due and left,
+    one line each, and a short line that says how still due is worked out. Under
+    it *Entries with dollars*, newest first (six, then *Show all*): the day,
+    what it was (*Spent*, *Refund*, *Bill payment*), the dollars, the taka beside
+    them and the dollars still due after it. A match is a line of its own; the
+    entries inside the bank's figure then show only their taka, without the old
+    due or warning.
+    Tapping an entry opens it to be changed. A refund or payment that cleared
+    more dollars than were due then says so (*Cleared $17.55 more than was due.
+    It counts for the spending after it.*): that is what makes the dollars due
+    less than the dollars spent. The steps follow the same sum as the card
+    (`cardDollarSteps`), so the last one ends where the card does.
+- On that page the lines under the card leave out *Dollars still due* and the
+  dollars left, which the box says; the taka left is shown as *Left in taka*.
+  The accounts list and Loans keep all the lines.
+- Stored in `accounts.usd_matched_due` and `usd_matched_at` (schema 26, backup
+  format 19).
 
 ## Rules
 - Only a credit card keeps a limit and a bill day; another kind saves none. The

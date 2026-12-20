@@ -83,4 +83,24 @@ void main() {
 
     expect(cardDollarSteps(entries).last.dueAfter, net < 0 ? 0 : net);
   });
+
+  test('the bank figure takes over where the card was matched', () {
+    final steps = cardDollarSteps(
+      [entry(paid, 1755, 1), entry(spent, 2500, 2), entry(spent, 1000, 6)],
+      match: (due: 2500, at: DateTime(2026, 10, 4)),
+    );
+
+    expect([for (final s in steps) s.dueAfter], [0, 745, 2500, 3500]);
+    expect(steps[2].entry.kind, CardDollarKind.matched);
+    expect(steps[2].entry.cents, 2500);
+  });
+
+  test('a match after every entry, or with none, is the last step', () {
+    final match = (due: 900, at: DateTime(2026, 10, 4));
+
+    final after = cardDollarSteps([entry(spent, 2500, 2)], match: match);
+    expect(after.last.entry.kind, CardDollarKind.matched);
+    expect(after.last.dueAfter, 900);
+    expect(cardDollarSteps(const [], match: match).single.dueAfter, 900);
+  });
 }

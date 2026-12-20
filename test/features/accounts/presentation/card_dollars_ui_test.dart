@@ -475,11 +475,88 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> openDetails(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('dollars-details')));
+      await tester.pumpAndSettle();
+    }
+
+    testWithDatabase('the page says the dollars due and left once', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final ids = await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      expect(find.byKey(ValueKey('card-usd-due-${ids.card}')), findsNothing);
+      expect(
+        textOf(tester, 'card-usd-left-${ids.card}'),
+        startsWith('Left in taka: '),
+      );
+      expect(
+        find.byKey(ValueKey('card-usd-spent-${ids.card}')),
+        findsOneWidget,
+      );
+    });
+
+    testWithDatabase('shows the due and what is left first', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      expect(textOf(tester, 'dollars-summary'), '\$7.45 due · \$66.55 left');
+      expect(find.byKey(const ValueKey('dollars-spent')), findsNothing);
+      expect(find.text('Entries with dollars'), findsNothing);
+    });
+
+    testWithDatabase('matches the due with the bank, and back', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await eblCard(db);
+      await pumpAppWithDatabase(tester, db);
+      await openCard(tester);
+
+      await tester.tap(find.byKey(const ValueKey('dollars-match')));
+      await tester.pumpAndSettle();
+      // Nothing typed yet.
+      await tester.tap(find.byKey(const ValueKey('bank-match-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bank-due-error')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('bank-due')), '25');
+      await tester.tap(find.byKey(const ValueKey('bank-match-save')));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'dollars-summary'), '\$25.00 due · \$49.00 left');
+      expect(find.byKey(const ValueKey('dollars-matched')), findsOneWidget);
+      await openDetails(tester);
+      expect(find.byKey(const ValueKey('dollar-match-step')), findsOneWidget);
+      // The entries are inside the bank's figure: no old due, no warning.
+      expect(find.textContaining('· still due'), findsNothing);
+      expect(find.textContaining('more than was due'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('dollars-match')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('bank-match-remove')));
+      await tester.pumpAndSettle();
+
+      expect(textOf(tester, 'dollars-summary'), '\$7.45 due · \$66.55 left');
+      expect(find.byKey(const ValueKey('dollars-matched')), findsNothing);
+    });
+
     testWithDatabase('shows how the dollars add up', (tester, db) async {
       useTallScreen(tester);
       await eblCard(db);
       await pumpAppWithDatabase(tester, db);
       await openCard(tester);
+      await openDetails(tester);
 
       expect(
         find.byKey(const ValueKey('card-dollar-tracking')),
@@ -487,7 +564,8 @@ void main() {
       );
       expect(textOf(tester, 'dollars-limit'), '\$74.00');
       expect(textOf(tester, 'dollars-spent'), '\$25.00');
-      expect(textOf(tester, 'dollars-refunded'), '\$0.00');
+      // Nothing was refunded, so that line is left out.
+      expect(find.byKey(const ValueKey('dollars-refunded')), findsNothing);
       expect(textOf(tester, 'dollars-cleared'), '\$17.55');
       expect(textOf(tester, 'dollars-due'), '\$7.45');
       expect(textOf(tester, 'dollars-left'), '\$66.55');
@@ -500,6 +578,7 @@ void main() {
         final ids = await eblCard(db);
         await pumpAppWithDatabase(tester, db);
         await openCard(tester);
+        await openDetails(tester);
 
         // Newest first, with what was due after each.
         expect(
@@ -526,6 +605,7 @@ void main() {
       final ids = await eblCard(db);
       await pumpAppWithDatabase(tester, db);
       await openCard(tester);
+      await openDetails(tester);
 
       await tester.tap(find.byKey(ValueKey('dollar-entry-${ids.payment}')));
       await tester.pumpAndSettle();

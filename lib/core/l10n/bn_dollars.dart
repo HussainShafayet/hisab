@@ -13,6 +13,7 @@ const bnDollars = <String, String>{
   'Enter a valid dollar amount, like 25 or 25.50.':
       'সঠিক ডলারের অঙ্ক লিখুন, যেমন 25 বা 25.50।',
   'Left in dollars: {usd}': 'ডলারে বাকি আছে: {usd}',
+  'Left in taka: {taka}': 'টাকায় বাকি আছে: {taka}',
   'Left: {taka} in taka and {usd} in dollars':
       'বাকি আছে: টাকায় {taka} আর ডলারে {usd}',
   'Lowers the dollars you owe on the card.':
@@ -99,5 +100,22 @@ const bnDollars = <String, String>{
       'বাকি ছিল তার চেয়ে {amount} বেশি শোধ হয়েছে। পরের খরচে সেটা কাজে লাগে।',
   'Show fewer': 'কম দেখান',
   'Show all': 'সব দেখান',
-  'On a credit card\'s page, Dollar tracking shows how the dollars add up and every entry with dollars, with the dollars still due after each one. A payment or refund that cleared more than was due is marked: look there when the dollars due are not what you expect.': 'ক্রেডিট কার্ডের পাতায় ডলারের হিসাব দেখায় ডলার কীভাবে মিলছে, আর ডলারের প্রতিটি এন্ট্রি, প্রতিটির পরে এখনও কত ডলার বাকি। বাকি ছিল তার চেয়ে বেশি শোধ বা ফেরত হলে সেটা চিহ্নিত থাকে: ডলারে বাকি আপনার আন্দাজের সাথে না মিললে সেখানে দেখুন।',
+  'Details': 'বিস্তারিত',
+  '{due} due': '{due} বাকি',
+  '{due} due · {amount} left': '{due} বাকি · আর {amount} খরচ করা যাবে',
+  '{due} due · {amount} over the limit': '{due} বাকি · লিমিট {amount} পার',
+  'Match with the bank': 'ব্যাংকের সাথে মিলান',
+  'Matched with the bank': 'ব্যাংকের সাথে মেলানো',
+  'Matched with the bank on {date}.':
+      '{date} তারিখে ব্যাংকের সাথে মেলানো হয়েছে।',
+  'Type the dollar due your bank shows now. Everything dated up to now counts as part of it; later entries are added to it.': 'ব্যাংক এখন যত ডলার বাকি দেখাচ্ছে সেটি লিখুন। এখন পর্যন্ত তারিখের সব এন্ট্রি এর মধ্যে ধরা হবে; পরের এন্ট্রি এর সাথে যোগ হবে।',
+  'Dollar due at the bank': 'ব্যাংকে ডলার বাকি',
+  'Remove the match': 'মেলানো বাদ দিন',
+  'Type the dollar due. Type 0 if nothing is due.':
+      'বাকি ডলার লিখুন। কিছু বাকি না থাকলে ০ লিখুন।',
+  'The dollar due cannot be below zero.': 'বাকি ডলার শূন্যের নিচে হতে পারে না।',
+  'Only a card whose dollars a bill clears can be matched with the bank.':
+      'যে কার্ডের ডলার বিল দিলে শোধ হয়, শুধু সেটিই ব্যাংকের সাথে মেলানো যায়।',
+  'Still due is what the bank said, plus what was spent after that, less what was refunded or cleared after it.': 'এখনও বাকি = ব্যাংক যা বলেছিল, তার সাথে পরের খরচ যোগ করে, পরের ফেরত ও বিল শোধ বাদ দিয়ে।',
+  'On a credit card\'s page, Dollar tracking shows the dollars due and what is left. Tap Details for how they add up and every entry with dollars. When the figure differs from your bank\'s, tap Match with the bank and type the dollar due it shows.': 'ক্রেডিট কার্ডের পাতায় ডলারের হিসাব দেখায় কত ডলার বাকি আর কত খরচ করা যাবে। হিসাব কীভাবে মিলছে আর ডলারের সব এন্ট্রি দেখতে "বিস্তারিত" চাপুন। ব্যাংকের অঙ্কের সাথে না মিললে "ব্যাংকের সাথে মিলান" চেপে ব্যাংক যত ডলার বাকি দেখায় সেটি লিখুন।',
 };

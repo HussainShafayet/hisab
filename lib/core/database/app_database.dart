@@ -132,6 +132,8 @@ class AppDatabase extends _$AppDatabase {
   /// 4: the `debts` and `debt_payments` tables (dhar / baki).
   /// 5: the `recurring_rules` table.
   /// 6: `accounts.credit_limit` and `accounts.bill_due_day` (credit cards).
+  /// 26: `accounts.usd_matched_due` and `usd_matched_at` (a card's dollars
+  /// matched with the bank).
   /// 25: `accounts.usd_reset`, `usd_cycle_start` and `usd_used_before` (the
   /// dollar allowance of a debit or credit card).
   /// 24: the `goal_categories` and `category_images` tables, and the account
@@ -163,7 +165,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: `transactions.usd_amount` and `accounts.usd_limit` (dollar spending
   /// on credit cards).
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -305,6 +307,11 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(accounts, accounts.usdReset);
         await migrator.addColumn(accounts, accounts.usdCycleStart);
         await migrator.addColumn(accounts, accounts.usdUsedBefore);
+      }
+      // A card's dollars can be matched with what the bank shows.
+      if (from < 26) {
+        await migrator.addColumn(accounts, accounts.usdMatchedDue);
+        await migrator.addColumn(accounts, accounts.usdMatchedAt);
       }
       // After the new tables: saving a category may tidy the photos.
       // Health got a group for each person: the old Health things move in,

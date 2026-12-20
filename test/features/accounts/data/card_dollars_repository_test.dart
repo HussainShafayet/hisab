@@ -6,6 +6,7 @@ import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/card_dollar_history.dart';
 import 'package:hishab/features/accounts/domain/card_dollars.dart';
+import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/backup/data/backup_repository.dart';
 import 'package:hishab/features/backup/domain/backup_data.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -318,6 +319,120 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(lengths, containsAllInOrder([0, 1]));
+    });
+  });
+
+  group('matching with the bank', () {
+    final matchedAt = DateTime(2026, 10, 10, 12);
+    Future<int> due() async => (await dollars())[card]!.due;
+
+    test('the bank figure becomes what is due', () async {
+      await spend(349000, 2500);
+      await payBill(200000, 1755);
+      expect(await due(), 745);
+
+      await accounts.matchCardDollars(card, due: 2500, at: matchedAt);
+
+      final after = (await dollars())[card]!;
+      expect(after.due, 2500);
+      expect(after.match, (due: 2500, at: matchedAt));
+      // The entries and their totals stay as they were.
+      expect(after.spent, 2500);
+      expect(after.settled, 1755);
+    });
+
+    test('later entries are added, earlier ones are already in it', () async {
+      await accounts.matchCardDollars(card, due: 2500, at: matchedAt);
+
+      // Written down afterwards, but dated before the match.
+      await spend(100000, 800, on: DateTime(2026, 10, 1));
+      expect(await due(), 2500);
+
+      await spend(140000, 1000, on: DateTime(2026, 10, 11));
+      expect(await due(), 3500);
+
+      await transactions.addTransaction(
+        TransactionInput(
+          type: TransactionType.transfer,
+          amount: 490000,
+          accountId: bank,
+          toAccountId: card,
+          date: DateTime(2026, 10, 11, 9),
+          usdAmount: 3500,
+        ),
+      );
+      expect(await due(), 0);
+    });
+
+    test('works on a card without any dollar entry', () async {
+      await accounts.matchCardDollars(card, due: 900, at: matchedAt);
+
+      expect(await due(), 900);
+    });
+
+    test('can be removed, to count from the entries again', () async {
+      await spend(349000, 2500);
+      await accounts.matchCardDollars(card, due: 100, at: matchedAt);
+
+      await accounts.removeCardDollarMatch(card);
+
+      expect((await dollars())[card]!.match, isNull);
+      expect(await due(), 2500);
+    });
+
+    test('refuses a figure below zero and a card with an allowance', () async {
+      await expectLater(
+        accounts.matchCardDollars(card, due: -1, at: matchedAt),
+        throwsValidation('below zero'),
+      );
+      final debit = await accounts.createAccount(
+        name: 'Debit',
+        type: AccountType.card,
+        usdLimit: 30000,
+        usdReset: DollarReset.yearly,
+        usdCycleStart: DateTime(2026),
+      );
+      await expectLater(
+        accounts.matchCardDollars(debit, due: 1, at: matchedAt),
+        throwsValidation('bill clears'),
+      );
+    });
+
+    test('stays when the card is edited, not with an allowance', () async {
+      await accounts.matchCardDollars(card, due: 900, at: matchedAt);
+
+      Future<void> save({DollarReset? reset, DateTime? start}) =>
+          accounts.updateAccount(
+            card,
+            name: 'EBL Visa',
+            type: AccountType.creditCard,
+            openingBalance: 0,
+            includeInTotal: true,
+            creditLimit: 12000000,
+            usdLimit: 25000,
+            usdReset: reset,
+            usdCycleStart: start,
+          );
+
+      await save();
+      expect(await due(), 900);
+
+      await save(reset: DollarReset.yearly, start: DateTime(2026));
+      expect((await dollars())[card]?.match, isNull);
+    });
+
+    test('is kept by a backup', () async {
+      await accounts.matchCardDollars(card, due: 900, at: matchedAt);
+      final backup = await BackupRepository(db).buildBackup(now);
+
+      final other = createTestDatabase();
+      addTearDown(other.close);
+      await BackupRepository(other).restore(BackupData.decode(backup.encode()));
+
+      final restored = await AccountsRepository(other)
+          .watchCardDollars(monthStart, monthEnd)
+          .first;
+      expect(restored.values.single.match, (due: 900, at: matchedAt));
     });
   });
 
