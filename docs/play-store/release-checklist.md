@@ -51,6 +51,12 @@
   `04aaae4`), with the rate service's credit and the clearer privacy policy.
   Still 1.19.0+34, signed with the upload key; debug symbols in
   `build/symbols/1.19.0`. The bundle of 13 December is replaced.
+- [x] **Build the bundle again**: built 2026-12-20 from `main` (merge commit
+  `30a8442`), with the smaller dollar tracking box, matching the dollar due with
+  the bank, and the taka following the dollars after today's rate. Still
+  1.19.0+34, signed with the upload key; debug symbols in
+  `build/symbols/1.19.0`. The database is now version 26 and the backup format
+  19. The bundle of 19 December is replaced.
 - [x] **The new privacy policy is on `main`**, so the page Play links to says
   the same as the app.
 - [ ] **Package name**: open
