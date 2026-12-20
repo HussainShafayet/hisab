@@ -121,6 +121,10 @@ never instead of it.
     It counts for the spending after it.*): that is what makes the dollars due
     less than the dollars spent. The steps follow the same sum as the card
     (`cardDollarSteps`), so the last one ends where the card does.
+- **Use today's rate** on a dollar expense fills an empty taka. After it, the
+  taka follows the dollars as they are typed, until the taka is typed by hand.
+  On a saved or copied entry it works the saved taka out again when the dollars
+  were changed. The rate is only fetched when the button is tapped.
 - On that page the lines under the card leave out *Dollars still due* and the
   dollars left, which the box says; the taka left is shown as *Left in taka*.
   The accounts list and Loans keep all the lines.
