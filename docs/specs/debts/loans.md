@@ -152,3 +152,6 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 - **All paid** pays at once when there is no account that can be used (nothing
   to choose); otherwise it asks, as before.
 
+
+## Change (December 2026)
+Under a person's name the loan list says who owes whom, the day it was given and the note ("Owes you · 23 Dec · transportation"), so two loans of one person can be told apart. See core/ux-pass-phone-review.md.

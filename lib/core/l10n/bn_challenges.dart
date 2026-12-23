@@ -32,6 +32,7 @@ const bnChallenges = <String, String>{
   'Edit challenge': 'চ্যালেঞ্জ বদলান',
   'Ends on': 'শেষ হবে',
   'Finished': 'শেষ হয়েছে',
+  'Show all {n} finished': 'শেষ হওয়া সব {n}টি দেখান',
   'Give the challenge a name.': 'চ্যালেঞ্জের একটি নাম দিন।',
   'How long': 'কতদিন',
   'Last day': 'শেষ দিন',

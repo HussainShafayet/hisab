@@ -10,6 +10,15 @@ import 'package:intl/intl.dart';
 String debtDirectionText(DebtDirection direction) =>
     direction == DebtDirection.lent ? tr('Owes you') : tr('You owe');
 
+/// Under a person's name: "Owes you", when it was given and the note, like
+/// "Owes you · 23 Dec · transportation". Two loans of one person (same name,
+/// different amounts) could not be told apart by "Owes you" alone.
+String debtTileSubtitle(Debt debt) => [
+  debtDirectionText(debt.direction),
+  DateFormat('d MMM').format(debt.openedOn),
+  if (debt.note.trim().isNotEmpty) debt.note.trim(),
+].join(' · ');
+
 /// "Due 15 Oct", "Due today", "3 days late", "All paid", or null.
 String? debtDueText(DebtItem item, DateTime today) {
   if (item.isSettled) return tr('All paid');
@@ -96,7 +105,9 @@ class DebtTile extends StatelessWidget {
                           style: theme.textTheme.titleMedium,
                         ),
                         Text(
-                          showPerson || item.debt.note.isEmpty
+                          showPerson
+                              ? debtTileSubtitle(item.debt)
+                              : item.debt.note.isEmpty
                               ? debtDirectionText(item.debt.direction)
                               : item.debt.note,
                           maxLines: 1,

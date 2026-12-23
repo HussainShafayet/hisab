@@ -40,6 +40,14 @@ words say what a button does. It has to hold on every phone: a small one
   is *Stays on because it has your data*. The group of goals with no goal group
   is *Other goals*, not *No category*.
 
+- **Loan rows.** Under a person's name the row says who owes whom, the day the
+  loan was given and the note: *Owes you · 23 Dec · transportation* (before: only
+  *Owes you*, so two loans of one person looked the same). In a list of one
+  person's loans the title (the day) and the note are as before.
+- **Finished challenges.** The *Finished* list shows the newest 5; with more, a
+  button *Show all N finished* opens the rest and *Show fewer* folds them again.
+  The same challenge run again and missed made a long list of red rows.
+
 ## Rules
 - Changing a name changes it everywhere: the screen, the guide (English and
   Bangla), the Bangla dictionary, the specs and the Play listing text. The old
@@ -51,8 +59,9 @@ words say what a button does. It has to hold on every phone: a small one
 - Fewer cards on a fresh Home (it is three screens long): which cards go behind
   *Choose what Home shows*.
 - A contact that is not a GitHub issues link (an e-mail or a form).
-- ".00" on whole amounts, the red repeats on Challenges, a note or date on the
-  loan rows, labels for the icon-only buttons.
+- ".00" on whole amounts (every amount and test in the app uses it) and visible
+  labels for the icon-only buttons (they all have a tooltip for a screen
+  reader).
 - Month wrapped's title comes from the category with the most spending (Health
   is *The Careful One*), not from the budget. Left as it is.
 
@@ -64,4 +73,6 @@ words say what a button does. It has to hold on every phone: a small one
 - `test/features/dashboard/presentation/safe_to_spend_card_test.dart`
 - `test/features/notifications/presentation/notifications_ui_test.dart` (the
   bell on Home only)
+- `test/features/debts/presentation/debt_tile_subtitle_test.dart` (the loan row)
+- `test/features/challenges/presentation/challenges_ui_test.dart` (the fold)
 - the modes, backup, accounts, data check and tags tests, for the new names

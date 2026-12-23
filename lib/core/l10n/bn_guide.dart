@@ -152,6 +152,7 @@ const bnGuide = <String, String>{
   'Choose an account if the money really moved a wallet, and its balance changes with the loan.': 'টাকা সত্যিই কোনো ওয়ালেট থেকে গেলে অ্যাকাউন্ট বেছে নিন, তখন ধারের সাথে তার ব্যালেন্সও বদলায়।',
   'Reading the screen': 'স্ক্রিন বোঝা',
   'I\'ll get shows what people owe you. I\'ll give shows what you owe, and your credit cards. People shows what is left between you and each person.': '"আমি পাব" দেখায় মানুষ আপনাকে কত দেবে। "আমি দেব" দেখায় আপনি কত দেবেন, সাথে ক্রেডিট কার্ড। "মানুষ" দেখায় প্রতিজনের সাথে কত বাকি।',
+  'Each loan in the list shows the person, who owes whom, the day it was given and the note, so two loans of one person are easy to tell apart.': 'তালিকার প্রতিটি লোনে ব্যক্তির নাম, কে কাকে দেবে, কবে দেওয়া হয়েছিল আর নোট দেখায়, তাই একই ব্যক্তির দুটি লোন সহজে আলাদা করা যায়।',
   'A loan is not income or expense. It never changes your reports.':
       'ধার আয়ও না, খরচও না। এটা কখনো আপনার রিপোর্ট বদলায় না।',
   'You get a notification the day before and on the due day. For money owed to you, a message you can send is ready.': 'ফেরতের আগের দিন ও নির্ধারিত দিনে নোটিফিকেশন আসে। আপনার পাওনার জন্য পাঠানোর মতো একটি বার্তাও তৈরি থাকে।',
@@ -267,6 +268,7 @@ const bnGuide = <String, String>{
       'যে চলমান চ্যালেঞ্জ সবচেয়ে আগে শেষ হবে সেটি হোমে দেখা যায়।',
   'Delete in the menu of a challenge asks nothing: Undo stays on the screen for 8 seconds. Your spending is never touched.': 'চ্যালেঞ্জের মেনুতে "মুছুন" কোনো প্রশ্ন করে না: "ফিরিয়ে নিন" ৮ সেকেন্ড স্ক্রিনে থাকে। আপনার খরচে কখনো হাত পড়ে না।',
   'The card at the top of Challenges counts your wins and says how many more bring the next badge. Tap it to see all badges.': 'চ্যালেঞ্জ স্ক্রিনের ওপরের কার্ড আপনার জয় গোনে, আর পরের ব্যাজের জন্য আর কয়টি জয় লাগবে বলে। সব ব্যাজ দেখতে এতে চাপ দিন।',
+  'Finished challenges show the newest five. Show all opens the rest, Show fewer folds them again.': 'শেষ হওয়া চ্যালেঞ্জের নতুন পাঁচটি দেখায়। বাকিগুলো দেখতে সব দেখান চাপুন, আবার গুটাতে কম দেখান।',
   'Seeing what came': 'কী কী এসেছে দেখা',
   'Tap the bell at the top of Home. The number on it counts what you have not opened. The list shows what already came, newest first.': 'হোমের ওপরের ঘণ্টায় চাপ দিন। ওর গায়ের সংখ্যা না-খোলা নোটিফিকেশনের হিসাব। তালিকায় যা এসে গেছে তা নতুনটা আগে দেখানো হয়।',
   'Tap a notification to mark it read and go to the screen it is about. The double tick at the top marks them all as read.': 'নোটিফিকেশনে চাপ দিলে সেটি পড়া হয়ে যায় আর সংশ্লিষ্ট স্ক্রিনে যায়। ওপরের দুই টিক সব পড়া হিসেবে চিহ্নিত করে।',

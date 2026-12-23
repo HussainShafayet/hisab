@@ -163,7 +163,7 @@ void main() {
       expect(textOf(tester, 'debt-amount-$lent'), '৳600.00');
       expect(find.byKey(ValueKey('debt-$borrowed')), findsNothing);
       expect(find.text('Rahim'), findsOneWidget);
-      expect(find.text('Owes you'), findsOneWidget);
+      expect(find.textContaining('Owes you'), findsOneWidget);
       expect(find.text('Paid ৳400.00 of ৳1,000.00'), findsOneWidget);
 
       await showGive(tester);
@@ -171,7 +171,7 @@ void main() {
       expect(textOf(tester, 'debt-amount-$borrowed'), '৳300.00');
       expect(find.byKey(ValueKey('debt-$lent')), findsNothing);
       expect(find.text('Karim'), findsOneWidget);
-      expect(find.text('You owe'), findsOneWidget);
+      expect(find.textContaining('You owe'), findsOneWidget);
     });
 
     testWithDatabase('says when each one is due, and when it is late', (

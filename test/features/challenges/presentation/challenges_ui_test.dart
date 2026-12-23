@@ -122,6 +122,55 @@ void main() {
       expect(status('Tight week'), '৳100.00 over the limit');
     });
 
+    testWithDatabase('folds a long Finished list behind Show all', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      for (var i = 1; i <= 7; i++) {
+        await repo.create(
+          title: 'Past $i',
+          kind: ChallengeKind.noSpend,
+          startDate: day(i, month: 9),
+          endDate: day(i + 2, month: 9),
+        );
+      }
+      await pumpAppWithDatabase(tester, db);
+      await openChallenges(tester);
+
+      int shown() => find.textContaining('Past ').evaluate().length;
+      expect(shown(), 5);
+      expect(find.text('Show all 7 finished'), findsOneWidget);
+
+      await tapKey(tester, 'finished-toggle');
+      expect(shown(), 7);
+      expect(find.text('Show fewer'), findsOneWidget);
+
+      await tapKey(tester, 'finished-toggle');
+      expect(shown(), 5);
+    });
+
+    testWithDatabase('does not fold a short Finished list', (tester, db) async {
+      useTallScreen(tester);
+      await seedBasics(db);
+      final repo = ChallengesRepository(db);
+      for (var i = 1; i <= 5; i++) {
+        await repo.create(
+          title: 'Past $i',
+          kind: ChallengeKind.noSpend,
+          startDate: day(i, month: 9),
+          endDate: day(i + 2, month: 9),
+        );
+      }
+      await pumpAppWithDatabase(tester, db);
+      await openChallenges(tester);
+
+      expect(find.textContaining('Past '), findsNWidgets(5));
+      expect(find.byKey(const ValueKey('finished-toggle')), findsNothing);
+    });
+
     testWithDatabase('deletes a challenge at once, and Undo brings it back', (
       tester,
       db,
