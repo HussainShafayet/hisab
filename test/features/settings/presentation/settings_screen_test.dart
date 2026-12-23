@@ -182,6 +182,36 @@ void main() {
       expect(materialApp(tester).locale, const Locale('en'));
     });
 
+    testWithDatabase('the ? of a screen that stays open follows the language', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await loadBangla(tester);
+      await pumpAppWithDatabase(tester, db);
+      await openSettings(tester, 'appearance');
+      expect(find.byTooltip('How this works'), findsOneWidget);
+
+      await tapChip(tester, 'language-bangla');
+
+      // The Appearance screen was open when the language changed, and so was
+      // Settings behind it: both keep their ? and must say it in Bangla.
+      expect(find.byTooltip('এটা কীভাবে কাজ করে'), findsOneWidget);
+      expect(find.byTooltip('How this works'), findsNothing);
+      await back(tester);
+      expect(find.byTooltip('এটা কীভাবে কাজ করে'), findsOneWidget);
+      expect(find.byTooltip('How this works'), findsNothing);
+
+      // And back to English, again with both screens open.
+      await openSettingsPage(tester, 'appearance');
+      await tapChip(tester, 'language-english');
+      expect(find.byTooltip('How this works'), findsOneWidget);
+      expect(find.byTooltip('এটা কীভাবে কাজ করে'), findsNothing);
+      await back(tester);
+      expect(find.byTooltip('How this works'), findsOneWidget);
+      expect(find.byTooltip('এটা কীভাবে কাজ করে'), findsNothing);
+    });
+
     testWithDatabase('is saved', (tester, db) async {
       useTallScreen(tester);
       await loadBangla(tester);

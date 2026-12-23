@@ -20,6 +20,9 @@ Bangla, offline.
   Categories, Loans, Split a bill, Savings goals, Recurring, Trips & events,
   Investments, Bazar list, Zakat, Gold & silver, Badges (Takka, streaks and
   wrapped), Backup & export, Settings.
+  Its label (*How this works*) follows a language change on the screens that
+  were already open, such as Settings behind Appearance: the button asks for
+  the locale so it is built again (a `const` button is not otherwise).
 - Topics: Start here, Home, Transactions, Accounts, Categories, Budget, Reports,
   Loans, Split a bill, Savings goals, Recurring, Trips & events, Investments,
   Bazar list, Zakat, Gold & silver, Takka/streaks/wrapped, Alerts and
