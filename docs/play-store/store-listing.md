@@ -14,7 +14,7 @@ Your hisab: income, expenses, budgets, dhar. Offline, in Bangla and English.
 Where did my money go? Taka Gelo Koi shows you. It keeps your money in order, on your phone, without an account and without internet.
 
 SIMPLE TO START
-- Starts in Light mode: write down what you spend and earn, nothing else.
+- Starts in Simple mode: write down what you spend and earn, nothing else.
 - Want more? Pick Standard or Full in Settings, or switch on one feature at a time. Nothing you wrote is ever lost.
 
 WRITE DOWN MONEY IN SECONDS
@@ -126,7 +126,7 @@ written with the tags below.
 ```
 <en-US>
 First release on Google Play. Write down your money in seconds, see where it
-went, keep track of dhar and plans. Starts in Light mode, simple and quiet;
+went, keep track of dhar and plans. Starts in Simple mode, simple and quiet;
 pick Standard or Full in Settings, Modes when you want more.
 </en-US>
 <bn-BD>

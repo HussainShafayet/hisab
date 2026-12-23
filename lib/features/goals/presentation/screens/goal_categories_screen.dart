@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
@@ -41,58 +42,62 @@ class GoalCategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final title = Text(tr('Goal categories'));
     final goals = ref.watch(goalsProvider).value ?? const [];
-    return Scaffold(
-      appBar: AppBar(title: title),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('new-goal-category'),
-        onPressed: () => showGoalCategoryDialog(context),
-        icon: const Icon(Icons.add),
-        label: Text(tr('New category')),
-      ),
-      body: ref
-          .watch(goalCategoriesProvider)
-          .when(
-            loading: () => const LoadingView(),
-            error: (error, _) => ErrorView(message: describeError(error)),
-            data: (categories) {
-              if (categories.isEmpty) {
-                return EmptyState(
-                  icon: Icons.category_outlined,
-                  title: tr('No goal categories yet'),
-                  message: tr(
-                    'Group your goals, like Emergency fund, Hajj & Umrah or '
-                    'Wedding.',
-                  ),
-                );
-              }
-              return ListView(
-                padding: const EdgeInsets.only(bottom: 88),
-                children: [
-                  for (final category in categories)
-                    ListTile(
-                      key: ValueKey('goal-category-${category.id}'),
-                      leading: Icon(goalIconData(category.icon)),
-                      title: Text(category.name),
-                      subtitle: Text(
-                        tr('{n} goals', {
-                          'n': goals
-                              .where((g) => g.goal.categoryId == category.id)
-                              .length,
-                        }),
-                      ),
-                      onTap: () =>
-                          showGoalCategoryDialog(context, initial: category),
-                      trailing: IconButton(
-                        key: ValueKey('delete-goal-category-${category.id}'),
-                        tooltip: tr('Delete'),
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _delete(context, ref, category),
-                      ),
-                    ),
-                ],
-              );
-            },
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(title: title),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            key: const ValueKey('new-goal-category'),
+            onPressed: () => showGoalCategoryDialog(context),
+            icon: const Icon(Icons.add),
+            label: Text(tr('New category')),
           ),
+        ),
+        body: ref
+            .watch(goalCategoriesProvider)
+            .when(
+              loading: () => const LoadingView(),
+              error: (error, _) => ErrorView(message: describeError(error)),
+              data: (categories) {
+                if (categories.isEmpty) {
+                  return EmptyState(
+                    icon: Icons.category_outlined,
+                    title: tr('No goal categories yet'),
+                    message: tr(
+                      'Group your goals, like Emergency fund, Hajj & Umrah or '
+                      'Wedding.',
+                    ),
+                  );
+                }
+                return ListView(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  children: [
+                    for (final category in categories)
+                      ListTile(
+                        key: ValueKey('goal-category-${category.id}'),
+                        leading: Icon(goalIconData(category.icon)),
+                        title: Text(category.name),
+                        subtitle: Text(
+                          tr('{n} goals', {
+                            'n': goals
+                                .where((g) => g.goal.categoryId == category.id)
+                                .length,
+                          }),
+                        ),
+                        onTap: () =>
+                            showGoalCategoryDialog(context, initial: category),
+                        trailing: IconButton(
+                          key: ValueKey('delete-goal-category-${category.id}'),
+                          tooltip: tr('Delete'),
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(context, ref, category),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+      ),
     );
   }
 }

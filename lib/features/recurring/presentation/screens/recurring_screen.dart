@@ -9,6 +9,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
@@ -73,118 +74,124 @@ class RecurringScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.financeColors;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Recurring')),
-        actions: const [HelpButton('recurring')],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newRecurring),
-        icon: const Icon(Icons.add),
-        label: Text(tr('Add recurring')),
-      ),
-      body: rules.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(recurringRulesProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Recurring')),
+          actions: const [HelpButton('recurring')],
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return EmptyState(
-              icon: Icons.repeat,
-              title: tr('Nothing repeats yet'),
-              message: tr(
-                'Add rent, bills or a salary once, and Taka Gelo Koi reminds you or '
-                'adds them for you.',
-              ),
-              action: FilledButton(
-                onPressed: () => context.push(AppRoutes.newRecurring),
-                child: Text(tr('Add recurring')),
-              ),
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 96),
-            children: [
-              const DueRecurringCard(),
-              for (final rule in list)
-                ListTile(
-                  key: ValueKey('rule-${rule.id}'),
-                  onTap: () => context.push(AppRoutes.editRecurring(rule.id)),
-                  leading: CircleAvatar(
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    child: Icon(
-                      Icons.repeat,
-                      color: rule.type == TransactionType.income
-                          ? colors.income
-                          : colors.expense,
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.newRecurring),
+            icon: const Icon(Icons.add),
+            label: Text(tr('Add recurring')),
+          ),
+        ),
+        body: rules.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(recurringRulesProvider),
+          ),
+          data: (list) {
+            if (list.isEmpty) {
+              return EmptyState(
+                icon: Icons.repeat,
+                title: tr('Nothing repeats yet'),
+                message: tr(
+                  'Add rent, bills or a salary once, and Taka Gelo Koi reminds you or '
+                  'adds them for you.',
+                ),
+                action: FilledButton(
+                  onPressed: () => context.push(AppRoutes.newRecurring),
+                  child: Text(tr('Add recurring')),
+                ),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                const DueRecurringCard(),
+                for (final rule in list)
+                  ListTile(
+                    key: ValueKey('rule-${rule.id}'),
+                    onTap: () => context.push(AppRoutes.editRecurring(rule.id)),
+                    leading: CircleAvatar(
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.repeat,
+                        color: rule.type == TransactionType.income
+                            ? colors.income
+                            : colors.expense,
+                      ),
+                    ),
+                    title: Text(
+                      rule.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      _subtitle(rule, ref.watch(todayProvider)),
+                      maxLines: 3,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * 0.3,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child:
+                                rule.type == TransactionType.income &&
+                                    ref.watch(incomeHiddenProvider)
+                                ? HiddenIncome(
+                                    style: theme.textTheme.titleSmall?.tabular
+                                        .copyWith(color: colors.income),
+                                  )
+                                : Text(
+                                    formatPoisha(rule.amount),
+                                    style: theme.textTheme.titleSmall?.tabular
+                                        .copyWith(
+                                          color:
+                                              rule.type ==
+                                                  TransactionType.income
+                                              ? colors.income
+                                              : colors.expense,
+                                        ),
+                                  ),
+                          ),
+                        ),
+                        PopupMenuButton<_RuleAction>(
+                          key: ValueKey('menu-${rule.id}'),
+                          onSelected: (action) =>
+                              _onAction(context, ref, rule, action),
+                          itemBuilder: (context) => [
+                            if (rule.isPaused)
+                              PopupMenuItem(
+                                value: _RuleAction.resume,
+                                child: Text(tr('Resume')),
+                              )
+                            else
+                              PopupMenuItem(
+                                value: _RuleAction.pause,
+                                child: Text(tr('Pause')),
+                              ),
+                            PopupMenuItem(
+                              value: _RuleAction.delete,
+                              child: Text(tr('Delete')),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  title: Text(
-                    rule.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    _subtitle(rule, ref.watch(todayProvider)),
-                    maxLines: 3,
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.sizeOf(context).width * 0.3,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child:
-                              rule.type == TransactionType.income &&
-                                  ref.watch(incomeHiddenProvider)
-                              ? HiddenIncome(
-                                  style: theme.textTheme.titleSmall?.tabular
-                                      .copyWith(color: colors.income),
-                                )
-                              : Text(
-                                  formatPoisha(rule.amount),
-                                  style: theme.textTheme.titleSmall?.tabular
-                                      .copyWith(
-                                        color:
-                                            rule.type == TransactionType.income
-                                            ? colors.income
-                                            : colors.expense,
-                                      ),
-                                ),
-                        ),
-                      ),
-                      PopupMenuButton<_RuleAction>(
-                        key: ValueKey('menu-${rule.id}'),
-                        onSelected: (action) =>
-                            _onAction(context, ref, rule, action),
-                        itemBuilder: (context) => [
-                          if (rule.isPaused)
-                            PopupMenuItem(
-                              value: _RuleAction.resume,
-                              child: Text(tr('Resume')),
-                            )
-                          else
-                            PopupMenuItem(
-                              value: _RuleAction.pause,
-                              child: Text(tr('Pause')),
-                            ),
-                          PopupMenuItem(
-                            value: _RuleAction.delete,
-                            child: Text(tr('Delete')),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

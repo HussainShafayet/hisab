@@ -102,7 +102,7 @@ void main() {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
     expect(
-      find.textContaining('never sends your data anywhere'),
+      find.textContaining('Your data stays on this phone'),
       findsOneWidget,
     );
   });

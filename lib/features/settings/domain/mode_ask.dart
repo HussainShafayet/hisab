@@ -9,9 +9,9 @@ const modeAskedKey = 'mode_asked';
 
 /// Whether Home offers, once, to show more of the app.
 ///
-/// A new install starts in Light. After some use (at least [modeAskEntries]
+/// A new install starts in Simple. After some use (at least [modeAskEntries]
 /// entries) Home asks once if the person wants more, with a way to say "Not
-/// now" for good. It is not asked of a person who is not in Light, who already
+/// now" for good. It is not asked of a person who is not in Simple, who already
 /// picked a feature by hand (they know where the switches are), or who was
 /// asked before.
 bool modeAskDue({

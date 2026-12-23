@@ -1,6 +1,6 @@
 /// Bangla for the balance audit.
 const bnBalanceAudit = <String, String>{
-  'Balance audit': 'হিসাব মেলান',
+  'Check the balance': 'হিসাব মেলান',
   'How much is really in {name}?': '{name}-এ আসলে কত টাকা আছে?',
   'Count the notes': 'নোট গুনুন',
   'Written in Taka Gelo Koi': 'টাকা গেল কই-তে যা লেখা',
@@ -35,5 +35,5 @@ const bnBalanceAudit = <String, String>{
   'Checked yesterday': 'গতকাল মিলানো',
   'Checked {n} days ago': '{n} দিন আগে মিলানো',
   '{when}, it matched.': '{when}, মিলেছিল।',
-  '{when}, then adjusted.': '{when}, তারপর ঠিক করা হয়েছে।',
+  '{when}, then corrected.': '{when}, তারপর ঠিক করা হয়েছে।',
 };

@@ -475,7 +475,7 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final incomeHidden = ref.watch(incomeHiddenProvider);
-    // Income by category is a Standard report; in Light only the expenses.
+    // Income by category is a Standard report; in Simple only the expenses.
     final extras = ref.watch(featureOnProvider(AppFeature.reportsExtras));
     final showIncome =
         ref.watch(reportShowsIncomeProvider) && !incomeHidden && extras;

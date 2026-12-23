@@ -201,7 +201,7 @@ void main() {
       expect(badgeCount(tester), isNull);
     });
 
-    testWithDatabase('the bell is on each of the main tabs', (
+    testWithDatabase('the bell is on Home and not on the other tabs', (
       tester,
       db,
     ) async {
@@ -216,7 +216,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.byKey(const ValueKey('notification-bell')),
-          findsOneWidget,
+          tab == 'Home' ? findsOneWidget : findsNothing,
           reason: tab,
         );
       }

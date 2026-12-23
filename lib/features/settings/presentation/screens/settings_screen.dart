@@ -763,7 +763,8 @@ class SettingsScreen extends ConsumerWidget {
                   child: Text(
                     tr(
                       'Taka Gelo Koi works without the internet. Your data stays on '
-                      'this phone. Keep a backup somewhere safe.',
+                      'this phone, and goes to your own Google Drive only if you '
+                      'turn the Drive backup on. Keep a backup somewhere safe.',
                     ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,

@@ -4,7 +4,7 @@ const bnDataCheck = <String, String>{
       'দেখার মতো ১টি জিনিস আছে। আপনি না বললে কিছুই বদলায় না।',
   'At least 10 times the usual amount of its category, and ৳1,000 or more. A slip of a zero? Open one to look.': 'ক্যাটাগরির স্বাভাবিক অঙ্কের অন্তত ১০ গুণ, আর ৳১,০০০ বা বেশি। একটা শূন্য বেশি পড়ে গেছে? দেখতে একটি খুলুন।',
   'Categories that look alike': 'প্রায় একই নামের ক্যাটাগরি',
-  'Data check': 'তথ্য যাচাই',
+  'Entries to check': 'যাচাই করার এন্ট্রি',
   'Dated in the future': 'ভবিষ্যতের তারিখে',
   'Delete the extra one': 'বাড়তিটি মুছুন',
   'Delete the extra one?': 'বাড়তি এন্ট্রিটি মুছবেন?',

@@ -31,7 +31,7 @@ duplicate ache merge koro", "aro tree korte paro".
   Bangladesh categories*), so *Bus* and *Rickshaw* appear next to an old *Bus &
   rickshaw* that has history.
 - The old list is frozen in `legacy_defaults.dart`; never edit it.
-- Data check lists a combined category next to the split ones in the same place
+- Entries to check lists a combined category next to the split ones in the same place
   (*Bus & rickshaw* with *Bus*), so the person can Merge it by hand: only they
   know if an old entry was a bus or a rickshaw.
 

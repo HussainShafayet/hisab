@@ -65,8 +65,8 @@
 - [ ] **Google Cloud** (before the testers install): consent screen name Taka
   Gelo Koi; publishing status **In production** (in "Testing" only listed test
   users get in, and their permission ends after 7 days).
-- [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Light
-  mode, so the first screenshots show Light; one or two in Full show the rest.
+- [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Simple
+  mode, so the first screenshots show Simple; one or two in Full show the rest.
 - [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
   the file is on `main`).
 - [x] **Texts and graphics** match the new name: `store-listing.md` (with the

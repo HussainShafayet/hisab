@@ -175,28 +175,48 @@ class _Figures extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 2),
-        Text(
-          safe.upcomingBills > 0
-              ? tr(
-                  'At the start of today {left} of the budget was left for {days} days, after '
-                  '{bills} of bills still to come.',
-                  {
-                    'left': formatPoisha(safe.budget - safe.spentBeforeToday),
-                    'days': safe.daysLeft,
-                    'bills': formatPoisha(safe.upcomingBills),
-                  },
-                )
-              : tr(
-                  'At the start of today {left} of the budget was left for {days} days.',
-                  {
-                    'left': formatPoisha(safe.budget - safe.spentBeforeToday),
-                    'days': safe.daysLeft,
-                  },
-                ),
-          key: const ValueKey('safe-note'),
-          style: muted,
-        ),
+        Text(_note(safe), key: const ValueKey('safe-note'), style: muted),
       ],
     );
+  }
+
+  /// What was left at the start of today. When the month was already over
+  /// budget it says so, instead of a minus sign inside a sentence.
+  static String _note(SafeToSpend safe) {
+    final left = safe.budget - safe.spentBeforeToday;
+    final bills = safe.upcomingBills;
+    if (left < 0) {
+      final args = {
+        'over': formatPoisha(-left),
+        'days': safe.daysLeft,
+        'bills': formatPoisha(bills),
+      };
+      return bills > 0
+          ? tr(
+              'At the start of today the budget was already {over} over, with '
+              '{days} days to go and {bills} of bills still to come.',
+              args,
+            )
+          : tr(
+              'At the start of today the budget was already {over} over, with '
+              '{days} days to go.',
+              args,
+            );
+    }
+    final args = {
+      'left': formatPoisha(left),
+      'days': safe.daysLeft,
+      'bills': formatPoisha(bills),
+    };
+    return bills > 0
+        ? tr(
+            'At the start of today {left} of the budget was left for {days} days, after '
+            '{bills} of bills still to come.',
+            args,
+          )
+        : tr(
+            'At the start of today {left} of the budget was left for {days} days.',
+            args,
+          );
   }
 }

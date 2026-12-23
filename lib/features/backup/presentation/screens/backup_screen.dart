@@ -432,9 +432,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   tr(
-                    'Taka Gelo Koi never sends your data anywhere. Keep a backup '
-                    'somewhere safe, like Google Drive, in case you lose or '
-                    'change your phone.',
+                    'Your data stays on this phone. It goes to your own Google '
+                    'Drive only if you turn the Drive backup on. Keep a backup '
+                    'somewhere safe in case you lose or change your phone.',
                   ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

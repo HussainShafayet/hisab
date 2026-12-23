@@ -106,14 +106,14 @@ final _budgetsMonthCategoryUnique = Index(
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  /// The real database file on the phone. A new install starts in Light mode
+  /// The real database file on the phone. A new install starts in Simple mode
   /// (a phone that had the app before modes has no saved mode, and that means
   /// Full, so it keeps everything).
   AppDatabase()
     : this.withExecutor(driftDatabase(name: 'hishab'), startInLight: true);
 
   /// Used by tests with `NativeDatabase.memory()`. Pass `seedDefaults: false`
-  /// to start with empty tables, and `startInLight: true` to save Light mode
+  /// to start with empty tables, and `startInLight: true` to save Simple mode
   /// when the database is created, as a new install does.
   AppDatabase.withExecutor(
     super.executor, {
@@ -123,7 +123,7 @@ class AppDatabase extends _$AppDatabase {
 
   final bool seedDefaults;
 
-  /// Whether creating the database also saves Light mode.
+  /// Whether creating the database also saves Simple mode.
   final bool startInLight;
 
   /// 1: first version.

@@ -103,7 +103,7 @@ void main() {
       await pumpIn(tester, db, 'simple');
       await openModes(tester);
 
-      expect(find.text('Light mode'), findsOneWidget);
+      expect(find.text('Simple mode'), findsOneWidget);
       expect(find.text('Standard mode'), findsOneWidget);
       expect(find.text('Full mode'), findsOneWidget);
       expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
@@ -173,7 +173,7 @@ void main() {
       expect(
         find.descendant(
           of: key('feature-loans'),
-          matching: find.text('Kept because you have data'),
+          matching: find.text('Stays on because it has your data'),
         ),
         findsOneWidget,
       );
@@ -218,7 +218,7 @@ void main() {
   });
 
   group('the way in', () {
-    testWithDatabase('the row is on More in Light and Standard, not Full', (
+    testWithDatabase('the row is on More in Simple and Standard, not Full', (
       tester,
       db,
     ) async {
@@ -254,13 +254,13 @@ void main() {
       await tester.tap(key('home-change-mode'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Light mode'), findsOneWidget);
+      expect(find.text('Simple mode'), findsOneWidget);
       expect(key('mode-simple'), findsOneWidget);
     });
   });
 
   group('Home asks once if you want more', () {
-    testWithDatabase('after twenty entries in Light', (tester, db) async {
+    testWithDatabase('after twenty entries in Simple', (tester, db) async {
       await writeEntries(db, modeAskEntries);
       await pumpIn(tester, db, 'simple');
       await openAttention(tester);
@@ -330,7 +330,7 @@ void main() {
   });
 
   group('a new install', () {
-    test('starts in Light', () async {
+    test('starts in Simple', () async {
       driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
       final db = AppDatabase.withExecutor(
         NativeDatabase.memory(),
@@ -355,7 +355,7 @@ void main() {
       },
     );
 
-    test('Delete all data starts over in Light', () async {
+    test('Delete all data starts over in Simple', () async {
       final db = createTestDatabase();
       addTearDown(db.close);
       await db.settingsDao.put(PreferenceKeys.featureMode, 'advanced');

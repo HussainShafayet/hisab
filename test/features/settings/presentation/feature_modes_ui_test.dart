@@ -82,7 +82,7 @@ Finder homeSwitch(String name) => find.byKey(ValueKey('home-section-$name'));
 
 void main() {
   group('the More list', () {
-    testWithDatabase('Light has the basics and not the rest', (
+    testWithDatabase('Simple has the basics and not the rest', (
       tester,
       db,
     ) async {
@@ -112,7 +112,7 @@ void main() {
         'Month wrapped',
         'Challenges',
         'Badges',
-        'Data check',
+        'Entries to check',
       ]) {
         expect(entry(title), findsNothing, reason: title);
       }
@@ -150,7 +150,7 @@ void main() {
         'Insights & habits',
         'Challenges',
         'Badges',
-        'Data check',
+        'Entries to check',
       ]) {
         expect(entry(title), findsNothing, reason: title);
       }
@@ -176,13 +176,13 @@ void main() {
         'Insights & habits',
         'Challenges',
         'Badges',
-        'Data check',
+        'Entries to check',
       ]) {
         expect(entry(title), findsOneWidget, reason: title);
       }
     });
 
-    testWithDatabase('Light keeps what has data', (tester, db) async {
+    testWithDatabase('Simple keeps what has data', (tester, db) async {
       await addLoan(db);
       await pumpIn(tester, db, 'simple');
       await openMoreTab(tester);
@@ -257,7 +257,7 @@ void main() {
   });
 
   group('Home', () {
-    testWithDatabase('Light has no quick-button row and no money-lasts card', (
+    testWithDatabase('Simple has no quick-button row and no money-lasts card', (
       tester,
       db,
     ) async {
@@ -299,14 +299,14 @@ void main() {
       expect(find.byKey(const ValueKey('streak-card')), findsOneWidget);
     });
 
-    testWithDatabase('Light has no streak, Full has', (tester, db) async {
+    testWithDatabase('Simple has no streak, Full has', (tester, db) async {
       await showHomeExtras(db);
       await pumpIn(tester, db, 'simple');
 
       expect(find.byKey(const ValueKey('streak-card')), findsNothing);
     });
 
-    testWithDatabase('a loan puts the loans card on Home in Light', (
+    testWithDatabase('a loan puts the loans card on Home in Simple', (
       tester,
       db,
     ) async {
@@ -316,7 +316,7 @@ void main() {
       expect(find.byKey(const ValueKey('loans-home-card')), findsOneWidget);
     });
 
-    testWithDatabase('the sheet lists only the sections Light offers', (
+    testWithDatabase('the sheet lists only the sections Simple offers', (
       tester,
       db,
     ) async {
@@ -377,7 +377,7 @@ void main() {
     Finder key(String name) => find.byKey(ValueKey(name));
 
     testWithDatabase(
-      'Light leaves out the alerts and the budget row of Standard',
+      'Simple leaves out the alerts and the budget row of Standard',
       (tester, db) async {
         await pumpIn(tester, db, 'simple');
         await openAlerts(tester);
@@ -396,7 +396,7 @@ void main() {
       },
     );
 
-    testWithDatabase('Light has no carry-over row', (tester, db) async {
+    testWithDatabase('Simple has no carry-over row', (tester, db) async {
       await pumpIn(tester, db, 'simple');
       await openEntries(tester);
 
@@ -441,7 +441,7 @@ void main() {
       }
     });
 
-    testWithDatabase('Light keeps the daily reminder when it is on', (
+    testWithDatabase('Simple keeps the daily reminder when it is on', (
       tester,
       db,
     ) async {

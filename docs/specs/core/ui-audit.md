@@ -55,7 +55,7 @@ test/screenshots/visual_review_test.dart`, pictures in
 `build/screenshots/review/`). Found and fixed:
 - Dark theme: the white text on the Home and Accounts total cards sat on a light
   teal. The cards keep the brand teal in both themes (`heroGradient`).
-- Data check listed the app's own categories against each other on a fresh
+- Entries to check listed the app's own categories against each other on a fresh
   install (*Food* and *Baby food*, *Rent* and *Parents*).
 - Goals: the festival name touched "N days to go". Add form in Bangla: the Save
   button broke into two lines (the two buttons share the width now). Tags: the

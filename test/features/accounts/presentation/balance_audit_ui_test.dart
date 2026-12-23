@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(await checks(db, cash), 1);
-    expect(find.text('Checked today, then adjusted.'), findsOneWidget);
+    expect(find.text('Checked today, then corrected.'), findsOneWidget);
   });
 
   testWithDatabase('missing money opens the add form with the amount', (

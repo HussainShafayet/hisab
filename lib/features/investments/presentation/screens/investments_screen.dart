@@ -5,6 +5,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/domain/investment_facts.dart';
@@ -30,141 +31,145 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final investments = ref.watch(investmentsProvider);
     final today = ref.watchNow();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Investments')),
-        actions: [
-          const HelpButton('investments'),
-          PopupMenuButton<InvestmentSort>(
-            key: const ValueKey('investment-sort'),
-            tooltip: tr('Sort'),
-            icon: const Icon(Icons.sort),
-            initialValue: _sort,
-            onSelected: (sort) => setState(() => _sort = sort),
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: InvestmentSort.newest,
-                child: Text(tr('Newest first')),
-              ),
-              PopupMenuItem(
-                value: InvestmentSort.bestReturn,
-                child: Text(tr('Best return first')),
-              ),
-              PopupMenuItem(
-                value: InvestmentSort.mostPutIn,
-                child: Text(tr('Most put in first')),
-              ),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newInvestment),
-        icon: const Icon(Icons.add),
-        label: Text(tr('New investment')),
-      ),
-      body: investments.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(investmentsProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Investments')),
+          actions: [
+            const HelpButton('investments'),
+            PopupMenuButton<InvestmentSort>(
+              key: const ValueKey('investment-sort'),
+              tooltip: tr('Sort'),
+              icon: const Icon(Icons.sort),
+              initialValue: _sort,
+              onSelected: (sort) => setState(() => _sort = sort),
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: InvestmentSort.newest,
+                  child: Text(tr('Newest first')),
+                ),
+                PopupMenuItem(
+                  value: InvestmentSort.bestReturn,
+                  child: Text(tr('Best return first')),
+                ),
+                PopupMenuItem(
+                  value: InvestmentSort.mostPutIn,
+                  child: Text(tr('Most put in first')),
+                ),
+              ],
+            ),
+          ],
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return EmptyState(
-              icon: Icons.storefront_outlined,
-              title: tr('No investments yet'),
-              message: tr(
-                'Put money into a shop, a farm or a partnership, and see '
-                'what it earns. Add each taka you put in and each profit you '
-                'get.',
-              ),
-              action: FilledButton(
-                onPressed: () => context.push(AppRoutes.newInvestment),
-                child: Text(tr('New investment')),
-              ),
-            );
-          }
-          final totals = investmentTotals(list);
-          return ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 96),
-            children: [
-              InvestmentSummary(
-                keyPrefix: 'investments',
-                totalReturn: totals.totalReturn,
-                roiPercent: totals.roiPercent,
-                stats: [
-                  InvestmentStat(
-                    label: tr('Put in'),
-                    amount: totals.putIn,
-                    key: 'investments-put-in',
-                  ),
-                  InvestmentStat(
-                    label: tr('Profit received'),
-                    amount: totals.profit,
-                    key: 'investments-profit',
-                  ),
-                  if (totals.shared > 0)
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.newInvestment),
+            icon: const Icon(Icons.add),
+            label: Text(tr('New investment')),
+          ),
+        ),
+        body: investments.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(investmentsProvider),
+          ),
+          data: (list) {
+            if (list.isEmpty) {
+              return EmptyState(
+                icon: Icons.storefront_outlined,
+                title: tr('No investments yet'),
+                message: tr(
+                  'Put money into a shop, a farm or a partnership, and see '
+                  'what it earns. Add each taka you put in and each profit you '
+                  'get.',
+                ),
+                action: FilledButton(
+                  onPressed: () => context.push(AppRoutes.newInvestment),
+                  child: Text(tr('New investment')),
+                ),
+              );
+            }
+            final totals = investmentTotals(list);
+            return ListView(
+              padding: const EdgeInsets.only(top: 8, bottom: 96),
+              children: [
+                InvestmentSummary(
+                  keyPrefix: 'investments',
+                  totalReturn: totals.totalReturn,
+                  roiPercent: totals.roiPercent,
+                  stats: [
                     InvestmentStat(
-                      label: tr('Share paid'),
-                      amount: totals.shared,
-                      key: 'investments-shared',
+                      label: tr('Put in'),
+                      amount: totals.putIn,
+                      key: 'investments-put-in',
                     ),
-                  InvestmentStat(
-                    label: tr('Worth now'),
-                    amount: totals.value,
-                    key: 'investments-value',
-                  ),
-                ],
-              ),
-              _FilterChips(
-                filter: _filter,
-                all: list.length,
-                open: list.where((i) => !i.investment.isClosed).length,
-                closed: list.where((i) => i.investment.isClosed).length,
-                onSelected: (filter) => setState(() => _filter = filter),
-              ),
-              if (_bestOf(list) case final best?)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                  child: Text(
-                    tr('Best so far: {name}, {percent}%', {
-                      'name': best.investment.name,
-                      'percent': best.roiPercent!,
-                    }),
-                    key: const ValueKey('investment-best'),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                    InvestmentStat(
+                      label: tr('Profit received'),
+                      amount: totals.profit,
+                      key: 'investments-profit',
+                    ),
+                    if (totals.shared > 0)
+                      InvestmentStat(
+                        label: tr('Share paid'),
+                        amount: totals.shared,
+                        key: 'investments-shared',
+                      ),
+                    InvestmentStat(
+                      label: tr('Worth now'),
+                      amount: totals.value,
+                      key: 'investments-value',
+                    ),
+                  ],
                 ),
-              for (final item in arrangeInvestments(
-                list,
-                filter: _filter,
-                sort: _sort,
-              ))
-                InvestmentTile(
-                  key: ValueKey('investment-${item.investment.id}'),
-                  item: item,
-                  heldDays: factsOf(item, today: today).heldDays,
-                  onTap: () =>
-                      context.push(AppRoutes.investment(item.investment.id)),
+                _FilterChips(
+                  filter: _filter,
+                  all: list.length,
+                  open: list.where((i) => !i.investment.isClosed).length,
+                  closed: list.where((i) => i.investment.isClosed).length,
+                  onSelected: (filter) => setState(() => _filter = filter),
                 ),
-              if (arrangeInvestments(
-                list,
-                filter: _filter,
-                sort: _sort,
-              ).isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Center(
+                if (_bestOf(list) case final best?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
                     child: Text(
-                      tr('None here.'),
-                      key: const ValueKey('investments-none'),
+                      tr('Best so far: {name}, {percent}%', {
+                        'name': best.investment.name,
+                        'percent': best.roiPercent!,
+                      }),
+                      key: const ValueKey('investment-best'),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+                for (final item in arrangeInvestments(
+                  list,
+                  filter: _filter,
+                  sort: _sort,
+                ))
+                  InvestmentTile(
+                    key: ValueKey('investment-${item.investment.id}'),
+                    item: item,
+                    heldDays: factsOf(item, today: today).heldDays,
+                    onTap: () =>
+                        context.push(AppRoutes.investment(item.investment.id)),
+                  ),
+                if (arrangeInvestments(
+                  list,
+                  filter: _filter,
+                  sort: _sort,
+                ).isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(
+                      child: Text(
+                        tr('None here.'),
+                        key: const ValueKey('investments-none'),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

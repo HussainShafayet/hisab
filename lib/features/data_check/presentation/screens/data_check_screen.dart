@@ -28,7 +28,7 @@ class DataCheckScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('Data check')),
+        title: Text(tr('Entries to check')),
         actions: const [HelpButton('data-check')],
       ),
       body: check.when(

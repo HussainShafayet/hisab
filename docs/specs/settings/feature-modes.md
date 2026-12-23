@@ -1,4 +1,4 @@
-# Modes: Light, Standard and Full
+# Modes: Simple, Standard and Full
 
 **Main goal: the app is easy for the person.** Every choice below is made for
 that first: fewer things on the screen, no question that is not needed, and
@@ -10,7 +10,7 @@ chips), the Home sections and cards, the Home shortcut buttons, the customize
 sheet and the Settings rows all follow the features that are on. Step 3: the
 screens inside (add form, list, Reports, Budget, Accounts, Categories, Loans,
 Backup) and the alerts follow them too (see *What step 3 gates*). Step 4: the
-Modes page, the way in from More and Home, a new install starting in Light with
+Modes page, the way in from More and Home, a new install starting in Simple with
 one offer later, and the guide (see *What step 4 does*). A phone with no saved
 mode is Full, so a person who had the app sees no change. The table of
 which feature belongs to which mode is a proposal for the owner to change.
@@ -25,7 +25,7 @@ the person: a new person starts **Simple**, and can go up whenever they want.
 - A mode decides **what is offered** (entries on More, cards on Home, optional
   parts of the add form, rows in Settings). It never deletes or changes data,
   and nothing stops working in the background.
-- Three modes, each containing the one before it: **Light** (হালকা),
+- Three modes, each containing the one before it: **Simple** (সহজ),
   **Standard** (মাঝারি) and **Full** (পুরো). See Names.
 - **Custom**: in Settings the person can switch single features on or off,
   whatever the mode. The mode then reads *Medium, 2 changed* and the choices
@@ -37,12 +37,12 @@ of the app is there, and nothing about the person.
 
 | Shown as | Bangla | A line under the name | In code and in the saved setting |
 |---|---|---|---|
-| Light | হালকা | *Write down what you spend and earn. Nothing else.* | `simple` |
+| Simple | সহজ | *Write down what you spend and earn. Nothing else.* | `simple` |
 | Standard | মাঝারি | *Plan bills, loans and goals too.* | `medium` |
 | Full | পুরো | *Everything the app can do.* | `advanced` |
 
 The rest of this spec, the table of features and the code say Simple, Medium and
-Advanced: they are the code names of Light, Standard and Full. The words on a
+Advanced: they are the code names of Simple, Standard and Full. The words on a
 screen are the ones in this table (and in `bn_modes.dart` for the Bangla). The
 saved names do not change, so a name can be changed later without touching a
 saved setting.
@@ -51,7 +51,7 @@ saved setting.
 1. **Used means shown.** A feature that already has data stays on, in every
    mode: loans that exist, recurring rules, goals, investments, trips, a zakat
    day. Going down from Advanced to Simple hides what is not in use and says
-   what it kept and why (*Kept because you have data: Loans, Recurring*). So a
+   what it kept and why (*Stays on because it has your data: Loans, Recurring*). So a
    due bill or a loan reminder is never hidden. In Custom, turning such a
    feature off is allowed after a question that says the data stays saved and
    its reminders stop.
@@ -108,20 +108,20 @@ the ones in the app already.
 | Bazar list from a Google Form | Bazar | Advanced |
 | How it felt and the regret meter | Add form, Home | Advanced |
 | Insights & habits, Month wrapped, Challenges, Badges and streaks; habit and wrapped alerts | More, Home, alerts | Advanced |
-| Balance audit and its weekly nudge, Data check | More, alerts | Advanced |
+| Check the balance and its weekly nudge, Entries to check | More, alerts | Advanced |
 | Choosing several transactions, bulk edit, merge and tidy categories, CSV import tools | Lists, Categories, Backup | Advanced |
 
 Splitting a bill makes loans, so Split a bill needs Loans: turning it on turns
 Loans on, and turning Loans off with Split a bill on says so first.
 
 ## Screens
-- **First run** (new install only): no question. The app starts in Light (see
+- **First run** (new install only): no question. The app starts in Simple (see
   Decision 3). After twenty entries Home offers once to look at more.
 - **Settings > Modes** (a new first page of the Settings menu, `SettingsPage.modes`):
   the three modes as radio cards, each with what it adds. Under them *Pick
   features one by one*: switches grouped like More (Money, Plans and shopping,
   Trips and sharing, Faith, For fun, Entering, Reports, Home, Tools, Alerts). A switch that is
-  on because of Rule 1 is locked on, with *Kept because you have data*.
+  on because of Rule 1 is locked on, with *Stays on because it has your data*.
 - **More** in Simple and Medium ends with a quiet row *More features:
   change mode*. The search on More (`More list` spec) only finds what the mode
   offers, plus *Turn on in Modes* for a feature that is off.
@@ -187,44 +187,46 @@ Loans on, and turning Loans off with Split a bill on says so first.
 1. Registry, `featuresOf`, the two settings, providers. No screen changes.
 2. More list, the search on More, Home sections, Settings rows. **Built.**
 3. Add form, Budget and Reports, alerts. **Built.**
-4. Settings > Modes, a new install in Light and the offer on Home, the *More
+4. Settings > Modes, a new install in Simple and the offer on Home, the *More
    features* rows, guide chips, Bangla, user guide (English and Bangla).
    **Built.** What's new is left for the release that ships it.
 
 ## What step 4 does
 - **Settings > Modes** is the first page of the Settings menu
-  (`SettingsPage.modes`). Three cards (*Light mode*, *Standard mode*, *Full
+  (`SettingsPage.modes`). Three cards (*Simple mode*, *Standard mode*, *Full
   mode*) each with its line and what it adds; tapping one changes the mode at
-  once and keeps the choices made by hand. *Kept because you have data: …*
+  once and keeps the choices made by hand. *Stays on because it has your data: …*
   names what the mode would put away but has data in it. When some features
   were changed by hand it says *N features changed by hand* with *Use the mode
   only* to clear them. Under that, *Pick features one by one*: a switch for
   each of the 31 features, in groups. A feature with data is locked on with
-  *Kept because you have data* (Rule 1). Turning a feature off that another
+  *Stays on because it has your data* (Rule 1). Turning a feature off that another
   needs (Loans for Split a bill) asks first and turns the other off too. A
   hand choice that equals what the mode gives is not kept, so *changed by
   hand* counts real changes only.
 - **The way in:** the quiet row *More features: change mode* ends More (also
   under the search results) and *Choose what Home shows*. It shows the mode
   now and is not shown in Full.
-- **A new install starts in Light:** the real `AppDatabase()` saves Light when
+- **A new install starts in Simple:** the real `AppDatabase()` saves Simple when
   it creates the database (`startInLight`), and *Delete all data* does the
   same, as it puts back "what a new install has". A phone that had the app
   before has no saved mode, which is Full. A backup restore brings the mode of
   the backup, or none (Full) for one made before modes.
-- **The offer on Home:** in Light, with no feature picked by hand, after
+- **The offer on Home:** in Simple, with no feature picked by hand, after
   twenty entries, once, a card *Want more from Taka Gelo Koi?* with *Take a
   look* (opens the Modes page) and *Not now*. Either puts it away for good
   (`mode_asked`, which travels in a backup, unlike `drive_asked`). It sits in
   Home's attention bar. Only the entries count (not 14 days), because the
   count is already at hand.
-- **Guide:** a topic *Modes: Light, Standard and Full*. A topic of a feature
+- **Guide:** a topic *Modes: Simple, Standard and Full*. A topic of a feature
   that is off keeps its place and carries a chip with the mode it starts in;
   its page says so and has *Turn on*, which switches the feature on by hand.
   The topics tied to a feature: loans, split, goals, recurring, trips,
   investments, bazar, zakat, metals, challenges, data-check and fun (badges).
-- **Names:** the cards say *Light mode*, not *Light*, because *Light* is the
-  light theme and has its own Bangla word (লাইট). Bangla is in `bn_modes.dart`.
+- **Names:** the lightest mode is called *Simple mode* (সহজ মোড), not *Simple*:
+  *Simple* is the light theme (Settings > Appearance), and a person looking for
+  one found the other. (It was *Simple mode* until December 2026.) Bangla is in
+  `bn_modes.dart`.
 - Not done: the *Turn on in Modes* line in the search on More (the quiet row at
   the end of the results does the job), the 14-day part of the offer, and a
   What's new line.
@@ -235,15 +237,15 @@ Loans on, and turning Loans off with Split a bill on says so first.
   fold is not drawn. A fee on a transfer is not an extra and stays.
 - **Transactions list:** the Filter button (`searchFilters`; it stays while a
   filter is on, e.g. when a report opened the list, so it can be cleared) and
-  *Select several* in the row menu (`bulkEdit`). Search stays in Light.
+  *Select several* in the row menu (`bulkEdit`). Search stays in Simple.
 - **Reports** (`reportsExtras`): the Month / Year switch, spending by account,
   the income side of the category chart and tree, and the savings-rate chip.
-  Light keeps the totals, expenses by category, the top expenses and the
+  Simple keeps the totals, expenses by category, the top expenses and the
   month by month bars.
 - **Budget** (`budgetExtras`): the pace chip, *Month may end at*, the carry
   over switch, and on Home *Can I afford it?*. The bar, the left-per-day figure
-  and the category budgets stay in Light.
-- **Accounts:** *Credit card* is not a kind to pick in Light (`creditCards`),
+  and the category budgets stay in Simple.
+- **Accounts:** *Credit card* is not a kind to pick in Simple (`creditCards`),
   unless the account being edited already is one.
 - **Categories:** *Merge doubled categories* and *Merge into…* (`categoryTidy`).
 - **Loans:** the *Split a bill* button (`splitBill`).
@@ -252,7 +254,7 @@ Loans on, and turning Loans off with Split a bill on says so first.
 - **Alerts:** the habit alert (`insights`), the month-wrapped alert
   (`wrapped`) and the weekly count reminder (`balanceAudit`) only come when
   their feature is on. Bill, loan, credit card and zakat reminders follow
-  their data (Rule 1), and the budget alert is Light. The sync runs again only
+  their data (Rule 1), and the budget alert is Simple. The sync runs again only
   when one of these features changes, not with every entry.
 - `csvTools` has no screen of its own yet, so nothing is gated by it.
 
@@ -260,8 +262,8 @@ Loans on, and turning Loans off with Split a bill on says so first.
 1. The mode of each feature in the table (it is a proposal). ~~Loans and
    Zakat~~ Decided: Standard (medium). Still open: Month wrapped (Standard?),
    Split a bill.
-2. ~~The names~~ Decided: Light, Standard, Full (হালকা, মাঝারি, পুরো). See Names.
-3. ~~Ask on first run~~ Decided (2026-12-12): **start in Light with no
+2. ~~The names~~ Decided: Simple, Standard, Full (সহজ, মাঝারি, পুরো). See Names.
+3. ~~Ask on first run~~ Decided (2026-12-12): **start in Simple with no
    question**, and offer more once, with a card on Home, later.
 4. ~~Fun mode in Simple~~ Decided: on, as today. Fun mode stays its own switch.
 5. Rule 1 (a feature in use stays on). It is the safe choice; the cost is that a

@@ -113,7 +113,7 @@ a taka amount, never instead of it (as in `credit-cards.md`, *Dollars*).
   as *When the bill is paid* after the migration.
 - Widget tests: the account form for a debit card and a credit card; the
   wallet card and the account page; the add form on a plain account (the field,
-  the rate) and on a card with an allowance (the preview, the warning); Light
+  the rate) and on a card with an allowance (the preview, the warning); Simple
   and Standard do not show the field; a backup round trip.
 - The user guide (English and Bangla), and `bn_dollars.dart`.
 

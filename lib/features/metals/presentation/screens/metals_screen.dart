@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/metals/domain/metals.dart';
 import 'package:hishab/features/metals/presentation/providers/metals_providers.dart';
@@ -168,171 +169,179 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: title, actions: const [HelpButton('metals')]),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('metals-add'),
-        onPressed: () => _edit(prices),
-        icon: const Icon(Icons.add),
-        label: Text(tr('Add piece')),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
-        children: [
-          Card(
-            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('Total worth'),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(
-                    // Nothing can be worked out yet: a dash, not "0".
-                    missingPrice.isNotEmpty && totals.value == 0
-                        ? '—'
-                        : formatPoisha(totals.value),
-                    key: const ValueKey('metals-total'),
-                    style: theme.textTheme.headlineMedium?.tabular.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  metalLine(Metal.gold),
-                  metalLine(Metal.silver),
-                  if (missingPrice.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(title: title, actions: const [HelpButton('metals')]),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            key: const ValueKey('metals-add'),
+            onPressed: () => _edit(prices),
+            icon: const Icon(Icons.add),
+            label: Text(tr('Add piece')),
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: 96),
+          children: [
+            Card(
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      tr(
-                        'Set the price of a bhori below to see what it is '
-                        'worth.',
-                      ),
-                      key: const ValueKey('metals-needs-price'),
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      tr('Total worth'),
+                      style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    FilledButton.icon(
-                      key: const ValueKey('metals-fetch'),
-                      onPressed: _fetching ? null : _fetch,
-                      icon: _fetching
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.cloud_download_outlined),
-                      label: Text(tr("Today's price")),
+                    Text(
+                      // Nothing can be worked out yet: a dash, not "0".
+                      missingPrice.isNotEmpty && totals.value == 0
+                          ? '—'
+                          : formatPoisha(totals.value),
+                      key: const ValueKey('metals-total'),
+                      style: theme.textTheme.headlineMedium?.tabular.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
+                    metalLine(Metal.gold),
+                    metalLine(Metal.silver),
+                    if (missingPrice.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        tr(
+                          'Set the price of a bhori below to see what it is '
+                          'worth.',
+                        ),
+                        key: const ValueKey('metals-needs-price'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        key: const ValueKey('metals-fetch'),
+                        onPressed: _fetching ? null : _fetch,
+                        icon: _fetching
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.cloud_download_outlined),
+                        label: Text(tr("Today's price")),
+                      ),
+                    ],
                   ],
+                ),
+              ),
+            ),
+            heading(tr('Prices')),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  MoneyFormField(
+                    key: const ValueKey('metals-gold-price'),
+                    controller: _gold,
+                    label: tr('Price of 1 bhori of gold (22K)'),
+                    isRequired: false,
+                    onChanged: (text) => _typed(Metal.gold, text, prices),
+                  ),
+                  const SizedBox(height: 8),
+                  MoneyFormField(
+                    key: const ValueKey('metals-silver-price'),
+                    controller: _silver,
+                    label: tr('Price of 1 bhori of silver (pure)'),
+                    isRequired: false,
+                    onChanged: (text) => _typed(Metal.silver, text, prices),
+                  ),
+                  // While a price is missing the button is in the card above.
+                  if (missingPrice.isEmpty)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('metals-fetch'),
+                        onPressed: _fetching ? null : _fetch,
+                        icon: _fetching
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.cloud_download_outlined),
+                        label: Text(tr("Today's price")),
+                      ),
+                    ),
                 ],
               ),
             ),
-          ),
-          heading(tr('Prices')),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                MoneyFormField(
-                  key: const ValueKey('metals-gold-price'),
-                  controller: _gold,
-                  label: tr('Price of 1 bhori of gold (22K)'),
-                  isRequired: false,
-                  onChanged: (text) => _typed(Metal.gold, text, prices),
-                ),
-                const SizedBox(height: 8),
-                MoneyFormField(
-                  key: const ValueKey('metals-silver-price'),
-                  controller: _silver,
-                  label: tr('Price of 1 bhori of silver (pure)'),
-                  isRequired: false,
-                  onChanged: (text) => _typed(Metal.silver, text, prices),
-                ),
-                // While a price is missing the button is in the card above.
-                if (missingPrice.isEmpty)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('metals-fetch'),
-                      onPressed: _fetching ? null : _fetch,
-                      icon: _fetching
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.cloud_download_outlined),
-                      label: Text(tr("Today's price")),
-                    ),
+            if (_fetchError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Text(
+                  _fetchError!,
+                  key: const ValueKey('metals-fetch-error'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
                   ),
-              ],
+                ),
+              )
+            else if (_fetched)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Text(
+                  tr(
+                    'The market price of the metal. A jeweller\'s price is '
+                    'usually higher, so type yours if you know it.',
+                  ),
+                  key: const ValueKey('metals-fetched'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              )
+            else if (prices.at != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Text(
+                  tr('Price set on {date}', {
+                    'date': DateFormat.yMMMd().format(prices.at!),
+                  }),
+                  key: const ValueKey('metals-price-date'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: RateCredit(),
             ),
-          ),
-          if (_fetchError != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(
-                _fetchError!,
-                key: const ValueKey('metals-fetch-error'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
+            heading(tr('Your pieces')),
+            if (holdings.isEmpty)
+              EmptyState(
+                icon: Icons.diamond_outlined,
+                title: tr('No gold or silver yet'),
+                message: tr(
+                  'Add a necklace, bangle or coin to see what it is worth today.',
                 ),
-              ),
-            )
-          else if (_fetched)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(
-                tr(
-                  'The market price of the metal. A jeweller\'s price is '
-                  'usually higher, so type yours if you know it.',
+              )
+            else
+              for (final piece in holdings)
+                _PieceTile(
+                  piece: piece,
+                  price: prices.of(piece.metal),
+                  onTap: () => _edit(prices, piece),
                 ),
-                key: const ValueKey('metals-fetched'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            )
-          else if (prices.at != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(
-                tr('Price set on {date}', {
-                  'date': DateFormat.yMMMd().format(prices.at!),
-                }),
-                key: const ValueKey('metals-price-date'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: RateCredit(),
-          ),
-          heading(tr('Your pieces')),
-          if (holdings.isEmpty)
-            EmptyState(
-              icon: Icons.diamond_outlined,
-              title: tr('No gold or silver yet'),
-              message: tr(
-                'Add a necklace, bangle or coin to see what it is worth today.',
-              ),
-            )
-          else
-            for (final piece in holdings)
-              _PieceTile(
-                piece: piece,
-                price: prices.of(piece.metal),
-                onTap: () => _edit(prices, piece),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

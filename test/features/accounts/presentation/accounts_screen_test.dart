@@ -626,7 +626,7 @@ void main() {
     await openCardMenu(tester, 'Cash');
 
     expect(find.text('Adjust balance'), findsNothing);
-    await tester.tap(find.text('Balance audit'));
+    await tester.tap(find.text('Check the balance'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('audit-amount')), findsOneWidget);

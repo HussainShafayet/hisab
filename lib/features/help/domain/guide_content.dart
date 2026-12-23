@@ -34,9 +34,10 @@ const guideTopics = <GuideTopic>[
         'Take a backup now and then from More > Backup & export. Your data lives only on this phone.',
       ]),
       GuideSection('Good to know', [
-        'Taka Gelo Koi works without the internet and never sends your data anywhere.',
+        'Taka Gelo Koi works without the internet. Your data stays on this phone, and goes to your own Google Drive only if you turn the Drive backup on.',
         'Money is always in takka. Amounts keep their paisa, like ৳1,250.50.',
         'Every screen has a ? button at the top. It opens the guide for that screen.',
+        'The + button steps aside while you scroll down a list, so it never sits on an amount. It comes back when you scroll up, or reach the end.',
         'Taka Gelo Koi is made for how money moves in Bangladesh: bKash and Nagad messages, dhar and baki, Eid funds, zakat in bhori and ana, and a screen in Bangla.',
         'The search button at the top of Home looks through all your transactions, accounts, categories and loans at once. Tap a result to open it.',
         'Press and hold the Taka Gelo Koi icon on your phone to add an expense, add income or search without opening the app first.',
@@ -50,21 +51,21 @@ const guideTopics = <GuideTopic>[
     id: 'modes',
     icon: Icons.tune,
     group: 'start',
-    title: 'Modes: Light, Standard and Full',
+    title: 'Modes: Simple, Standard and Full',
     summary: 'Choose how much of the app you see.',
     route: '${AppRoutes.settings}/page/modes',
     sections: [
       GuideSection('What a mode is', [
         'A mode decides how much of Taka Gelo Koi you see. It only shows or puts away. It never deletes what you wrote, and a bill or a loan reminder still comes if you already have one.',
-        'Light is for writing down what you spend and earn: accounts, categories, a budget, reports and a backup. A new install starts here.',
+        'Simple is for writing down what you spend and earn: accounts, categories, a budget, reports and a backup. A new install starts here.',
         'Standard adds recurring bills, loans, savings goals, credit cards, zakat, the bazar list, SMS paste and more reports.',
         'Full is everything: investments, gold and silver, trips, split a bill, insights, challenges, badges and checks. A phone that had the app before modes keeps Full.',
       ]),
       GuideSection('Changing it', [
-        'Open Settings, then Modes (or More, then More features: change mode) and tap Light, Standard or Full. It changes at once.',
+        'Open Settings, then Modes (or More, then More features: change mode) and tap Simple, Standard or Full. It changes at once.',
         'Under the three modes there is a switch for every feature, to add one or two things to a mode or to put one away. How many you changed shows, with Use the mode only to go back.',
-        'A feature that already has data stays on, and its switch is locked with Kept because you have data.',
-        'After some use of Light, Home asks once if you want more. Take a look opens the Modes page, and Not now puts the question away for good.',
+        'A feature that already has data stays on, and its switch is locked with Stays on because it has your data.',
+        'After some use of Simple, Home asks once if you want more. Take a look opens the Modes page, and Not now puts the question away for good.',
         'The guide keeps every topic. The ones your mode does not show have a chip with the mode they start in, and a Turn on button.',
       ]),
     ],
@@ -116,7 +117,7 @@ const guideTopics = <GuideTopic>[
         'Is my data backed up? Open Backup & export: the card at the top says when Google Drive and this phone last saved a copy. Back up now saves one this second, and Check Drive looks in Drive and tells you what is there and whether it matches this phone.',
         'On the Transactions tab, tap All, Expense, Income or Transfer to narrow the list; each shows how many there are. The summary card also shows how many entries, what you spend a day, your biggest expense and where most went. A category inside another shows its place, like Food › Kacha bazar.',
         'On the add form, under the category, a line says what that category holds this month (spent, or received for income). Once you type an amount it adds "after this". If a budget covers the category, the next line says how much of it is left, and turns red when this entry goes over it. To see a wallet balance, look at the account card right under the amount: it shows the balance and what is left after this.',
-        'On Accounts, each wallet card says when its money was last counted or, if it never was, what came in and went out this month. Move money, above the wallets, writes a transfer; credit cards are listed under Cards. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Balance audit and Archive (a credit card has Adjust balance instead of Balance audit).',
+        'On Accounts, each wallet card says when its money was last counted or, if it never was, what came in and went out this month. Move money, above the wallets, writes a transfer; credit cards are listed under Cards. Tap a card to open that account: add an expense, income or transfer on it, and see every entry of any month with its In, Out and Net. Tap an entry to change it, or press and hold it to edit, copy or delete it. The menu on the card has Edit, Check the balance and Archive (a credit card has Adjust balance instead of Check the balance).',
         'On Reports, tap a number to see the entries behind it: Income or Expense at the top, a category in the list or the tree, or an account. The Highlights card shows your biggest spending day, days with no spending, the average expense and which weekday takes most. Tap the biggest day to see what you spent that day.',
         'On Loans, the top says how you stand (you will get more than you give, or the other way round), and Coming up lists the next loans to fall due. Use the search and sort buttons to find a person or put the biggest amount first. Open a loan and Pay it off in parts shows what to pay each month to finish in 3, 6 or 12 months.',
         'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Taka Gelo Koi widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.',
@@ -148,8 +149,8 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('Using accounts', [
         'Add an account with the kind (cash, mobile banking, bank, card), a name and the balance it holds now.',
-        'Tap a card to open it. When it does not match your real wallet, use Balance audit from its page or menu (a credit card has Adjust balance). More than two weeks after a count, the card offers a Count button.',
-        "Balance audit, on an account's page, helps when the money there does not match: type what you have, or count the notes. It shows the difference, the entries since the last check and the ones to look at first.",
+        'Tap a card to open it. When it does not match your real wallet, use Check the balance from its page or menu (a credit card has Adjust balance). More than two weeks after a count, the card offers a Count button.',
+        "Check the balance, on an account's page, helps when the money there does not match: type what you have, or count the notes. It shows the difference, the entries since the last check and the ones to look at first.",
         'When it differs, write the forgotten entry, or Adjust to what you have. Every saved check keeps its date, and the account page and its card on Accounts say when it was last checked. For a nudge on Fridays, switch on Weekly count reminder under Settings, Alerts and fun.',
         'Archive hides an account you no longer use without losing its old transactions. It asks nothing: Undo stays on the screen for 8 seconds, and Show archived brings it back later.',
         'Not in total keeps an account out of your total balance, for example money that is not really yours.',
@@ -191,7 +192,7 @@ const guideTopics = <GuideTopic>[
         'Archive a category you no longer use. Old transactions keep it. It asks nothing: Undo stays on the screen for 8 seconds and brings back only what that archive hid.',
       ]),
       GuideSection('Tidying up', [
-        'The categories are split so each thing has its own place: Bus and Rickshaw, not Bus & rickshaw. Clothes are in Shopping for everyone, so use a tag to see who the money was for; only Health has a group for each person. An older category that already has entries stays as it is; Data check shows it next to the new ones so you can merge them.',
+        'The categories are split so each thing has its own place: Bus and Rickshaw, not Bus & rickshaw. Clothes are in Shopping for everyone, so use a tag to see who the money was for; only Health has a group for each person. An older category that already has entries stays as it is; Entries to check shows it next to the new ones so you can merge them.',
         'With the update that split Health by person, the old Health > Medicine, Doctor & tests, Hospital and Surgery moved into Health > Myself, with every entry: Doctor visit is now Doctor, Lab tests is now Tests, and Surgery is part of Hospital. If some of them were for someone else, select them in Transactions and change their category.',
         'Two names for the same thing? Open the menu of a category with no sub-categories and choose Merge into. Pick the category to keep. Its transactions, budgets, repeating entries and challenges move there, and the old one is archived. This cannot be undone here, so make a backup first if you are unsure.',
         'Move a category to another place from its Edit screen, under Inside. What is inside it goes with it.',
@@ -339,7 +340,7 @@ const guideTopics = <GuideTopic>[
     feature: AppFeature.trips,
     sections: [
       GuideSection('How to use tags', steps: true, [
-        'When you add an income or expense, pick a chip under Trip or event, or make one with New tag.',
+        'When you add an income or expense, pick a chip under Trip or event, or make one with New trip or event.',
         'Save & new keeps the same tag for the next entry, which suits a trip.',
         'Open More > Trips & events to see the total spent, what was received and every entry under each tag.',
       ]),
@@ -519,7 +520,7 @@ const guideTopics = <GuideTopic>[
     id: 'data-check',
     icon: Icons.fact_check_outlined,
     group: 'data',
-    title: 'Data check',
+    title: 'Entries to check',
     summary: 'Find entries that may be mistakes, after an import or any time.',
     route: AppRoutes.dataCheck,
     feature: AppFeature.dataCheck,
@@ -590,7 +591,7 @@ const guideTopics = <GuideTopic>[
         'Amount entry chooses a plain number keyboard or the calculator keypad for new transactions.',
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',
         'Text size makes the letters bigger or smaller, on top of your phone\'s own setting.',
-        'Hide balances shows dots instead of your balances when someone is looking: on Home, Accounts, the add form and where an account is chosen. The eye on Home does the same. Balance audit and Adjust balance still show them, since you open them to check.',
+        'Hide balances shows dots instead of your balances when someone is looking: on Home, Accounts, the add form and where an account is chosen. The eye on Home does the same. Check the balance and Adjust balance still show them, since you open them to check.',
         'Hide income shows dots instead of every income amount: in Transactions, Reports, trips, repeating entries and Month wrapped. Where it can, a bar says how much of the income is spent, which only you will understand. Tap the dots to see the amount for five seconds. An income opened to change or copy is covered too, with an eye to show it. Hide balances too, because a balance can give the income away. With Ask for phone lock to show income, your fingerprint, face or PIN is asked before the dots or the eye show an amount, and before either switch is turned off. A restore leaves this choice as it is.',
         'Fun mode and the Alerts section are here too.',
       ]),
@@ -612,9 +613,9 @@ const guideTopics = <GuideTopic>[
     summary: 'Quick answers to the things people wonder about.',
     sections: [
       GuideSection('Why does…', [
-        'Why is an account in red? It holds less than nothing. An entry is probably missing or sits on the wrong wallet. Add it, or use Balance audit.',
+        'Why is an account in red? It holds less than nothing. An entry is probably missing or sits on the wrong wallet. Add it, or use Check the balance.',
         'Why is a loan not in my expenses? Lending money is not spending it. Loans and investment capital stay out of income and expense on purpose.',
-        'Why is my total different from my wallet? Some account may be marked Not in total, or an entry is missing. Use Balance audit to match the real money.',
+        'Why is my total different from my wallet? Some account may be marked Not in total, or an entry is missing. Use Check the balance to match the real money.',
         'Can I use it without the internet? Yes. Only the price fetch in Zakat and Gold & silver needs it, and you can type the price instead.',
       ]),
       GuideSection('Words used in Taka Gelo Koi', [

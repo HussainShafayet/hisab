@@ -54,7 +54,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [transactions](transactions/) | [Choosing several transactions](transactions/bulk-edit.md) | 37 |
 | [categories](categories/) | [Merging two categories](categories/merge-categories.md) | 38 |
 | [reports](reports/) | [The year view of the reports](reports/year-view.md) | 39 |
-| [data_check](data_check/) | [Data check](data_check/data-check.md) | 40 |
+| [data_check](data_check/) | [Entries to check](data_check/data-check.md) | 40 |
 | [goals](goals/) | [Festival cards: change, hide, and goals you can edit](goals/festival-cards.md) | 41 |
 | [core](core/) | [Leave without saving?](core/leave-without-saving.md) | 19b |
 | [transactions](transactions/) | [Note suggestions](transactions/note-suggestions.md) | 19b |
@@ -62,8 +62,9 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [settings](settings/) | [Hide income](settings/hide-income.md) | 19b |
 | [core](core/) | [Why Taka Gelo Koi is different](core/why-hishab.md) | 19b |
 | [core](core/) | [The name of the app](core/app-name.md) | 56 |
+| [core](core/) | [UX pass from the real phone](core/ux-pass-phone-review.md) | ux-1 |
 | [settings](settings/) | [Search on More](settings/more-search.md) | 19b |
-| [settings](settings/) | [Modes: Light, Standard and Full (built)](settings/feature-modes.md) | 57 |
+| [settings](settings/) | [Modes: Simple, Standard and Full (built)](settings/feature-modes.md) | 57 |
 | [backup](backup/) | [Automatic backup](backup/auto-backup.md) | 19b |
 | [backup](backup/) | [Backup to Google Drive](backup/google-drive-backup.md) | 19b |
 | [backup](backup/) | [Ask once about the Google Drive backup](backup/drive-ask.md) | 56 |
@@ -91,7 +92,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [core](core/) | [Screen reader and wide screens](core/screen-reader-and-wide.md) | 46 |
 | [settings](settings/) | [App lock](settings/app-lock.md) | 42 |
 | [settings](settings/) | [Privacy policy and contact](settings/privacy-policy.md) | 42 |
-| [accounts](accounts/) | [Balance audit](accounts/balance-audit.md) | 44 |
+| [accounts](accounts/) | [Check the balance](accounts/balance-audit.md) | 44 |
 | [accounts](accounts/) | [What the wallets hold at the start](accounts/opening-balances.md) | 46 |
 | [core](core/) | [Bangla font](core/bangla-font.md) | 46 |
 | [settings](settings/) | [What's new](settings/whats-new.md) | 47 |

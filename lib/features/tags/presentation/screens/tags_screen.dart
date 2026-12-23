@@ -7,6 +7,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
@@ -45,81 +46,85 @@ class TagsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.financeColors;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Trips & events')),
-        actions: const [HelpButton('trips')],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _newTag(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(tr('New tag')),
-      ),
-      body: summaries.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(tagSummariesProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Trips & events')),
+          actions: const [HelpButton('trips')],
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return EmptyState(
-              icon: Icons.luggage_outlined,
-              title: tr('No trips or events yet'),
-              message: tr(
-                'Tag expenses with a trip or an event, like a tour or Eid, '
-                'to see what it cost in all.',
-              ),
-              action: FilledButton(
-                onPressed: () => _newTag(context, ref),
-                child: Text(tr('New tag')),
-              ),
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 96),
-            children: [
-              for (final item in list)
-                ListTile(
-                  key: ValueKey('tag-row-${item.tag.id}'),
-                  onTap: () => context.push(AppRoutes.tag(item.tag.id)),
-                  leading: CircleAvatar(
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                    foregroundColor: theme.colorScheme.onSecondaryContainer,
-                    child: const Icon(Icons.luggage_outlined),
-                  ),
-                  title: Text(
-                    item.tag.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    [
-                      plural(item.count, '1 transaction', '{n} transactions'),
-                      if (tagDatesText(item).isNotEmpty) tagDatesText(item),
-                    ].join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: MediaQuery.sizeOf(context).width * 0.35,
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () => _newTag(context, ref),
+            icon: const Icon(Icons.add),
+            label: Text(tr('New trip or event')),
+          ),
+        ),
+        body: summaries.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(tagSummariesProvider),
+          ),
+          data: (list) {
+            if (list.isEmpty) {
+              return EmptyState(
+                icon: Icons.luggage_outlined,
+                title: tr('No trips or events yet'),
+                message: tr(
+                  'Tag expenses with a trip or an event, like a tour or Eid, '
+                  'to see what it cost in all.',
+                ),
+                action: FilledButton(
+                  onPressed: () => _newTag(context, ref),
+                  child: Text(tr('New trip or event')),
+                ),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 96),
+              children: [
+                for (final item in list)
+                  ListTile(
+                    key: ValueKey('tag-row-${item.tag.id}'),
+                    onTap: () => context.push(AppRoutes.tag(item.tag.id)),
+                    leading: CircleAvatar(
+                      backgroundColor: theme.colorScheme.secondaryContainer,
+                      foregroundColor: theme.colorScheme.onSecondaryContainer,
+                      child: const Icon(Icons.luggage_outlined),
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        formatPoisha(item.expense),
-                        key: ValueKey('tag-spent-${item.tag.id}'),
-                        style: theme.textTheme.titleSmall?.tabular.copyWith(
-                          color: item.expense > 0 ? colors.expense : null,
+                    title: Text(
+                      item.tag.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      [
+                        plural(item.count, '1 transaction', '{n} transactions'),
+                        if (tagDatesText(item).isNotEmpty) tagDatesText(item),
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width * 0.35,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          formatPoisha(item.expense),
+                          key: ValueKey('tag-spent-${item.tag.id}'),
+                          style: theme.textTheme.titleSmall?.tabular.copyWith(
+                            color: item.expense > 0 ? colors.expense : null,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

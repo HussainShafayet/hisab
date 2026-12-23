@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -279,6 +281,13 @@ class RecentTransactionsCard extends StatelessWidget {
   }
 }
 
+/// How wide a wallet card in the strip is. Wide enough for a name like "Money
+/// Bag" and its kind ("Mobile banking") beside the balance (at 250 the name was
+/// cut to "Money ..."), but never wider than the screen less its margins, so
+/// the card fits a small phone.
+double walletCardWidth(double screenWidth) =>
+    math.min(280, math.max(screenWidth - 32, 200));
+
 /// The accounts as a row of wallet cards that scrolls sideways, under the
 /// total. Nothing when there are no accounts.
 class WalletStrip extends ConsumerWidget {
@@ -308,7 +317,7 @@ class WalletStrip extends ConsumerWidget {
         itemCount: accounts.length,
         separatorBuilder: (context, index) => const SizedBox(width: 10),
         itemBuilder: (context, index) => SizedBox(
-          width: 250,
+          width: walletCardWidth(MediaQuery.sizeOf(context).width),
           child: AccountCard(
             account: accounts[index].account,
             balance: accounts[index].balance,
