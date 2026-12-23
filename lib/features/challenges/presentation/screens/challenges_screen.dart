@@ -29,6 +29,9 @@ class ChallengesScreen extends ConsumerStatefulWidget {
 class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
   bool _checkedWins = false;
 
+  /// The finished ones, past the newest few, are folded away until asked for.
+  bool _showAllFinished = false;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +69,18 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
       messenger.showError(describeError(error));
     }
   }
+
+  /// How many finished challenges show before the rest are folded away. The
+  /// same challenge run again and again (and missed) made a long red list.
+  static const _finishedShown = 5;
+
+  bool _foldable(String title, List<ChallengeItem> group) =>
+      title == tr('Finished') && group.length > _finishedShown;
+
+  List<ChallengeItem> _visible(String title, List<ChallengeItem> group) =>
+      _foldable(title, group) && !_showAllFinished
+      ? group.take(_finishedShown).toList()
+      : group;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +159,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
-                    for (final item in group)
+                    for (final item in _visible(title, group))
                       arriving(
                         arrived++,
                         ChallengeTile(
@@ -154,6 +169,26 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                             AppRoutes.editChallenge(item.challenge.id),
                           ),
                           onDelete: () => _delete(item),
+                        ),
+                      ),
+                    if (_foldable(title, group))
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: TextButton(
+                            key: const ValueKey('finished-toggle'),
+                            onPressed: () => setState(
+                              () => _showAllFinished = !_showAllFinished,
+                            ),
+                            child: Text(
+                              _showAllFinished
+                                  ? tr('Show fewer')
+                                  : tr('Show all {n} finished', {
+                                      'n': group.length,
+                                    }),
+                            ),
+                          ),
                         ),
                       ),
                   ],

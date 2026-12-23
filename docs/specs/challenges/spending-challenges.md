@@ -83,3 +83,6 @@ written, and Home shows how it is going.
 With nothing running or coming (also on the empty screen), *Try one* lists the
 ready challenges (`suggest-<preset>`); a tap opens the new form filled from it
 (`/more/challenges/new?preset=…`). Rickshaw only with that category.
+
+## Change (December 2026)
+The Finished list shows the newest 5; with more, "Show all N finished" opens the rest and "Show fewer" folds them again. See core/ux-pass-phone-review.md.

@@ -264,6 +264,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Reading the screen', [
         'I\'ll get shows what people owe you. I\'ll give shows what you owe, and your credit cards. People shows what is left between you and each person.',
+        'Each loan in the list shows the person, who owes whom, the day it was given and the note, so two loans of one person are easy to tell apart.',
         'A loan is not income or expense. It never changes your reports.',
         'You get a notification the day before and on the due day. For money owed to you, a message you can send is ready.',
       ]),
@@ -484,6 +485,7 @@ const guideTopics = <GuideTopic>[
         'The running challenge that ends soonest shows on Home.',
         'Delete in the menu of a challenge asks nothing: Undo stays on the screen for 8 seconds. Your spending is never touched.',
         'The card at the top of Challenges counts your wins and says how many more bring the next badge. Tap it to see all badges.',
+        'Finished challenges show the newest five. Show all opens the rest, Show fewer folds them again.',
       ]),
     ],
   ),
