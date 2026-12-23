@@ -1,6 +1,7 @@
 # Dollars on any account, and the dollar allowance of a card
 
-**Status:** built (schema version 25, backup format 18), not yet in a release.
+**Status:** built (schema version 25 here, 26 after the bank match; backup format
+19), in the first Play release 1.19.0+34 (nothing was uploaded yet).
 The owner answered the two open questions (a card may be a debit or a credit
 card; the allowance starts again by the card's endorsement date) and agreed to
 the spec as written. See *What was built* for where it differs.
@@ -130,5 +131,5 @@ a taka amount, never instead of it (as in `credit-cards.md`, *Dollars*).
 3. A third reset choice, a fixed number of days from the endorsement (some banks
    endorse for 30 or 90 days). Not built: Every year, Every month and Never
    cover the cases heard so far. Open if a bank turns out to need it.
-4. **The version.** It changes the database, so it belongs in 1.20.0, after the
-   1.19.0 upload to Google Play. The version is not bumped yet.
+4. ~~The version~~ Decided: nothing was uploaded to Google Play yet, so the first
+   release 1.19.0+34 carries all of it. No 1.20.0 for this.
