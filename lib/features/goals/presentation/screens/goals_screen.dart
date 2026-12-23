@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/goals/domain/festival.dart';
 import 'package:hishab/features/goals/domain/festival_settings.dart';
@@ -28,104 +29,113 @@ class GoalsScreen extends ConsumerWidget {
     final goals = ref.watch(goalsProvider);
     final today = ref.watchNow();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Savings goals')),
-        actions: [
-          IconButton(
-            key: const ValueKey('goal-categories'),
-            tooltip: tr('Goal categories'),
-            icon: const Icon(Icons.category_outlined),
-            onPressed: () => context.push(AppRoutes.goalCategories),
-          ),
-          const HelpButton('goals'),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newGoal),
-        icon: const Icon(Icons.add),
-        label: Text(tr('New goal')),
-      ),
-      body: goals.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(goalsProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Savings goals')),
+          actions: [
+            IconButton(
+              key: const ValueKey('goal-categories'),
+              tooltip: tr('Goal categories'),
+              icon: const Icon(Icons.category_outlined),
+              onPressed: () => context.push(AppRoutes.goalCategories),
+            ),
+            const HelpButton('goals'),
+          ],
         ),
-        data: (list) {
-          final settings =
-              ref.watch(festivalSettingsProvider).value ??
-              const FestivalSettings();
-          final festivals = upcomingFestivals(today, list, settings: settings);
-          final hiddenCount = settings.hidden.length;
-          if (list.isEmpty) {
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.newGoal),
+            icon: const Icon(Icons.add),
+            label: Text(tr('New goal')),
+          ),
+        ),
+        body: goals.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(goalsProvider),
+          ),
+          data: (list) {
+            final settings =
+                ref.watch(festivalSettingsProvider).value ??
+                const FestivalSettings();
+            final festivals = upcomingFestivals(
+              today,
+              list,
+              settings: settings,
+            );
+            final hiddenCount = settings.hidden.length;
+            if (list.isEmpty) {
+              return ListView(
+                padding: const EdgeInsets.only(top: 8, bottom: 96),
+                children: [
+                  _Festivals(
+                    festivals: festivals,
+                    today: today,
+                    hiddenCount: hiddenCount,
+                  ),
+                  SizedBox(
+                    height: 320,
+                    child: EmptyState(
+                      icon: Icons.flag_outlined,
+                      title: tr('No goals yet'),
+                      message: tr(
+                        'Save up for a laptop, a trip or Eid. Set a target and '
+                        'put money aside a little at a time.',
+                      ),
+                      action: FilledButton(
+                        onPressed: () => context.push(AppRoutes.newGoal),
+                        child: Text(tr('New goal')),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
+            final categories =
+                ref.watch(goalCategoriesProvider).value ?? const [];
+            var index = 0;
+            Widget tile(GoalWithSaved item) => arriving(
+              ++index,
+              GoalTile(
+                key: ValueKey('goal-${item.goal.id}'),
+                item: item,
+                today: today,
+                onTap: () => context.push(AppRoutes.goal(item.goal.id)),
+                onEdit: () => context.push(AppRoutes.editGoal(item.goal.id)),
+                onDelete: () => deleteGoalWithUndo(context, ref, item),
+              ),
+            );
             return ListView(
               padding: const EdgeInsets.only(top: 8, bottom: 96),
               children: [
+                // The person's own goals first; the festivals are ideas.
+                arriving(0, _Summary(goals: list)),
+                for (final group in groupGoals(list, categories))
+                  if (group.category == null &&
+                      group.goals.length == list.length)
+                    for (final item in group.goals) tile(item)
+                  else ...[
+                    _GroupHeader(category: group.category),
+                    for (final item in group.goals) tile(item),
+                  ],
+                const SizedBox(height: 8),
                 _Festivals(
                   festivals: festivals,
                   today: today,
                   hiddenCount: hiddenCount,
                 ),
-                SizedBox(
-                  height: 320,
-                  child: EmptyState(
-                    icon: Icons.flag_outlined,
-                    title: tr('No goals yet'),
-                    message: tr(
-                      'Save up for a laptop, a trip or Eid. Set a target and '
-                      'put money aside a little at a time.',
-                    ),
-                    action: FilledButton(
-                      onPressed: () => context.push(AppRoutes.newGoal),
-                      child: Text(tr('New goal')),
-                    ),
-                  ),
-                ),
               ],
             );
-          }
-          final categories =
-              ref.watch(goalCategoriesProvider).value ?? const [];
-          var index = 0;
-          Widget tile(GoalWithSaved item) => arriving(
-            ++index,
-            GoalTile(
-              key: ValueKey('goal-${item.goal.id}'),
-              item: item,
-              today: today,
-              onTap: () => context.push(AppRoutes.goal(item.goal.id)),
-              onEdit: () => context.push(AppRoutes.editGoal(item.goal.id)),
-              onDelete: () => deleteGoalWithUndo(context, ref, item),
-            ),
-          );
-          return ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 96),
-            children: [
-              // The person's own goals first; the festivals are ideas.
-              arriving(0, _Summary(goals: list)),
-              for (final group in groupGoals(list, categories))
-                if (group.category == null && group.goals.length == list.length)
-                  for (final item in group.goals) tile(item)
-                else ...[
-                  _GroupHeader(category: group.category),
-                  for (final item in group.goals) tile(item),
-                ],
-              const SizedBox(height: 8),
-              _Festivals(
-                festivals: festivals,
-                today: today,
-                hiddenCount: hiddenCount,
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }
 }
 
-/// The name of a goal category above its goals; "No category" for the rest.
+/// The name of a goal category above its goals; "Other goals" for the rest.
 class _GroupHeader extends StatelessWidget {
   const _GroupHeader({required this.category});
 
@@ -149,7 +159,7 @@ class _GroupHeader extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            category?.name ?? tr('No category'),
+            category?.name ?? tr('Other goals'),
             style: theme.textTheme.titleSmall,
           ),
         ],

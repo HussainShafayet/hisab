@@ -104,7 +104,7 @@ class _BalanceAuditScreenState extends ConsumerState<BalanceAuditScreen> {
       )),
     );
     final appBar = AppBar(
-      title: Text(tr('Balance audit')),
+      title: Text(tr('Check the balance')),
       actions: const [HelpButton('accounts')],
     );
     final items = entries.value;

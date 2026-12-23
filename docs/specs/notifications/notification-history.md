@@ -6,8 +6,9 @@ place: a bell in the top bar. Until now a notification that was swiped away, or
 missed, was gone.
 
 ## Behaviour
-- **The bell** is in the top bar of the five main tabs (Home, Transactions,
-  Budget, Reports, More). A number on it counts the notifications that have
+- **The bell** is in the top bar of Home only. (It was on all five main tabs;
+  on a phone that put the same red number on every screen, and the other
+  tabs already carry a help button and their own actions.) A number on it counts the notifications that have
   shown and were not opened (*99+* beyond 99); no number when all are seen. A
   tap opens the list: one list of what has shown, newest first, under a
   heading for each day (*Today*, *Yesterday*, then the date). Each line has an

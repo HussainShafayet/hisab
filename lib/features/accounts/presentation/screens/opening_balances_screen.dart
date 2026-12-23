@@ -151,7 +151,7 @@ class _OpeningBalancesScreenState extends ConsumerState<OpeningBalancesScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(account.type.icon, color: account.type.color),
                   title: Text(account.name),
-                  subtitle: Text(tr('Balance audit')),
+                  subtitle: Text(tr('Check the balance')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.auditAccount(account.id)),
                 ),

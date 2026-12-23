@@ -13,8 +13,8 @@ class Release {
 List<Release> releases() => [
   Release('1.19.0', [
     tr(
-      'Light, Standard and Full: three modes for how much of the app you '
-      'see. A new install starts in Light. If you had the app before, nothing '
+      'Simple, Standard and Full: three modes for how much of the app you '
+      'see. A new install starts in Simple. If you had the app before, nothing '
       'was put away: you keep Full. Pick yours under Settings, Modes.',
     ),
     tr(

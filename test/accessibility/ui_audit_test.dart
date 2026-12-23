@@ -40,7 +40,7 @@ const _moreScreens = [
   'Challenges',
   'Badges',
   'Categories',
-  'Data check',
+  'Entries to check',
   'Backup & export',
   'Settings',
 ];

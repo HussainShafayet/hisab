@@ -8,6 +8,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
@@ -80,91 +81,95 @@ class _PersonView extends ConsumerWidget {
     final open = person.items.where((i) => !i.isSettled).toList();
     final settled = person.items.where((i) => i.isSettled).toList();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(person.name)),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('add-loan-for-person'),
-        onPressed: () => context.push(AppRoutes.newDebtFor(person.name)),
-        icon: const Icon(Icons.add),
-        label: Text(tr('Add loan')),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 96),
-        children: [
-          Card(
-            margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(headline, style: theme.textTheme.labelLarge),
-                  if (!person.isSettled) ...[
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatPoisha(net.abs()),
-                        key: const ValueKey('person-total'),
-                        style: theme.textTheme.displaySmall?.tabular.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w700,
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(title: Text(person.name)),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            key: const ValueKey('add-loan-for-person'),
+            onPressed: () => context.push(AppRoutes.newDebtFor(person.name)),
+            icon: const Icon(Icons.add),
+            label: Text(tr('Add loan')),
+          ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.only(top: 8, bottom: 96),
+          children: [
+            Card(
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(headline, style: theme.textTheme.labelLarge),
+                    if (!person.isSettled) ...[
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatPoisha(net.abs()),
+                          key: const ValueKey('person-total'),
+                          style: theme.textTheme.displaySmall?.tabular.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                  if (bothWays) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      tr('{name} owes you {get}, you owe {give}', {
-                        'name': person.name,
-                        'get': formatPoisha(person.toReceive),
-                        'give': formatPoisha(person.toPay),
-                      }),
-                      key: const ValueKey('person-both-ways'),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                  if (person.setOffAmount > 0) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const ValueKey('set-off'),
-                      onPressed: () => setOffWithPerson(context, ref, person),
-                      icon: const Icon(Icons.compare_arrows),
-                      label: Text(tr('Set off')),
-                    ),
-                  ],
-                  if (net > 0) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const ValueKey('remind-person'),
-                      onPressed: () => shareLoanReminder(
-                        context,
-                        ref,
-                        name: person.name,
-                        amount: net,
-                        dueOn: _earliestDue(open),
+                    ],
+                    if (bothWays) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        tr('{name} owes you {get}, you owe {give}', {
+                          'name': person.name,
+                          'get': formatPoisha(person.toReceive),
+                          'give': formatPoisha(person.toPay),
+                        }),
+                        key: const ValueKey('person-both-ways'),
+                        style: theme.textTheme.bodySmall,
                       ),
-                      icon: const Icon(Icons.share_outlined),
-                      label: Text(tr('Send a reminder')),
-                    ),
+                    ],
+                    if (person.setOffAmount > 0) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const ValueKey('set-off'),
+                        onPressed: () => setOffWithPerson(context, ref, person),
+                        icon: const Icon(Icons.compare_arrows),
+                        label: Text(tr('Set off')),
+                      ),
+                    ],
+                    if (net > 0) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const ValueKey('remind-person'),
+                        onPressed: () => shareLoanReminder(
+                          context,
+                          ref,
+                          name: person.name,
+                          amount: net,
+                          dueOn: _earliestDue(open),
+                        ),
+                        icon: const Icon(Icons.share_outlined),
+                        label: Text(tr('Send a reminder')),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-          for (final item in open)
-            LoanListItem(item: item, today: today, showPerson: false),
-          if (settled.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Text(tr('Paid'), style: theme.textTheme.titleSmall),
-            ),
-            for (final item in settled)
+            for (final item in open)
               LoanListItem(item: item, today: today, showPerson: false),
+            if (settled.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Text(tr('Paid'), style: theme.textTheme.titleSmall),
+              ),
+              for (final item in settled)
+                LoanListItem(item: item, today: today, showPerson: false),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

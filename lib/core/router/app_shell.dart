@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 
 /// Frame around the five main tabs: bottom navigation plus the global
 /// "Add" button. [navigationShell] is the currently visible tab; go_router
@@ -13,12 +14,21 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ScrollAwareFabScope(
+      resetKey: navigationShell.currentIndex,
+      child: _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AppRoutes.addTransaction),
-        tooltip: tr('Add transaction'),
-        child: const Icon(Icons.add),
+      floatingActionButton: ScrollAwareFab(
+        child: FloatingActionButton(
+          onPressed: () => context.push(AppRoutes.addTransaction),
+          tooltip: tr('Add transaction'),
+          child: const Icon(Icons.add),
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,

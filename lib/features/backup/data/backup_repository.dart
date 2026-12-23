@@ -623,7 +623,7 @@ class BackupRepository {
       }
       await _db.accountsDao.insertDefaults();
       await _db.categoriesDao.insertDefaults();
-      // A new install starts in Light mode.
+      // A new install starts in Simple mode.
       await _db.settingsDao.put(
         PreferenceKeys.featureMode,
         FeatureMode.simple.name,

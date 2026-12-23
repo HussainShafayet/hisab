@@ -57,7 +57,7 @@ class ModesPage extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
-              tr('Kept because you have data: {names}', {
+              tr('Stays on because it has your data: {names}', {
                 'names': kept.join(', '),
               }),
               key: const ValueKey('modes-kept'),
@@ -293,7 +293,7 @@ class _GroupCard extends StatelessWidget {
                   key: ValueKey('feature-${feature.name}'),
                   title: Text(featureTitle(feature)),
                   subtitle: inUse.contains(feature)
-                      ? Text(tr('Kept because you have data'))
+                      ? Text(tr('Stays on because it has your data'))
                       : null,
                   value: on.contains(feature),
                   onChanged: inUse.contains(feature)

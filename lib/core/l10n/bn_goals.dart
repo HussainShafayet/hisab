@@ -11,6 +11,7 @@ const bnGoals = <String, String>{
   'How much you want to have in the end.': 'শেষে মোট কত টাকা চান।',
   'Laptop, Eid, trip...': 'ল্যাপটপ, ঈদ, ভ্রমণ...',
   'New goal': 'নতুন লক্ষ্য',
+  'Other goals': 'অন্যান্য লক্ষ্য',
   'No goals yet': 'এখনও কোনো লক্ষ্য নেই',
   'Note (optional)': 'নোট (ঐচ্ছিক)',
   'Nothing put in yet.': 'এখনও কিছু জমানো হয়নি।',

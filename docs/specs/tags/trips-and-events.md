@@ -6,14 +6,14 @@ the expenses that belong to it.
 
 ## Behaviour
 - **Add / edit transaction**: an income or expense has a *Trip or event
-  (optional)* row of chips: the newest 8 tags (and the chosen one) and *New
-  tag*. Tapping a chip chooses it, tapping again clears it. *New tag* asks for a
+  (optional)* row of chips: the newest 8 tags (and the chosen one) and *New trip
+  or event*. Tapping a chip chooses it, tapping again clears it. *New trip or event* asks for a
   name and chooses it. "Save & new" keeps the tag, since the next one is
   usually in the same trip. A transfer has no tag row.
 - A transaction with a tag shows `#Name` in its row.
 - **More > Trips & events** lists the tags, the one used most recently first,
   each with its transaction count, its first and last day and what was spent.
-  *New tag* makes one. Empty, it invites the first.
+  *New trip or event* makes one. Empty, it invites the first.
 - A tag opens to *Spent in all*, what was *Received* (when there is some), the
   count and days, and every transaction under it (tap to edit). Its menu
   renames or deletes it.

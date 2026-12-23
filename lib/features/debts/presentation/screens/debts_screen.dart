@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -56,146 +57,152 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
 
     return DefaultTabController(
       length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: _searching
-              ? TextField(
-                  key: const ValueKey('loan-search'),
-                  autofocus: true,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: tr('Search a name or note'),
-                    border: InputBorder.none,
+      child: ScrollAwareFabScope(
+        child: Scaffold(
+          appBar: AppBar(
+            title: _searching
+                ? TextField(
+                    key: const ValueKey('loan-search'),
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: tr('Search a name or note'),
+                      border: InputBorder.none,
+                    ),
+                    onChanged: (text) => setState(() => _query = text),
+                  )
+                : Text(tr('Loans')),
+            actions: [
+              const HelpButton('loans'),
+              IconButton(
+                key: const ValueKey('loan-search-toggle'),
+                tooltip: _searching ? tr('Close search') : tr('Search'),
+                icon: Icon(_searching ? Icons.close : Icons.search),
+                onPressed: () => setState(() {
+                  _searching = !_searching;
+                  if (!_searching) _query = '';
+                }),
+              ),
+              PopupMenuButton<LoanSort>(
+                key: const ValueKey('loan-sort'),
+                tooltip: tr('Sort'),
+                icon: const Icon(Icons.sort),
+                initialValue: _sort,
+                onSelected: (sort) => setState(() => _sort = sort),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: LoanSort.due,
+                    child: Text(tr('Late and due first')),
                   ),
-                  onChanged: (text) => setState(() => _query = text),
-                )
-              : Text(tr('Loans')),
-          actions: [
-            const HelpButton('loans'),
-            IconButton(
-              key: const ValueKey('loan-search-toggle'),
-              tooltip: _searching ? tr('Close search') : tr('Search'),
-              icon: Icon(_searching ? Icons.close : Icons.search),
-              onPressed: () => setState(() {
-                _searching = !_searching;
-                if (!_searching) _query = '';
-              }),
-            ),
-            PopupMenuButton<LoanSort>(
-              key: const ValueKey('loan-sort'),
-              tooltip: tr('Sort'),
-              icon: const Icon(Icons.sort),
-              initialValue: _sort,
-              onSelected: (sort) => setState(() => _sort = sort),
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: LoanSort.due,
-                  child: Text(tr('Late and due first')),
+                  PopupMenuItem(
+                    value: LoanSort.biggest,
+                    child: Text(tr('Biggest left first')),
+                  ),
+                  PopupMenuItem(
+                    value: LoanSort.newest,
+                    child: Text(tr('Newest first')),
+                  ),
+                ],
+              ),
+              if (ref.watch(featureOnProvider(AppFeature.splitBill)))
+                IconButton(
+                  key: const ValueKey('split-bill'),
+                  tooltip: tr('Split a bill'),
+                  icon: const Icon(Icons.call_split),
+                  onPressed: () => context.push(AppRoutes.splitBill),
                 ),
-                PopupMenuItem(
-                  value: LoanSort.biggest,
-                  child: Text(tr('Biggest left first')),
-                ),
-                PopupMenuItem(
-                  value: LoanSort.newest,
-                  child: Text(tr('Newest first')),
-                ),
+            ],
+            bottom: TabBar(
+              tabs: [
+                Tab(key: const ValueKey('tab-get'), text: tr("I'll get")),
+                Tab(key: const ValueKey('tab-give'), text: tr("I'll give")),
+                Tab(key: const ValueKey('tab-people'), text: tr('People')),
               ],
             ),
-            if (ref.watch(featureOnProvider(AppFeature.splitBill)))
-              IconButton(
-                key: const ValueKey('split-bill'),
-                tooltip: tr('Split a bill'),
-                icon: const Icon(Icons.call_split),
-                onPressed: () => context.push(AppRoutes.splitBill),
+          ),
+          // Below the tab controller, so it can tell which tab is open.
+          floatingActionButton: ScrollAwareFab(
+            child: Builder(
+              builder: (context) => FloatingActionButton.extended(
+                onPressed: () => _addLoan(context),
+                icon: const Icon(Icons.add),
+                label: Text(tr('Add loan')),
               ),
-          ],
-          bottom: TabBar(
-            tabs: [
-              Tab(key: const ValueKey('tab-get'), text: tr("I'll get")),
-              Tab(key: const ValueKey('tab-give'), text: tr("I'll give")),
-              Tab(key: const ValueKey('tab-people'), text: tr('People')),
-            ],
+            ),
           ),
-        ),
-        // Below the tab controller, so it can tell which tab is open.
-        floatingActionButton: Builder(
-          builder: (context) => FloatingActionButton.extended(
-            onPressed: () => _addLoan(context),
-            icon: const Icon(Icons.add),
-            label: Text(tr('Add loan')),
-          ),
-        ),
-        body: debts.when(
-          loading: () => const LoadingView(),
-          error: (error, _) => ErrorView(
-            message: '$error',
-            onRetry: () => ref.invalidate(debtsProvider),
-          ),
-          data: (items) {
-            if (items.isEmpty && cards.isEmpty) {
-              return EmptyState(
-                icon: Icons.handshake_outlined,
-                title: tr('No loans yet'),
-                message: tr(
-                  'Note down money you gave or took, and tick it off when it '
-                  'comes back. Credit card bills show up here too.',
-                ),
-                action: Builder(
-                  builder: (context) => FilledButton(
-                    onPressed: () => _addLoan(context),
-                    child: Text(tr('Add loan')),
+          body: debts.when(
+            loading: () => const LoadingView(),
+            error: (error, _) => ErrorView(
+              message: '$error',
+              onRetry: () => ref.invalidate(debtsProvider),
+            ),
+            data: (items) {
+              if (items.isEmpty && cards.isEmpty) {
+                return EmptyState(
+                  icon: Icons.handshake_outlined,
+                  title: tr('No loans yet'),
+                  message: tr(
+                    'Note down money you gave or took, and tick it off when it '
+                    'comes back. Credit card bills show up here too.',
                   ),
-                ),
-              );
-            }
-            final totals = debtTotals(items, today);
-            return Column(
-              children: [
-                _Summary(
-                  totals: totals,
-                  cardsOwed: totalOwed(cards),
-                  net: netPosition(totals, cardsOwed: totalOwed(cards)),
-                ),
-                _UpcomingCard(dues: upcomingDues(items, today)),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      _LoanList(
-                        items: items,
-                        direction: DebtDirection.lent,
-                        cards: const [],
-                        today: today,
-                        showSettled: _showSettled,
-                        onShowSettled: (v) => setState(() => _showSettled = v),
-                        query: _query,
-                        sort: _sort,
-                      ),
-                      _LoanList(
-                        items: items,
-                        direction: DebtDirection.borrowed,
-                        cards: cards,
-                        today: today,
-                        showSettled: _showSettled,
-                        onShowSettled: (v) => setState(() => _showSettled = v),
-                        query: _query,
-                        sort: _sort,
-                      ),
-                      _PeopleList(
-                        items: searchAndSort(
-                          items,
+                  action: Builder(
+                    builder: (context) => FilledButton(
+                      onPressed: () => _addLoan(context),
+                      child: Text(tr('Add loan')),
+                    ),
+                  ),
+                );
+              }
+              final totals = debtTotals(items, today);
+              return Column(
+                children: [
+                  _Summary(
+                    totals: totals,
+                    cardsOwed: totalOwed(cards),
+                    net: netPosition(totals, cardsOwed: totalOwed(cards)),
+                  ),
+                  _UpcomingCard(dues: upcomingDues(items, today)),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        _LoanList(
+                          items: items,
+                          direction: DebtDirection.lent,
+                          cards: const [],
+                          today: today,
+                          showSettled: _showSettled,
+                          onShowSettled: (v) =>
+                              setState(() => _showSettled = v),
                           query: _query,
-                          sort: LoanSort.due,
+                          sort: _sort,
+                        ),
+                        _LoanList(
+                          items: items,
+                          direction: DebtDirection.borrowed,
+                          cards: cards,
+                          today: today,
+                          showSettled: _showSettled,
+                          onShowSettled: (v) =>
+                              setState(() => _showSettled = v),
+                          query: _query,
+                          sort: _sort,
+                        ),
+                        _PeopleList(
+                          items: searchAndSort(
+                            items,
+                            query: _query,
+                            sort: LoanSort.due,
+                            today: today,
+                          ),
                           today: today,
                         ),
-                        today: today,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

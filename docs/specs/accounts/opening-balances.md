@@ -11,7 +11,7 @@ at zero, balances go below zero and never fit.
   Below zero is allowed except for cash.
 - **Save** (`opening-save`) sets the opening balance of the filled fields, all or
   none; an empty field changes nothing. *Wallets saved.*
-- Accounts with entries are listed apart with a way to their **Balance audit**:
+- Accounts with entries are listed apart with a way to their **Check the balance**:
   moving the start of an account in use would hide what is wrong in it. With
   only such accounts the button says *Done*.
 

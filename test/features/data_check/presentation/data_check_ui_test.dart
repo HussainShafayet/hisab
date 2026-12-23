@@ -14,7 +14,7 @@ Finder appBarTitle(String title) =>
 Future<void> openCheck(WidgetTester tester, AppDatabase db) async {
   useTallScreen(tester);
   await pumpAppWithDatabase(tester, db);
-  await openFromMore(tester, 'Data check');
+  await openFromMore(tester, 'Entries to check');
 }
 
 Future<int> spend(
@@ -44,7 +44,7 @@ void main() {
 
     await openCheck(tester, db);
 
-    expect(appBarTitle('Data check'), findsOneWidget);
+    expect(appBarTitle('Entries to check'), findsOneWidget);
     expect(find.text('Everything looks fine'), findsOneWidget);
   });
 
@@ -201,7 +201,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Data check'), findsOneWidget);
+    expect(find.text('Entries to check'), findsOneWidget);
     expect(find.text('Duplicates, odd dates and amounts'), findsOneWidget);
   });
 }

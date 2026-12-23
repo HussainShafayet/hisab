@@ -88,6 +88,12 @@ void main() {
       'Over the budget, counting the bills to come',
     );
     expect(textOf(tester, 'safe-amount'), '৳2,000.00');
+    // No minus number inside the sentence.
+    expect(
+      textOf(tester, 'safe-note'),
+      'At the start of today the budget was already ৳2,000.00 over, with 21 '
+      'days to go.',
+    );
   });
 
   testWithDatabase('Home asks for a budget when there is none', (

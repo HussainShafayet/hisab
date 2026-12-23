@@ -7,6 +7,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
@@ -71,91 +72,95 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
     final items = ref.watch(challengesProvider);
     final today = ref.watchNow();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Challenges')),
-        actions: const [HelpButton('challenges')],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('new-challenge'),
-        onPressed: () => context.push(AppRoutes.newChallenge),
-        icon: const Icon(Icons.add),
-        label: Text(tr('New challenge')),
-      ),
-      body: items.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(challengesProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Challenges')),
+          actions: const [HelpButton('challenges')],
         ),
-        data: (list) {
-          if (list.isEmpty) {
-            return EmptyState(
-              icon: Icons.timer_outlined,
-              title: tr('No challenges yet'),
-              message: tr(
-                'Dare yourself: a week without rickshaw, or a month under a '
-                'limit. Takka will be watching.',
-              ),
-              action: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FilledButton(
-                    onPressed: () => context.push(AppRoutes.newChallenge),
-                    child: Text(tr('New challenge')),
-                  ),
-                  const SizedBox(height: 8),
-                  const _Suggestions(),
-                ],
-              ),
-            );
-          }
-          List<ChallengeItem> inState(Set<ChallengeState> states) => [
-            for (final item in list)
-              if (states.contains(item.stateOn(today))) item,
-          ];
-          final sections = [
-            (tr('Running now'), inState({ChallengeState.active})),
-            (tr('Coming up'), inState({ChallengeState.upcoming})),
-            (
-              tr('Finished'),
-              inState({ChallengeState.won, ChallengeState.broken}),
-            ),
-          ];
-
-          // Nothing running or coming: offer a fresh start above the past.
-          final idle = sections[0].$2.isEmpty && sections[1].$2.isEmpty;
-          var arrived = 0;
-          return ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 96),
-            children: [
-              _Wins(won: inState({ChallengeState.won}).length),
-              if (idle) const _Suggestions(),
-              for (final (title, group) in sections)
-                if (group.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleSmall,
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            key: const ValueKey('new-challenge'),
+            onPressed: () => context.push(AppRoutes.newChallenge),
+            icon: const Icon(Icons.add),
+            label: Text(tr('New challenge')),
+          ),
+        ),
+        body: items.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(challengesProvider),
+          ),
+          data: (list) {
+            if (list.isEmpty) {
+              return EmptyState(
+                icon: Icons.timer_outlined,
+                title: tr('No challenges yet'),
+                message: tr(
+                  'Dare yourself: a week without rickshaw, or a month under a '
+                  'limit. Takka will be watching.',
+                ),
+                action: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FilledButton(
+                      onPressed: () => context.push(AppRoutes.newChallenge),
+                      child: Text(tr('New challenge')),
                     ),
-                  ),
-                  for (final item in group)
-                    arriving(
-                      arrived++,
-                      ChallengeTile(
-                        item: item,
-                        today: today,
-                        onEdit: () => context.push(
-                          AppRoutes.editChallenge(item.challenge.id),
-                        ),
-                        onDelete: () => _delete(item),
+                    const SizedBox(height: 8),
+                    const _Suggestions(),
+                  ],
+                ),
+              );
+            }
+            List<ChallengeItem> inState(Set<ChallengeState> states) => [
+              for (final item in list)
+                if (states.contains(item.stateOn(today))) item,
+            ];
+            final sections = [
+              (tr('Running now'), inState({ChallengeState.active})),
+              (tr('Coming up'), inState({ChallengeState.upcoming})),
+              (
+                tr('Finished'),
+                inState({ChallengeState.won, ChallengeState.broken}),
+              ),
+            ];
+
+            // Nothing running or coming: offer a fresh start above the past.
+            final idle = sections[0].$2.isEmpty && sections[1].$2.isEmpty;
+            var arrived = 0;
+            return ListView(
+              padding: const EdgeInsets.only(top: 8, bottom: 96),
+              children: [
+                _Wins(won: inState({ChallengeState.won}).length),
+                if (idle) const _Suggestions(),
+                for (final (title, group) in sections)
+                  if (group.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
-                ],
-            ],
-          );
-        },
+                    for (final item in group)
+                      arriving(
+                        arrived++,
+                        ChallengeTile(
+                          item: item,
+                          today: today,
+                          onEdit: () => context.push(
+                            AppRoutes.editChallenge(item.challenge.id),
+                          ),
+                          onDelete: () => _delete(item),
+                        ),
+                      ),
+                  ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }

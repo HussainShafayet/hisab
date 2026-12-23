@@ -1982,7 +1982,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             ActionChip(
               key: const ValueKey('new-tag'),
               avatar: const Icon(Icons.add, size: 18),
-              label: Text(tr('New tag')),
+              label: Text(tr('New trip or event')),
               onPressed: _newTag,
             ),
           ],

@@ -7,7 +7,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/settings/domain/mode_ask.dart';
 import 'package:hishab/features/settings/presentation/screens/settings_screen.dart';
 
-/// On Home, once, after some use of Light mode: "Want more?". *Take a look*
+/// On Home, once, after some use of Simple mode: "Want more?". *Take a look*
 /// opens Settings > Modes and *Not now* puts the question away for good. The
 /// switch and the three modes stay in Settings either way.
 class ModeAskCard extends ConsumerWidget {

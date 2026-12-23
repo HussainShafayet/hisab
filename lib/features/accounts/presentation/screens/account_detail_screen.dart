@@ -38,7 +38,7 @@ String lastCheckedText(BalanceAudit audit, DateTime now) {
       : tr('Checked {n} days ago', {'n': days});
   return audit.matched
       ? tr('{when}, it matched.', {'when': when})
-      : tr('{when}, then adjusted.', {'when': when});
+      : tr('{when}, then corrected.', {'when': when});
 }
 
 /// One account's page: its card, quick ways to add to it, and a month of what
@@ -230,7 +230,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
                     onPressed: () =>
                         context.push(AppRoutes.auditAccount(account.id)),
                     icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(tr('Balance audit')),
+                    label: Text(tr('Check the balance')),
                   ),
               ],
             ),

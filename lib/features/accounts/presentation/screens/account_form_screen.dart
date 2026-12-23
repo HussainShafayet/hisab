@@ -359,7 +359,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
-    // A credit card is a Standard feature: not offered in Light, unless this
+    // A credit card is a Standard feature: not offered in Simple, unless this
     // account already is one.
     final cards = ref.watch(featureOnProvider(AppFeature.creditCards));
     final dollarsOn = ref.watch(featureOnProvider(AppFeature.dollars));

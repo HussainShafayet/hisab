@@ -5,6 +5,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
 import 'package:hishab/features/bazar/presentation/providers/bazar_providers.dart';
@@ -59,41 +60,45 @@ class BazarPricesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prices = ref.watch(rememberedPricesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('Remembered prices'))),
-      floatingActionButton: FloatingActionButton(
-        key: const ValueKey('price-add'),
-        tooltip: tr('Add a price'),
-        onPressed: () => _save(context, ref),
-        child: const Icon(Icons.add),
-      ),
-      body: prices.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(rememberedPricesProvider),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr('Remembered prices'))),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton(
+            key: const ValueKey('price-add'),
+            tooltip: tr('Add a price'),
+            onPressed: () => _save(context, ref),
+            child: const Icon(Icons.add),
+          ),
         ),
-        data: (list) => list.isEmpty
-            ? EmptyState(
-                icon: Icons.sell_outlined,
-                title: tr('No remembered prices yet'),
-                message: tr(
-                  'Prices you enter on the list, and after shopping, are '
-                  'kept here for next time.',
+        body: prices.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: describeError(error),
+            onRetry: () => ref.invalidate(rememberedPricesProvider),
+          ),
+          data: (list) => list.isEmpty
+              ? EmptyState(
+                  icon: Icons.sell_outlined,
+                  title: tr('No remembered prices yet'),
+                  message: tr(
+                    'Prices you enter on the list, and after shopping, are '
+                    'kept here for next time.',
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.only(bottom: 96),
+                  children: [
+                    for (final price in list)
+                      _PriceRow(
+                        key: ValueKey('price-${price.key}'),
+                        price: price,
+                        onEdit: () => _save(context, ref, price: price),
+                        onDelete: () => _remove(context, ref, price),
+                      ),
+                  ],
                 ),
-              )
-            : ListView(
-                padding: const EdgeInsets.only(bottom: 96),
-                children: [
-                  for (final price in list)
-                    _PriceRow(
-                      key: ValueKey('price-${price.key}'),
-                      price: price,
-                      onEdit: () => _save(context, ref, price: price),
-                      onDelete: () => _remove(context, ref, price),
-                    ),
-                ],
-              ),
+        ),
       ),
     );
   }

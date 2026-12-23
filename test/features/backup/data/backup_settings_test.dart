@@ -204,7 +204,7 @@ void main() {
 
   group('deleting all data', () {
     test(
-      'leaves a new install: default accounts and categories, Light mode',
+      'leaves a new install: default accounts and categories, Simple mode',
       () async {
         final db = createTestDatabase(seedDefaults: true);
         addTearDown(db.close);
@@ -226,7 +226,7 @@ void main() {
         await BackupRepository(db).eraseEverything();
 
         expect(await db.transactionsDao.getAll(), isEmpty);
-        // No settings but the one a new install has: it starts in Light.
+        // No settings but the one a new install has: it starts in Simple.
         expect(await db.settingsDao.getAll(), {'feature_mode': 'simple'});
         expect((await db.accountsDao.getAll()).length, defaultAccounts);
         expect(await db.categoriesDao.getAll(), isNotEmpty);

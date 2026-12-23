@@ -57,7 +57,7 @@ which never stops the app when it fails) and on demand with **Merge doubled cate
 5. An install made with the defaults (it has *Food > Kacha bazar*) then gets the
    categories it lacks, as *Add them* does. A custom install gets nothing added.
 Names that only share a word (*Bus & rickshaw* and *Bus*) are not merged: only
-the person knows what an old entry was (Data check shows them). A merge cannot be
+the person knows what an old entry was (Entries to check shows them). A merge cannot be
 undone; **Backup & export first** when updating.
 
 ## Tests

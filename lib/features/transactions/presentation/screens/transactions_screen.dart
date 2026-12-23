@@ -16,7 +16,6 @@ import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
-import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/transactions/domain/day_groups.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
@@ -483,7 +482,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       )
                     : Text(widget.title ?? tr('Transactions')),
                 actions: [
-                  const NotificationBell(),
                   const HelpButton('transactions'),
                   IconButton(
                     tooltip: _searching ? tr('Close search') : tr('Search'),

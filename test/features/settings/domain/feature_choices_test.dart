@@ -57,7 +57,7 @@ void main() {
       expect(next.encode(), '-loans,-splitBill');
     });
 
-    test('a feature with data is on in Light', () {
+    test('a feature with data is on in Simple', () {
       final after = featuresOf(
         mode: FeatureMode.simple,
         inUse: {AppFeature.loans},
@@ -101,7 +101,7 @@ void main() {
       asked: asked,
     );
 
-    test('is due in Light after enough entries', () {
+    test('is due in Simple after enough entries', () {
       expect(due(), isTrue);
     });
 
@@ -113,7 +113,7 @@ void main() {
       expect(due(asked: true), isFalse);
     });
 
-    test('is not asked outside Light', () {
+    test('is not asked outside Simple', () {
       expect(due(mode: FeatureMode.medium), isFalse);
       expect(due(mode: FeatureMode.advanced), isFalse);
     });

@@ -7,6 +7,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
@@ -148,126 +149,134 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final parents = _parentIds(tree);
     final allClosed = parents.isNotEmpty && parents.every(_closed.contains);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Categories')),
-        actions: [
-          const HelpButton('categories'),
-          if (tidyOn)
-            IconButton(
-              key: const ValueKey('tidy-categories'),
-              tooltip: tr('Merge doubled categories'),
-              icon: const Icon(Icons.auto_fix_high),
-              onPressed: _tidy,
-            ),
-          if (parents.isNotEmpty)
-            IconButton(
-              key: const ValueKey('collapse-all'),
-              tooltip: allClosed ? tr('Open all') : tr('Close all'),
-              icon: Icon(allClosed ? Icons.unfold_more : Icons.unfold_less),
-              onPressed: () => setState(() {
-                if (allClosed) {
-                  _closed.clear();
-                } else {
-                  _closed.addAll(parents);
-                }
-              }),
-            ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newCategory(type: _type.name)),
-        icon: const Icon(Icons.add),
-        label: Text(tr('Add category')),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: SegmentedButton<CategoryType>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: CategoryType.expense,
-                  label: Text(tr('Expense')),
-                ),
-                ButtonSegment(
-                  value: CategoryType.income,
-                  label: Text(tr('Income')),
-                ),
-              ],
-              selected: {_type},
-              onSelectionChanged: (selection) =>
-                  setState(() => _type = selection.first),
-            ),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Categories')),
+          actions: [
+            const HelpButton('categories'),
+            if (tidyOn)
+              IconButton(
+                key: const ValueKey('tidy-categories'),
+                tooltip: tr('Merge doubled categories'),
+                icon: const Icon(Icons.auto_fix_high),
+                onPressed: _tidy,
+              ),
+            if (parents.isNotEmpty)
+              IconButton(
+                key: const ValueKey('collapse-all'),
+                tooltip: allClosed ? tr('Open all') : tr('Close all'),
+                icon: Icon(allClosed ? Icons.unfold_more : Icons.unfold_less),
+                onPressed: () => setState(() {
+                  if (allClosed) {
+                    _closed.clear();
+                  } else {
+                    _closed.addAll(parents);
+                  }
+                }),
+              ),
+          ],
+        ),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () =>
+                context.push(AppRoutes.newCategory(type: _type.name)),
+            icon: const Icon(Icons.add),
+            label: Text(tr('Add category')),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: ShowArchivedChip(
-              value: _showArchived,
-              onChanged: (value) => setState(() => _showArchived = value),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: SegmentedButton<CategoryType>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: CategoryType.expense,
+                    label: Text(tr('Expense')),
+                  ),
+                  ButtonSegment(
+                    value: CategoryType.income,
+                    label: Text(tr('Income')),
+                  ),
+                ],
+                selected: {_type},
+                onSelectionChanged: (selection) =>
+                    setState(() => _type = selection.first),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                tr(
-                  'Amounts are for {month}. A group counts everything inside '
-                  'it.',
-                  {'month': monthLabel(month)},
-                ),
-                key: const ValueKey('amounts-note'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: ShowArchivedChip(
+                value: _showArchived,
+                onChanged: (value) => setState(() => _showArchived = value),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  tr(
+                    'Amounts are for {month}. A group counts everything inside '
+                    'it.',
+                    {'month': monthLabel(month)},
+                  ),
+                  key: const ValueKey('amounts-note'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: categories.when(
-              loading: () => const LoadingView(),
-              error: (error, _) => ErrorView(
-                message: '$error',
-                onRetry: () =>
-                    ref.invalidate(categoriesProvider(_showArchived)),
-              ),
-              data: (_) {
-                if (tree.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.category_outlined,
-                    title: _type == CategoryType.expense
-                        ? tr('No expense categories')
-                        : tr('No income categories'),
-                    message: tr('Add one to start sorting your transactions.'),
-                    action: FilledButton(
-                      onPressed: () =>
-                          context.push(AppRoutes.newCategory(type: _type.name)),
-                      child: Text(tr('Add category')),
-                    ),
-                  );
-                }
-                return ListView(
-                  // Room below the last row so the add button never covers it.
-                  padding: const EdgeInsets.only(bottom: 96),
-                  children: [
-                    for (final row in _visibleRows(tree))
-                      _CategoryTile(
-                        category: row.node.category,
-                        depth: row.depth,
-                        childCount: row.node.children.length,
-                        monthTotal: amounts[row.node.category.id],
-                        isClosed: _closed.contains(row.node.category.id),
-                        onToggle: () => _toggle(row.node.category.id),
+            Expanded(
+              child: categories.when(
+                loading: () => const LoadingView(),
+                error: (error, _) => ErrorView(
+                  message: '$error',
+                  onRetry: () =>
+                      ref.invalidate(categoriesProvider(_showArchived)),
+                ),
+                data: (_) {
+                  if (tree.isEmpty) {
+                    return EmptyState(
+                      icon: Icons.category_outlined,
+                      title: _type == CategoryType.expense
+                          ? tr('No expense categories')
+                          : tr('No income categories'),
+                      message: tr(
+                        'Add one to start sorting your transactions.',
                       ),
-                    const _AddDefaultsTile(),
-                  ],
-                );
-              },
+                      action: FilledButton(
+                        onPressed: () => context.push(
+                          AppRoutes.newCategory(type: _type.name),
+                        ),
+                        child: Text(tr('Add category')),
+                      ),
+                    );
+                  }
+                  return ListView(
+                    // Room below the last row so the add button never covers it.
+                    padding: const EdgeInsets.only(bottom: 96),
+                    children: [
+                      for (final row in _visibleRows(tree))
+                        _CategoryTile(
+                          category: row.node.category,
+                          depth: row.depth,
+                          childCount: row.node.children.length,
+                          monthTotal: amounts[row.node.category.id],
+                          isClosed: _closed.contains(row.node.category.id),
+                          onToggle: () => _toggle(row.node.category.id),
+                        ),
+                      const _AddDefaultsTile(),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

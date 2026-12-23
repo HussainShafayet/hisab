@@ -8,7 +8,6 @@ import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/more_status.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/more_providers.dart';
-import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/settings/presentation/widgets/change_mode_row.dart';
 
 /// One place in the More list.
@@ -199,7 +198,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
         ),
         _Entry(
           Icons.fact_check_outlined,
-          tr('Data check'),
+          tr('Entries to check'),
           tr('Duplicates, odd dates and amounts'),
           AppRoutes.dataCheck,
           AppFeature.dataCheck,
@@ -238,10 +237,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   Widget build(BuildContext context) {
     final query = _query.trim().toLowerCase();
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('More')),
-        actions: const [NotificationBell()],
-      ),
+      appBar: AppBar(title: Text(tr('More'))),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [

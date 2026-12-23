@@ -1,11 +1,11 @@
-# Balance audit
+# Check the balance
 
 ## Goal
 Asked 2026-11-30: the money in a wallet did not match, and finding why was a
 nuisance.
 
 ## Behaviour
-- Account page and the card menu on Accounts: **Balance audit**
+- Account page and the card menu on Accounts: **Check the balance**
   (`detail-audit`). It takes the place of *Adjust balance* (asked 2026-11-30:
   two buttons did the same). A credit card keeps *Adjust balance* and has no
   audit. Below the buttons, when checked before: *Checked 5 days ago, it

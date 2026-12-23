@@ -2,7 +2,6 @@
 const bnTags = <String, String>{
   'A transfer cannot have a tag.': 'ট্রান্সফারে ট্যাগ দেওয়া যায় না।',
   "Cox's Bazar trip, Eid...": 'কক্সবাজার ভ্রমণ, ঈদ...',
-  'New tag': 'নতুন ট্যাগ',
   'New trip or event': 'নতুন ভ্রমণ বা অনুষ্ঠান',
   'No trips or events yet': 'এখনও কোনো ভ্রমণ বা অনুষ্ঠান নেই',
   'Nothing is tagged yet. Choose this tag when you add an expense.':

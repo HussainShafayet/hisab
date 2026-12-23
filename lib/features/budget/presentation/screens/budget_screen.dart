@@ -24,7 +24,6 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:hishab/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
@@ -201,7 +200,6 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       appBar: AppBar(
         title: Text(tr('Budget')),
         actions: [
-          const NotificationBell(),
           const HelpButton('budget'),
           PopupMenuButton<void>(
             itemBuilder: (context) => [

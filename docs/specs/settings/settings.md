@@ -73,5 +73,5 @@ guide.
 Dots also on: the account cards of the add form (and *After this*), the account
 chooser, the account of a loan dialog, credit cards under Loans and their limit
 and dollar lines, the below-zero card, search results and the account list of
-Zakat. **Balance audit** and **Adjust balance** still show the amounts: they
+Zakat. **Check the balance** and **Adjust balance** still show the amounts: they
 are opened to check them.

@@ -1,10 +1,10 @@
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 
-/// The name of a mode. It reads "Light mode" and not "Light", which is already
-/// the name of the light theme (and has its own Bangla word).
+/// The name of a mode. The lightest one is "Simple" and not "Light", which is
+/// the name of the light theme.
 String modeTitle(FeatureMode mode) => switch (mode) {
-  FeatureMode.simple => tr('Light mode'),
+  FeatureMode.simple => tr('Simple mode'),
   FeatureMode.medium => tr('Standard mode'),
   FeatureMode.advanced => tr('Full mode'),
 };
@@ -85,7 +85,7 @@ String featureTitle(AppFeature feature) => switch (feature) {
   AppFeature.challenges => tr('Challenges'),
   AppFeature.badges => tr('Badges and streaks'),
   AppFeature.balanceAudit => tr('Balance check'),
-  AppFeature.dataCheck => tr('Data check'),
+  AppFeature.dataCheck => tr('Entries to check'),
   AppFeature.bulkEdit => tr('Choose several entries'),
   AppFeature.categoryTidy => tr('Merge categories'),
   AppFeature.csvTools => tr('CSV tools'),

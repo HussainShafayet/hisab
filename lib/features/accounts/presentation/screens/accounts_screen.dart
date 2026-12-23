@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -49,67 +50,74 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsProvider(_showArchived));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('Accounts')),
-        actions: const [HelpButton('accounts')],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(AppRoutes.newAccount),
-        icon: const Icon(Icons.add),
-        label: Text(tr('Add account')),
-      ),
-      body: accounts.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => ErrorView(
-          message: '$error',
-          onRetry: () => ref.invalidate(accountsProvider(_showArchived)),
+    return ScrollAwareFabScope(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(tr('Accounts')),
+          actions: const [HelpButton('accounts')],
         ),
-        data: (list) => WideColumns(
-          lead: [
-            if (list.isNotEmpty) arriving(0, _TotalCard(accounts: list)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: ShowArchivedChip(
-                value: _showArchived,
-                onChanged: (value) => setState(() => _showArchived = value),
-              ),
-            ),
-          ],
-          body: [
-            if (list.isEmpty)
-              EmptyState(
-                icon: Icons.account_balance_wallet_outlined,
-                title: tr('No accounts yet'),
-                message: tr('Add your cash, mobile banking and bank accounts.'),
-                action: FilledButton(
-                  onPressed: () => context.push(AppRoutes.newAccount),
-                  child: Text(tr('Add account')),
+        floatingActionButton: ScrollAwareFab(
+          child: FloatingActionButton.extended(
+            onPressed: () => context.push(AppRoutes.newAccount),
+            icon: const Icon(Icons.add),
+            label: Text(tr('Add account')),
+          ),
+        ),
+        body: accounts.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => ErrorView(
+            message: '$error',
+            onRetry: () => ref.invalidate(accountsProvider(_showArchived)),
+          ),
+          data: (list) => WideColumns(
+            lead: [
+              if (list.isNotEmpty) arriving(0, _TotalCard(accounts: list)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: ShowArchivedChip(
+                  value: _showArchived,
+                  onChanged: (value) => setState(() => _showArchived = value),
                 ),
-              )
-            else ...[
-              ..._group(
-                tr('Your wallets'),
-                [
-                  for (final item in list)
-                    if (!item.account.isCreditCard) item,
-                ],
-                from: 1,
-                canMove:
-                    list
-                        .where(
-                          (a) =>
-                              !a.account.isCreditCard && !a.account.isArchived,
-                        )
-                        .length >
-                    1,
               ),
-              ..._group(tr('Cards'), [
-                for (final item in list)
-                  if (item.account.isCreditCard) item,
-              ], from: list.length),
             ],
-          ],
+            body: [
+              if (list.isEmpty)
+                EmptyState(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: tr('No accounts yet'),
+                  message: tr(
+                    'Add your cash, mobile banking and bank accounts.',
+                  ),
+                  action: FilledButton(
+                    onPressed: () => context.push(AppRoutes.newAccount),
+                    child: Text(tr('Add account')),
+                  ),
+                )
+              else ...[
+                ..._group(
+                  tr('Your wallets'),
+                  [
+                    for (final item in list)
+                      if (!item.account.isCreditCard) item,
+                  ],
+                  from: 1,
+                  canMove:
+                      list
+                          .where(
+                            (a) =>
+                                !a.account.isCreditCard &&
+                                !a.account.isArchived,
+                          )
+                          .length >
+                      1,
+                ),
+                ..._group(tr('Cards'), [
+                  for (final item in list)
+                    if (item.account.isCreditCard) item,
+                ], from: list.length),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -473,7 +481,7 @@ class _AccountCardTile extends ConsumerWidget {
             child: Text(
               _account.isCreditCard
                   ? tr('Adjust balance')
-                  : tr('Balance audit'),
+                  : tr('Check the balance'),
             ),
           ),
           if (_account.isArchived)
