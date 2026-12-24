@@ -199,28 +199,38 @@ void main() {
       expect(entry('Loans'), findsNothing);
     });
 
-    testWithDatabase('a feature that is off is not found by the search', (
-      tester,
-      db,
-    ) async {
-      await pumpIn(tester, db, 'simple');
-      await openMoreTab(tester);
+    testWithDatabase(
+      'a feature that is off is offered by the search, not listed',
+      (tester, db) async {
+        await pumpIn(tester, db, 'simple');
+        await openMoreTab(tester);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('more-search')),
-        'zakat',
-      );
-      await tester.pumpAndSettle();
-      expect(entry('Zakat'), findsNothing);
-      expect(find.textContaining('Nothing matches'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('more-search')),
+          'zakat',
+        );
+        await tester.pumpAndSettle();
+        // It is not in the list, but it is offered with a Turn on button.
+        expect(find.byKey(const ValueKey('more-recent')), findsNothing);
+        expect(find.byKey(const ValueKey('more-off-zakat')), findsOneWidget);
+        expect(find.byKey(const ValueKey('turn-on-zakat')), findsOneWidget);
+        expect(find.textContaining('Nothing matches'), findsNothing);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('more-search')),
-        'backup',
-      );
-      await tester.pumpAndSettle();
-      expect(entry('Backup & export'), findsOneWidget);
-    });
+        await tester.enterText(
+          find.byKey(const ValueKey('more-search')),
+          'qwertyuiop',
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Nothing matches'), findsOneWidget);
+
+        await tester.enterText(
+          find.byKey(const ValueKey('more-search')),
+          'backup',
+        );
+        await tester.pumpAndSettle();
+        expect(entry('Backup & export'), findsOneWidget);
+      },
+    );
 
     testWithDatabase('the search finds it again in Standard', (
       tester,

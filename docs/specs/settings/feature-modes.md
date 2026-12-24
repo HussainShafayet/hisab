@@ -52,9 +52,14 @@ saved setting.
    mode: loans that exist, recurring rules, goals, investments, trips, a zakat
    day. Going down from Advanced to Simple hides what is not in use and says
    what it kept and why (*Stays on because it has your data: Loans, Recurring*). So a
-   due bill or a loan reminder is never hidden. In Custom, turning such a
-   feature off is allowed after a question that says the data stays saved and
-   its reminders stop.
+   due bill or a loan reminder is never hidden *by a mode*. The person can still
+   hide such a feature by hand (its switch on the Modes page, or nothing else):
+   the switch asks first (*Hide Loans?*), says that the data stays saved, and
+   says what also changes: the reminders of Loans, Credit cards, Zakat,
+   Recurring and the daily reminder stop (`reminder_sync.dart` follows the
+   feature), rules that add themselves keep adding, and a carry over that is on
+   keeps working. The choice is `-loans`, kept like any hand choice. Turning it
+   on again takes the choice away, because the mode and the data give it.
 2. **Routes are never blocked.** A notification, the home-screen widget or a
    launcher shortcut that points at a screen opens it, mode or not. A mode
    removes the ways in, not the screens.
@@ -118,13 +123,28 @@ Loans on, and turning Loans off with Split a bill on says so first.
 - **First run** (new install only): no question. The app starts in Simple (see
   Decision 3). After twenty entries Home offers once to look at more.
 - **Settings > Modes** (a new first page of the Settings menu, `SettingsPage.modes`):
-  the three modes as radio cards, each with what it adds. Under them *Pick
-  features one by one*: switches grouped like More (Money, Plans and shopping,
-  Trips and sharing, Faith, For fun, Entering, Reports, Home, Tools, Alerts). A switch that is
-  on because of Rule 1 is locked on, with *Stays on because it has your data*.
-- **More** in Simple and Medium ends with a quiet row *More features:
-  change mode*. The search on More (`More list` spec) only finds what the mode
-  offers, plus *Turn on in Modes* for a feature that is off.
+  the three modes as radio cards, each with what it adds. Picking one changes
+  the mode at once and a message says what came or went (*Standard mode is on.
+  Added: Loans, Goals, Recurring and 9 more.* / *Simple mode is on. Put away:
+  ...*) with **Undo**; picking the mode that is on says nothing. When some
+  features were changed by hand, the card of the mode that is on says so
+  (*2 features changed by hand*) with *Use the mode only*. Under the cards *Pick
+  features one by one*: the groups (Money, Plans and shopping, Trips and
+  sharing, Faith, For fun, Entering, Reports, Home, Tools, Alerts) are folded,
+  each saying *N of M on*. A group opens to its switches, each with a line on
+  what the feature is (`featureHelp`) and *Starts in Standard mode / Full
+  mode*. A feature that has data shows *Has your data, so it is on*; its switch
+  works and asks first (Rule 1); when it was hidden by hand it says *Hidden.
+  Your data is saved.*
+- **More** has a folded part before its last row, **Turned off** (*N features
+  you can turn on*): the entries the mode does not show, and the ones hidden by
+  hand, each with its line and a *Turn on* button. *Turn on* switches on only
+  that feature (what it needs comes with it), says *Loans is on.* with an *Open*
+  button, and the entry is in its group at once. The part stays open when a
+  group is added above it. It is not there when nothing is off (Full).
+  In Simple and Medium More ends with a quiet row *More features: change
+  mode*. The search on More (`More list` spec) finds what the mode offers, and
+  under *Turned off* the features that are off, with the same button.
 - **Choose what Home shows** gets the same row at its end.
 - **Help & guide** keeps every topic visible so a person can learn what is
   there; a topic whose feature is off carries a small chip (*Medium*,
@@ -138,6 +158,10 @@ Loans on, and turning Loans off with Split a bill on says so first.
   lowest `FeatureMode`, whether it has a switch (what is always there has none)
   and what it needs (`requires`: splitting a bill needs loans, dollars need a
   credit card, CSV tools need CSV import, the bazar Google Form needs bazar).
+- `FeatureOverrides.set(feature, on, mode, inUse:)` treats a feature that has
+  data as given by the mode, so hiding it is a choice (`-loans`) and showing it
+  again takes the choice away. `turnedOn` and `turnedOff` pass it on;
+  `turnFeatureOn(ref, feature)` reads what is in use itself.
 - `FeatureUsage` (`settings/data/feature_usage.dart`) says what has data
   (Rule 1): loans, recurring rules, goals, investments, trips, bazar items, gold,
   challenges, a CSV import, a credit card that is not archived, dollars, a
@@ -163,8 +187,10 @@ Loans on, and turning Loans off with Split a bill on says so first.
     feeling are built only when their feature is on.
   - **Budget and Reports**: the extra cards and tabs.
   - **Settings**: rows of an off feature are left out.
-  - **Alerts and reminders**: nothing to filter, because a feature with a
-    reminder is in use (Rule 1). The alert kinds of a feature that was never
+  - **Alerts and reminders**: `reminder_sync.dart` sends the reminders of
+    recurring rules, loans, credit cards, zakat and the daily one only while
+    their feature is on. They are on when there is data (Rule 1), unless the
+    person hid the feature by hand. The alert kinds of a feature that was never
     used are not sent.
 - Routes keep working (Rule 2): there is no route guard.
 
@@ -182,6 +208,13 @@ Loans on, and turning Loans off with Split a bill on says so first.
 - The test helper `pumpAppWithDatabase` sets the mode to Advanced unless a test
   says otherwise, so the existing tests keep what they see.
 - The Bangla coverage test (new texts in `bn_modes.dart`).
+- `test/features/settings/presentation/modes_clearer_test.dart`: folded groups
+  with the count, a line and the start mode for every switch, the message and
+  Undo of a mode change (up, down, same mode), the changed-by-hand line on the
+  card, Turned off on More (Turn on, Open, Full has none, hidden by hand, the
+  search), hiding a feature with data (More, the loan stays, the choice goes
+  away when turned on), the loan reminders stop and come back, and 320 / 360 dp
+  with text x1 and x2. `feature_choices_test.dart` covers `inUse`.
 
 ## Steps (each one a milestone, each ends with tests and its spec)
 1. Registry, `featuresOf`, the two settings, providers. No screen changes.
@@ -199,9 +232,9 @@ Loans on, and turning Loans off with Split a bill on says so first.
   names what the mode would put away but has data in it. When some features
   were changed by hand it says *N features changed by hand* with *Use the mode
   only* to clear them. Under that, *Pick features one by one*: a switch for
-  each of the 31 features, in groups. A feature with data is locked on with
-  *Stays on because it has your data* (Rule 1). Turning a feature off that another
-  needs (Loans for Split a bill) asks first and turns the other off too. A
+  each of the 31 features, in folded groups (see Screens). A feature with data
+  is on and can be hidden after a question (Rule 1). Turning a feature off that
+  another needs (Loans for Split a bill) asks first and turns the other off too. A
   hand choice that equals what the mode gives is not kept, so *changed by
   hand* counts real changes only.
 - **The way in:** the quiet row *More features: change mode* ends More (also
@@ -227,9 +260,7 @@ Loans on, and turning Loans off with Split a bill on says so first.
   *Simple* is the light theme (Settings > Appearance), and a person looking for
   one found the other. (It was *Simple mode* until December 2026.) Bangla is in
   `bn_modes.dart`.
-- Not done: the *Turn on in Modes* line in the search on More (the quiet row at
-  the end of the results does the job), the 14-day part of the offer, and a
-  What's new line.
+- Not done: the 14-day part of the offer, and a What's new line.
 ## What step 3 gates
 - **Add form:** the SMS button (`smsPaste`), the Add several button
   (`addSeveral`), the dollar field of a card (`dollars`), and the fold *More

@@ -8,12 +8,13 @@ Set<AppFeature> neededBy(AppFeature feature, Set<AppFeature> on) => {
 };
 
 /// The hand choices after [feature] is switched on. What it needs comes with
-/// it by itself (see [featuresOf]).
+/// it by itself (see [featuresOf]). [inUse] is what has data in it.
 FeatureOverrides turnedOn(
   FeatureOverrides overrides,
   AppFeature feature,
-  FeatureMode mode,
-) => overrides.set(feature, true, mode);
+  FeatureMode mode, {
+  Set<AppFeature> inUse = const {},
+}) => overrides.set(feature, true, mode, inUse: inUse);
 
 /// The hand choices after [feature] is switched off, with the features of [on]
 /// that need it, which would bring it back otherwise.
@@ -21,11 +22,12 @@ FeatureOverrides turnedOff(
   FeatureOverrides overrides,
   AppFeature feature,
   FeatureMode mode,
-  Set<AppFeature> on,
-) {
-  var next = overrides.set(feature, false, mode);
+  Set<AppFeature> on, {
+  Set<AppFeature> inUse = const {},
+}) {
+  var next = overrides.set(feature, false, mode, inUse: inUse);
   for (final needy in neededBy(feature, on)) {
-    next = next.set(needy, false, mode);
+    next = next.set(needy, false, mode, inUse: inUse);
   }
   return next;
 }

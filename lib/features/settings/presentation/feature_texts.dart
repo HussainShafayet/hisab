@@ -90,3 +90,77 @@ String featureTitle(AppFeature feature) => switch (feature) {
   AppFeature.categoryTidy => tr('Merge categories'),
   AppFeature.csvTools => tr('CSV tools'),
 };
+
+/// One line saying what a feature is, under its switch on the Modes page and
+/// under an entry that is turned off on More. What is always there has no
+/// switch, so no line.
+String featureHelp(AppFeature feature) => switch (feature) {
+  AppFeature.searchFilters => tr(
+    'Narrow a search by account, category, amount or date.',
+  ),
+  AppFeature.smsPaste => tr(
+    'Paste a bank or bKash message and the entry fills itself.',
+  ),
+  AppFeature.addSeveral => tr('Write many entries on one screen, save once.'),
+  AppFeature.csvImport => tr('Bring in entries from a spreadsheet (CSV).'),
+  AppFeature.recurring => tr('Rent, bills and salary, entered once'),
+  AppFeature.goals => tr('Save up for Eid, a laptop or a trip'),
+  AppFeature.budgetExtras => tr(
+    'Carry over what is left, the pace of spending, "Can I afford it?".',
+  ),
+  AppFeature.bazar => tr('A shopping list with prices'),
+  AppFeature.loans => tr('Money you lent or borrowed'),
+  AppFeature.creditCards => tr('Card limit, bill day and bill reminders.'),
+  AppFeature.zakat => tr('How much zakat is due'),
+  AppFeature.reportsExtras => tr(
+    'The year view, spending by account, income by category, savings rate.',
+  ),
+  AppFeature.moneyLasts => tr('How many days your money lasts at this pace.'),
+  AppFeature.homeShortcuts => tr('A row of quick buttons on Home.'),
+  AppFeature.reminders => tr(
+    'A daily nudge to write the day down, and alert sounds.',
+  ),
+  AppFeature.dollars => tr('Dollar spending on a card, with the rate.'),
+  AppFeature.investments => tr('Money put into a business'),
+  AppFeature.metals => tr('Your gold and silver, valued today'),
+  AppFeature.trips => tr('What a trip or an occasion cost'),
+  AppFeature.splitBill => tr('Share a bill with friends'),
+  AppFeature.bazarForm => tr('Read the bazar list from a Google Form.'),
+  AppFeature.feelings => tr(
+    'Write how an entry felt, and see the regret meter.',
+  ),
+  AppFeature.insights => tr('What your spending says'),
+  AppFeature.wrapped => tr('Your month as a short story'),
+  AppFeature.challenges => tr('Dare yourself to spend less'),
+  AppFeature.badges => tr('Streaks and rewards'),
+  AppFeature.balanceAudit => tr(
+    'Count the cash and check the app agrees, with a weekly nudge.',
+  ),
+  AppFeature.dataCheck => tr('Duplicates, odd dates and amounts'),
+  AppFeature.bulkEdit => tr('Choose several entries and change them together.'),
+  AppFeature.categoryTidy => tr('Merge categories that mean the same.'),
+  AppFeature.csvTools => tr('Extra tools for the CSV import.'),
+  _ => '',
+};
+
+/// What also happens when a feature that has data is hidden by hand: what
+/// goes on quietly, or stops. Empty when nothing needs saying.
+String hideNote(AppFeature feature) => switch (feature) {
+  AppFeature.recurring => tr(
+    'Rules that add themselves keep adding. Their reminders stop.',
+  ),
+  AppFeature.loans ||
+  AppFeature.creditCards ||
+  AppFeature.zakat ||
+  AppFeature.reminders => tr('Its reminders stop.'),
+  AppFeature.budgetExtras => tr('A carry over that is on keeps working.'),
+  _ => '',
+};
+
+/// The names of [features] for a short message: the first three, then how many
+/// more.
+String featureNames(List<AppFeature> features) {
+  final first = features.take(3).map(featureTitle).join(', ');
+  if (features.length <= 3) return first;
+  return '$first ${tr('and {n} more', {'n': features.length - 3})}';
+}

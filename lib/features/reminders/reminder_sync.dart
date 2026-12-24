@@ -146,13 +146,27 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
       ),
     ),
   );
-  // The wrapped and the balance check alerts follow their feature, and the
-  // sync runs again only when one of the two changes, not with every entry.
-  final (wrappedFeature, auditFeature) = ref.watch(
+  // Every alert follows its feature: one of a feature that has data is on
+  // unless the person hid the feature by hand (see Modes). The sync runs again
+  // only when one of these changes, not with every entry.
+  final (
+    wrappedFeature,
+    auditFeature,
+    recurringFeature,
+    loansFeature,
+    cardsFeature,
+    zakatFeature,
+    dailyFeature,
+  ) = ref.watch(
     featuresProvider.select(
       (on) => (
         on.contains(AppFeature.wrapped),
         on.contains(AppFeature.balanceAudit),
+        on.contains(AppFeature.recurring),
+        on.contains(AppFeature.loans),
+        on.contains(AppFeature.creditCards),
+        on.contains(AppFeature.zakat),
+        on.contains(AppFeature.reminders),
       ),
     ),
   );
@@ -169,14 +183,15 @@ final reminderSyncProvider = FutureProvider<void>((ref) async {
   final writtenThisMonth =
       await db.entryCount(monthStart(now), addMonths(monthStart(now), 1)) > 0;
   final reminders = [
-    ...remindersFor(await repository.getRules(), now),
-    ...loanRemindersFor(debts, now),
-    ...cardRemindersFor(accounts, now),
-    ...zakatReminderFor(
-      ref.read(zakatSettingsProvider).value ?? ZakatSettings.defaults,
-      now,
-    ),
-    if (dailyOn)
+    if (recurringFeature) ...remindersFor(await repository.getRules(), now),
+    if (loansFeature) ...loanRemindersFor(debts, now),
+    if (cardsFeature) ...cardRemindersFor(accounts, now),
+    if (zakatFeature)
+      ...zakatReminderFor(
+        ref.read(zakatSettingsProvider).value ?? ZakatSettings.defaults,
+        now,
+      ),
+    if (dailyOn && dailyFeature)
       ...dailyRemindersFor(
         now: now,
         minutes: dailyMinutes,

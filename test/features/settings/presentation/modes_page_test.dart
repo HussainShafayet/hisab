@@ -48,7 +48,19 @@ Future<void> openModes(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the folded group the feature is in (if it is shut) and scrolls to
+/// the feature's switch.
 Future<void> scrollToFeature(WidgetTester tester, String name) async {
+  if (key('feature-$name').evaluate().isEmpty) {
+    final group = key('group-${AppFeature.values.byName(name).group.name}');
+    await tester.scrollUntilVisible(
+      group,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(group);
+    await tester.pumpAndSettle();
+  }
   await tester.scrollUntilVisible(
     key('feature-$name'),
     200,
@@ -155,7 +167,7 @@ void main() {
       expect(after[PreferenceKeys.featureOverrides] ?? '', isEmpty);
     });
 
-    testWithDatabase('a feature with data is locked on, with the reason', (
+    testWithDatabase('a feature with data is on, and can be hidden by hand', (
       tester,
       db,
     ) async {
@@ -169,14 +181,50 @@ void main() {
       await scrollToFeature(tester, 'loans');
       final tile = tester.widget<SwitchListTile>(key('feature-loans'));
       expect(tile.value, isTrue);
-      expect(tile.onChanged, isNull);
+      expect(tile.onChanged, isNotNull);
       expect(
         find.descendant(
           of: key('feature-loans'),
-          matching: find.text('Stays on because it has your data'),
+          matching: find.text('Has your data, so it is on'),
         ),
         findsOneWidget,
       );
+
+      // It asks first, and Cancel leaves everything as it was.
+      await tester.tap(key('feature-loans'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hide Loans (dhar / baki)?'), findsOneWidget);
+      expect(find.textContaining('What you saved stays saved'), findsOneWidget);
+      expect(find.textContaining('Its reminders stop.'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(key('feature-loans')).value, isTrue);
+      expect(
+        (await db.settingsDao.getAll())[PreferenceKeys.featureOverrides],
+        isNull,
+      );
+
+      // Hide: the choice is kept, the loan is not deleted.
+      await tester.tap(key('feature-loans'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('turn-off-confirm'));
+      await tester.pumpAndSettle();
+      final saved = await db.settingsDao.getAll();
+      expect(saved[PreferenceKeys.featureOverrides], '-loans');
+      expect(
+        tester.widget<SwitchListTile>(key('feature-loans')).value,
+        isFalse,
+      );
+      expect(find.text('Hidden. Your data is saved.'), findsOneWidget);
+      expect(key('modes-kept'), findsNothing);
+      expect(await db.select(db.debts).get(), hasLength(1));
+
+      // On again: back to what the mode and the data give, no choice left.
+      await tester.tap(key('feature-loans'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(key('feature-loans')).value, isTrue);
+      final after = await db.settingsDao.getAll();
+      expect(after[PreferenceKeys.featureOverrides] ?? '', isEmpty);
     });
 
     testWithDatabase('switching Loans off says Split a bill goes too', (

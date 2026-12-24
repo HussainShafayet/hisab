@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/more_status.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
@@ -59,6 +60,31 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             ],
           ),
     ];
+  }
+
+  /// The entries of the features that are turned off, in list order: what the
+  /// mode does not offer and what was switched off by hand.
+  List<_Entry> _turnedOff() {
+    final on = ref.watch(featuresProvider);
+    return [
+      for (final (_, entries) in _allGroups())
+        for (final entry in entries)
+          if (!on.contains(entry.feature)) entry,
+    ];
+  }
+
+  /// Turns the feature of [entry] on, and says where to find it.
+  Future<void> _turnOn(_Entry entry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await turnFeatureOn(ref, entry.feature);
+    if (!mounted) return;
+    messenger.showMessage(
+      tr('{name} is on.', {'name': entry.title}),
+      action: SnackBarAction(
+        label: tr('Open'),
+        onPressed: () => openMore(context, ref, entry.route),
+      ),
+    );
   }
 
   /// Every group, each with its heading, in the order they are listed.
@@ -326,9 +352,56 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           ),
         ),
       ],
+      ..._turnedOffSection(_turnedOff()),
       const ChangeModeRow(key: ValueKey('more-change-mode')),
     ];
   }
+
+  /// What is turned off, folded, each with a button that turns just that on.
+  List<Widget> _turnedOffSection(List<_Entry> entries) {
+    if (entries.isEmpty) return const [];
+    final theme = Theme.of(context);
+    return [
+      // Keyed, so it stays open when a group is added above it (turning on a
+      // feature can bring a new group to the list).
+      Padding(
+        key: const ValueKey('more-turned-off-section'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Theme(
+            data: theme.copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: const ValueKey('more-turned-off'),
+              leading: const Icon(Icons.visibility_off_outlined),
+              title: Text(tr('Turned off')),
+              subtitle: Text(
+                plural(
+                  entries.length,
+                  '1 feature you can turn on',
+                  '{n} features you can turn on',
+                ),
+              ),
+              children: [for (final entry in entries) _offTile(entry)],
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _offTile(_Entry entry) => ListTile(
+    key: ValueKey('more-off-${entry.feature.name}'),
+    leading: Icon(entry.icon),
+    title: Text(entry.title),
+    subtitle: Text(entry.subtitle),
+    trailing: TextButton(
+      key: ValueKey('turn-on-${entry.feature.name}'),
+      onPressed: () => _turnOn(entry),
+      child: Text(tr('Turn on')),
+    ),
+  );
 
   /// Only the places that match what was typed.
   List<Widget> _found(String query) {
@@ -338,7 +411,11 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
         for (final entry in entries)
           if (_matches(entry, query)) entry,
     ];
-    if (found.isEmpty) {
+    final off = [
+      for (final entry in _turnedOff())
+        if (_matches(entry, query)) entry,
+    ];
+    if (found.isEmpty && off.isEmpty) {
       return [
         Padding(
           padding: const EdgeInsets.all(24),
@@ -357,6 +434,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return [
       const SizedBox(height: 8),
       for (final entry in found) _MoreTile(entry: entry),
+      if (off.isNotEmpty) ...[
+        _Heading(tr('Turned off')),
+        for (final entry in off) _offTile(entry),
+      ],
       const ChangeModeRow(key: ValueKey('more-change-mode')),
     ];
   }
