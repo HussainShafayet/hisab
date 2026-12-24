@@ -30,6 +30,8 @@ mode off (`motionOff`), and each fine on every phone size.
   in a wave, "Kept" counts up, and the months' chart eases to new figures
   (0.35 s; it used to move even with animations off). `AnimatedFraction` carries
   all of it, and counting amounts too, so none of them plays again on scrolling.
+- **More page:** colored icon squares, and the groups arrive one by one; see
+  `../settings/more-list.md`.
 - App tests run with animations off (`testWithDatabase`); a test of motion calls
   `motionOn` as in `charts_motion_test.dart`.
 
