@@ -62,9 +62,10 @@ const guideTopics = <GuideTopic>[
         'Full is everything: investments, gold and silver, trips, split a bill, insights, challenges, badges and checks. A phone that had the app before modes keeps Full.',
       ]),
       GuideSection('Changing it', [
-        'Open Settings, then Modes (or More, then More features: change mode) and tap Simple, Standard or Full. It changes at once.',
-        'Under the three modes there is a switch for every feature, to add one or two things to a mode or to put one away. How many you changed shows, with Use the mode only to go back.',
-        'A feature that already has data stays on, and its switch is locked with Stays on because it has your data.',
+        'Open Settings, then Modes (or More, then More features: change mode) and tap Simple, Standard or Full. It changes at once, a message says what came or went, and Undo takes it back.',
+        'Under the three modes the features are in folded groups, each saying how many are on. Open one for a switch for every feature, with a line on what it is and the mode it starts in, to add one or two things to a mode or to put one away. How many you changed shows on the mode, with Use the mode only to go back.',
+        'A feature that already has data stays on, so a bill or a loan reminder is never lost by accident. You can still hide it by hand: its switch asks first, and what you saved stays saved. Turn it on again any time.',
+        'At the end of More, Turned off lists what your mode does not show. Turn on there switches on just that one feature, and searching More finds it too.',
         'After some use of Simple, Home asks once if you want more. Take a look opens the Modes page, and Not now puts the question away for good.',
         'The guide keeps every topic. The ones your mode does not show have a chip with the mode they start in, and a Turn on button.',
       ]),

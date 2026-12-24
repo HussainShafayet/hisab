@@ -140,10 +140,18 @@ class FeatureOverrides {
   int get length => changes.length;
 
   /// With [feature] switched on or off by hand. Choosing what the [mode] gives
-  /// anyway takes the choice away, so *2 changed* only counts real changes.
-  FeatureOverrides set(AppFeature feature, bool on, FeatureMode mode) {
+  /// anyway takes the choice away, so *2 changed* only counts real changes. A
+  /// feature that has data ([inUse]) is on whatever the mode says, so that is
+  /// what it gives: hiding it is a choice, and showing it again is not.
+  FeatureOverrides set(
+    AppFeature feature,
+    bool on,
+    FeatureMode mode, {
+    Set<AppFeature> inUse = const {},
+  }) {
     final next = {...changes};
-    if (mode.offers(feature.startsIn) == on) {
+    final given = mode.offers(feature.startsIn) || inUse.contains(feature);
+    if (given == on) {
       next.remove(feature);
     } else {
       next[feature] = on;

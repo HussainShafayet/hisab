@@ -66,6 +66,67 @@ void main() {
     });
   });
 
+  group('a feature that has data', () {
+    const inUse = {AppFeature.loans};
+
+    test('hiding it in Simple is a choice by hand', () {
+      final on = featuresOf(mode: FeatureMode.simple, inUse: inUse);
+      expect(on, contains(AppFeature.loans));
+
+      final next = turnedOff(
+        const FeatureOverrides(),
+        AppFeature.loans,
+        FeatureMode.simple,
+        on,
+        inUse: inUse,
+      );
+
+      expect(next.encode(), '-loans');
+      expect(
+        featuresOf(mode: FeatureMode.simple, overrides: next, inUse: inUse),
+        isNot(contains(AppFeature.loans)),
+      );
+    });
+
+    test('showing it again takes the choice away', () {
+      const hidden = FeatureOverrides({AppFeature.loans: false});
+
+      final next = turnedOn(
+        hidden,
+        AppFeature.loans,
+        FeatureMode.simple,
+        inUse: inUse,
+      );
+
+      expect(next.isEmpty, isTrue);
+    });
+
+    test('hiding it takes Split a bill with it', () {
+      final on = featuresOf(mode: FeatureMode.advanced, inUse: inUse);
+
+      final next = turnedOff(
+        const FeatureOverrides(),
+        AppFeature.loans,
+        FeatureMode.advanced,
+        on,
+        inUse: inUse,
+      );
+
+      expect(next.encode(), '-loans,-splitBill');
+    });
+
+    test('without data the same switch is no choice in Simple', () {
+      final next = turnedOff(
+        const FeatureOverrides(),
+        AppFeature.loans,
+        FeatureMode.simple,
+        featuresOf(mode: FeatureMode.simple),
+      );
+
+      expect(next.isEmpty, isTrue);
+    });
+  });
+
   group('switchesByGroup', () {
     test('has a switch for every feature that can be switched, once', () {
       final groups = switchesByGroup();

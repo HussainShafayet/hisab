@@ -89,6 +89,7 @@ Future<void> turnFeatureOn(WidgetRef ref, AppFeature feature) {
             p.featureOverrides,
             feature,
             preferences.featureMode,
+            inUse: ref.read(featuresInUseProvider).value ?? const {},
           ),
         ),
       );
