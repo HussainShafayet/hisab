@@ -13,6 +13,15 @@ your part is your spending, and each friend's part is money they owe you.
   from your loans). Each friend gets a *Part* field, filled with the equal share
   while no part was typed by hand. Changing a part switches to hand-made parts;
   *Split equally* goes back. A friend can be removed.
+- **Calculator.** The bill total and each *Part* have a calculator button
+  (`split-total-calculator`, `split-share-calculator-<name>`) that opens the same
+  sheet as Add several (`showAmountCalculator`): a sum like `1200+350` or `450×3`
+  with its result under it, starting from what is in the field. *Use this
+  amount* puts the result back as a plain number and does what typing it does:
+  a new total shares the bill again while the parts are equal; a part made with
+  the calculator is a hand-made part (*Split equally* goes back). Closing the
+  sheet changes nothing. The part field is 160 dp wide and the icon takes 36 dp
+  of it, so the number stays whole on a 320 dp phone at text x1.5.
 - *Your part: X* shows what is left of the bill; red text says when the parts
   add up to more than the bill.
 - **Save split**: your part becomes an expense (note `Lunch (my part of
@@ -33,3 +42,4 @@ your part is your spending, and each friend's part is money they owe you.
 - `test/features/debts/domain/split_test.dart`
 - `test/features/debts/data/bill_splitter_test.dart`
 - `test/features/debts/presentation/split_bill_screen_test.dart`
+- `test/features/debts/presentation/split_bill_calculator_test.dart`

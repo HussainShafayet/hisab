@@ -22,6 +22,7 @@ import 'package:hishab/features/debts/domain/split.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
+import 'package:hishab/features/transactions/presentation/widgets/amount_calculator_sheet.dart';
 
 /// One friend of the split and the controller of their part.
 class _Friend {
@@ -110,6 +111,36 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
           ? ''
           : poishaToInput(equalSplit(total, _friends.length).each);
     }
+  }
+
+  /// Opens the calculator on what is in [field] and puts the result back as a
+  /// plain amount. [changed] does what typing a new amount does.
+  Future<void> _calculate(
+    TextEditingController field,
+    VoidCallback changed,
+  ) async {
+    final start = parseTakaToPoisha(field.text);
+    final result = await showAmountCalculator(
+      context,
+      initial: start == null ? '' : poishaToInput(start),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      field.text = result;
+      field.selection = TextSelection.collapsed(offset: result.length);
+      changed();
+    });
+  }
+
+  void _totalChanged() {
+    _error = null;
+    _recalculate();
+  }
+
+  /// A part typed by hand: the parts are no longer equal.
+  void _partChanged() {
+    _equal = false;
+    _error = null;
   }
 
   void _addFriend(String name) {
@@ -287,10 +318,15 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                     controller: _total,
                     label: tr('Bill total'),
                     autofocus: true,
-                    onChanged: (_) => setState(() {
-                      _error = null;
-                      _recalculate();
-                    }),
+                    onChanged: (_) => setState(_totalChanged),
+                    suffixIcon: IconButton(
+                      key: const ValueKey('split-total-calculator'),
+                      tooltip: tr('Calculator'),
+                      icon: const Icon(Icons.calculate_outlined),
+                      onPressed: _saving
+                          ? null
+                          : () => _calculate(_total, _totalChanged),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int?>(
@@ -402,19 +438,40 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                             ),
                           ),
                           SizedBox(
-                            width: 140,
+                            width: 160,
                             child: MoneyFormField(
                               key: ValueKey('split-share-${friend.key}'),
                               controller: friend.share,
                               label: tr('Part'),
-                              onChanged: (_) => setState(() {
-                                _equal = false;
-                                _error = null;
-                              }),
+                              onChanged: (_) => setState(_partChanged),
+                              suffixIconConstraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              suffixIcon: IconButton(
+                                key: ValueKey(
+                                  'split-share-calculator-${friend.key}',
+                                ),
+                                tooltip: tr('Calculator'),
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 36,
+                                  height: 36,
+                                ),
+                                icon: const Icon(Icons.calculate_outlined),
+                                onPressed: _saving
+                                    ? null
+                                    : () => _calculate(
+                                        friend.share,
+                                        _partChanged,
+                                      ),
+                              ),
                             ),
                           ),
                           IconButton(
                             key: ValueKey('split-remove-${friend.key}'),
+                            visualDensity: VisualDensity.compact,
                             tooltip: tr('Remove'),
                             icon: const Icon(Icons.close),
                             onPressed: () => _removeFriend(friend),

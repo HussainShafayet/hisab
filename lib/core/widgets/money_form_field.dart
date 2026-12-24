@@ -18,6 +18,7 @@ class MoneyFormField extends StatelessWidget {
     this.focusNode,
     this.prefix = '৳ ',
     this.suffixIcon,
+    this.suffixIconConstraints,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class MoneyFormField extends StatelessWidget {
 
   /// A button after the number, such as one that closes the field.
   final Widget? suffixIcon;
+
+  /// How much room the [suffixIcon] takes; the default is a 48 dp square. A
+  /// narrow field gives it less so the number keeps its room.
+  final BoxConstraints? suffixIconConstraints;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +63,7 @@ class MoneyFormField extends StatelessWidget {
         labelText: label,
         prefixText: prefix,
         suffixIcon: suffixIcon,
+        suffixIconConstraints: suffixIconConstraints,
         helperText: helperText,
       ),
       validator: (value) {
