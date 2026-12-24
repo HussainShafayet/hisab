@@ -109,15 +109,17 @@ const bnModes = <String, String>{
   'A row of quick buttons on Home.': 'হোমে দ্রুত বোতামের একটি সারি।',
   'A daily nudge to write the day down, and alert sounds.':
       'দিনের হিসাব লেখার দৈনিক মনে করিয়ে দেওয়া, আর অ্যালার্টের শব্দ।',
-  'Dollar spending on a card, with the rate.': 'কার্ডে ডলার খরচ, রেটসহ।',
+  'Spend in dollars on a card; the rate turns it into taka.':
+      'কার্ডে ডলারে খরচ করুন; রেট সেটাকে টাকায় বদলে দেয়।',
   'Read the bazar list from a Google Form.':
       'গুগল ফর্ম থেকে বাজারের তালিকা পড়া।',
   'Write how an entry felt, and see the regret meter.':
       'এন্ট্রি কেমন লেগেছে লিখুন, আর আফসোস মিটার দেখুন।',
   'Count the cash and check the app agrees, with a weekly nudge.': 'হাতের নগদ গুনে অ্যাপের সাথে মিলিয়ে দেখুন, সাপ্তাহিক মনে করিয়ে দেওয়াসহ।',
-  'Choose several entries and change them together.':
-      'কয়েকটি এন্ট্রি বেছে একসাথে বদলান।',
-  'Merge categories that mean the same.': 'একই অর্থের ক্যাটেগরি একসাথে করুন।',
+  'Tick many entries in a list and change them together.':
+      'তালিকায় অনেক এন্ট্রিতে টিক দিয়ে একসাথে বদলান।',
+  'Join two categories that mean the same into one.':
+      'একই অর্থের দুটি ক্যাটেগরি জুড়ে একটি করুন।',
   'Extra tools for the CSV import.': 'CSV ইমপোর্টের বাড়তি টুল।',
   'Rules that add themselves keep adding. Their reminders stop.': 'যে নিয়ম নিজে থেকে এন্ট্রি যোগ করে সেগুলো যোগ করতেই থাকবে। তাদের রিমাইন্ডার বন্ধ হবে।',
   'Its reminders stop.': 'এর রিমাইন্ডার বন্ধ হবে।',

@@ -151,6 +151,16 @@ void main() {
       for (final feature in AppFeature.values.where((f) => f.switchable)) {
         expect(featureHelp(feature), isNotEmpty, reason: feature.name);
       }
+      // The line says more than the name does: it does not start with it.
+      for (final feature in AppFeature.values.where((f) => f.switchable)) {
+        String plain(String text) =>
+            text.toLowerCase().replaceAll(RegExp(r'[^a-z ]'), '').trim();
+        expect(
+          plain(featureHelp(feature)).startsWith(plain(featureTitle(feature))),
+          isFalse,
+          reason: '${feature.name}: the help repeats the title',
+        );
+      }
       for (final feature in AppFeature.values.where((f) => !f.switchable)) {
         expect(featureHelp(feature), isEmpty, reason: feature.name);
       }
