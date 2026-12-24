@@ -14,3 +14,22 @@ LinearGradient heroGradient(ThemeData theme) {
     colors: [base, Color.lerp(base, Colors.black, 0.45)!],
   );
 }
+
+/// The look of a top card: the [heroGradient], rounded corners, and in the
+/// light theme a soft shadow in its own teal so it lifts off the page.
+BoxDecoration heroDecoration(ThemeData theme) {
+  final gradient = heroGradient(theme);
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(28),
+    gradient: gradient,
+    boxShadow: theme.brightness == Brightness.dark
+        ? null
+        : [
+            BoxShadow(
+              color: gradient.colors.first.withValues(alpha: 0.30),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+  );
+}

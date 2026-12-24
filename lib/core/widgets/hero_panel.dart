@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
+import 'package:hishab/core/widgets/hero_coins.dart';
 
 /// Text and marks on the brand teal of the top cards, the same in both themes.
 const heroSoft = Color(0xCCFFFFFF);
@@ -30,22 +31,22 @@ class HeroPanel extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       margin: margin,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: heroGradient(theme),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: padding,
-            // Text on the card is white unless it says otherwise.
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: child,
+      decoration: heroDecoration(theme),
+      clipBehavior: Clip.antiAlias,
+      child: HeroCoins(
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: padding,
+              // Text on the card is white unless it says otherwise.
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.white),
+                child: child,
+              ),
             ),
           ),
         ),

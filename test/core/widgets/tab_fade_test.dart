@@ -102,9 +102,9 @@ void main() {
       await tester.pumpWidget(host(0));
       await tester.pumpAndSettle();
       final hidden = find.text('two 0', skipOffstage: false);
-      expect(TickerMode.of(tester.element(hidden)), isFalse);
+      expect(TickerMode.valuesOf(tester.element(hidden)).enabled, isFalse);
       final shown = find.text('one 0');
-      expect(TickerMode.of(tester.element(shown)), isTrue);
+      expect(TickerMode.valuesOf(tester.element(shown)).enabled, isTrue);
     });
 
     testWidgets('appears at once when animations are off', (tester) async {

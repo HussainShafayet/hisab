@@ -6,6 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/hero_coins.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
@@ -98,107 +99,107 @@ class HomeHeroCard extends ConsumerWidget {
     return Container(
       key: const ValueKey('total-balance'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: heroGradient(theme),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push(AppRoutes.accounts),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 8, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        tr('Total balance'),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: _soft,
+      decoration: heroDecoration(theme),
+      clipBehavior: Clip.antiAlias,
+      child: HeroCoins(
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(28),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push(AppRoutes.accounts),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tr('Total balance'),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: _soft,
+                          ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('toggle-balances'),
-                      tooltip: hidden
-                          ? tr('Show balances')
-                          : tr('Hide balances'),
-                      icon: Icon(
-                        hidden
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: _soft,
+                      IconButton(
+                        key: const ValueKey('toggle-balances'),
+                        tooltip: hidden
+                            ? tr('Show balances')
+                            : tr('Hide balances'),
+                        icon: Icon(
+                          hidden
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: _soft,
+                        ),
+                        onPressed: () => ref
+                            .read(settingsRepositoryProvider)
+                            .update((p) => p.copyWith(hideBalances: !hidden)),
                       ),
-                      onPressed: () => ref
-                          .read(settingsRepositoryProvider)
-                          .update((p) => p.copyWith(hideBalances: !hidden)),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: hidden
-                                ? Text(
-                                    hiddenAmountText,
-                                    key: const ValueKey('balance-hidden'),
-                                    style: big,
-                                  )
-                                : AnimatedAmount(poisha: balance, style: big),
-                          ),
-                          const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 16,
-                            runSpacing: 4,
-                            children: [
-                              flow(
-                                tr('In'),
-                                totals.income,
-                                const Color(0xFFC8F5CE),
-                                covered: incomeHidden
-                                    ? HiddenIncome(
-                                        spent: spentShare(
-                                          income: totals.income,
-                                          expense: totals.expense,
-                                        ),
-                                        style: flowStyle?.copyWith(
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                              flow(
-                                tr('Out'),
-                                totals.expense,
-                                const Color(0xFFFFD0CB),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    _BudgetRing(budget: budget),
-                  ],
-                ),
-                if (dailyExpense.length > 1 &&
-                    dailyExpense.any((amount) => amount > 0))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, right: 12),
-                    child: _SpendingLine(days: dailyExpense, month: month),
+                    ],
                   ),
-              ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: hidden
+                                  ? Text(
+                                      hiddenAmountText,
+                                      key: const ValueKey('balance-hidden'),
+                                      style: big,
+                                    )
+                                  : AnimatedAmount(poisha: balance, style: big),
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 16,
+                              runSpacing: 4,
+                              children: [
+                                flow(
+                                  tr('In'),
+                                  totals.income,
+                                  const Color(0xFFC8F5CE),
+                                  covered: incomeHidden
+                                      ? HiddenIncome(
+                                          spent: spentShare(
+                                            income: totals.income,
+                                            expense: totals.expense,
+                                          ),
+                                          style: flowStyle?.copyWith(
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                flow(
+                                  tr('Out'),
+                                  totals.expense,
+                                  const Color(0xFFFFD0CB),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      _BudgetRing(budget: budget),
+                    ],
+                  ),
+                  if (dailyExpense.length > 1 &&
+                      dailyExpense.any((amount) => amount > 0))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, right: 12),
+                      child: _SpendingLine(days: dailyExpense, month: month),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

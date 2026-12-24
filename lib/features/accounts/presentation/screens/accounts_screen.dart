@@ -17,6 +17,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/hero_coins.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/section_header.dart';
 import 'package:hishab/core/widgets/show_archived_chip.dart';
@@ -233,93 +234,95 @@ class _TotalCard extends ConsumerWidget {
     return Container(
       key: const ValueKey('total-card'),
       margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: heroGradient(theme),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('Total balance'),
-            style: theme.textTheme.labelLarge?.copyWith(color: _whiteSoft),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: hidden
-                ? Text(
-                    hiddenAmountText,
-                    key: const ValueKey('balance-hidden'),
-                    style: theme.textTheme.displaySmall?.tabular.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: _white,
-                    ),
-                  )
-                : AnimatedAmount(
-                    poisha: total,
-                    textKey: const ValueKey('total-balance'),
-                    style: theme.textTheme.displaySmall?.tabular.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: total < 0 ? const Color(0xFFFFE082) : _white,
+      decoration: heroDecoration(theme),
+      clipBehavior: Clip.antiAlias,
+      child: HeroCoins(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Total balance'),
+                style: theme.textTheme.labelLarge?.copyWith(color: _whiteSoft),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: hidden
+                    ? Text(
+                        hiddenAmountText,
+                        key: const ValueKey('balance-hidden'),
+                        style: theme.textTheme.displaySmall?.tabular.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: _white,
+                        ),
+                      )
+                    : AnimatedAmount(
+                        poisha: total,
+                        textKey: const ValueKey('total-balance'),
+                        style: theme.textTheme.displaySmall?.tabular.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: total < 0 ? const Color(0xFFFFE082) : _white,
+                        ),
+                      ),
+              ),
+              if (!hidden && change != 0) ...[
+                const SizedBox(height: 4),
+                HeroChip(
+                  Text(
+                    change > 0
+                        ? tr('+{amount} this month', {
+                            'amount': formatPoisha(change),
+                          })
+                        : tr('{amount} this month', {
+                            'amount': formatPoisha(change),
+                          }),
+                    key: const ValueKey('total-change'),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: change > 0
+                          ? const Color(0xFF0B3D14)
+                          : const Color(0xFF3A2A00),
                     ),
                   ),
-          ),
-          if (!hidden && change != 0) ...[
-            const SizedBox(height: 4),
-            HeroChip(
-              Text(
-                change > 0
-                    ? tr('+{amount} this month', {
-                        'amount': formatPoisha(change),
-                      })
-                    : tr('{amount} this month', {
-                        'amount': formatPoisha(change),
-                      }),
-                key: const ValueKey('total-change'),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: change > 0
-                      ? const Color(0xFF0B3D14)
-                      : const Color(0xFF3A2A00),
+                  // Green when the month added, as in the design.
+                  background: change > 0 ? heroIncome : heroAmber,
                 ),
+              ],
+              const SizedBox(height: 4),
+              Text(
+                counted == 1
+                    ? tr('1 account included')
+                    : tr('{count} accounts included', {'count': counted}),
+                style: theme.textTheme.bodySmall?.copyWith(color: _whiteSoft),
               ),
-              // Green when the month added, as in the design.
-              background: change > 0 ? heroIncome : heroAmber,
-            ),
-          ],
-          const SizedBox(height: 4),
-          Text(
-            counted == 1
-                ? tr('1 account included')
-                : tr('{count} accounts included', {'count': counted}),
-            style: theme.textTheme.bodySmall?.copyWith(color: _whiteSoft),
+              if (byType.length > 1) ...[
+                const SizedBox(height: 12),
+                if (!hidden) _ShareBar(byType: byType),
+                LayoutBuilder(
+                  builder: (context, box) => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final entry in byType.entries)
+                        SizedBox(
+                          width: (box.maxWidth - 16) / 3,
+                          child: _TypeStat(
+                            key: ValueKey('type-total-${entry.key.name}'),
+                            label: entry.key.label,
+                            amount: entry.value,
+                            color: _onHero(entry.key),
+                            hidden: hidden,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (byType.length > 1) ...[
-            const SizedBox(height: 12),
-            if (!hidden) _ShareBar(byType: byType),
-            LayoutBuilder(
-              builder: (context, box) => Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final entry in byType.entries)
-                    SizedBox(
-                      width: (box.maxWidth - 16) / 3,
-                      child: _TypeStat(
-                        key: ValueKey('type-total-${entry.key.name}'),
-                        label: entry.key.label,
-                        amount: entry.value,
-                        color: _onHero(entry.key),
-                        hidden: hidden,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
