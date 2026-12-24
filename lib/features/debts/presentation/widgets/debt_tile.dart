@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:intl/intl.dart';
 
@@ -144,14 +145,11 @@ class DebtTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: item.progress,
-                  minHeight: 6,
-                  color: amountColor,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                ),
+              GrowingBar(
+                value: item.progress,
+                minHeight: 6,
+                color: amountColor,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
               const SizedBox(height: 6),
               Row(

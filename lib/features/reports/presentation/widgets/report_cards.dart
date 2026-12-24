@@ -27,6 +27,7 @@ import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:intl/intl.dart';
@@ -674,14 +675,12 @@ class _LegendRow extends StatelessWidget {
     children: [
       row,
       const SizedBox(height: 4),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(3),
-        child: LinearProgressIndicator(
-          value: total <= 0 ? 0 : slice.amount / total,
-          minHeight: 6,
-          color: Color(slice.color),
-          backgroundColor: theme.colorScheme.surfaceContainerHighest,
-        ),
+      GrowingBar(
+        radius: 3,
+        value: total <= 0 ? 0 : slice.amount / total,
+        minHeight: 6,
+        color: Color(slice.color),
+        backgroundColor: theme.colorScheme.surfaceContainerHighest,
       ),
     ],
   );

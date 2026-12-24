@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_hint.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
@@ -87,13 +88,10 @@ class GoalTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: item.fraction,
-                  minHeight: 6,
-                  color: item.isReached ? colors.income : null,
-                ),
+              GrowingBar(
+                value: item.fraction,
+                minHeight: 6,
+                color: item.isReached ? colors.income : null,
               ),
               const SizedBox(height: 8),
               Text(

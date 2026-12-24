@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
@@ -177,15 +178,12 @@ class DebtDetailScreen extends ConsumerWidget {
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: debt.progress,
-                          minHeight: 8,
-                          color: color,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
-                        ),
+                      GrowingBar(
+                        value: debt.progress,
+                        minHeight: 8,
+                        color: color,
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
                       ),
                       const SizedBox(height: 8),
                       Text(

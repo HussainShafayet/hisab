@@ -8,6 +8,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
@@ -464,14 +465,11 @@ class BudgetPlanCard extends StatelessWidget {
               style: theme.textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                key: const ValueKey('plan-bar'),
-                value: share,
-                minHeight: 8,
-                color: over ? colors.expense : theme.colorScheme.primary,
-              ),
+            GrowingBar(
+              barKey: const ValueKey('plan-bar'),
+              value: share,
+              minHeight: 8,
+              color: over ? colors.expense : theme.colorScheme.primary,
             ),
             const SizedBox(height: 8),
             Text(

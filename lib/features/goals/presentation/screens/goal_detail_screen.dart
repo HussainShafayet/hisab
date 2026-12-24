@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -283,13 +284,11 @@ class _Header extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: item.fraction,
-              minHeight: 10,
-              color: item.isReached ? colors.income : null,
-            ),
+          GrowingBar(
+            radius: 6,
+            value: item.fraction,
+            minHeight: 10,
+            color: item.isReached ? colors.income : null,
           ),
           const SizedBox(height: 10),
           Text(

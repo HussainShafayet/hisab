@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/percent.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
@@ -297,14 +298,11 @@ class _TreeRow extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: grand == 0 ? 0 : (amount / grand).clamp(0, 1),
-                        minHeight: 4,
-                        color: color,
-                        backgroundColor: color.withValues(alpha: 0.15),
-                      ),
+                    child: GrowingBar(
+                      value: grand == 0 ? 0 : (amount / grand).clamp(0, 1),
+                      minHeight: 4,
+                      color: color,
+                      backgroundColor: color.withValues(alpha: 0.15),
                     ),
                   ),
                   const SizedBox(width: 8),

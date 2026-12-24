@@ -5,6 +5,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/afford_sheet.dart';
 
@@ -156,13 +157,10 @@ class _Figures extends StatelessWidget {
         ),
         if (!safe.isUsedUp) ...[
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: safe.usedToday,
-              minHeight: 6,
-              color: safe.isOverToday ? expense : null,
-            ),
+          GrowingBar(
+            value: safe.usedToday,
+            minHeight: 6,
+            color: safe.isOverToday ? expense : null,
           ),
           const SizedBox(height: 6),
           Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:intl/intl.dart';
@@ -87,15 +88,12 @@ class ChallengeTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: challengeBarValue(item, today),
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                      ),
+                    GrowingBar(
+                      value: challengeBarValue(item, today),
+                      minHeight: 8,
+                      color: color,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
                     const SizedBox(height: 6),
                     Text(

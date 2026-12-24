@@ -3,6 +3,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/overdrawn.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
@@ -443,20 +444,17 @@ class _LimitBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: (owed / limit).clamp(0.0, 1.0),
-            minHeight: 5,
-            color: over
-                ? warn
-                : plain
-                ? context.financeColors.warning
-                : Colors.white,
-            backgroundColor: plain
-                ? theme.colorScheme.surfaceContainerHighest
-                : const Color(0x33FFFFFF),
-          ),
+        GrowingBar(
+          value: (owed / limit).clamp(0.0, 1.0),
+          minHeight: 5,
+          color: over
+              ? warn
+              : plain
+              ? context.financeColors.warning
+              : Colors.white,
+          backgroundColor: plain
+              ? theme.colorScheme.surfaceContainerHighest
+              : const Color(0x33FFFFFF),
         ),
         const SizedBox(height: 4),
         Row(

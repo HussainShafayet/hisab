@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 
 /// What stands in place of an income amount while income is hidden: dots, and
@@ -52,14 +53,12 @@ class HiddenIncome extends ConsumerWidget {
               SizedBox(
                 width: 56,
                 height: 6,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    key: const ValueKey('income-spent-bar'),
-                    value: share.clamp(0.0, 1.0),
-                    color: barColor,
-                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  ),
+                child: GrowingBar(
+                  radius: 3,
+                  barKey: const ValueKey('income-spent-bar'),
+                  value: share.clamp(0.0, 1.0),
+                  color: barColor,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
                 ),
               ),
             ],

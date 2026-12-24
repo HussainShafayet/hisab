@@ -19,7 +19,14 @@ mode off (`motionOff`), and each fine on every phone size.
   `HeroCoins` in `lib/core/widgets/hero_coins.dart` and `heroDecoration` in
   `lib/core/theme/hero_gradient.dart`; the three cards that drew their own
   ground now share it.
+- **Progress bars** (budgets, goals, loans, challenges, card limits, category
+  shares and the rest, 17 places): the bar fills up to its value when the screen
+  opens (0.7 s) and moves from the old to the new value when it changes. A bar
+  reached by scrolling is already full, so scrolling never plays it. All use
+  `GrowingBar` in `lib/core/widgets/growing_bar.dart`; the "working on it" bars
+  of Backup and CSV import are left as they were.
 
 ## Tests
 - `test/core/widgets/tab_fade_test.dart`
 - `test/core/widgets/hero_coins_test.dart`
+- `test/core/widgets/growing_bar_test.dart`

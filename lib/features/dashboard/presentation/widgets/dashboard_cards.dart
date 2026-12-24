@@ -9,6 +9,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/percent.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
@@ -189,19 +190,17 @@ class TopCategoriesCard extends StatelessWidget {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(3),
-                                        child: LinearProgressIndicator(
-                                          value: monthExpense <= 0
-                                              ? 0
-                                              : (category.total / monthExpense)
-                                                    .clamp(0, 1),
-                                          minHeight: 6,
-                                          color: Color(category.color),
-                                          backgroundColor: theme
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                        ),
+                                      child: GrowingBar(
+                                        radius: 3,
+                                        value: monthExpense <= 0
+                                            ? 0
+                                            : (category.total / monthExpense)
+                                                  .clamp(0, 1),
+                                        minHeight: 6,
+                                        color: Color(category.color),
+                                        backgroundColor: theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
                                       ),
                                     ),
                                     const SizedBox(width: 8),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/domain/investment_facts.dart';
 import 'package:intl/intl.dart';
@@ -52,14 +53,11 @@ class InvestmentFactsCard extends StatelessWidget {
             ),
             if (item.ownPutIn > 0) ...[
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  key: const ValueKey('facts-recovered-bar'),
-                  value: recovered,
-                  minHeight: 8,
-                  color: colors.income,
-                ),
+              GrowingBar(
+                barKey: const ValueKey('facts-recovered-bar'),
+                value: recovered,
+                minHeight: 8,
+                color: colors.income,
               ),
               const SizedBox(height: 6),
               Text(
