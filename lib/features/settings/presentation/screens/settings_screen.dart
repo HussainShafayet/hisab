@@ -25,6 +25,7 @@ import 'package:hishab/features/backup/data/drive_backup_service.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/presentation/drive_texts.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/modes_page.dart';
@@ -32,17 +33,18 @@ import 'package:hishab/features/settings/presentation/widgets/modes_page.dart';
 /// Language, look, and how new transactions and weeks start.
 /// The pages Settings is split into, in the order of its menu.
 enum SettingsPage {
-  modes(Icons.tune),
-  appearance(Icons.palette_outlined),
-  entries(Icons.edit_note),
-  privacy(Icons.lock_outline),
-  alerts(Icons.notifications_outlined),
-  data(Icons.cloud_outlined),
-  about(Icons.info_outline);
+  modes(Icons.tune, BadgeTone.teal),
+  appearance(Icons.palette_outlined, BadgeTone.purple),
+  entries(Icons.edit_note, BadgeTone.orange),
+  privacy(Icons.lock_outline, BadgeTone.red),
+  alerts(Icons.notifications_outlined, BadgeTone.gold),
+  data(Icons.cloud_outlined, BadgeTone.blue),
+  about(Icons.info_outline, BadgeTone.slate);
 
-  const SettingsPage(this.icon);
+  const SettingsPage(this.icon, this.tone);
 
   final IconData icon;
+  final BadgeTone tone;
 
   String get title => switch (this) {
     modes => tr('Modes'),
@@ -792,7 +794,7 @@ class _PageRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         key: ValueKey('settings-${page.name}'),
-        leading: Icon(page.icon, color: Theme.of(context).colorScheme.primary),
+        leading: IconBadge(page.icon, tone: page.tone),
         title: Text(page.title),
         subtitle: Text(page.hint),
         trailing: const Icon(Icons.chevron_right),

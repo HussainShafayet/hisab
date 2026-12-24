@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/fun/presentation/providers/badges_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
@@ -32,10 +34,13 @@ class StreakCard extends ConsumerWidget {
         ),
     ];
 
-    return Card(
+    return ArtCard(
+      icon: Icons.local_fire_department,
+      tone: BadgeTone.orange,
+      iconSize: 84,
       key: const ValueKey('streak-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: () => context.push(AppRoutes.badges),
         child: Padding(

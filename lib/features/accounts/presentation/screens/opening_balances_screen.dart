@@ -7,6 +7,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -149,7 +150,12 @@ class _OpeningBalancesScreenState extends ConsumerState<OpeningBalancesScreen> {
                 ListTile(
                   key: ValueKey('opening-audit-${account.id}'),
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(account.type.icon, color: account.type.color),
+                  leading: GlossBadge(
+                    color: account.type.color,
+                    square: true,
+                    ink: Colors.white,
+                    child: Icon(account.type.icon),
+                  ),
                   title: Text(account.name),
                   subtitle: Text(tr('Check the balance')),
                   trailing: const Icon(Icons.chevron_right),

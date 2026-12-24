@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/help/domain/guide.dart';
 import 'package:hishab/features/help/domain/guide_content.dart';
 import 'package:hishab/features/settings/presentation/feature_texts.dart';
@@ -91,6 +92,17 @@ class _HelpScreenState extends State<HelpScreen> {
   }
 }
 
+/// The color of a group of the guide.
+BadgeTone guideTone(String group) => switch (group) {
+  'basics' => BadgeTone.teal,
+  'people' => BadgeTone.orange,
+  'life' => BadgeTone.green,
+  'extras' => BadgeTone.purple,
+  'data' => BadgeTone.blue,
+  'start' => BadgeTone.gold,
+  _ => BadgeTone.slate,
+};
+
 class _TopicTile extends ConsumerWidget {
   const _TopicTile({required this.topic});
 
@@ -105,7 +117,7 @@ class _TopicTile extends ConsumerWidget {
         feature != null && !ref.watch(featuresProvider).contains(feature);
     return ListTile(
       key: ValueKey('help-topic-${topic.id}'),
-      leading: Icon(topic.icon),
+      leading: IconBadge(topic.icon, tone: guideTone(topic.group)),
       title: Text(tr(topic.title)),
       subtitle: Text(tr(topic.summary)),
       trailing: Row(

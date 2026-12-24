@@ -5,6 +5,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/fun/domain/wrapped.dart';
 import 'package:hishab/features/fun/presentation/providers/wrapped_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
@@ -24,11 +25,12 @@ class WrappedHomeCard extends ConsumerWidget {
     if (wrapped == null || wrapped.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    return Card(
+    return ArtCard(
+      icon: Icons.auto_awesome,
       key: const ValueKey('wrapped-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.primaryContainer,
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: () => context.push(AppRoutes.wrapped(month)),
         child: Padding(

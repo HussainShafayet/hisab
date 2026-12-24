@@ -28,6 +28,7 @@ import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
@@ -80,6 +81,7 @@ class ReportSummaryCard extends ConsumerWidget {
       children: [
         // What was kept, what came and went, and each day's spending.
         HeroPanel(
+          art: CardArt.lens,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

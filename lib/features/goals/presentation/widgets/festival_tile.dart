@@ -5,7 +5,9 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/goals/domain/festival.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/widgets/festival_actions.dart';
@@ -103,10 +105,9 @@ class FestivalTile extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
+                    GlossBadge(
+                      color: BadgeTone.purple.color,
                       radius: 16,
-                      backgroundColor: theme.colorScheme.tertiaryContainer,
-                      foregroundColor: theme.colorScheme.onTertiaryContainer,
                       child: Icon(
                         isEid ? Icons.mosque : Icons.celebration,
                         size: 18,
@@ -182,9 +183,8 @@ class FestivalTile extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: theme.colorScheme.tertiaryContainer,
-                    foregroundColor: theme.colorScheme.onTertiaryContainer,
+                  GlossBadge(
+                    color: BadgeTone.purple.color,
                     child: Icon(isEid ? Icons.mosque : Icons.celebration),
                   ),
                   const SizedBox(width: 12),

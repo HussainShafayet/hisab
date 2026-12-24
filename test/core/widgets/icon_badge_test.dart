@@ -10,32 +10,20 @@ double _ratio(Color a, Color b) {
 }
 
 void main() {
-  for (final (name, theme) in [
-    ('light', AppTheme.light()),
-    ('dark', AppTheme.dark()),
-  ]) {
-    test('every badge is clear to see in the $name theme', () {
-      final scheme = theme.colorScheme;
-      for (final tone in BadgeTone.values) {
-        // On a card, on the page itself and on the Help tile's tint.
-        for (final under in [
-          scheme.surfaceContainerLow,
-          scheme.surface,
-          Color.alphaBlend(
-            scheme.primaryContainer.withValues(alpha: 0.5),
-            scheme.surface,
-          ),
-        ]) {
-          final ground = Color.alphaBlend(tone.groundOf(theme), under);
-          expect(
-            _ratio(tone.of(theme), ground),
-            greaterThanOrEqualTo(3), // WCAG AA for icons
-            reason: '${tone.name} on $under',
-          );
-        }
-      }
-    });
-  }
+  test('the white icon is clear to see on every tone', () {
+    for (final tone in BadgeTone.values) {
+      // The shine and the lighter corner fall on the ground too.
+      final lightest = Color.alphaBlend(
+        Colors.white.withValues(alpha: 0.13),
+        tone.color,
+      );
+      expect(
+        _ratio(Colors.white, lightest),
+        greaterThanOrEqualTo(3), // WCAG AA for icons
+        reason: tone.name,
+      );
+    }
+  });
 
   testWidgets('the badge has one size and the color of its tone', (
     tester,
@@ -50,8 +38,8 @@ void main() {
     );
     expect(tester.getSize(find.byType(IconBadge)), const Size(40, 40));
     expect(
-      tester.widget<Icon>(find.byIcon(Icons.repeat)).color,
-      BadgeTone.blue.onLight,
+      IconTheme.of(tester.element(find.byIcon(Icons.repeat))).color,
+      Colors.white,
     );
   });
 }

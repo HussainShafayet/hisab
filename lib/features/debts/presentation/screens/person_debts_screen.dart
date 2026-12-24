@@ -8,6 +8,8 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
@@ -95,7 +97,9 @@ class _PersonView extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.only(top: 8, bottom: 96),
           children: [
-            Card(
+            ArtCard(
+              icon: Icons.person,
+              tone: BadgeTone.teal,
               margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Padding(
                 padding: const EdgeInsets.all(16),

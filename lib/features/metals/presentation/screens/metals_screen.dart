@@ -6,6 +6,9 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
@@ -183,7 +186,9 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
         body: ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
-            Card(
+            ArtCard(
+              icon: Icons.diamond,
+              tone: BadgeTone.gold,
               margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -377,16 +382,9 @@ class _PieceTile extends StatelessWidget {
           final color = piece.metal == Metal.gold ? _goldColor : _silverColor;
           // Gold and silver are light: a dark icon reads on them, white does
           // not.
-          return CircleAvatar(
-            backgroundColor: color,
-            child: Icon(
-              Icons.diamond_outlined,
-              color:
-                  ThemeData.estimateBrightnessForColor(color) ==
-                      Brightness.light
-                  ? Colors.black87
-                  : Colors.white,
-            ),
+          return GlossBadge(
+            color: color,
+            child: const Icon(Icons.diamond_outlined),
           );
         },
       ),

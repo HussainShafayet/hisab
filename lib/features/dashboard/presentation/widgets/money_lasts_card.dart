@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/dashboard/domain/money_lasts.dart';
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
 
@@ -27,7 +28,9 @@ class MoneyLastsCard extends StatelessWidget {
     );
     final tight = figures.isTight;
 
-    return Card(
+    return ArtCard(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      icon: Icons.hourglass_bottom,
       key: const ValueKey('money-lasts'),
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Padding(

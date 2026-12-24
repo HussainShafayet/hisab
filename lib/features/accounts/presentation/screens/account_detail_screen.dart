@@ -9,6 +9,8 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account_activity.dart';
@@ -16,6 +18,7 @@ import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
 import 'package:hishab/features/accounts/presentation/providers/balance_audit_providers.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
+import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 import 'package:hishab/features/accounts/presentation/widgets/adjust_balance_dialog.dart';
 import 'package:hishab/features/accounts/presentation/widgets/credit_card_tile.dart';
@@ -252,7 +255,10 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
             onPrevious: () => setState(() => _month = addMonths(month, -1)),
             onNext: () => setState(() => _month = addMonths(month, 1)),
           ),
-          Card(
+          ArtCard(
+            icon: account.type.icon,
+            tone: BadgeTone.teal,
+            iconSize: 72,
             key: const ValueKey('detail-summary'),
             margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Padding(

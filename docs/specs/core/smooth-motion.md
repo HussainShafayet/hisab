@@ -13,12 +13,23 @@ mode off (`motionOff`), and each fine on every phone size.
   tapped or ticking. `TabFade` in `lib/core/widgets/tab_fade.dart`, used by
   the shell route in `app_router.dart`.
 - **Top cards** (Home, Accounts, Budget, Reports, a month's entries): a faint
-  white coin, a ring with a disc in it, sits behind the figures and grows in
-  once (0.9 s); then it is a still, cached picture. No coloured dots: beside a
-  chart they read as data. In the light theme the card has a soft teal shadow.
-  `HeroCoins` in `lib/core/widgets/hero_coins.dart` and `heroDecoration` in
-  `lib/core/theme/hero_gradient.dart`; the three cards that drew their own
-  ground now share it.
+  white drawing in the top corner (coin, wallet, target, magnifying glass,
+  receipt) and, once as the card shows, a band of light across it; then a still,
+  cached picture. In the light theme the card has a soft teal shadow.
+  `ArtBackdrop` / `CardArt` in `lib/core/widgets/card_art.dart`.
+- **Wallet cards** have a drawing of their kind: notes, a phone, a bank, a card
+  with its chip. A card under 70 dp high has none, as it would cross the words.
+- **Drawings never look like data or marks:** no colored dots, no bars, and no
+  lines behind a figure (they read as a chart, or as the figure struck out).
+- **Icons that lead a row** sit on a glossy badge: gradient, shine, soft shadow
+  (`GlossBadge`; `IconBadge` with a `BadgeTone` for menus; `CategoryAvatar` uses
+  it too). In More, Settings, Help, Backup, Search, loans, goals, trips and more.
+- **Cards that sum up a screen, ask or tell something** (`ArtCard`): the ground
+  runs into a hint of a tone, with a large faint icon in the corner. Every text
+  color of the theme keeps 4.5:1 on it. The three modes have a leaf, a boat and a
+  rocket.
+- **One tap entries** show the category's icon on a glow of its color.
+- Forms stay plain on purpose, so nothing competes with typing.
 - **Progress bars** (budgets, goals, loans, challenges, card limits, category
   shares and the rest, 17 places): the bar fills up to its value when the screen
   opens (0.7 s) and moves from the old to the new value when it changes. A bar
@@ -40,7 +51,8 @@ mode off (`motionOff`), and each fine on every phone size.
 
 ## Tests
 - `test/core/widgets/tab_fade_test.dart`
-- `test/core/widgets/hero_coins_test.dart`
+- `test/core/widgets/card_art_test.dart`
+- `test/core/widgets/art_card_test.dart`, `icon_badge_test.dart` (contrast)
 - `test/core/widgets/growing_bar_test.dart`
 - `test/core/charts_motion_test.dart` (also every tab, moving, at 320 dp with
   text x2, 360 dp and 1024 dp)

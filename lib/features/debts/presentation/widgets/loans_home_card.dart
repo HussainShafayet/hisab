@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -81,10 +82,11 @@ class LoansHomeCard extends ConsumerWidget {
         '${billSoon.account.name}: ${cardDueText(billSoon, today)}',
     ];
 
-    return Card(
+    return ArtCard(
+      icon: Icons.handshake,
       key: const ValueKey('loans-home-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: () => context.push(AppRoutes.debts),
         child: Padding(
@@ -164,7 +166,8 @@ class _EmptyLoansCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return ArtCard(
+      icon: Icons.handshake,
       key: const ValueKey('loans-home-empty'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(

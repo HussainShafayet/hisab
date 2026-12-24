@@ -1,29 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 
-/// The colors an [IconBadge] can have, each with a lighter one for the dark
-/// theme. They only tell groups apart; no meaning hangs on them, as the words
-/// beside the badge say it all.
+/// The colors an [IconBadge] can have, the same in both themes, as the icon on
+/// them is white. They only tell groups apart; no meaning hangs on them, as the
+/// words beside the badge say it all.
 enum BadgeTone {
-  teal(Color(0xFF00695C), Color(0xFF80CBC4)),
-  orange(Color(0xFFBF4400), Color(0xFFFFB74D)),
-  blue(Color(0xFF1565C0), Color(0xFF90CAF9)),
-  green(Color(0xFF2E7D32), Color(0xFFA5D6A7)),
-  purple(Color(0xFF7B1FA2), Color(0xFFCE93D8)),
-  slate(Color(0xFF455A64), Color(0xFFB0BEC5));
+  teal(Color(0xFF00796B)),
+  orange(Color(0xFFD84E0B)),
+  blue(Color(0xFF1976D2)),
+  green(Color(0xFF388E3C)),
+  purple(Color(0xFF8E24AA)),
+  gold(Color(0xFFB26A00)),
+  red(Color(0xFFC62828)),
+  slate(Color(0xFF546E7A));
 
-  const BadgeTone(this.onLight, this.onDark);
+  const BadgeTone(this.color);
 
-  final Color onLight;
-  final Color onDark;
-
-  Color of(ThemeData theme) =>
-      theme.brightness == Brightness.dark ? onDark : onLight;
-
-  /// The faint ground behind the icon, laid over what is under the badge.
-  Color groundOf(ThemeData theme) => of(theme).withValues(alpha: 0.15);
+  final Color color;
 }
 
-/// An icon on a soft rounded square of its own color, to lead a row.
+/// An icon in white on a glossy rounded square of its color, to lead a row.
 class IconBadge extends StatelessWidget {
   const IconBadge(this.icon, {required this.tone, super.key});
 
@@ -34,16 +30,11 @@ class IconBadge extends StatelessWidget {
   static const size = 40.0;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: tone.groundOf(theme),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: 22, color: tone.of(theme)),
-    );
-  }
+  Widget build(BuildContext context) => GlossBadge(
+    color: tone.color,
+    radius: size / 2,
+    square: true,
+    ink: Colors.white,
+    child: Icon(icon),
+  );
 }

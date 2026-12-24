@@ -10,7 +10,10 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -232,89 +235,91 @@ class _Header extends StatelessWidget {
     final perWeek = item.perWeek(today);
     final day = item.goal.targetDate;
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: item.isReached
-                    ? colors.income.withValues(alpha: 0.15)
-                    : theme.colorScheme.primaryContainer,
-                foregroundColor: item.isReached
-                    ? colors.income
-                    : theme.colorScheme.onPrimaryContainer,
-                child: Icon(
-                  item.isReached ? Icons.check : goalIconData(item.goal.icon),
-                  size: 28,
+    return ArtCard(
+      icon: goalIconData(item.goal.icon),
+      tone: BadgeTone.orange,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                GlossBadge(
+                  color: item.isReached
+                      ? BadgeTone.green.color
+                      : BadgeTone.orange.color,
+                  radius: 26,
+                  child: Icon(
+                    item.isReached ? Icons.check : goalIconData(item.goal.icon),
+                    size: 28,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatPoisha(item.saved),
-                      key: const ValueKey('goal-saved'),
-                      style: theme.textTheme.headlineSmall?.tabular.copyWith(
-                        fontWeight: FontWeight.w700,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        formatPoisha(item.saved),
+                        key: const ValueKey('goal-saved'),
+                        style: theme.textTheme.headlineSmall?.tabular.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    Text(
-                      tr('of {target}', {
-                        'target': formatPoisha(item.goal.target),
-                      }),
-                      key: const ValueKey('goal-target-text'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      Text(
+                        tr('of {target}', {
+                          'target': formatPoisha(item.goal.target),
+                        }),
+                        key: const ValueKey('goal-target-text'),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                Text(
+                  localizeDigits('${(item.fraction * 100).floor()}%'),
+                  key: const ValueKey('goal-percent'),
+                  style: theme.textTheme.titleLarge?.tabular,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            GrowingBar(
+              radius: 6,
+              value: item.fraction,
+              minHeight: 10,
+              color: item.isReached ? colors.income : null,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              goalHint(item, today),
+              key: const ValueKey('goal-hint'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: item.isLate(today) ? colors.expense : null,
               ),
+            ),
+            if (perWeek != null)
               Text(
-                localizeDigits('${(item.fraction * 100).floor()}%'),
-                key: const ValueKey('goal-percent'),
-                style: theme.textTheme.titleLarge?.tabular,
+                tr('About {amount} a week', {'amount': formatPoisha(perWeek)}),
+                key: const ValueKey('goal-per-week'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          GrowingBar(
-            radius: 6,
-            value: item.fraction,
-            minHeight: 10,
-            color: item.isReached ? colors.income : null,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            goalHint(item, today),
-            key: const ValueKey('goal-hint'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: item.isLate(today) ? colors.expense : null,
-            ),
-          ),
-          if (perWeek != null)
-            Text(
-              tr('About {amount} a week', {'amount': formatPoisha(perWeek)}),
-              key: const ValueKey('goal-per-week'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (day != null && !item.isReached)
+              Text(
+                tr('{days} days left', {'days': item.daysLeft(today) ?? 0}),
+                key: const ValueKey('goal-days-left'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-          if (day != null && !item.isReached)
-            Text(
-              tr('{days} days left', {'days': item.daysLeft(today) ?? 0}),
-              key: const ValueKey('goal-days-left'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -448,9 +453,9 @@ class _Entries extends ConsumerWidget {
         for (final entry in entries)
           ListTile(
             key: ValueKey('entry-${entry.id}'),
-            leading: Icon(
+            leading: IconBadge(
               entry.isTakeOut ? Icons.arrow_upward : Icons.arrow_downward,
-              color: entry.isTakeOut ? colors.expense : colors.income,
+              tone: entry.isTakeOut ? BadgeTone.red : BadgeTone.green,
             ),
             title: Text(
               '${entry.isTakeOut ? '-' : '+'}'

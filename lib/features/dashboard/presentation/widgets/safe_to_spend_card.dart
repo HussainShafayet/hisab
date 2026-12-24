@@ -5,6 +5,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/afford_sheet.dart';
@@ -35,7 +36,9 @@ class SafeToSpendCard extends StatelessWidget {
     final colors = context.financeColors;
     final safe = figures;
 
-    return Card(
+    return ArtCard(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      icon: Icons.account_balance_wallet,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Padding(
         padding: const EdgeInsets.all(16),

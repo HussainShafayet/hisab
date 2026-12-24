@@ -4,6 +4,7 @@ import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/backup/presentation/drive_texts.dart';
@@ -20,7 +21,8 @@ class DriveAskCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSecondaryContainer;
-    return Card(
+    return ArtCard(
+      icon: Icons.cloud,
       key: const ValueKey('drive-ask-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.secondaryContainer,

@@ -5,6 +5,8 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/press_sink.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
@@ -33,6 +35,7 @@ class HomeShortcuts extends ConsumerWidget {
             _Shortcut(
               key: const ValueKey('shortcut-loans'),
               icon: Icons.handshake_outlined,
+              tone: BadgeTone.teal,
               label: tr('Loans'),
               route: AppRoutes.debts,
               alert: late,
@@ -41,6 +44,7 @@ class HomeShortcuts extends ConsumerWidget {
             _Shortcut(
               key: const ValueKey('shortcut-bazar'),
               icon: Icons.shopping_basket_outlined,
+              tone: BadgeTone.orange,
               label: tr('Bazar list'),
               route: AppRoutes.bazar,
             ),
@@ -48,6 +52,7 @@ class HomeShortcuts extends ConsumerWidget {
             _Shortcut(
               key: const ValueKey('shortcut-split'),
               icon: Icons.call_split,
+              tone: BadgeTone.blue,
               label: tr('Split a bill'),
               route: AppRoutes.splitBill,
             ),
@@ -55,6 +60,7 @@ class HomeShortcuts extends ConsumerWidget {
             _Shortcut(
               key: const ValueKey('shortcut-goals'),
               icon: Icons.flag_outlined,
+              tone: BadgeTone.purple,
               label: tr('Savings goals'),
               route: AppRoutes.goals,
             ),
@@ -67,6 +73,7 @@ class HomeShortcuts extends ConsumerWidget {
 class _Shortcut extends StatelessWidget {
   const _Shortcut({
     required this.icon,
+    required this.tone,
     required this.label,
     required this.route,
     this.alert = false,
@@ -74,6 +81,7 @@ class _Shortcut extends StatelessWidget {
   });
 
   final IconData icon;
+  final BadgeTone tone;
   final String label;
   final String route;
 
@@ -95,18 +103,12 @@ class _Shortcut extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Icon(
-                          icon,
-                          color: theme.colorScheme.onSecondaryContainer,
-                        ),
-                      ),
+                    GlossBadge(
+                      color: tone.color,
+                      radius: 24,
+                      square: true,
+                      ink: Colors.white,
+                      child: Icon(icon),
                     ),
                     if (alert)
                       Positioned(

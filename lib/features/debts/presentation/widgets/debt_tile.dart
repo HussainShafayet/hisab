@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:intl/intl.dart';
@@ -79,9 +80,8 @@ class DebtTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: amountColor.withValues(alpha: 0.15),
-                    foregroundColor: amountColor,
+                  GlossBadge(
+                    color: amountColor,
                     child: Icon(lent ? Icons.call_made : Icons.call_received),
                   ),
                   const SizedBox(width: 12),

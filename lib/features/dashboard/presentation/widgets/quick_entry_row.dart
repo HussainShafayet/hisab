@@ -8,6 +8,8 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/press_sink.dart';
+import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/dashboard/domain/quick_entries.dart';
 import 'package:hishab/features/dashboard/presentation/providers/quick_entries_provider.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/dashboard_cards.dart';
@@ -76,11 +78,30 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
     }
   }
 
+  /// The button's ground: a glow of the category's color from the top, faint
+  /// enough for the words on it.
+  BoxDecoration? _ground(int? color) => color == null
+      ? null
+      : BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(color).withValues(alpha: 0.24),
+              Color(color).withValues(alpha: 0.04),
+            ],
+          ),
+        );
+
   @override
   Widget build(BuildContext context) {
     final entries = ref.watch(quickEntriesProvider).value ?? const [];
     if (entries.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    final categories = {
+      for (final c in ref.watch(categoriesProvider(true)).value ?? const [])
+        c.id: c,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,39 +123,56 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                         child: Tooltip(
                           // Also what a screen reader says the tap does.
                           message: tr('Writes this expense today'),
-                          child: InkWell(
-                            key: ValueKey('quick-entry-$index'),
-                            onTap: () => _write(entry),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 12,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    entry.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.labelLarge,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      formatPoisha(entry.amount),
-                                      style: theme
-                                          .textTheme
-                                          .titleMedium
-                                          ?.tabular
-                                          .copyWith(
-                                            color: theme.colorScheme.primary,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                          child: Ink(
+                            decoration: _ground(
+                              categories[entry.categoryId]?.color,
+                            ),
+                            child: InkWell(
+                              key: ValueKey('quick-entry-$index'),
+                              onTap: () => _write(entry),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 12,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (categories[entry.categoryId]
+                                        case final category?) ...[
+                                      ExcludeSemantics(
+                                        child: CategoryAvatar(
+                                          icon: category.icon,
+                                          color: category.color,
+                                          radius: 17,
+                                          square: true,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                    ],
+                                    Text(
+                                      entry.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.labelLarge,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        formatPoisha(entry.amount),
+                                        style: theme
+                                            .textTheme
+                                            .titleMedium
+                                            ?.tabular
+                                            .copyWith(
+                                              color: theme.colorScheme.primary,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

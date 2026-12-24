@@ -7,6 +7,8 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -240,46 +242,51 @@ class _Summary extends StatelessWidget {
     final target = totalTarget(goals);
     final reached = goals.where((g) => g.isReached).length;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('Put aside so far'),
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+    return ArtCard(
+      icon: Icons.flag,
+      tone: BadgeTone.orange,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr('Put aside so far'),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          Text(
-            formatPoisha(saved),
-            key: const ValueKey('goals-saved'),
-            style: theme.textTheme.headlineSmall?.tabular.copyWith(
-              fontWeight: FontWeight.w700,
+            Text(
+              formatPoisha(saved),
+              key: const ValueKey('goals-saved'),
+              style: theme.textTheme.headlineSmall?.tabular.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          Text(
-            tr('of {target} in {goals}, {reached} reached', {
-              'target': formatPoisha(target),
-              'goals': plural(goals.length, '1 goal', '{n} goals'),
-              'reached': reached,
-            }),
-            key: const ValueKey('goals-summary'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            Text(
+              tr('of {target} in {goals}, {reached} reached', {
+                'target': formatPoisha(target),
+                'goals': plural(goals.length, '1 goal', '{n} goals'),
+                'reached': reached,
+              }),
+              key: const ValueKey('goals-summary'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            tr(
-              'This money stays in your accounts. Goals only remind you what '
-              'it is for.',
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                'This money stays in your accounts. Goals only remind you what '
+                'it is for.',
+              ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

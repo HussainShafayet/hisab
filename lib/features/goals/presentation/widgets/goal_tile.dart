@@ -3,7 +3,10 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_hint.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
@@ -35,9 +38,12 @@ class GoalTile extends StatelessWidget {
     final late = item.isLate(today);
     final percent = (item.fraction * 100).floor();
 
-    return Card(
+    return ArtCard(
+      icon: goalIconData(item.goal.icon),
+      tone: BadgeTone.orange,
+      iconSize: 84,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -47,13 +53,10 @@ class GoalTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: item.isReached
-                        ? colors.income.withValues(alpha: 0.15)
-                        : theme.colorScheme.primaryContainer,
-                    foregroundColor: item.isReached
-                        ? colors.income
-                        : theme.colorScheme.onPrimaryContainer,
+                  GlossBadge(
+                    color: item.isReached
+                        ? BadgeTone.green.color
+                        : BadgeTone.orange.color,
                     child: Icon(
                       item.isReached
                           ? Icons.check

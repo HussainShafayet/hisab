@@ -10,7 +10,9 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
@@ -150,7 +152,9 @@ class DebtDetailScreen extends ConsumerWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              Card(
+              ArtCard(
+                icon: Icons.handshake,
+                tone: BadgeTone.teal,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(

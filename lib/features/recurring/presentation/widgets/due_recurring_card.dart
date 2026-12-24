@@ -7,6 +7,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
@@ -41,7 +42,8 @@ class DueRecurringCard extends ConsumerWidget {
     final repository = ref.read(recurringRepositoryProvider);
     final today = ref.watchNow();
 
-    return Card(
+    return ArtCard(
+      icon: Icons.event_available,
       key: const ValueKey('due-recurring'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       color: theme.colorScheme.secondaryContainer,

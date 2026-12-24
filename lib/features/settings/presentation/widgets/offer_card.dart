@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 
 /// A card on Home that offers something once: a title and a line, with a
 /// quiet button to put it away and a filled one to say yes. Both offers of the
@@ -31,7 +32,8 @@ class OfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.onSecondaryContainer;
-    return Card(
+    return ArtCard(
+      icon: icon,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.secondaryContainer,
       child: Padding(

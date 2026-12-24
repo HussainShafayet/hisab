@@ -17,7 +17,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
-import 'package:hishab/core/widgets/hero_coins.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/section_header.dart';
 import 'package:hishab/core/widgets/show_archived_chip.dart';
@@ -236,7 +236,10 @@ class _TotalCard extends ConsumerWidget {
       margin: const EdgeInsets.all(16),
       decoration: heroDecoration(theme),
       clipBehavior: Clip.antiAlias,
-      child: HeroCoins(
+      child: ArtBackdrop(
+        art: CardArt.wallet,
+        atTop: true,
+        sheen: true,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/domain/investment_facts.dart';
 import 'package:intl/intl.dart';
@@ -38,7 +40,9 @@ class InvestmentFactsCard extends StatelessWidget {
     final top = months.fold<int>(0, (a, m) => m.amount > a ? m.amount : a);
     final recovered = (facts.recoveredPercent / 100).clamp(0.0, 1.0);
 
-    return Card(
+    return ArtCard(
+      icon: Icons.hourglass_bottom,
+      tone: BadgeTone.teal,
       key: const ValueKey('investment-facts'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(

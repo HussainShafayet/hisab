@@ -6,7 +6,7 @@ aro smooth".
 ## Behaviour
 - **Each group is a card** with thin dividers (`more-group-<heading>`), instead of
   a long flat list.
-- **Each row leads with an icon on a soft colored square** (2026-12-25), one
+- **Each row leads with a white icon on a glossy colored square** (2026-12-25), one
   color per group: Money teal, Plans orange, Trips blue, Faith green, Fun purple,
   Setup slate. The same color in a search and under Turned off. Colors only tell
   the groups apart; the words say what a row is. `IconBadge` / `BadgeTone`.

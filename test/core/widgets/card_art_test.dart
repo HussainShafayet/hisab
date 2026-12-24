@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
-import 'package:hishab/core/widgets/hero_coins.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
 
 Widget host(Widget child, {bool disableAnimations = false, double? width}) =>
@@ -19,13 +19,11 @@ Widget host(Widget child, {bool disableAnimations = false, double? width}) =>
 
 /// The coin layer (the card's Material draws a CustomPaint of its own too).
 Finder get coinPaint => find.byWidgetPredicate(
-  (widget) =>
-      widget is CustomPaint &&
-      widget.painter.runtimeType.toString() == '_CoinPainter',
+  (widget) => widget is CustomPaint && widget.painter is CardArtPainter,
 );
 
 void main() {
-  group('HeroCoins', () {
+  group('ArtBackdrop', () {
     testWidgets('shows the card and lets taps through', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
@@ -61,7 +59,7 @@ void main() {
       // The coin sits inside both, within the card.
       for (final wrapper in [ExcludeSemantics, IgnorePointer]) {
         final inCard = find.descendant(
-          of: find.byType(HeroCoins),
+          of: find.byType(ArtBackdrop),
           matching: find.byType(wrapper),
         );
         expect(
@@ -92,6 +90,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+  });
+
+  test('every drawing paints, at any size, from the start to the end', () {
+    for (final art in CardArt.values) {
+      for (final size in const [
+        Size(0, 0),
+        Size(300, 50),
+        Size(100, 90),
+        Size(1000, 300),
+      ]) {
+        for (final t in [0.0, 0.5, 1.0]) {
+          final canvas = TestRecordingCanvas();
+          CardArtPainter(art, t, sheen: true).paint(canvas, size);
+          expect(
+            canvas.invocations.isEmpty,
+            t == 0 || size.height < 70,
+            reason: '$art $size $t',
+          );
+        }
+      }
+    }
   });
 
   group('heroDecoration', () {

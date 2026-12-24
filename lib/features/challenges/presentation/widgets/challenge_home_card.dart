@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_format.dart';
@@ -32,10 +34,12 @@ class ChallengeHomeCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final color = challengeColor(context, ChallengeState.active);
 
-    return Card(
+    return ArtCard(
+      icon: Icons.timer,
+      tone: BadgeTone.purple,
       key: const ValueKey('challenge-home-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: () => context.push(AppRoutes.challenges),
         child: Padding(

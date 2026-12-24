@@ -8,7 +8,10 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
@@ -109,6 +112,7 @@ class OverallBudgetCard extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: heroSoft);
 
     return HeroPanel(
+      art: CardArt.target,
       key: const ValueKey('overall-budget'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       onTap: onTap,
@@ -452,7 +456,9 @@ class BudgetPlanCard extends StatelessWidget {
         ? 0.0
         : (allocation.planned / allocation.limit).clamp(0.0, 1.0);
     final over = allocation.over;
-    return Card(
+    return ArtCard(
+      icon: Icons.map,
+      tone: BadgeTone.teal,
       key: const ValueKey('budget-plan'),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Padding(
@@ -520,7 +526,9 @@ class UnbudgetedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    return Card(
+    return ArtCard(
+      icon: Icons.search,
+      tone: BadgeTone.orange,
       key: const ValueKey('budget-unbudgeted'),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       // Amber, so it reads as something still to do.

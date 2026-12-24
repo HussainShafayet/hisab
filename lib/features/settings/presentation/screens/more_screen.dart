@@ -416,7 +416,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             data: theme.copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               key: const ValueKey('more-turned-off'),
-              leading: const Icon(Icons.visibility_off_outlined),
+              leading: const IconBadge(
+                Icons.visibility_off_outlined,
+                tone: BadgeTone.slate,
+              ),
               title: Text(tr('Turned off')),
               subtitle: Text(
                 plural(

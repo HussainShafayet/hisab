@@ -19,6 +19,7 @@ import 'package:hishab/features/accounts/presentation/widgets/account_card.dart'
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:intl/intl.dart';
@@ -645,9 +646,9 @@ class _TypeTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              CircleAvatar(
+              GlossBadge(
+                color: type.color,
                 radius: 18,
-                backgroundColor: type.color,
                 child: Icon(type.icon, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 10),

@@ -6,6 +6,8 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/insights/domain/habits.dart';
 import 'package:hishab/features/insights/presentation/money_tips.dart';
 import 'package:hishab/features/insights/presentation/providers/habits_providers.dart';
@@ -28,7 +30,9 @@ class HabitsCard extends ConsumerWidget {
       start: today.subtract(const Duration(days: habitWindowDays - 1)),
       end: today.add(const Duration(days: 1)),
     );
-    return Card(
+    return ArtCard(
+      icon: Icons.repeat,
+      tone: BadgeTone.purple,
       key: const ValueKey('habits-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(
@@ -134,7 +138,9 @@ class _TipCardState extends ConsumerState<TipCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tip = tipOfTheDay(ref.watchNow(), skip: _skip);
-    return Card(
+    return ArtCard(
+      icon: Icons.tips_and_updates,
+      tone: BadgeTone.purple,
       key: const ValueKey('tip-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),

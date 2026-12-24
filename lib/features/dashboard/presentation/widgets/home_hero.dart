@@ -6,7 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
-import 'package:hishab/core/widgets/hero_coins.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
@@ -101,7 +101,10 @@ class HomeHeroCard extends ConsumerWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       decoration: heroDecoration(theme),
       clipBehavior: Clip.antiAlias,
-      child: HeroCoins(
+      child: ArtBackdrop(
+        art: CardArt.coin,
+        atTop: true,
+        sheen: true,
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(28),

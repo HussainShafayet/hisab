@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/fun/domain/badges.dart';
 import 'package:hishab/features/fun/presentation/providers/badges_providers.dart';
@@ -47,7 +50,9 @@ class BadgesScreen extends ConsumerWidget {
         data: (data) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
           children: [
-            Card(
+            ArtCard(
+              icon: Icons.emoji_events,
+              tone: BadgeTone.gold,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -83,13 +88,10 @@ class BadgesScreen extends ConsumerWidget {
             for (final badge in data.badges)
               ListTile(
                 key: ValueKey('badge-${badge.id.name}'),
-                leading: CircleAvatar(
-                  backgroundColor: badge.earned
-                      ? theme.colorScheme.tertiaryContainer
-                      : theme.colorScheme.surfaceContainerHighest,
-                  foregroundColor: badge.earned
-                      ? theme.colorScheme.onTertiaryContainer
-                      : theme.disabledColor,
+                leading: GlossBadge(
+                  color: badge.earned
+                      ? BadgeTone.gold.color
+                      : BadgeTone.slate.color,
                   child: Icon(badge.earned ? _iconOf(badge.id) : Icons.lock),
                 ),
                 title: Text(badgeTitle(badge.id)),
