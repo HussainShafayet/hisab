@@ -164,3 +164,38 @@ String featureNames(List<AppFeature> features) {
   if (features.length <= 3) return first;
   return '$first ${tr('and {n} more', {'n': features.length - 3})}';
 }
+
+/// The question on the card Home shows when the entries suggest [feature].
+String offerTitle(AppFeature feature) => switch (feature) {
+  AppFeature.loans => tr('Keeping track of dhar?'),
+  AppFeature.recurring => tr('The same bill every month?'),
+  AppFeature.zakat => tr('Thinking of zakat?'),
+  AppFeature.investments => tr('Putting money into something?'),
+  AppFeature.metals => tr('Buying gold or silver?'),
+  _ => '',
+};
+
+/// The line under it: what was seen, and what the feature does.
+String offerBody(AppFeature feature) => switch (feature) {
+  AppFeature.loans => tr(
+    'A few of your entries mention dhar or baki. Loans keeps who owes whom, '
+    'with reminders.',
+  ),
+  AppFeature.recurring => tr(
+    'Some amounts come again every month. Recurring writes them for you and '
+    'reminds you before they are due.',
+  ),
+  AppFeature.zakat => tr(
+    'You wrote about zakat. The Zakat screen works out what is due and '
+    'reminds you once a year.',
+  ),
+  AppFeature.investments => tr(
+    'Some entries look like savings or investments. Investments keeps what '
+    'you put in and what it earns.',
+  ),
+  AppFeature.metals => tr(
+    'Your entries mention gold or silver. Gold & silver values what you hold '
+    'today.',
+  ),
+  _ => '',
+};

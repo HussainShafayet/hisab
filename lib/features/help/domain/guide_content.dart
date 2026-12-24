@@ -69,6 +69,9 @@ const guideTopics = <GuideTopic>[
         'After some use of Simple, Home asks once if you want more. Take a look opens the Modes page, and Not now puts the question away for good.',
         'The guide keeps every topic. The ones your mode does not show have a chip with the mode they start in, and a Turn on button.',
       ]),
+      GuideSection('Offers from Home', [
+        'Home can offer one feature when your entries show you may want it: Loans after a few notes about dhar or baki, Recurring for a bill that comes every month, and Zakat, Investments, or Gold & silver when you write about them. This is worked out on your phone and nothing is sent. Turn on switches on just that feature and opens it. Not now waits 30 days; a second Not now stops that offer for good.',
+      ]),
     ],
   ),
   GuideTopic(

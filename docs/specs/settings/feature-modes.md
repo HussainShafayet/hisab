@@ -261,6 +261,39 @@ Loans on, and turning Loans off with Split a bill on says so first.
   one found the other. (It was *Simple mode* until December 2026.) Bangla is in
   `bn_modes.dart`.
 - Not done: the 14-day part of the offer, and a What's new line.
+## Offers from your entries
+Home can offer one feature the mode does not show, when the entries show the
+person may want it. It is separate from the general *Want more?* question.
+
+- **Signals** (`offerSignal`, `settings/domain/feature_offer.dart`), read from the
+  entries of the last 120 days, never from adjustments:
+  - *Loans*: two notes with dhar, baki, udhar, loan, lent, borrow (whole words)
+    or ধার, বাকি, ঋণ, উধার.
+  - *Recurring*: the same amount (at least ৳300) in the same category, once or
+    twice a month, in three months. A thing bought every day is not a bill.
+  - *Zakat*: one note with zakat, jakat or যাকাত.
+  - *Investments*: two notes with invest, DPS, FDR, sanchaypatra, mutual fund,
+    stock or বিনিয়োগ, ডিপিএস, এফডিআর, সঞ্চয়পত্র.
+  - *Gold & silver*: one note with gold, silver, sona, bhori or সোনা, স্বর্ণ,
+    রুপা, ভরি.
+  They are tried in that order and the first that fits is offered.
+- **When** (`nextFeatureOffer`): at least 10 entries in the window; the feature
+  is off; the person never chose for it by hand (neither on nor off); it was not
+  put away twice; 30 days passed since its first *Not now*; no offer was put
+  away in the last 7 days.
+- **The card** (`FeatureOfferCard`, in Home's attention bar under *More
+  features*): a question (*Keeping track of dhar?*), a line on what was seen and
+  what the feature does, *Turn on* and *Not now*. *Turn on* switches on just that
+  feature (what it needs comes with it) and opens its screen. *Not now* is saved
+  in `feature_offers` (`loans=2026-12-25/1`), which travels in a backup. A second
+  *Not now* ends that offer.
+- **One at a time:** while an offer shows, the general question waits; for a
+  week after any *Not now* neither of them shows.
+- **Privacy:** the entries are read on the phone and nothing is sent. The guide
+  (*Offers from Home*) says so.
+- Tests: `test/features/settings/domain/feature_offer_test.dart` (the signals,
+  the record, the rules) and `.../presentation/feature_offer_ui_test.dart` (Home).
+
 ## What step 3 gates
 - **Add form:** the SMS button (`smsPaste`), the Add several button
   (`addSeveral`), the dollar field of a card (`dollars`), and the fold *More
