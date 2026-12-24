@@ -12,6 +12,7 @@ import 'package:hishab/features/recurring/presentation/providers/recurring_provi
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/mode_ask_card.dart';
+import 'package:hishab/features/settings/presentation/widgets/feature_offer_card.dart';
 
 /// Whether the bar of things that need a look is open. Only while the app
 /// runs: it starts closed again the next time.
@@ -43,6 +44,10 @@ class AttentionSection extends ConsumerWidget {
     final backup = ref.watch(backupDueProvider);
     final askDrive = ref.watch(driveAskDueProvider);
     final askMode = ref.watch(modeAskDueProvider);
+    // One offer at a time: the feature the entries suggest comes before the
+    // general question.
+    final offer = ref.watch(featureOfferProvider);
+    final quiet = ref.watch(offersQuietProvider);
     final waiting = <({String label, Widget card})>[
       if (low.isNotEmpty)
         (label: tr('Below zero'), card: const OverdrawnCard()),
@@ -51,7 +56,10 @@ class AttentionSection extends ConsumerWidget {
       if (backup != null)
         (label: tr('Time to back up'), card: const BackupReminderCard()),
       if (askDrive) (label: tr('Back up to Drive'), card: const DriveAskCard()),
-      if (askMode) (label: tr('More features'), card: const ModeAskCard()),
+      if (offer != null)
+        (label: tr('More features'), card: FeatureOfferCard(feature: offer))
+      else if (askMode && !quiet)
+        (label: tr('More features'), card: const ModeAskCard()),
     ];
     if (waiting.length < 2) {
       // Someone working on the one card (Add on a bill) keeps seeing it if

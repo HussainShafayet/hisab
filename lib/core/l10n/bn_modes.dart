@@ -79,7 +79,8 @@ const bnModes = <String, String>{
   '{mode} is on.': '{mode} চালু।',
   'Hide {name}?': '{name} লুকাবেন?',
   '{name} leaves More and Home. What you saved stays saved, and you can turn it on again any time.': '{name} আরও আর হোম থেকে সরে যাবে। আপনার সেভ করা তথ্য থেকে যাবে, আর যেকোনো সময় আবার চালু করতে পারবেন।',
-  '{others} needs it, so it is hidden too.': '{others}-এর এটা লাগে, তাই সেটাও লুকানো হবে।',
+  '{others} needs it, so it is hidden too.':
+      '{others}-এর এটা লাগে, তাই সেটাও লুকানো হবে।',
   'Hide': 'লুকান',
   '{on} of {total} on': '{total}টির মধ্যে {on}টি চালু',
   'Starts in {mode}': '{mode} থেকে শুরু',
@@ -89,25 +90,50 @@ const bnModes = <String, String>{
   'Turned off': 'বন্ধ আছে',
   '1 feature you can turn on': 'চালু করার মতো ১টি ফিচার',
   '{n} features you can turn on': 'চালু করার মতো {n}টি ফিচার',
-  'Narrow a search by account, category, amount or date.': 'অ্যাকাউন্ট, ক্যাটেগরি, অঙ্ক বা তারিখ দিয়ে খোঁজা ছোট করুন।',
-  'Paste a bank or bKash message and the entry fills itself.': 'ব্যাংক বা বিকাশের মেসেজ পেস্ট করুন, এন্ট্রি নিজেই ভরে যাবে।',
-  'Write many entries on one screen, save once.': 'এক পর্দায় অনেক এন্ট্রি লিখে একবারে সেভ করুন।',
-  'Bring in entries from a spreadsheet (CSV).': 'স্প্রেডশিট (CSV) থেকে এন্ট্রি আনুন।',
-  'Carry over what is left, the pace of spending, "Can I afford it?".': 'যা বাকি থাকে তা পরের মাসে নেওয়া, খরচের গতি, "কিনতে পারব?"।',
-  'Card limit, bill day and bill reminders.': 'কার্ডের লিমিট, বিলের দিন আর বিলের রিমাইন্ডার।',
-  'The year view, spending by account, income by category, savings rate.': 'বছরের হিসাব, অ্যাকাউন্ট ধরে খরচ, ক্যাটেগরি ধরে আয়, সঞ্চয়ের হার।',
-  'How many days your money lasts at this pace.': 'এই হারে খরচ করলে টাকা কত দিন চলবে।',
+  'Narrow a search by account, category, amount or date.':
+      'অ্যাকাউন্ট, ক্যাটেগরি, অঙ্ক বা তারিখ দিয়ে খোঁজা ছোট করুন।',
+  'Paste a bank or bKash message and the entry fills itself.':
+      'ব্যাংক বা বিকাশের মেসেজ পেস্ট করুন, এন্ট্রি নিজেই ভরে যাবে।',
+  'Write many entries on one screen, save once.':
+      'এক পর্দায় অনেক এন্ট্রি লিখে একবারে সেভ করুন।',
+  'Bring in entries from a spreadsheet (CSV).':
+      'স্প্রেডশিট (CSV) থেকে এন্ট্রি আনুন।',
+  'Carry over what is left, the pace of spending, "Can I afford it?".':
+      'যা বাকি থাকে তা পরের মাসে নেওয়া, খরচের গতি, "কিনতে পারব?"।',
+  'Card limit, bill day and bill reminders.':
+      'কার্ডের লিমিট, বিলের দিন আর বিলের রিমাইন্ডার।',
+  'The year view, spending by account, income by category, savings rate.':
+      'বছরের হিসাব, অ্যাকাউন্ট ধরে খরচ, ক্যাটেগরি ধরে আয়, সঞ্চয়ের হার।',
+  'How many days your money lasts at this pace.':
+      'এই হারে খরচ করলে টাকা কত দিন চলবে।',
   'A row of quick buttons on Home.': 'হোমে দ্রুত বোতামের একটি সারি।',
-  'A daily nudge to write the day down, and alert sounds.': 'দিনের হিসাব লেখার দৈনিক মনে করিয়ে দেওয়া, আর অ্যালার্টের শব্দ।',
+  'A daily nudge to write the day down, and alert sounds.':
+      'দিনের হিসাব লেখার দৈনিক মনে করিয়ে দেওয়া, আর অ্যালার্টের শব্দ।',
   'Dollar spending on a card, with the rate.': 'কার্ডে ডলার খরচ, রেটসহ।',
-  'Read the bazar list from a Google Form.': 'গুগল ফর্ম থেকে বাজারের তালিকা পড়া।',
-  'Write how an entry felt, and see the regret meter.': 'এন্ট্রি কেমন লেগেছে লিখুন, আর আফসোস মিটার দেখুন।',
+  'Read the bazar list from a Google Form.':
+      'গুগল ফর্ম থেকে বাজারের তালিকা পড়া।',
+  'Write how an entry felt, and see the regret meter.':
+      'এন্ট্রি কেমন লেগেছে লিখুন, আর আফসোস মিটার দেখুন।',
   'Count the cash and check the app agrees, with a weekly nudge.': 'হাতের নগদ গুনে অ্যাপের সাথে মিলিয়ে দেখুন, সাপ্তাহিক মনে করিয়ে দেওয়াসহ।',
-  'Choose several entries and change them together.': 'কয়েকটি এন্ট্রি বেছে একসাথে বদলান।',
+  'Choose several entries and change them together.':
+      'কয়েকটি এন্ট্রি বেছে একসাথে বদলান।',
   'Merge categories that mean the same.': 'একই অর্থের ক্যাটেগরি একসাথে করুন।',
   'Extra tools for the CSV import.': 'CSV ইমপোর্টের বাড়তি টুল।',
   'Rules that add themselves keep adding. Their reminders stop.': 'যে নিয়ম নিজে থেকে এন্ট্রি যোগ করে সেগুলো যোগ করতেই থাকবে। তাদের রিমাইন্ডার বন্ধ হবে।',
   'Its reminders stop.': 'এর রিমাইন্ডার বন্ধ হবে।',
-  'A carry over that is on keeps working.': 'চালু থাকা বাকি-টাকা-পরের-মাসে-নেওয়া কাজ করতেই থাকবে।',
+  'A carry over that is on keeps working.':
+      'চালু থাকা বাকি-টাকা-পরের-মাসে-নেওয়া কাজ করতেই থাকবে।',
   'and {n} more': 'আরও {n}টি',
+  'Keeping track of dhar?': 'ধারের হিসাব রাখছেন?',
+  'The same bill every month?': 'প্রতি মাসে একই বিল?',
+  'Thinking of zakat?': 'যাকাতের কথা ভাবছেন?',
+  'Putting money into something?': 'কোথাও টাকা খাটাচ্ছেন?',
+  'Buying gold or silver?': 'সোনা বা রুপা কিনছেন?',
+  'A few of your entries mention dhar or baki. Loans keeps who owes whom, with reminders.': 'আপনার কয়েকটা এন্ট্রিতে ধার বা বাকির কথা আছে। "ধার ও বাকি" রাখে কে কার কাছে কত পাবে, রিমাইন্ডারসহ।',
+  'Some amounts come again every month. Recurring writes them for you and reminds you before they are due.': 'কিছু অঙ্ক প্রতি মাসে ফিরে আসে। "নিয়মিত" সেগুলো আপনার হয়ে লিখে দেয় আর সময় হওয়ার আগে মনে করিয়ে দেয়।',
+  'You wrote about zakat. The Zakat screen works out what is due and reminds you once a year.': 'আপনি যাকাতের কথা লিখেছেন। যাকাতের পাতা হিসাব করে কত দিতে হবে আর বছরে একবার মনে করিয়ে দেয়।',
+  'Some entries look like savings or investments. Investments keeps what you put in and what it earns.': 'কিছু এন্ট্রি দেখে সঞ্চয় বা বিনিয়োগের মতো লাগছে। "বিনিয়োগ" রাখে কত দিয়েছেন আর কত আয় হচ্ছে।',
+  'Your entries mention gold or silver. Gold & silver values what you hold today.': 'আপনার এন্ট্রিতে সোনা বা রুপার কথা আছে। "সোনা ও রুপা" আজ আপনার যা আছে তার দাম হিসাব করে।',
+  'Home can offer one feature when your entries show you may want it: Loans after a few notes about dhar or baki, Recurring for a bill that comes every month, and Zakat, Investments, or Gold & silver when you write about them. This is worked out on your phone and nothing is sent. Turn on switches on just that feature and opens it. Not now waits 30 days; a second Not now stops that offer for good.': 'আপনার এন্ট্রি দেখে যখন মনে হয় কোনো ফিচার কাজে লাগবে, হোম তখন সেটার কথা বলতে পারে: ধার বা বাকির কয়েকটা নোট হলে "ধার ও বাকি", প্রতি মাসে একই বিল হলে "নিয়মিত", আর যাকাত, বিনিয়োগ বা সোনা ও রুপার কথা লিখলে সেগুলো। এটা আপনার ফোনেই হিসাব হয়, কিছু পাঠানো হয় না। "চালু করুন" চাপলে শুধু সেই ফিচার চালু হয়ে খুলে যায়। "এখন নয়" চাপলে ৩০ দিন অপেক্ষা করে; দ্বিতীয়বার চাপলে সেই প্রস্তাব আর আসে না।',
+  'Offers from Home': 'হোম থেকে প্রস্তাব',
 };
