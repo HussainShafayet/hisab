@@ -32,6 +32,9 @@ mode off (`motionOff`), and each fine on every phone size.
   all of it, and counting amounts too, so none of them plays again on scrolling.
 - **More page:** colored icon squares, and the groups arrive one by one; see
   `../settings/more-list.md`.
+- **Cards feel pressed:** wallet cards, the one tap entries and Home's
+  shortcuts sink to 96% under the finger and come back; a finger that starts to
+  scroll lets go. `PressSink` in `lib/core/widgets/press_sink.dart`.
 - App tests run with animations off (`testWithDatabase`); a test of motion calls
   `motionOn` as in `charts_motion_test.dart`.
 
@@ -42,3 +45,4 @@ mode off (`motionOff`), and each fine on every phone size.
 - `test/core/charts_motion_test.dart` (also every tab, moving, at 320 dp with
   text x2, 360 dp and 1024 dp)
 - `test/core/widgets/motion_test.dart`
+- `test/core/widgets/press_sink_test.dart`

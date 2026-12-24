@@ -7,6 +7,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/press_sink.dart';
 import 'package:hishab/features/dashboard/domain/quick_entries.dart';
 import 'package:hishab/features/dashboard/presentation/providers/quick_entries_provider.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/dashboard_cards.dart';
@@ -93,43 +94,48 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                 for (final (index, entry) in entries.indexed) ...[
                   if (index > 0) const SizedBox(width: 8),
                   Expanded(
-                    child: Material(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(18),
-                      clipBehavior: Clip.antiAlias,
-                      child: Tooltip(
-                        // Also what a screen reader says the tap does.
-                        message: tr('Writes this expense today'),
-                        child: InkWell(
-                          key: ValueKey('quick-entry-$index'),
-                          onTap: () => _write(entry),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 12,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  entry.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 2),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    formatPoisha(entry.amount),
-                                    style: theme.textTheme.titleMedium?.tabular
-                                        .copyWith(
-                                          color: theme.colorScheme.primary,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                    child: PressSink(
+                      child: Material(
+                        color: theme.colorScheme.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(18),
+                        clipBehavior: Clip.antiAlias,
+                        child: Tooltip(
+                          // Also what a screen reader says the tap does.
+                          message: tr('Writes this expense today'),
+                          child: InkWell(
+                            key: ValueKey('quick-entry-$index'),
+                            onTap: () => _write(entry),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 12,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    entry.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelLarge,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      formatPoisha(entry.amount),
+                                      style: theme
+                                          .textTheme
+                                          .titleMedium
+                                          ?.tabular
+                                          .copyWith(
+                                            color: theme.colorScheme.primary,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
