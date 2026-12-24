@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
+import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -108,9 +109,9 @@ class ReportSummaryCard extends ConsumerWidget {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
-                              child: Text(
-                                formatPoisha(totals.net),
-                                key: const ValueKey('figure-kept'),
+                              child: AnimatedAmount(
+                                poisha: totals.net,
+                                textKey: const ValueKey('figure-kept'),
                                 style: theme.textTheme.headlineMedium?.tabular
                                     .copyWith(
                                       color: totals.net < 0
@@ -319,12 +320,21 @@ class _DailyBars extends ConsumerWidget {
                 children: [
                   for (var i = 0; i < count; i++)
                     Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 1),
-                        height: math.max(2, 52 * days[i] / days[top]),
-                        decoration: BoxDecoration(
-                          color: i == top ? heroAmber : const Color(0xFF8FE8D8),
-                          borderRadius: BorderRadius.circular(3),
+                      child: AnimatedFraction(
+                        value: days[i] / days[top],
+                        // Later days a little later, so the bars rise in a
+                        // wave from the left.
+                        duration: Duration(milliseconds: 400 + 15 * i),
+                        builder: (context, share) => Container(
+                          key: ValueKey('report-day-$i'),
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          height: math.max(2, 52 * share),
+                          decoration: BoxDecoration(
+                            color: i == top
+                                ? heroAmber
+                                : const Color(0xFF8FE8D8),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
                         ),
                       ),
                     ),
@@ -785,6 +795,12 @@ class IncomeExpenseBarCard extends ConsumerWidget {
                         ),
                     ],
                   ),
+                  // The bars ease to the new figures, unless the phone or Fun
+                  // mode asks for no motion.
+                  duration: motionOff(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
                 ),
               ),
               const SizedBox(height: 8),

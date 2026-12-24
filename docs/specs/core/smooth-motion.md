@@ -25,8 +25,18 @@ mode off (`motionOff`), and each fine on every phone size.
   reached by scrolling is already full, so scrolling never plays it. All use
   `GrowingBar` in `lib/core/widgets/growing_bar.dart`; the "working on it" bars
   of Backup and CSV import are left as they were.
+- **Charts:** Home's spending line is drawn from the left with the gold dot
+  running ahead to today, over a soft fill; in Reports the bars of the days rise
+  in a wave, "Kept" counts up, and the months' chart eases to new figures
+  (0.35 s; it used to move even with animations off). `AnimatedFraction` carries
+  all of it, and counting amounts too, so none of them plays again on scrolling.
+- App tests run with animations off (`testWithDatabase`); a test of motion calls
+  `motionOn` as in `charts_motion_test.dart`.
 
 ## Tests
 - `test/core/widgets/tab_fade_test.dart`
 - `test/core/widgets/hero_coins_test.dart`
 - `test/core/widgets/growing_bar_test.dart`
+- `test/core/charts_motion_test.dart` (also every tab, moving, at 320 dp with
+  text x2, 360 dp and 1024 dp)
+- `test/core/widgets/motion_test.dart`

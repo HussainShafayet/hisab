@@ -93,6 +93,22 @@ void main() {
       expect(double.parse(value(tester)), closeTo(0.8, 1e-9));
     });
 
+    testWidgets('takes the time it is given', (tester) async {
+      await tester.pumpWidget(
+        host(
+          AnimatedFraction(
+            value: 1,
+            duration: const Duration(milliseconds: 200),
+            builder: (context, v) => Text('$v', key: const ValueKey('v')),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(double.parse(value(tester)), inExclusiveRange(0, 1));
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(double.parse(value(tester)), 1);
+    });
+
     testWidgets('is full at once when animations are off', (tester) async {
       await tester.pumpWidget(bar(0.8, off: true));
 

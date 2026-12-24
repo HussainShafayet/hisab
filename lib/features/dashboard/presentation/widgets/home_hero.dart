@@ -319,7 +319,11 @@ class _SpendingLine extends StatelessWidget {
             key: const ValueKey('hero-line'),
             height: 44,
             width: double.infinity,
-            child: CustomPaint(painter: _LinePainter(days)),
+            child: AnimatedFraction(
+              value: 1,
+              builder: (context, drawn) =>
+                  CustomPaint(painter: _LinePainter(days, drawn)),
+            ),
           ),
           const SizedBox(height: 4),
           ExcludeSemantics(
@@ -353,14 +357,17 @@ class _SpendingLine extends StatelessWidget {
 }
 
 class _LinePainter extends CustomPainter {
-  const _LinePainter(this.days);
+  const _LinePainter(this.days, this.drawn);
 
   final List<int> days;
+
+  /// How much of the line is there, from the left: 0 (none) to 1 (all).
+  final double drawn;
 
   @override
   void paint(Canvas canvas, Size size) {
     final top = days.reduce((a, b) => a > b ? a : b);
-    if (top <= 0 || days.length < 2) return;
+    if (drawn <= 0 || top <= 0 || days.length < 2) return;
     // Room for the dot of today at the edge.
     const edge = 4.0;
     Offset point(int i) => Offset(
@@ -371,9 +378,27 @@ class _LinePainter extends CustomPainter {
     for (var i = 1; i < days.length; i++) {
       path.lineTo(point(i).dx, point(i).dy);
     }
+    final metric = path.computeMetrics().first;
+    final length = metric.length * drawn;
+    // The dot runs ahead of the line and stops at today.
+    final tip = metric.getTangentForOffset(length)?.position ?? point(0);
+    final line = metric.extractPath(0, length);
+    final ground = Path.from(line)
+      ..lineTo(tip.dx, size.height)
+      ..lineTo(point(0).dx, size.height)
+      ..close();
     canvas
       ..drawPath(
-        path,
+        ground,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x4D8FE8D8), Color(0x008FE8D8)],
+          ).createShader(Offset.zero & size),
+      )
+      ..drawPath(
+        line,
         Paint()
           ..color = const Color(0xFF8FE8D8)
           ..style = PaintingStyle.stroke
@@ -381,13 +406,10 @@ class _LinePainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(
-        point(days.length - 1),
-        edge,
-        Paint()..color = const Color(0xFFFFD166),
-      );
+      ..drawCircle(tip, edge, Paint()..color = const Color(0xFFFFD166));
   }
 
   @override
-  bool shouldRepaint(_LinePainter old) => old.days != days;
+  bool shouldRepaint(_LinePainter old) =>
+      old.days != days || old.drawn != drawn;
 }
