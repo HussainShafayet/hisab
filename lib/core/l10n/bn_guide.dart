@@ -159,8 +159,8 @@ const bnGuide = <String, String>{
   'Paid for friends? Record it in one go.':
       'বন্ধুদের হয়ে দিয়েছেন? এক বারেই লিখে ফেলুন।',
   'How it works': 'কীভাবে কাজ করে',
-  'Enter what it was for, the bill total, the account you paid from and the category of your part.': 'কীসের জন্য, বিলের মোট, কোন অ্যাকাউন্ট থেকে দিয়েছেন এবং আপনার অংশের ক্যাটাগরি লিখুন।',
-  'Add your friends by name. Each gets an equal share. Type a number to give someone a different part, or tap Split equally to go back.': 'বন্ধুদের নাম যোগ করুন। সবাই সমান অংশ পায়। কারও অংশ আলাদা করতে অঙ্ক লিখুন, আবার সমান করতে "সমান ভাগ" চাপুন।',
+  'Enter what it was for, the bill total, the account you paid from and the category of your part. The calculator button in the total adds up a sum like 1200+350.': 'কীসের জন্য, বিলের মোট, কোন অ্যাকাউন্ট থেকে দিয়েছেন এবং আপনার অংশের ক্যাটাগরি লিখুন। মোটের ঘরের ক্যালকুলেটর বোতামে 1200+350-এর মতো যোগ করা যায়।',
+  'Add your friends by name. Each gets an equal share. Type a number to give someone a different part (the calculator button there works too), or tap Split equally to go back.': 'বন্ধুদের নাম যোগ করুন। সবাই সমান অংশ পায়। কারও অংশ আলাদা করতে অঙ্ক লিখুন (সেখানকার ক্যালকুলেটর বোতামও চলে), আবার সমান করতে "সমান ভাগ" চাপুন।',
   'Save split. Your part becomes an expense, and each friend\'s part becomes money they owe you in Loans.': '"ভাগ সংরক্ষণ" চাপুন। আপনার অংশ খরচ হিসেবে যায়, আর প্রতিজন বন্ধুর অংশ ধার ও বাকিতে তাদের কাছে পাওনা হয়ে থাকে।',
   'Save for a laptop, a trip or Eid in small steps.':
       'ছোট ছোট ধাপে ল্যাপটপ, ভ্রমণ বা ঈদের জন্য জমান।',

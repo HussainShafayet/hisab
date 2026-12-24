@@ -280,8 +280,8 @@ const guideTopics = <GuideTopic>[
     feature: AppFeature.splitBill,
     sections: [
       GuideSection('How it works', steps: true, [
-        'Enter what it was for, the bill total, the account you paid from and the category of your part.',
-        'Add your friends by name. Each gets an equal share. Type a number to give someone a different part, or tap Split equally to go back.',
+        'Enter what it was for, the bill total, the account you paid from and the category of your part. The calculator button in the total adds up a sum like 1200+350.',
+        'Add your friends by name. Each gets an equal share. Type a number to give someone a different part (the calculator button there works too), or tap Split equally to go back.',
         'Save split. Your part becomes an expense, and each friend\'s part becomes money they owe you in Loans.',
       ]),
     ],
