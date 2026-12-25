@@ -9,7 +9,7 @@ it as spending.
 ## Behaviour
 - **More > Savings goals** lists the goals, oldest first, under a summary of what
   is put aside across all of them. Empty, it invites the first goal.
-- A goal card shows an icon, the name, a progress bar, `saved of target`, the
+- A goal card shows its icon in a ring that fills (`ProgressRing`), the name, `saved of target`, the
   percent, and one line on what to do next (`goalHint`):
   - reached: *Goal reached*;
   - no day: *X to go*;

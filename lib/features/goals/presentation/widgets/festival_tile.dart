@@ -6,7 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/goals/domain/festival.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
@@ -105,12 +105,15 @@ class FestivalTile extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    GlossBadge(
-                      color: BadgeTone.purple.color,
-                      radius: 16,
-                      child: Icon(
-                        isEid ? Icons.mosque : Icons.celebration,
-                        size: 18,
+                    _ringed(
+                      theme,
+                      GlossBadge(
+                        color: BadgeTone.purple.color,
+                        radius: 16,
+                        child: Icon(
+                          isEid ? Icons.mosque : Icons.celebration,
+                          size: 18,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -183,9 +186,12 @@ class FestivalTile extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  GlossBadge(
-                    color: BadgeTone.purple.color,
-                    child: Icon(isEid ? Icons.mosque : Icons.celebration),
+                  _ringed(
+                    theme,
+                    GlossBadge(
+                      color: BadgeTone.purple.color,
+                      child: Icon(isEid ? Icons.mosque : Icons.celebration),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -242,14 +248,24 @@ class FestivalTile extends ConsumerWidget {
     );
   }
 
-  /// How far the fund has come, and what to do next.
+  /// The badge, in a ring of how far the fund has come when there is one.
+  Widget _ringed(ThemeData theme, Widget badge) {
+    final fund = item.fund;
+    return fund == null
+        ? badge
+        : ProgressRing(
+            value: fund.fraction,
+            color: theme.colorScheme.primary,
+            child: badge,
+          );
+  }
+
+  /// What the fund holds, and what to do next.
   List<Widget> _fund(
     BuildContext context,
     ThemeData theme,
     GoalWithSaved fund,
   ) => [
-    GrowingBar(radius: 6, value: fund.fraction, minHeight: 8),
-    const SizedBox(height: 8),
     Text(
       tr('{saved} of {target}', {
         'saved': formatPoisha(fund.saved),

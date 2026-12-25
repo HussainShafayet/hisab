@@ -5,13 +5,13 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_hint.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
 
-/// A goal in the list: its icon and name, a progress bar, what is saved of the
+/// A goal in the list: its icon in a ring that fills, its name, what is saved of the
 /// target, and a line on what to do next.
 class GoalTile extends StatelessWidget {
   const GoalTile({
@@ -53,14 +53,21 @@ class GoalTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  GlossBadge(
+                  ProgressRing(
+                    key: ValueKey('goal-ring-${item.goal.id}'),
+                    value: item.fraction,
                     color: item.isReached
-                        ? BadgeTone.green.color
-                        : BadgeTone.orange.color,
-                    child: Icon(
-                      item.isReached
-                          ? Icons.check
-                          : goalIconData(item.goal.icon),
+                        ? colors.income
+                        : theme.colorScheme.primary,
+                    child: GlossBadge(
+                      color: item.isReached
+                          ? BadgeTone.green.color
+                          : BadgeTone.orange.color,
+                      child: Icon(
+                        item.isReached
+                            ? Icons.check
+                            : goalIconData(item.goal.icon),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -89,12 +96,6 @@ class GoalTile extends StatelessWidget {
                       ],
                     ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              GrowingBar(
-                value: item.fraction,
-                minHeight: 6,
-                color: item.isReached ? colors.income : null,
               ),
               const SizedBox(height: 8),
               Text(

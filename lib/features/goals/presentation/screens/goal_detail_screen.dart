@@ -13,7 +13,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -250,14 +250,25 @@ class _Header extends StatelessWidget {
           children: [
             Row(
               children: [
-                GlossBadge(
+                ProgressRing(
+                  key: const ValueKey('goal-ring'),
+                  value: item.fraction,
+                  stroke: 7,
+                  gap: 5,
                   color: item.isReached
-                      ? BadgeTone.green.color
-                      : BadgeTone.orange.color,
-                  radius: 26,
-                  child: Icon(
-                    item.isReached ? Icons.check : goalIconData(item.goal.icon),
-                    size: 28,
+                      ? colors.income
+                      : theme.colorScheme.primary,
+                  child: GlossBadge(
+                    color: item.isReached
+                        ? BadgeTone.green.color
+                        : BadgeTone.orange.color,
+                    radius: 26,
+                    child: Icon(
+                      item.isReached
+                          ? Icons.check
+                          : goalIconData(item.goal.icon),
+                      size: 28,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -290,13 +301,6 @@ class _Header extends StatelessWidget {
                   style: theme.textTheme.titleLarge?.tabular,
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
-            GrowingBar(
-              radius: 6,
-              value: item.fraction,
-              minHeight: 10,
-              color: item.isReached ? colors.income : null,
             ),
             const SizedBox(height: 12),
             Text(

@@ -24,7 +24,7 @@ More → **Loans** (বাংলা: ধার ও বাকি).
   - *People*: one row per person with what is left between us ("Owes you",
     "You owe", "Even", "All paid"), how many loans, and "Late". A tap opens the
     person.
-- **A loan card**: person, "Owes you" / "You owe", what is left, a progress bar,
+- **A loan card**: person, "Owes you" / "You owe", what is left, a ring around the badge for how much is paid (`ProgressRing`),
   "Paid ৳400.00 of ৳1,000.00" and when it is due ("Due 20 Oct", "Due today",
   "3 days late", "All paid"). "Show paid ones" brings the paid loans in (last).
 - **Quick actions**: a long press opens a sheet (Add a payment, All paid, Send a
