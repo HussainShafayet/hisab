@@ -92,7 +92,17 @@ class DebtDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(debtProvider(debtId));
+    final loaded = ref.watch(debtProvider(debtId));
+    // The page opens with what the list behind it knows, until its own data is
+    // there, so the card can fly over.
+    final known = loaded.isLoading && !loaded.hasValue
+        ? ref
+              .watch(debtsProvider)
+              .value
+              ?.where((d) => d.debt.id == debtId)
+              .firstOrNull
+        : null;
+    final item = known == null ? loaded : AsyncData<DebtItem?>(known);
     final payments =
         ref.watch(debtPaymentsProvider(debtId)).value ?? const <DebtPayment>[];
     final charges =

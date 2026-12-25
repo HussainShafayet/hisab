@@ -24,12 +24,13 @@ The app is known at a glance, and every page is built from the same few parts.
 - **Loading**: a page shows its shape (`PageSkeleton`) after a short moment; a
   small place such as a sheet shows a spinner.
 - **Card flights** (`CardFlight`): the card of an account, loan or goal flies to
-  the page it opens, and back.
+  the page it opens, and back. Such a page starts from what the list knows, so the
+  card is there in its first frame.
 - With animations off (the phone's setting, or Fun mode off) nothing flies,
   flows or shimmers.
 
 ## Tests
 - `test/core/theme/tokens_test.dart`, `test/core/theme/theme_contrast_test.dart`
 - `test/core/widgets/design_widgets_test.dart`
-- `test/core/widgets/card_flight_test.dart`
+- `test/core/widgets/card_flight_test.dart`, `card_flight_app_test.dart`
 - `test/core/charts_motion_test.dart` (the river)

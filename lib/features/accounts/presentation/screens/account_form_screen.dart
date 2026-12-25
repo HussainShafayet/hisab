@@ -37,29 +37,36 @@ class AccountFormScreen extends ConsumerWidget {
     final id = accountId;
     if (id == null) return const _AccountForm();
 
-    return ref
-        .watch(accountProvider(id))
-        .when(
-          loading: () => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit account'))),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit account'))),
-            body: ErrorView(
-              message: '$error',
-              onRetry: () => ref.invalidate(accountProvider(id)),
-            ),
-          ),
-          data: (account) => account == null
-              ? Scaffold(
-                  appBar: AppBar(title: Text(tr('Edit account'))),
-                  body: ErrorView(
-                    message: tr('This account no longer exists.'),
-                  ),
-                )
-              : _AccountForm(initial: account),
-        );
+    final loaded = ref.watch(accountProvider(id));
+    // The page opens with what the screen behind it knows, until its own data
+    // is there, so the card can fly over.
+    final known = loaded.isLoading && !loaded.hasValue
+        ? ref
+              .watch(accountsProvider(false))
+              .value
+              ?.where((a) => a.account.id == id)
+              .firstOrNull
+              ?.account
+        : null;
+    return (known == null ? loaded : AsyncData<Account?>(known)).when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(tr('Edit account'))),
+        body: const LoadingView(),
+      ),
+      error: (error, _) => Scaffold(
+        appBar: AppBar(title: Text(tr('Edit account'))),
+        body: ErrorView(
+          message: '$error',
+          onRetry: () => ref.invalidate(accountProvider(id)),
+        ),
+      ),
+      data: (account) => account == null
+          ? Scaffold(
+              appBar: AppBar(title: Text(tr('Edit account'))),
+              body: ErrorView(message: tr('This account no longer exists.')),
+            )
+          : _AccountForm(initial: account),
+    );
   }
 }
 

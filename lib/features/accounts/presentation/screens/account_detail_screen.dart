@@ -74,7 +74,10 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
     final now = ref.watchNow();
     final month = _month ?? monthStart(now);
     final accounts = ref.watch(accountsProvider(true));
-    final item = accounts.value
+    // The page opens with what the list behind it knows, until its own data is
+    // there, so the card can fly over.
+    final known = accounts.value ?? ref.watch(accountsProvider(false)).value;
+    final item = known
         ?.where((a) => a.account.id == widget.accountId)
         .firstOrNull;
 
