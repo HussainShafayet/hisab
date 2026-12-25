@@ -33,6 +33,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # Flutter's own widgets name this font; without it the build warns.
+  cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.4.3
   go_router: ^18.0.2
   intl: ^0.20.3
