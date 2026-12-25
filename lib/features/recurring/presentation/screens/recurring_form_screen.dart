@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
+import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -11,10 +12,12 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
+import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
@@ -26,6 +29,7 @@ import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/recurring/presentation/screens/recurring_screen.dart';
 import 'package:hishab/features/recurring/presentation/widgets/due_recurring_card.dart';
+import 'package:hishab/features/recurring/presentation/widgets/recurring_scene.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -133,6 +137,9 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   int? _accountId;
   int? _categoryId;
   List<Category> _categories = const [];
+  final _titleFocus = FocusNode();
+  final _amountFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -161,6 +168,9 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
   void dispose() {
     _title.dispose();
     _amount.dispose();
+    _titleFocus.dispose();
+    _amountFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -280,6 +290,103 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
     }
   }
 
+  Future<void> _chooseAccount(List<AccountWithBalance> accounts) async {
+    final id = await showAccountPicker(
+      context,
+      title: tr('Choose an account'),
+      accounts: [for (final a in accounts) a.account],
+      balances: {for (final a in accounts) a.account.id: a.balance},
+      selectedId: _accountId,
+    );
+    if (id != null && mounted) setState(() => _accountId = id);
+  }
+
+  /// What is still missing, in the order of the form.
+  FormStep? _next(List<AccountWithBalance> accounts) {
+    if (_title.text.trim().isEmpty) {
+      return FormStep(
+        tr('Write the name'),
+        () => goToField(_titleFocus, top: _scroll),
+        quiet: true,
+      );
+    }
+    if ((parseTakaToPoisha(_amount.text) ?? 0) <= 0) {
+      return FormStep(
+        tr('Write the amount'),
+        () => goToField(_amountFocus, top: _scroll),
+      );
+    }
+    if (_categoryId == null) {
+      return FormStep(tr('Choose a category'), _chooseCategory);
+    }
+    if (_accountId == null && accounts.isNotEmpty) {
+      return FormStep(tr('Choose account'), () => _chooseAccount(accounts));
+    }
+    return null;
+  }
+
+  /// The amount as it may be shown: an income can be covered.
+  String get _amountShown => _masked
+      ? hiddenAmountText
+      : formatPoisha(parseTakaToPoisha(_amount.text) ?? 0);
+
+  /// The next three days it comes on, or fewer when it ends before.
+  List<DateTime> _nextDays(DateTime today) {
+    final days = <DateTime>[];
+    var day = _nextDue(today);
+    while (days.length < 3 && !(_end?.isBefore(day) ?? false)) {
+      days.add(day);
+      day = nextOccurrence(day, _frequency, _start);
+    }
+    return days;
+  }
+
+  /// What saving sets going, in one sentence.
+  String? _sentence(List<AccountWithBalance> accounts, DateTime today) {
+    final account = accounts
+        .where((a) => a.account.id == _accountId)
+        .firstOrNull;
+    if (account == null) return null;
+    final values = {
+      'amount': _amountShown,
+      'account': account.account.name,
+      'date': dueDayText(_nextDue(today), today),
+    };
+    final income = _type == TransactionType.income;
+    return switch (_frequency) {
+      RecurrenceFrequency.weekly =>
+        income
+            ? tr(
+                'Every week {amount} comes into {account}, next on {date}.',
+                values,
+              )
+            : tr(
+                'Every week {amount} goes out of {account}, next on {date}.',
+                values,
+              ),
+      RecurrenceFrequency.monthly =>
+        income
+            ? tr(
+                'Every month {amount} comes into {account}, next on {date}.',
+                values,
+              )
+            : tr(
+                'Every month {amount} goes out of {account}, next on {date}.',
+                values,
+              ),
+      RecurrenceFrequency.yearly =>
+        income
+            ? tr(
+                'Every year {amount} comes into {account}, next on {date}.',
+                values,
+              )
+            : tr(
+                'Every year {amount} goes out of {account}, next on {date}.',
+                values,
+              ),
+    };
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_title, _amount]);
 
@@ -306,10 +413,21 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  RecurringScene(
+                    title: _title.text,
+                    amount: _amountShown,
+                    days: _nextDays(today),
+                    color: _type == TransactionType.income
+                        ? context.financeColors.income
+                        : context.financeColors.expense,
+                    onColor: theme.colorScheme.surface,
+                  ),
+                  const SizedBox(height: 16),
                   SegmentedButton<TransactionType>(
                     showSelectedIcon: false,
                     segments: [
@@ -331,6 +449,10 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _title,
+                    focusNode: _titleFocus,
+                    textInputAction: TextInputAction.next,
+                    onEditingComplete: _amountFocus.requestFocus,
+                    onChanged: (_) => setState(() {}),
                     autofocus: !_isEditing,
                     textCapitalization: TextCapitalization.sentences,
                     inputFormatters: [
@@ -350,7 +472,12 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                   if (_masked)
                     MaskedAmount(onShow: () => setState(() => _masked = false))
                   else
-                    MoneyFormField(controller: _amount, label: tr('Amount')),
+                    MoneyFormField(
+                      controller: _amount,
+                      focusNode: _amountFocus,
+                      label: tr('Amount'),
+                      onChanged: (_) => setState(() {}),
+                    ),
                   const SizedBox(height: 16),
                   InkWell(
                     key: const ValueKey('recurring-category'),
@@ -514,34 +641,17 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                     value: _remind,
                     onChanged: _setRemind,
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(
-                    _isEditing ? tr('Save changes') : tr('Add recurring'),
-                  ),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next(accounts),
+            sentence: _sentence(accounts, today),
+            error: _error,
+            saving: _saving,
+            saveLabel: _isEditing ? tr('Save changes') : tr('Add recurring'),
+            onSave: _save,
           ),
         ],
       ),

@@ -282,28 +282,57 @@ void main() {
       db,
     ) async {
       useTallScreen(tester);
-      await seed(db);
+      final s = await seed(db);
       await pumpAppWithDatabase(tester, db);
       await openRecurring(tester);
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add recurring'));
-      await tester.pumpAndSettle();
-      expect(find.text('Enter a name'), findsOneWidget);
-      expect(find.text('Enter an amount'), findsOneWidget);
+      // One button, which says what is missing.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the name'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Name'),
         'Rent',
       );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the amount'),
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Amount'),
         '100',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Add recurring'));
       await tester.pumpAndSettle();
-      expect(find.text('Choose an account.'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Choose a category'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('form-next')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('category-option-${s.rent}')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Choose account'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Add recurring'), findsNothing);
     });
 
     testWithDatabase('changing the type forgets the category', (
