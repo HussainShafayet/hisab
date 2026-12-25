@@ -5,6 +5,7 @@ const bnWhatsNew = <String, String>{
   'Where the money went, as a river on the top card of Home: the wider the arm, the more went there.': 'টাকা কোথায় গেল, হোমের উপরের কার্ডে নদীর মতো: যে ধারা যত চওড়া, সেখানে তত বেশি গেছে।',
   'The balance of the account and the total of the category change while you type an amount, before you save.': 'পরিমাণ লিখতে লিখতেই অ্যাকাউন্টের ব্যালেন্স আর ক্যাটাগরির মোট বদলায়, সংরক্ষণের আগেই।',
   'More to see at a glance: today marked on your budgets, a bar under each day in Transactions, rings on loans, goals and festival funds, and the balance of an account day by day.': 'এক নজরে আরও কিছু: বাজেটে আজকের দাগ, লেনদেনে প্রতিটি দিনের নিচে একটি বার, ধার, লক্ষ্য ও উৎসবের তহবিলে রিং, আর অ্যাকাউন্টের দিনে দিনে ব্যালেন্স।',
+  'An entry form that leads the way: the button at the bottom says what is still missing, and what will be saved is written in one sentence.': 'পথ দেখানো এন্ট্রি ফর্ম: নিচের বোতামই বলে কী বাকি আছে, আর কী সেভ হবে তা এক বাক্যে লেখা থাকে।',
   "In Bangla, the app's own categories now have Bangla names.":
       'বাংলায় অ্যাপের নিজের ক্যাটাগরিগুলোর নামও এখন বাংলায়।',
   'One expense over several categories, a photo of its receipt, and the report as a PDF to share.':

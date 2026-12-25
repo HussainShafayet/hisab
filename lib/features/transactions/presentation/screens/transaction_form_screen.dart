@@ -27,6 +27,7 @@ import 'package:hishab/features/accounts/presentation/widgets/account_card.dart'
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
+import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
@@ -45,6 +46,7 @@ import 'package:hishab/features/transactions/data/sms_memory.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/domain/balance_preview.dart';
 import 'package:hishab/features/transactions/domain/batch_rows.dart';
+import 'package:hishab/features/transactions/domain/entry_step.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/form_draft.dart';
@@ -61,6 +63,7 @@ import 'package:hishab/features/transactions/presentation/screens/split_expense_
 import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
 import 'package:hishab/features/transactions/presentation/widgets/entry_standing.dart';
+import 'package:hishab/features/transactions/presentation/widgets/money_path.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
@@ -231,6 +234,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// The clock time chosen by hand. Null means "now" for a new transaction.
   TimeOfDay? _time;
+
+  /// The one-line entry was asked for.
+  bool _lineOpen = false;
 
   /// The form came back after the app was closed behind the camera: what is on
   /// it is not saved, so leaving asks.
@@ -1035,6 +1041,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _usd.clear();
       _dollarsOpen = false;
       _forgetRate();
+      // The next one starts with its amount.
+      _keypadOpen = _calculator;
     });
     if (!_calculator) _amountFocus.requestFocus();
   }
@@ -1192,14 +1200,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         !on.contains(AppFeature.splitEntry)) {
       return const SizedBox.shrink();
     }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        key: const ValueKey('split-open'),
-        onPressed: _openSplit,
-        icon: const Icon(Icons.call_split, size: 18),
-        label: Text(tr('Split over categories')),
-      ),
+    return TextButton.icon(
+      key: const ValueKey('split-open'),
+      onPressed: _openSplit,
+      icon: const Icon(Icons.call_split, size: 18),
+      label: Text(tr('Split over categories')),
     );
   }
 
@@ -1545,13 +1550,17 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final header = <Widget>[
       if (_isAdding && widget.payCardId == null)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: QuickTypeBar(
-            options: options,
-            onApply: _applyQuick,
-            onPasteSms: on.contains(AppFeature.smsPaste) ? _pasteSms : null,
-            today: dateOnly(ref.read(clockProvider)()),
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: _lineOpen
+              ? QuickTypeBar(
+                  options: options,
+                  onApply: (entry) {
+                    _lineOpen = false;
+                    _applyQuick(entry);
+                  },
+                  today: dateOnly(ref.read(clockProvider)()),
+                )
+              : _otherWays(on),
         ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -1560,15 +1569,15 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           segments: [
             ButtonSegment(
               value: TransactionType.expense,
-              label: Text(tr('Expense')),
+              label: _oneLine(tr('Expense')),
             ),
             ButtonSegment(
               value: TransactionType.income,
-              label: Text(tr('Income')),
+              label: _oneLine(tr('Income')),
             ),
             ButtonSegment(
               value: TransactionType.transfer,
-              label: Text(tr('Transfer')),
+              label: _oneLine(tr('Transfer')),
             ),
           ],
           selected: {_type},
@@ -1588,6 +1597,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           calculator: _calculator,
           autofocus: _isAdding && !_calculator,
           keypadClosed: _calculator && !_keypadOpen,
+          keypadHere: _calculator && _keypadOpen && !textFieldFocused,
           onTap: _openKeypad,
           onToggleCalculator: _toggleCalculator,
           onChanged: _onAmountChanged,
@@ -1598,18 +1608,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: account,
         ),
-      if (_error != null)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            _error!,
-            key: const ValueKey('form-error'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
-            ),
-          ),
-        )
-      else if (_notice != null)
+      if (_notice != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -1635,34 +1634,36 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ),
     ];
 
+    final dollars =
+        _dollarAccount != null && !_masked && on.contains(AppFeature.dollars);
     final fields = <Widget>[
       if (_type == TransactionType.transfer)
         ..._transferFields(context, balances)
       else ...[
+        _moneyPath(amountColor, joined: accountOnTop && account != null),
         _categoryArea(context),
-        // Right under the category, where the keypad does not cover it. It is
-        // about one category, and a split has several.
-        _splitButton(on),
         _categorySuggestion(context),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),
           account,
         ],
       ],
-      if (_dollarAccount != null &&
-          !_masked &&
-          on.contains(AppFeature.dollars)) ...[
-        if (!_showDollars)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+      // What only some entries need, side by side.
+      Wrap(
+        spacing: 8,
+        children: [
+          _splitButton(on),
+          if (dollars && !_showDollars)
+            TextButton.icon(
               key: const ValueKey('usd-add'),
               onPressed: _openDollars,
               icon: const Icon(Icons.attach_money, size: 18),
               label: Text(_dollarAsk),
             ),
-          )
-        else ...[
+        ],
+      ),
+      if (dollars) ...[
+        if (_showDollars) ...[
           const SizedBox(height: 16),
           MoneyFormField(
             key: const ValueKey('usd-field'),
@@ -1753,38 +1754,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ? AmountKeypad(onKey: _onKey)
         : null;
 
-    final saveBar = SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: _isEditing
-            ? SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _saveAndClose,
-                  child: Text(tr('Save changes')),
-                ),
-              )
-            : Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey('save-and-new'),
-                      onPressed: _saving ? null : _saveAndAddAnother,
-                      child: Text(tr('Save & new')),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _saving ? null : _saveAndClose,
-                      child: Text(tr('Save')),
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
+    // The path from the account card starts at the card itself.
+    final fieldsTop = accountOnTop && account != null ? 0.0 : 8.0;
+    final saveBar = _saveBar(theme);
 
     // The calculator keypad and the Save buttons take about 300 dp. On a
     // short window (a phone turned sideways, split screen) nothing is left
@@ -1815,16 +1787,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 ),
               ],
             ),
-          if (_isAdding &&
-              widget.payCardId == null &&
-              widget.prefillAmount == null &&
-              on.contains(AppFeature.addSeveral))
-            IconButton(
-              key: const ValueKey('add-several'),
-              tooltip: tr('Add several'),
-              icon: const Icon(Icons.playlist_add),
-              onPressed: _addSeveral,
-            ),
         ],
       ),
       body: isShort
@@ -1832,7 +1794,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               children: [
                 ...header,
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: EdgeInsets.fromLTRB(16, fieldsTop, 16, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: fields,
@@ -1852,7 +1814,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     children: [
                       ...header,
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                        padding: EdgeInsets.fromLTRB(16, fieldsTop, 16, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: fields,
@@ -1938,8 +1900,263 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     ];
   }
 
-  /// The category: while none is chosen and some are used often, a grid of
-  /// those (and "All"), one tap each; otherwise the tile with the chosen one.
+  /// The categories to choose with one tap: the ones used often, and after them
+  /// the first groups of the list, so a new person has a grid too. The app's
+  /// own ones for loans and corrections are never picked by hand.
+  List<Category> _quickCategories() {
+    const notByHand = {
+      balanceAdjustmentCategoryName,
+      loanCategoryName,
+      investmentCategoryName,
+      investmentProfitCategoryName,
+    };
+    final usable = [
+      for (final c in _data.options.categoriesFor(_type))
+        if (!c.isArchived && !notByHand.contains(c.name)) c,
+    ];
+    final byId = {for (final c in usable) c.id: c};
+    final often = [
+      for (final id in _data.options.frequentIdsFor(_type)) ?byId[id],
+    ];
+    final groups = [
+      for (final c in usable)
+        if (c.parentId == null && !often.contains(c)) c,
+    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return [...often, ...groups].take(7).toList();
+  }
+
+  /// The way the money goes between the account and the category, in words.
+  Widget _moneyPath(Color color, {required bool joined}) {
+    final income = _type == TransactionType.income;
+    final asking = _categoryId == null && _split == null;
+    return MoneyPath(
+      key: const ValueKey('money-path'),
+      text: asking
+          ? (income ? tr('Where did it come from?') : tr('What was it for?'))
+          : (income ? tr('Came from') : tr('Spent on')),
+      up: income,
+      color: color,
+      moving: _step != EntryStep.amount,
+      asking: asking,
+      joined: joined,
+    );
+  }
+
+  /// Other ways to fill the form, each with its name.
+  Widget _otherWays(Set<AppFeature> on) {
+    Widget way(String key, IconData icon, String label, VoidCallback onTap) =>
+        ActionChip(
+          key: ValueKey(key),
+          avatar: Icon(icon, size: 18),
+          label: Text(label),
+          onPressed: onTap,
+        );
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 8,
+        children: [
+          way('quick-type-open', Icons.bolt, tr('One line'), () {
+            _amountFocus.unfocus();
+            setState(() {
+              _keypadOpen = false;
+              _lineOpen = true;
+            });
+          }),
+          if (on.contains(AppFeature.smsPaste))
+            way('paste-sms', Icons.sms_outlined, tr('SMS'), _pasteSms),
+          if (widget.prefillAmount == null &&
+              on.contains(AppFeature.addSeveral))
+            way(
+              'add-several',
+              Icons.playlist_add,
+              tr('Add several'),
+              _addSeveral,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A word that gets smaller instead of breaking in two with big letters.
+  static Widget _oneLine(String text) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1));
+
+  EntryStep get _step => nextEntryStep(
+    type: _type,
+    amount: evaluateAmount(_amount.text),
+    accountId: _accountId,
+    toAccountId: _toAccountId,
+    categoryId: _categoryId,
+    isSplit: _type == TransactionType.expense && _split != null,
+  );
+
+  /// Takes the person to what is still missing.
+  void _goTo(EntryStep step) {
+    switch (step) {
+      case EntryStep.amount:
+        // Where the keys already are, only words can say what is missing.
+        final waiting = _calculator ? _keypadOpen : _amountFocus.hasFocus;
+        if (waiting) {
+          setState(() => _error = tr('Enter an amount.'));
+        } else if (_calculator) {
+          _openKeypad();
+        } else {
+          _amountFocus.requestFocus();
+        }
+      case EntryStep.account:
+        _chooseAccount(
+          title: tr('Account'),
+          selected: _accountId,
+          onChosen: (id) => _accountId = id,
+        );
+      case EntryStep.toAccount:
+        if (_data.options.accounts.length < 2) {
+          _addAccountFirst();
+          return;
+        }
+        _chooseAccount(
+          title: tr('Move money to'),
+          selected: _toAccountId,
+          disabled: _accountId,
+          onChosen: (id) => _toAccountId = id,
+        );
+      case EntryStep.category:
+        _chooseCategory();
+      case EntryStep.ready:
+        break;
+    }
+  }
+
+  /// The whole entry in one plain sentence, to read before saving.
+  String? _sentence() {
+    if (_masked || _step != EntryStep.ready) return null;
+    final names = {
+      for (final account in _data.options.accounts) account.id: account.name,
+    };
+    final args = {
+      'amount': formatPoisha(evaluateAmount(_amount.text) ?? 0),
+      'account': names[_accountId] ?? '',
+    };
+    if (_type == TransactionType.transfer) {
+      return tr('{amount} from {account} to {to}', {
+        ...args,
+        'to': names[_toAccountId] ?? '',
+      });
+    }
+    final split = _split;
+    if (_type == TransactionType.expense && split != null) {
+      return tr('{amount} from {account}, in {n} parts', {
+        ...args,
+        'n': split.length,
+      });
+    }
+    args['category'] =
+        _data.options
+            .categoriesFor(_type)
+            .where((c) => c.id == _categoryId)
+            .firstOrNull
+            ?.label ??
+        '';
+    return _type == TransactionType.income
+        ? tr('{amount} into {account}, from {category}', args)
+        : tr('{amount} from {account}, for {category}', args);
+  }
+
+  /// The bottom of the form: what went wrong or what will be saved, and the
+  /// buttons. While something is missing there is one button, which names it
+  /// and goes there.
+  Widget _saveBar(ThemeData theme) {
+    final step = _step;
+    final error = _error;
+    final sentence = _sentence();
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  error,
+                  key: const ValueKey('form-error'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              )
+            else if (sentence != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  sentence,
+                  key: const ValueKey('entry-sentence'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.tabular.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (step != EntryStep.ready)
+              FilledButton.icon(
+                key: const ValueKey('entry-next'),
+                // Quiet while the amount is still to be typed.
+                style: step == EntryStep.amount
+                    ? FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.secondaryContainer,
+                        foregroundColor: theme.colorScheme.onSecondaryContainer,
+                      )
+                    : null,
+                onPressed: _saving ? null : () => _goTo(step),
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: Text(switch (step) {
+                  EntryStep.amount => tr('Write the amount'),
+                  EntryStep.account => tr('Choose account'),
+                  EntryStep.toAccount => tr('Choose where it goes'),
+                  EntryStep.category ||
+                  EntryStep.ready => tr('Choose a category'),
+                }),
+              )
+            else if (_isEditing)
+              FilledButton(
+                onPressed: _saving ? null : _saveAndClose,
+                child: Text(tr('Save changes')),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('save-and-new'),
+                      onPressed: _saving ? null : _saveAndAddAnother,
+                      child: Text(tr('Save & new')),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _saving ? null : _saveAndClose,
+                      child: Text(tr('Save')),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The category: while none is chosen a grid of a few (and "All"), one tap
+  /// each; then the tile with the chosen one.
   Widget _categoryArea(BuildContext context) {
     final options = _data.options;
     if (_split case final split?) {
@@ -1951,14 +2168,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         onClear: () => setState(() => _split = null),
       );
     }
-    final frequent = options.frequentIdsFor(_type);
-    if (_categoryId != null || frequent.isEmpty) return _categoryTile(context);
+    if (_categoryId != null) return _categoryTile(context);
 
-    final byId = {for (final c in options.categoriesFor(_type)) c.id: c};
-    final shown = [
-      for (final id in frequent)
-        if (byId[id] != null) byId[id]!,
-    ];
+    final shown = _quickCategories();
     if (shown.isEmpty) return _categoryTile(context);
 
     final theme = Theme.of(context);
@@ -2262,9 +2474,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final categories = _data.options.categoriesFor(_type);
     final byId = {for (final c in categories) c.id: c};
     final Category? selected = byId[_categoryId];
-    final caption = _type == TransactionType.income
-        ? tr('Income category')
-        : tr('Expense category');
     // On a small phone with big letters the pill would leave no room for the
     // name; the line below says the same.
     final media = MediaQuery.of(context);
@@ -2300,12 +2509,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          caption,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
                         Text(
                           selected == null
                               ? tr('Choose a category')
@@ -2521,6 +2724,7 @@ class _AmountInput extends StatelessWidget {
     required this.color,
     required this.calculator,
     required this.keypadClosed,
+    required this.keypadHere,
     required this.onTap,
     required this.autofocus,
     required this.onToggleCalculator,
@@ -2537,6 +2741,9 @@ class _AmountInput extends StatelessWidget {
   /// back.
   final bool keypadClosed;
 
+  /// The keypad is on screen and types here.
+  final bool keypadHere;
+
   /// A tap on the amount, which opens the keypad again.
   final VoidCallback onTap;
   final bool autofocus;
@@ -2549,7 +2756,7 @@ class _AmountInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.headlineMedium?.tabular.copyWith(
+    final style = theme.textTheme.headlineLarge?.tabular.copyWith(
       color: color,
       fontWeight: FontWeight.w600,
     );
@@ -2558,12 +2765,23 @@ class _AmountInput extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Column(
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHigh,
-              borderRadius: Corners.card,
+          // A ring says that this is where the keys type.
+          ListenableBuilder(
+            listenable: focusNode,
+            builder: (context, child) => Container(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHigh,
+                borderRadius: Corners.card,
+                border: Border.all(
+                  width: 2,
+                  color: keypadHere || (!calculator && focusNode.hasFocus)
+                      ? theme.colorScheme.primary
+                      : Colors.transparent,
+                ),
+              ),
+              padding: const EdgeInsets.only(left: 14, right: 2),
+              child: child,
             ),
-            padding: const EdgeInsets.only(left: 16, right: 4),
             child: Row(
               children: [
                 Expanded(
@@ -2600,11 +2818,11 @@ class _AmountInput extends StatelessWidget {
                   ),
                 ),
                 if (keypadClosed)
-                  TextButton.icon(
+                  IconButton(
                     key: const ValueKey('amount-edit'),
+                    tooltip: tr('Edit'),
                     onPressed: onTap,
-                    icon: const Icon(Icons.dialpad, size: 18),
-                    label: Text(tr('Edit')),
+                    icon: const Icon(Icons.dialpad),
                   ),
                 IconButton(
                   key: const ValueKey('calculator-toggle'),

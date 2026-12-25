@@ -49,7 +49,7 @@ void main() {
       // Overflows are reported as exceptions, which fail the test.
       expect(tester.takeException(), isNull);
       final screen = tester.view.physicalSize;
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         final rect = tester.getRect(find.text(label));
         expect(rect.bottom, lessThanOrEqualTo(screen.height), reason: label);
         expect(rect.right, lessThanOrEqualTo(screen.width), reason: label);
@@ -62,7 +62,7 @@ void main() {
         tester.getRect(find.byKey(const ValueKey('key-+'))).bottom,
         lessThanOrEqualTo(screen.height),
       );
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         expect(
           tester.getRect(find.text(label)).bottom,
           lessThanOrEqualTo(screen.height),
@@ -620,7 +620,10 @@ void main() {
       expect(tester.getRect(total).right, closeTo(360 - 16, 1));
     });
 
-    testWithDatabase('the save buttons stay on one line', (tester, db) async {
+    testWithDatabase('the button at the bottom stays on one line', (
+      tester,
+      db,
+    ) async {
       useSmallPhone(tester);
       await tester.runAsync(loadRealFonts);
       await seedBasics(db);
@@ -628,7 +631,7 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
 
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         expect(
           tester.getSize(find.text(label)).height,
           lessThan(24),

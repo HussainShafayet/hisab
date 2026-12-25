@@ -20,6 +20,7 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
+      await openQuickLine(tester);
       await tester.enterText(quickField, 'transport 50 bkash');
       await tester.pump();
       expect(find.byKey(const ValueKey('quick-type-preview')), findsOneWidget);
@@ -54,6 +55,7 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
+      await openQuickLine(tester);
       await tester.enterText(quickField, '+salary 30k');
       await tester.pump();
       await tester.tap(quickApply);
@@ -83,6 +85,7 @@ void main() {
       expect(find.byKey(const ValueKey('quick-type-preview')), findsNothing);
 
       // It is there as soon as the line says something.
+      await openQuickLine(tester);
       await tester.enterText(quickField, 'transport 50');
       await tester.pump();
       expect(tester.widget<IconButton>(quickApply).onPressed, isNotNull);
@@ -99,6 +102,7 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
+      await openQuickLine(tester);
       await tester.enterText(quickField, 'transport 50 gotokal');
       await tester.pump();
       expect(

@@ -48,6 +48,26 @@ number by default; the calculator is there when wanted.
 - On a small phone with big letters the category card has no pill, so the name
   keeps its room.
 
+## The form says what comes next (2026-12-25)
+The form most used has to be clear to someone who never saw it.
+- **The button at the bottom names the next step** (`entry-next`,
+  `nextEntryStep`): *Write the amount*, *Choose account*, *Choose where it goes*
+  (transfer), *Choose a category*, and goes there. Only when nothing is missing
+  do *Save & new* and *Save* (or *Save changes*) take its place, with the entry in
+  one sentence above them (`entry-sentence`): *৳250.00 from Cash, for Food*.
+- Errors stand right above that button, never scrolled away.
+- **The money path** (`MoneyPath`) joins the account card and the category: an
+  arrow down for an expense, up for an income, in the color of the amount once
+  one is written, with *What was it for?* / *Where did it come from?* until a
+  category is chosen, then *Spent on* / *Came from*.
+- The amount has a ring while the keys type there.
+- **Other ways to fill the form** are small named buttons at the top: *One line*
+  (opens the [quick line](quick-type.md)), *SMS*, *Add several*.
+- The quick grid always has something: the categories used often, then the first
+  groups of the list, seven at most and *All*. The app's own categories for loans,
+  investments and corrections are left out.
+- *Split over categories* and the dollars stand side by side.
+
 ## Rules
 - The amount field accepts digits (Bengali too) and one dot, two decimals, 12
   digits; commas and other characters are dropped (`sanitizeAmountText`).
@@ -97,7 +117,6 @@ Design: the canvas "Hishab add transaction redesign" (artboards 4 and 5).
   (They were side by side before, with the button laid over the middle: it
   covered part of both cards and left each a small area to tap.) A card not
   chosen yet is a tile that says *From* or *To*.
-- A chosen category shows *Change* beside it (the tile opens the list).
 
 Tests: `transaction_form_screen_test.dart` (groups *the amount*, *the keypad
 and the quick categories*, *more details*), `feeling_ui_test.dart`,

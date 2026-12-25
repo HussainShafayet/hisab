@@ -6,7 +6,9 @@ Add an everyday entry in one line (`rickshaw 50`, `bazar 450 bkash`,
 
 ## Behaviour
 - At the top of **Add transaction** (not when editing, not when paying a card
-  bill) there is a line with a bolt icon: *One line: rickshaw 50*, with an **SMS** button beside it (see sms-paste.md).
+  bill) a button *One line* opens a line with a bolt icon: *One line: rickshaw
+  50*. Beside it are **SMS** (see sms-paste.md) and *Add several*. Filling the
+  form puts the line away.
 - While typing, small pills show what was understood: income (only when it is
   one), the amount (or *No amount yet*), the category, the account.
 - The tick (it appears once the line says something, so the hint has room; or the
