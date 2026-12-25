@@ -11,7 +11,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_actions.dart';
@@ -31,20 +31,17 @@ class PersonDebtsScreen extends ConsumerWidget {
     final key = personKey(name);
 
     return debts.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(debtsProvider),
-        ),
+      loading: () => const LoadingPage(),
+      error: (error, _) => ErrorPage(
+        message: describeError(error),
+        onRetry: () => ref.invalidate(debtsProvider),
       ),
       data: (items) {
         final mine = items.where((i) => personKey(i.debt.person) == key);
         if (mine.isEmpty) {
-          return Scaffold(
-            appBar: AppBar(title: Text(name)),
-            body: ErrorView(message: tr('No loans with this person.')),
+          return ErrorPage(
+            title: Text(name),
+            message: tr('No loans with this person.'),
           );
         }
         final person = groupByPerson(mine, today).single;

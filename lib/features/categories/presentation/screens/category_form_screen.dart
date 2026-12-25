@@ -9,7 +9,7 @@ import 'package:hishab/core/widgets/choice_cell.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_preview.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
@@ -47,16 +47,11 @@ class CategoryFormScreen extends ConsumerWidget {
     return ref
         .watch(categoriesProvider(true))
         .when(
-          loading: () => Scaffold(
-            appBar: AppBar(title: title),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: title),
-            body: ErrorView(
-              message: '$error',
-              onRetry: () => ref.invalidate(categoriesProvider(true)),
-            ),
+          loading: () => LoadingPage(title: title),
+          error: (error, _) => ErrorPage(
+            title: title,
+            message: describeError(error),
+            onRetry: () => ref.invalidate(categoriesProvider(true)),
           ),
           data: (all) {
             Category? find(int? id) {
@@ -68,9 +63,9 @@ class CategoryFormScreen extends ConsumerWidget {
 
             final initial = find(categoryId);
             if (_isEditing && initial == null) {
-              return Scaffold(
-                appBar: AppBar(title: title),
-                body: ErrorView(message: tr('This category no longer exists.')),
+              return ErrorPage(
+                title: title,
+                message: tr('This category no longer exists.'),
               );
             }
             return _CategoryForm(

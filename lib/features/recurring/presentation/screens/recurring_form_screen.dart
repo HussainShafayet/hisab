@@ -14,7 +14,7 @@ import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
@@ -46,25 +46,18 @@ class RecurringFormScreen extends ConsumerWidget {
     if (id == null) return const _RecurringForm();
     final rules = ref.watch(recurringRulesProvider);
     return rules.when(
-      loading: () => Scaffold(
-        appBar: AppBar(title: Text(tr('Edit recurring'))),
-        body: const LoadingView(),
-      ),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(title: Text(tr('Edit recurring'))),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(recurringRulesProvider),
-        ),
+      loading: () => LoadingPage(title: Text(tr('Edit recurring'))),
+      error: (error, _) => ErrorPage(
+        title: Text(tr('Edit recurring')),
+        message: describeError(error),
+        onRetry: () => ref.invalidate(recurringRulesProvider),
       ),
       data: (list) {
         final rule = list.where((r) => r.id == id).firstOrNull;
         return rule == null
-            ? Scaffold(
-                appBar: AppBar(title: Text(tr('Edit recurring'))),
-                body: ErrorView(
-                  message: tr('This recurring item no longer exists.'),
-                ),
+            ? ErrorPage(
+                title: Text(tr('Edit recurring')),
+                message: tr('This recurring item no longer exists.'),
               )
             : _RecurringForm(initial: rule);
       },

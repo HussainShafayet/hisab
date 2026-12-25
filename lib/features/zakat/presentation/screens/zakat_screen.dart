@@ -12,7 +12,7 @@ import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/credit_card.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -108,10 +108,7 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
     final today = ref.watchNow();
 
     if (saved == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text(tr('Zakat'))),
-        body: const LoadingView(),
-      );
+      return LoadingPage(title: Text(tr('Zakat')));
     }
     if (!_loaded) {
       _loaded = true;

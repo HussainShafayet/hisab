@@ -6,7 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/router/app_shell.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/widgets/readable_width.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/core/widgets/tab_fade.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_form_screen.dart';
@@ -74,11 +74,8 @@ class _InvalidIdScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: ErrorView(
-        message: tr('That is not a valid {what}.', {'what': tr(what)}),
-      ),
+    return ErrorPage(
+      message: tr('That is not a valid {what}.', {'what': tr(what)}),
     );
   }
 }

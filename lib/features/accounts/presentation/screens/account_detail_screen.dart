@@ -14,6 +14,7 @@ import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/domain/account_activity.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
@@ -84,7 +85,7 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
         .firstOrNull;
 
     if (accounts.isLoading && item == null) {
-      return Scaffold(appBar: AppBar(), body: const LoadingView());
+      return const LoadingPage();
     }
     if (item == null) {
       return Scaffold(

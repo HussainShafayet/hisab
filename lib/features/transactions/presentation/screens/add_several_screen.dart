@@ -13,6 +13,7 @@ import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -72,16 +73,11 @@ class AddSeveralScreen extends ConsumerWidget {
           // The options reload after a category or account was made from here.
           // The rows stay put (what was typed is kept).
           skipLoadingOnReload: true,
-          loading: () => Scaffold(
-            appBar: AppBar(title: title),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: title),
-            body: ErrorView(
-              message: describeError(error),
-              onRetry: () => ref.invalidate(transactionFormDataProvider(_args)),
-            ),
+          loading: () => LoadingPage(title: title),
+          error: (error, _) => ErrorPage(
+            title: title,
+            message: describeError(error),
+            onRetry: () => ref.invalidate(transactionFormDataProvider(_args)),
           ),
           data: (data) => data.options.accounts.isEmpty
               ? Scaffold(

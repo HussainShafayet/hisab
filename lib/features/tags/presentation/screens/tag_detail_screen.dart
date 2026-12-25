@@ -9,7 +9,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
@@ -81,23 +81,18 @@ class TagDetailScreen extends ConsumerWidget {
     final colors = context.financeColors;
 
     return summaries.when(
-      loading: () => Scaffold(
-        appBar: AppBar(title: Text(tr('Trip or event'))),
-        body: const LoadingView(),
-      ),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(title: Text(tr('Trip or event'))),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(tagSummariesProvider),
-        ),
+      loading: () => LoadingPage(title: Text(tr('Trip or event'))),
+      error: (error, _) => ErrorPage(
+        title: Text(tr('Trip or event')),
+        message: describeError(error),
+        onRetry: () => ref.invalidate(tagSummariesProvider),
       ),
       data: (list) {
         final summary = list.where((s) => s.tag.id == tagId).firstOrNull;
         if (summary == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(tr('Trip or event'))),
-            body: ErrorView(message: tr('This tag no longer exists.')),
+          return ErrorPage(
+            title: Text(tr('Trip or event')),
+            message: tr('This tag no longer exists.'),
           );
         }
         final dates = tagDatesText(summary);
