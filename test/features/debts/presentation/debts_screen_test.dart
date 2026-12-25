@@ -92,13 +92,17 @@ Future<void> swipeLoan(WidgetTester tester, int id, Offset offset) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> enterField(WidgetTester tester, String label, String text) =>
-    tester.enterText(find.widgetWithText(TextFormField, label), text);
+/// The name field asks a question that changes with the kind of loan, so it
+/// has a key; the others go by their label.
+Finder loanField(String label) => label == 'Name'
+    ? find.byKey(const ValueKey('loan-person'))
+    : find.widgetWithText(TextFormField, label);
 
-String fieldText(WidgetTester tester, String label) => tester
-    .widget<TextFormField>(find.widgetWithText(TextFormField, label))
-    .controller!
-    .text;
+Future<void> enterField(WidgetTester tester, String label, String text) =>
+    tester.enterText(loanField(label), text);
+
+String fieldText(WidgetTester tester, String label) =>
+    tester.widget<TextFormField>(loanField(label)).controller!.text;
 
 Future<int> balanceOf(AppDatabase db, int accountId) async {
   final accounts = await AccountsRepository(db).watchAccounts().first;
@@ -1225,11 +1229,38 @@ void main() {
       await openLoans(tester);
       await openForm(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add loan'));
-      await tester.pumpAndSettle();
+      // One button, which says what is missing and goes there.
+      final next = find.byKey(const ValueKey('form-next'));
+      Finder says(String text) =>
+          find.descendant(of: next, matching: find.text(text));
+      expect(says('Write the name'), findsOneWidget);
+      expect(find.byKey(const ValueKey('form-sentence')), findsNothing);
 
-      expect(find.text('Enter a name'), findsOneWidget);
-      expect(find.text('Enter an amount'), findsOneWidget);
+      await enterField(tester, 'Name', 'Rahim');
+      await tester.pumpAndSettle();
+      expect(says('Write the amount'), findsOneWidget);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: loanField('Amount'),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+
+      await enterField(tester, 'Amount', '500');
+      await tester.pumpAndSettle();
+      expect(next, findsNothing);
+      expect(textOf(tester, 'form-sentence'), 'Rahim will owe you ৳500.00.');
+      await tapKey(tester, 'direction-borrowed');
+      expect(textOf(tester, 'form-sentence'), 'You will owe Rahim ৳500.00.');
+      expect(textOf(tester, 'loan-scene-amount'), '৳500.00');
       expect(await db.debtsDao.getAllDebts(), isEmpty);
     });
 

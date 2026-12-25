@@ -38,6 +38,13 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 - **One person**: a card with who owes whom and the difference, the loans with
   that person (open first, then "Paid"), **Add loan** (name filled in), **Send a
   reminder** (when they owe me) and **Set off** (see below).
+- The form leads the way, like the entry form (`FormSaveBar`,
+  `lib/core/widgets/form_save_bar.dart`, shared by all forms): one button that
+  names what is missing (*Write the name*, *Write the amount*, *Choose a
+  category*) and goes there; once ready it is *Add loan*, with one sentence
+  above it that says what saving does ("Rahim will owe you ৳500.00."). Errors
+  show in the same place. At the top (`LoanScene`) me and the person, with the
+  amount and an arrow between us that turns round with the kind of loan.
 - **New loan**: two big choices, *I gave money* ("They will pay me back") or
   *I took money* ("I will pay it back"); the name (one-tap chips for names used
   before); the amount; **Update my account too** (a switch: when on, the account

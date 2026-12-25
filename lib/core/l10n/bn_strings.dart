@@ -28,6 +28,7 @@ import 'package:hishab/core/l10n/bn_feelings.dart';
 import 'package:hishab/core/l10n/bn_festivals.dart';
 import 'package:hishab/core/l10n/bn_filters.dart';
 import 'package:hishab/core/l10n/bn_form.dart';
+import 'package:hishab/core/l10n/bn_forms.dart';
 import 'package:hishab/core/l10n/bn_friendly.dart';
 import 'package:hishab/core/l10n/bn_fun.dart';
 import 'package:hishab/core/l10n/bn_goals.dart';
@@ -101,6 +102,7 @@ const bnStrings = <String, String>{
   ...bnFilters,
   ...bnFriendly,
   ...bnForm,
+  ...bnForms,
   ...bnFun,
   ...bnGoals,
   ...bnInsights,

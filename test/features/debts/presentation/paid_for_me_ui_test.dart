@@ -17,7 +17,7 @@ Future<void> openNewLoan(WidgetTester tester) async {
 }
 
 Future<void> fillIn(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Karim');
+  await tester.enterText(find.byKey(const ValueKey('loan-person')), 'Karim');
   await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '250');
   await tester.pumpAndSettle();
 }
