@@ -141,5 +141,8 @@ const bnCommonCategoryNames = <String, String>{
   'part time': 'পার্ট-টাইম',
   'part-time job': 'পার্ট-টাইম কাজ',
   'scholarship': 'বৃত্তি',
+  // The charges on a loan, made when one is first written.
+  'loan interest': 'ধারের সুদ',
+  'other charge': 'অন্যান্য চার্জ',
   'interest': 'সুদ',
 };
