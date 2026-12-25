@@ -33,9 +33,6 @@ abstract class RateService {
   Future<MetalPrices> metals();
 }
 
-/// Grams in a troy ounce.
-const gramsPerTroyOunce = 31.1034768;
-
 /// The taka per US dollar in the answer of the exchange rate service
 /// (`{"rates": {"BDT": 123.19}}`). Throws a [RateException] if it is not
 /// there.
