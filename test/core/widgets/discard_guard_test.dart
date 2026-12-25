@@ -57,7 +57,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('discard-dialog')), findsNothing);
-      expect(find.text('Laptop'), findsOneWidget);
+      // In the field; the preview above it has the name too.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('goal-name')),
+          matching: find.text('Laptop'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWithDatabase('goes back when the answer is leave', (tester, db) async {

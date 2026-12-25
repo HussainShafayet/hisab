@@ -21,6 +21,8 @@ Future<void> openAddForm(WidgetTester tester) async {
 }
 
 Future<void> tapSave(WidgetTester tester, String label) async {
+  // The button becomes the save button once what was typed is on screen.
+  await tester.pump();
   await tester.tap(find.widgetWithText(FilledButton, label));
   await tester.pumpAndSettle();
 }

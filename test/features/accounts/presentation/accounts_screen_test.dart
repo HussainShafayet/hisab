@@ -353,6 +353,7 @@ void main() {
         find.widgetWithText(TextFormField, 'Name'),
         'cash',
       );
+      await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Add account'));
       await tester.pumpAndSettle();
 

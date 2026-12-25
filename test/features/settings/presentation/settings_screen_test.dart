@@ -309,7 +309,7 @@ void main() {
       );
       await openAddForm(tester);
 
-      await tester.tap(find.text('সংরক্ষণ করুন'));
+      await tester.tap(find.byKey(const ValueKey('entry-next')));
       await tester.pumpAndSettle();
 
       expect(find.text('টাকার অঙ্ক দিন।'), findsOneWidget);

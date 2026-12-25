@@ -466,8 +466,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       // The account card and the extra details fit too.
-      await tester.ensureVisible(
+      await tester.scrollUntilVisible(
         find.byKey(const ValueKey('loan-account-switch')),
+        200,
+        scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('loan-account-switch')));
@@ -482,7 +484,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // The button stays on screen below the form.
       expect(
-        tester.getRect(find.widgetWithText(FilledButton, 'Add loan')).bottom,
+        tester.getRect(find.byKey(const ValueKey('form-next'))).bottom,
         lessThanOrEqualTo(tester.view.physicalSize.height),
       );
     });

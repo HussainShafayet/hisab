@@ -66,7 +66,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('home-add-first-loan')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add loan'), findsWidgets);
+    // The empty loan form, which asks for the name first.
+    expect(find.byKey(const ValueKey('loan-person')), findsOneWidget);
+    expect(find.text('Write the name'), findsOneWidget);
   });
 
   testWithDatabase('with a loan the card has an Add loan button', (

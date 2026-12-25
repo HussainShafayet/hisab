@@ -249,8 +249,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('challenge-limit')), findsOneWidget);
 
-      // The limit is needed.
-      await tapKey(tester, 'challenge-save');
+      // The limit is needed: the button asks for it instead of saving.
+      expect(find.byKey(const ValueKey('challenge-save')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the limit'),
+        ),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'form-next');
       expect(await db.challengesDao.getAll(), isEmpty);
 
       await tester.enterText(
