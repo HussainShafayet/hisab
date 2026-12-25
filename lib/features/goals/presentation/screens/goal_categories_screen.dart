@@ -63,10 +63,15 @@ class GoalCategoriesScreen extends ConsumerWidget {
                 if (categories.isEmpty) {
                   return EmptyState(
                     icon: Icons.category_outlined,
+                    tone: BadgeTone.orange,
                     title: tr('No goal categories yet'),
                     message: tr(
                       'Group your goals, like Emergency fund, Hajj & Umrah or '
                       'Wedding.',
+                    ),
+                    action: FilledButton(
+                      onPressed: () => showGoalCategoryDialog(context),
+                      child: Text(tr('New category')),
                     ),
                   );
                 }

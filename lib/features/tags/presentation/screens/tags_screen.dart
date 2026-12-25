@@ -71,6 +71,7 @@ class TagsScreen extends ConsumerWidget {
             if (list.isEmpty) {
               return EmptyState(
                 icon: Icons.luggage_outlined,
+                tone: BadgeTone.blue,
                 title: tr('No trips or events yet'),
                 message: tr(
                   'Tag expenses with a trip or an event, like a tour or Eid, '

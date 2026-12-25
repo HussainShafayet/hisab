@@ -5,6 +5,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
@@ -77,6 +78,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
             if (list.isEmpty) {
               return EmptyState(
                 icon: Icons.storefront_outlined,
+                tone: BadgeTone.green,
                 title: tr('No investments yet'),
                 message: tr(
                   'Put money into a shop, a farm or a partnership, and see '

@@ -6,6 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/data_check/domain/data_check.dart';
 import 'package:hishab/features/data_check/presentation/providers/data_check_providers.dart';
@@ -40,6 +41,7 @@ class DataCheckScreen extends ConsumerWidget {
         data: (data) => data.isClean
             ? EmptyState(
                 icon: Icons.verified_outlined,
+                tone: BadgeTone.green,
                 title: tr('Everything looks fine'),
                 message: tr(
                   'No entry made twice, no date in the future, no amount far '

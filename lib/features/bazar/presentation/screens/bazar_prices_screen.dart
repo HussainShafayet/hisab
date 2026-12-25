@@ -5,6 +5,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
@@ -80,6 +81,7 @@ class BazarPricesScreen extends ConsumerWidget {
           data: (list) => list.isEmpty
               ? EmptyState(
                   icon: Icons.sell_outlined,
+                  tone: BadgeTone.orange,
                   title: tr('No remembered prices yet'),
                   message: tr(
                     'Prices you enter on the list, and after shopping, are '

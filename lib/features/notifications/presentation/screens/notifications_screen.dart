@@ -62,6 +62,7 @@ class NotificationsScreen extends ConsumerWidget {
           items: data.sent,
           empty: EmptyState(
             icon: Icons.notifications_none,
+            tone: BadgeTone.blue,
             title: tr('Nothing sent yet'),
             message: tr(
               'Alerts and reminders will show up here once they have '

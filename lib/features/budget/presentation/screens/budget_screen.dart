@@ -7,6 +7,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/section_header.dart';
@@ -239,6 +240,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
   Widget _buildEmpty() {
     return EmptyState(
       icon: Icons.account_balance_wallet_outlined,
+      tone: BadgeTone.green,
       title: tr('No budget for {month}', {'month': monthLabel(_month)}),
       message: tr('Set how much you want to spend this month.'),
       action: Column(

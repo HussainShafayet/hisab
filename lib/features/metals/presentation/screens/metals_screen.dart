@@ -334,9 +334,14 @@ class _MetalsScreenState extends ConsumerState<MetalsScreen> {
             if (holdings.isEmpty)
               EmptyState(
                 icon: Icons.diamond_outlined,
+                tone: BadgeTone.gold,
                 title: tr('No gold or silver yet'),
                 message: tr(
                   'Add a necklace, bangle or coin to see what it is worth today.',
+                ),
+                action: FilledButton(
+                  onPressed: () => _edit(prices),
+                  child: Text(tr('Add piece')),
                 ),
               )
             else

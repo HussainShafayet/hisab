@@ -27,6 +27,9 @@ The app is known at a glance, and every page is built from the same few parts.
   phone's own setting (`colors.xml`, `styles.xml`).
 - **Loading**: a page shows its shape (`PageSkeleton`) after a short moment; a
   small place such as a sheet shows a spinner.
+- **An empty page** has a picture of its own (`EmptyPicture`: its icon in its
+  color, with Takka asleep beside it while Fun mode is on), says what the page is
+  for, and has a button for the first thing to do.
 - **Card flights** (`CardFlight`): the card of an account, loan or goal flies to
   the page it opens, and back. Such a page starts from what the list knows, so the
   card is there in its first frame.

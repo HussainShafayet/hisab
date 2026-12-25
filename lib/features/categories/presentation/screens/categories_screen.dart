@@ -7,6 +7,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
@@ -242,6 +243,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   if (tree.isEmpty) {
                     return EmptyState(
                       icon: Icons.category_outlined,
+                      tone: BadgeTone.purple,
                       title: _type == CategoryType.expense
                           ? tr('No expense categories')
                           : tr('No income categories'),
