@@ -5,6 +5,7 @@ import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/amount_shift.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
@@ -85,7 +86,9 @@ class AccountCard extends StatelessWidget {
   static const _whiteSoft = Palette.heroSoft;
 
   /// The drawing of its kind, in the corner of a colored card.
-  Widget _art(BuildContext context, Widget child) => plain
+  Widget _art(BuildContext context, Widget child) =>
+      // Not behind the line of what the balance becomes: it is all figures there.
+      plain || balanceAfter != null
       ? child
       : ArtBackdrop(
           art: switch (account.type) {
@@ -98,6 +101,94 @@ class AccountCard extends StatelessWidget {
           child: child,
         );
 
+  /// A balance as the card writes it: a credit card says what is owed.
+  int _shown(int balance) => account.isCreditCard ? balance.abs() : balance;
+
+  /// What the balance becomes with the entry being written. It follows the
+  /// typing.
+  Widget _afterRow(ThemeData theme, int after) {
+    final card = account.isCreditCard;
+    final limit = account.creditLimit;
+    final twoLimits = account.usdLimit != null && !account.hasDollarAllowance;
+    final alarm = card
+        ? limit != null && !twoLimits && -after > limit
+        : after < 0;
+    final now = balance;
+    final afterStyle = theme.textTheme.titleMedium?.tabular.copyWith(
+      color: alarm ? Palette.heroLow : _white,
+      fontWeight: FontWeight.w700,
+    );
+    const warning = Icon(
+      Icons.warning_amber_rounded,
+      size: 16,
+      color: Palette.heroLow,
+    );
+    final afterKey = ValueKey('balance-after-${account.id}');
+    final change = now == null ? 0 : _shown(after) - _shown(now);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // The label may wrap: two cards side by side on a small phone, or big
+        // letters, leave it little room.
+        Flexible(
+          flex: slim ? 2 : 3,
+          child: Text(
+            card ? tr('Owed after this') : tr('After this'),
+            style: theme.textTheme.bodySmall?.copyWith(color: _whiteSoft),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          flex: slim ? 5 : 3,
+          child: hideBalance || now == null
+              ? Text(
+                  hideBalance ? hiddenAmountText : formatPoisha(_shown(after)),
+                  key: afterKey,
+                  style: afterStyle,
+                )
+              : slim
+              ? AmountShift(
+                  before: _shown(now),
+                  after: _shown(after),
+                  beforeKey: ValueKey('balance-${account.id}'),
+                  afterKey: afterKey,
+                  beforeStyle: theme.textTheme.bodyMedium?.tabular.copyWith(
+                    color: _whiteSoft,
+                  ),
+                  afterStyle: afterStyle,
+                  warning: alarm ? warning : null,
+                )
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (alarm)
+                        warning
+                      else if (change != 0)
+                        Icon(
+                          change > 0
+                              ? Icons.arrow_upward
+                              : Icons.arrow_downward,
+                          size: 16,
+                          color: _whiteSoft,
+                        ),
+                      const SizedBox(width: 4),
+                      RollingAmount(
+                        from: _shown(now),
+                        poisha: _shown(after),
+                        textKey: afterKey,
+                        style: afterStyle,
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -106,6 +197,8 @@ class AccountCard extends StatelessWidget {
         : account.type.color;
     final after = balanceAfter;
     final card = account.isCreditCard;
+    // On the slim card the balance moves down, next to what it becomes.
+    final shifting = slim && !hideBalance && balance != null && after != null;
     // A wallet below zero is marked; a card owes by design, so it is not.
     final low =
         balance != null &&
@@ -260,7 +353,12 @@ class AccountCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (balance != null && !stacked) ...[
+                          if (shifting) ...[
+                            const SizedBox(width: 8),
+                            _ChangePill(
+                              change: _shown(after) - _shown(balance!),
+                            ),
+                          ] else if (balance != null && !stacked) ...[
                             const SizedBox(width: 8),
                             // Half of the row, whatever the card's width (a card can
                             // sit in a narrow place): a long amount shrinks to fit.
@@ -325,78 +423,47 @@ class AccountCard extends StatelessWidget {
                           const Divider(height: 1, color: Palette.heroLine),
                           const SizedBox(height: 8),
                         ],
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // The label may wrap: two cards side by side on a
-                            // small phone, or big letters, leave it little room.
-                            Flexible(
-                              flex: 3,
-                              child: Text(
-                                card ? tr('Owed after this') : tr('After this'),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: _whiteSoft,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              flex: 2,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (card
-                                      ? (limit != null &&
-                                            !twoLimits &&
-                                            -after > limit)
-                                      : after < 0) ...[
-                                    const Icon(
-                                      Icons.warning_amber_rounded,
-                                      size: 16,
-                                      color: Palette.heroLow,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Flexible(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerRight,
-                                      child: Text(
-                                        hideBalance
-                                            ? hiddenAmountText
-                                            : formatPoisha(
-                                                card ? after.abs() : after,
-                                              ),
-                                        key: ValueKey(
-                                          'balance-after-${account.id}',
-                                        ),
-                                        style: theme
-                                            .textTheme
-                                            .titleSmall
-                                            ?.tabular
-                                            .copyWith(
-                                              color:
-                                                  (card
-                                                      ? (limit != null &&
-                                                            !twoLimits &&
-                                                            -after > limit)
-                                                      : after < 0)
-                                                  ? Palette.heroLow
-                                                  : _white,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                        _afterRow(theme, after),
                       ],
                     ],
                   ),
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How much the entry being written changes the balance, on the slim card.
+class _ChangePill extends StatelessWidget {
+  const _ChangePill({required this.change});
+
+  /// In poisha; nothing shows when it is zero.
+  final int change;
+
+  @override
+  Widget build(BuildContext context) {
+    if (change == 0) return const SizedBox.shrink();
+    return Expanded(
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Palette.heroTrack,
+            borderRadius: Corners.small,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${change > 0 ? '+' : ''}${formatPoisha(change)}',
+                key: const ValueKey('balance-change'),
+                style: Theme.of(context).textTheme.labelLarge?.tabular
+                    .copyWith(color: Colors.white),
               ),
             ),
           ),

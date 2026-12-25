@@ -114,9 +114,15 @@ mode, `turnKeyboardOn`, `turnCalculatorOn`, `openMoreDetails`.
 
 ## How the category stands (phone feedback: "category-r current balance")
 Under the category, once one is chosen, a line says what that category holds in
-the month of the entry's date (`standing-money`): *Spent on Food this month:
-৳4,200.00*, or *Received in Salary this month: ...* for income. With an amount
-typed it ends *..., ৳4,700.00 after this*.
+the month of the entry's date: *Spent on Food this month* with *৳4,200.00*
+(`standing-now`), or *Received in Salary this month* for income. While an amount
+is typed it follows live: *৳4,200.00 → ৳4,700.00* (`standing-after`).
+- A bar (`standing-bar`, `ShiftBar`) shows what was there in full color and this
+  entry in a lighter one. The whole is the budget; the entry's part turns red
+  when it goes over. Without a budget the whole is the category with this entry
+  in it, and the bar shows only while an amount is typed (`StandingLine.fill`).
+- It sits right under the category, before *Split over categories*, so the keypad
+  does not cover it. Screen readers get it as one sentence.
 - The money counts the category and everything inside it, as the budget does:
   expenses (or income) only, never transfers or balance fixes
   (`ReportsDao.ownTotalsByCategory`, `categoryAndDescendantIds`).

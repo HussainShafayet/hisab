@@ -1579,10 +1579,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ..._transferFields(context, balances)
       else ...[
         _categoryArea(context),
+        // Right under the category, where the keypad does not cover it. It is
+        // about one category, and a split has several.
+        if (_split == null) _standingNote(),
         _splitButton(on),
         _categorySuggestion(context),
-        // It is about one category, and a split has several.
-        if (_split == null) _standingNote(),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),
           account,

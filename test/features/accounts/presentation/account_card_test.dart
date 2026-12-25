@@ -50,10 +50,45 @@ void main() {
       tester,
       AccountCard(account: account(), balance: 100000, balanceAfter: 40000),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('After this'), findsOneWidget);
     expect(find.text('৳400.00'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+  });
+
+  testWidgets('the slim card puts the balance next to what it becomes', (
+    tester,
+  ) async {
+    Widget card({int? after, bool hidden = false}) => AccountCard(
+      account: account(),
+      balance: 100000,
+      balanceAfter: after,
+      hideBalance: hidden,
+      slim: true,
+    );
+    String data(String key) =>
+        tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+
+    await pump(tester, card(after: 40000));
+    await tester.pumpAndSettle();
+    expect(data('balance-1'), '৳1,000.00');
+    expect(data('balance-after-1'), '৳400.00');
+    expect(data('balance-change'), '-৳600.00');
+
+    // It rolls to the next amount instead of jumping.
+    await pump(tester, card(after: 90000));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(data('balance-after-1'), isNot(anyOf('৳400.00', '৳900.00')));
+    await tester.pumpAndSettle();
+    expect(data('balance-after-1'), '৳900.00');
+
+    // Hidden balances stay hidden while an amount is typed.
+    await pump(tester, card(after: 90000, hidden: true));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('৳1,000'), findsNothing);
+    expect(find.textContaining('৳900'), findsNothing);
+    expect(find.byKey(const ValueKey('balance-change')), findsNothing);
   });
 
   testWidgets('warns when the balance after is below zero', (tester) async {
@@ -61,6 +96,7 @@ void main() {
       tester,
       AccountCard(account: account(), balance: 10000, balanceAfter: -5000),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('-৳50.00'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
@@ -141,19 +177,27 @@ void main() {
       tester.platformDispatcher.clearAllTestValues();
     });
 
-    await pump(
-      tester,
-      AccountCard(
-        account: account(
-          name: 'A savings account with a very long name indeed',
+    for (final (slim, stacked) in [
+      (false, false),
+      (true, false),
+      (false, true),
+    ]) {
+      await pump(
+        tester,
+        AccountCard(
+          account: account(
+            name: 'A savings account with a very long name indeed',
+          ),
+          balance: 99999999999999,
+          balanceAfter: -99999999999999,
+          caption: 'From',
+          slim: slim,
+          stacked: stacked,
         ),
-        balance: 99999999999999,
-        balanceAfter: -99999999999999,
-        caption: 'From',
-      ),
-    );
-
-    expect(tester.takeException(), isNull);
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
   });
 
   test('every kind of account has its own color', () {

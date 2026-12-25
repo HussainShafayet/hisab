@@ -47,6 +47,7 @@ class StandingLine {
     this.budgetName,
     this.budgetLeft,
     this.budgetLeftAfter,
+    this.budgetLimit,
   });
 
   /// In poisha: this month in the category, without this entry.
@@ -64,6 +65,26 @@ class StandingLine {
 
   /// In poisha: what is left with this entry. Negative when it goes over.
   final int? budgetLeftAfter;
+
+  /// In poisha: the whole budget, or null when none covers the category.
+  final int? budgetLimit;
+
+  /// How full the bar is without and with this entry, 0 to 1 (more when over).
+  /// The whole is the budget; without one it is the category with this entry in
+  /// it, so the bar shows how big a part this entry is.
+  ({double before, double after})? get fill {
+    final limit = budgetLimit;
+    final left = budgetLeft;
+    final leftAfter = budgetLeftAfter;
+    if (limit != null && limit > 0 && left != null && leftAfter != null) {
+      return (
+        before: (limit - left) / limit,
+        after: (limit - leftAfter) / limit,
+      );
+    }
+    if (!hasEntry || after <= 0) return null;
+    return (before: now / after, after: 1);
+  }
 
   bool get hasEntry => after != now;
 }
@@ -84,6 +105,7 @@ StandingLine standingLine(
     now: now,
     after: now + entry,
     budgetName: budget?.categoryName,
+    budgetLimit: budget?.limit,
     budgetLeft: left,
     budgetLeftAfter: left == null ? null : left - entry,
   );

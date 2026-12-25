@@ -115,6 +115,7 @@ void main() {
           balanceAfter: -80000,
         ),
       );
+      await tester.pumpAndSettle();
 
       expect(find.text('Owed after this'), findsOneWidget);
       expect(find.text('After this'), findsNothing);

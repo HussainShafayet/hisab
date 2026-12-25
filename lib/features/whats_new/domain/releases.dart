@@ -22,6 +22,10 @@ List<Release> releases() => [
       'the arm, the more went there.',
     ),
     tr(
+      'The balance of the account and the total of the category change while '
+      'you type an amount, before you save.',
+    ),
+    tr(
       'One expense over several categories, a photo of its receipt, and the '
       'report as a PDF to share.',
     ),
