@@ -5,24 +5,37 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
 
-/// A calculator in a sheet, for a screen whose amount field is a plain number
-/// field (the rows of *Add several*): sums like `1200+350` or `450×3`, with the
+/// A calculator in a sheet, for every amount field that is a plain number field
+/// (`MoneyFormField`, the rows of *Add several*): sums like `1200+350` or `450×3`, with the
 /// result under them. Returns the amount as a plain number to put in the field
-/// (`1550`), or null when the sheet is closed without using it.
+/// (`1550`), or null when the sheet is closed without using it. [prefix] is the
+/// sign of the money; [allowNegative] also takes a result of zero or less.
 Future<String?> showAmountCalculator(
   BuildContext context, {
   String initial = '',
+  String prefix = '৳ ',
+  bool allowNegative = false,
 }) => showModalBottomSheet<String>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
-  builder: (context) => _AmountCalculatorSheet(initial: initial),
+  builder: (context) => _AmountCalculatorSheet(
+    initial: sanitizeAmountText(initial),
+    prefix: prefix,
+    allowNegative: allowNegative,
+  ),
 );
 
 class _AmountCalculatorSheet extends StatefulWidget {
-  const _AmountCalculatorSheet({required this.initial});
+  const _AmountCalculatorSheet({
+    required this.initial,
+    required this.prefix,
+    required this.allowNegative,
+  });
 
   final String initial;
+  final String prefix;
+  final bool allowNegative;
 
   @override
   State<_AmountCalculatorSheet> createState() => _AmountCalculatorSheetState();
@@ -37,11 +50,18 @@ class _AmountCalculatorSheetState extends State<_AmountCalculatorSheet> {
   void _onKey(String key) =>
       setState(() => _expression = applyKey(_expression, key));
 
+  /// A result that can go in the field.
+  bool _usable(int? result) =>
+      result != null && (result > 0 || widget.allowNegative);
+
   void _use() {
     final result = _result;
-    if (result == null || result <= 0) return;
+    if (result == null || !_usable(result)) return;
     Navigator.of(context).pop(poishaToInput(result));
   }
+
+  String _format(int amount) =>
+      widget.prefix.startsWith(r'$') ? formatUsd(amount) : formatPoisha(amount);
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +99,7 @@ class _AmountCalculatorSheetState extends State<_AmountCalculatorSheet> {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  result == null ? ' ' : '= ${formatPoisha(result)}',
+                  result == null ? ' ' : '= ${_format(result)}',
                   key: const ValueKey('calc-result'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: theme.colorScheme.primary,
@@ -94,7 +114,7 @@ class _AmountCalculatorSheetState extends State<_AmountCalculatorSheet> {
                 width: double.infinity,
                 child: FilledButton(
                   key: const ValueKey('calc-use'),
-                  onPressed: result != null && result > 0 ? _use : null,
+                  onPressed: _usable(result) ? _use : null,
                   child: Text(tr('Use this amount')),
                 ),
               ),

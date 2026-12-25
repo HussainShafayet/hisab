@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/features/transactions/presentation/widgets/amount_calculator_sheet.dart';
 
 /// A text field for an amount in taka (or dollars, with [prefix]). Typed text
 /// is read back with `parseTakaToPoisha`, which reads any amount with two
-/// decimals.
+/// decimals. A calculator button after the number adds things up, unless the
+/// field has a button of its own there.
 class MoneyFormField extends StatelessWidget {
   const MoneyFormField({
     required this.controller,
@@ -36,12 +38,30 @@ class MoneyFormField extends StatelessWidget {
   /// Shown before the number: the taka sign, or `\$ ` for dollars.
   final String prefix;
 
-  /// A button after the number, such as one that closes the field.
+  /// A button after the number in the place of the calculator, such as one that
+  /// closes the field.
   final Widget? suffixIcon;
 
   /// How much room the [suffixIcon] takes; the default is a 48 dp square. A
   /// narrow field gives it less so the number keeps its room.
   final BoxConstraints? suffixIconConstraints;
+
+  /// Opens the calculator on what is in the field and puts the result back.
+  Future<void> _calculate(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final typed = controller.text.trim();
+    final result = await showAmountCalculator(
+      context,
+      // The keypad has no sign to start with.
+      initial: typed.startsWith('-') ? '' : typed,
+      prefix: prefix,
+      allowNegative: allowNegative,
+    );
+    if (result == null || !context.mounted) return;
+    controller.text = result;
+    controller.selection = TextSelection.collapsed(offset: result.length);
+    onChanged?.call(result);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +82,13 @@ class MoneyFormField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         prefixText: prefix,
-        suffixIcon: suffixIcon,
+        suffixIcon:
+            suffixIcon ??
+            IconButton(
+              tooltip: tr('Calculator'),
+              icon: const Icon(Icons.calculate_outlined),
+              onPressed: () => _calculate(context),
+            ),
         suffixIconConstraints: suffixIconConstraints,
         helperText: helperText,
       ),

@@ -810,6 +810,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// Takes [id] as the category. A new entry then has its amount, so the
   /// keypad makes room for the rest of the form.
   void _setCategory(int id) {
+    if (_isAdding) _amountFocus.unfocus();
     setState(() {
       _categoryId = id;
       _error = null;
