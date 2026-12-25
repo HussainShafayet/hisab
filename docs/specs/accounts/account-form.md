@@ -36,3 +36,13 @@ opening balance if there is one.
   fields)
 - `test/features/transactions/presentation/small_screen_test.dart` - the form
   with a long name and a huge balance at text x1.0 and x1.5.
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+Step: *Write the name*. The sentence for a new account: "Cash starts with
+৳500.00.", or what is owed on a card. The keyboard goes from the name to the
+opening balance.

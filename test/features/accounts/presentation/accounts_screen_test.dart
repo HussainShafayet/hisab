@@ -304,10 +304,14 @@ void main() {
       await openFromMore(tester, 'Accounts');
       await openAddForm(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add account'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Enter a name'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the name'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Add account'), findsNothing);
       expect(find.text('New account'), findsOneWidget);
     });
 

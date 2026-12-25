@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -113,6 +114,9 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   );
   late AccountType _type = widget.initial?.type ?? AccountType.cash;
   late bool _includeInTotal = widget.initial?.includeInTotal ?? true;
+  final _nameFocus = FocusNode();
+  final _balanceFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -125,6 +129,9 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     _creditLimit.dispose();
     _usdLimit.dispose();
     _usdUsedBefore.dispose();
+    _nameFocus.dispose();
+    _balanceFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -354,6 +361,31 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     });
   }
 
+  /// What is still missing.
+  FormStep? get _next => _name.text.trim().isEmpty
+      ? FormStep(
+          tr('Write the name'),
+          () => goToField(_nameFocus, top: _scroll),
+          quiet: true,
+        )
+      : null;
+
+  /// What a new account starts with, in one sentence.
+  String? _sentence() {
+    if (_isEditing) return null;
+    final opening = _openingPoisha;
+    final values = {
+      'name': _name.text.trim(),
+      'amount': formatPoisha(opening.abs()),
+    };
+    if (_isCard && opening == 0) {
+      return tr('{name} starts with nothing owed.', values);
+    }
+    return opening < 0
+        ? tr('{name} starts with {amount} owed.', values)
+        : tr('{name} starts with {amount}.', values);
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([
     _name,
@@ -393,6 +425,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
@@ -438,6 +471,8 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _name,
+                    focusNode: _nameFocus,
+                    onEditingComplete: _balanceFocus.requestFocus,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => setState(() {}),
@@ -469,6 +504,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                   const SizedBox(height: 20),
                   MoneyFormField(
                     controller: _openingBalance,
+                    focusNode: _balanceFocus,
                     label: _isCard
                         ? tr('Already owed on this card')
                         : tr('Opening balance'),
@@ -587,34 +623,17 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                     onChanged: (value) =>
                         setState(() => _includeInTotal = value),
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(
-                    _isEditing ? tr('Save changes') : tr('Add account'),
-                  ),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next,
+            sentence: _sentence(),
+            error: _error,
+            saving: _saving,
+            saveLabel: _isEditing ? tr('Save changes') : tr('Add account'),
+            onSave: _save,
           ),
         ],
       ),
