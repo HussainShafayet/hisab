@@ -54,3 +54,12 @@ and what it is worth, so the answer to "is it paying?" is one number.
 - `test/features/investments/data/investments_backup_test.dart`
 - `test/features/investments/presentation/investments_ui_test.dart`
 - `test/core/database/migration_test.dart` (schema 13)
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+At the top a young plant with the name and "Growing since". Step: *Write the
+name*. The sentence says that the money is written next.

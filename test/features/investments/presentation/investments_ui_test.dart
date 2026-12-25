@@ -189,11 +189,16 @@ void main() {
 
       await tester.tap(find.widgetWithText(FilledButton, 'New investment'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('investment-form-save')));
-      await tester.pumpAndSettle();
-      expect(find.text('Enter a name'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the name'),
+        ),
+        findsOneWidget,
+      );
 
       await fill(tester, 'investment-name', 'Rahim\'s shop');
+      await tester.pumpAndSettle();
       await tapKey(tester, 'investment-form-save');
 
       expect(appBarTitle('Rahim\'s shop'), findsOneWidget);
