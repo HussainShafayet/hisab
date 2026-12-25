@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_actions.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
@@ -23,13 +24,16 @@ class LoanListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tile = DebtTile(
-      key: ValueKey('debt-${item.debt.id}'),
-      item: item,
-      today: today,
-      showPerson: showPerson,
-      onTap: () => context.push(AppRoutes.debt(item.debt.id)),
-      onLongPress: () => showLoanActions(context, ref, item),
+    final tile = CardFlight(
+      tag: 'loan-${item.debt.id}',
+      child: DebtTile(
+        key: ValueKey('debt-${item.debt.id}'),
+        item: item,
+        today: today,
+        showPerson: showPerson,
+        onTap: () => context.push(AppRoutes.debt(item.debt.id)),
+        onLongPress: () => showLoanActions(context, ref, item),
+      ),
     );
     if (item.isSettled) return tile;
 

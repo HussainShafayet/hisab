@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
@@ -465,42 +466,45 @@ class _AccountCardTile extends ConsumerWidget {
                     hidden: hidden,
                   ),
           );
-    return AccountCard(
-      key: ValueKey('account-card-${_account.id}'),
-      account: _account,
-      balance: item.balance,
-      hideBalance: hidden,
-      plain: true,
-      footer: footer,
-      onTap: () => context.push(AppRoutes.accountDetails(_account.id)),
-      trailing: PopupMenuButton<_AccountAction>(
-        icon: Icon(
-          Icons.more_vert,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        onSelected: (action) => _onAction(context, ref, action),
-        itemBuilder: (context) => [
-          PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
-          PopupMenuItem(
-            value: _AccountAction.adjust,
-            // A card owes money, so there is nothing to count on it.
-            child: Text(
-              _account.isCreditCard
-                  ? tr('Adjust balance')
-                  : tr('Check the balance'),
-            ),
+    return CardFlight(
+      tag: 'account-${_account.id}',
+      child: AccountCard(
+        key: ValueKey('account-card-${_account.id}'),
+        account: _account,
+        balance: item.balance,
+        hideBalance: hidden,
+        plain: true,
+        footer: footer,
+        onTap: () => context.push(AppRoutes.accountDetails(_account.id)),
+        trailing: PopupMenuButton<_AccountAction>(
+          icon: Icon(
+            Icons.more_vert,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          if (_account.isArchived)
+          onSelected: (action) => _onAction(context, ref, action),
+          itemBuilder: (context) => [
+            PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
             PopupMenuItem(
-              value: _AccountAction.restore,
-              child: Text(tr('Restore')),
-            )
-          else
-            PopupMenuItem(
-              value: _AccountAction.archive,
-              child: Text(tr('Archive')),
+              value: _AccountAction.adjust,
+              // A card owes money, so there is nothing to count on it.
+              child: Text(
+                _account.isCreditCard
+                    ? tr('Adjust balance')
+                    : tr('Check the balance'),
+              ),
             ),
-        ],
+            if (_account.isArchived)
+              PopupMenuItem(
+                value: _AccountAction.restore,
+                child: Text(tr('Restore')),
+              )
+            else
+              PopupMenuItem(
+                value: _AccountAction.archive,
+                child: Text(tr('Archive')),
+              ),
+          ],
+        ),
       ),
     );
   }

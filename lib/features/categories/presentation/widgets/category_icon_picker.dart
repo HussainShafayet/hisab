@@ -6,6 +6,7 @@ import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/icon_photo.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_mark.dart';
 
 enum _Kind { icons, emoji, photo }
 
@@ -167,7 +168,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
                       label: entry.key.replaceAll('_', ' '),
                       selected: widget.value == entry.key,
                       onTap: () => widget.onChanged(entry.key),
-                      child: Icon(entry.value),
+                      child: CategoryMark(entry.key),
                     ),
                 ],
               ),

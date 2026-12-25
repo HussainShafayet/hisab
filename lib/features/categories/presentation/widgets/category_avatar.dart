@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_mark.dart';
 
 /// A category's icon on a circle (or a rounded square) of its color. The icon
 /// can be one of `categoryIcons`, an emoji, or a photo from the phone, which
@@ -60,8 +61,8 @@ class CategoryAvatar extends ConsumerWidget {
         textAlign: TextAlign.center,
       );
     } else {
-      mark = Icon(
-        categoryIconFor(photoId == null ? icon : 'category'),
+      mark = CategoryMark(
+        photoId == null ? icon : 'category',
         size: radius * 1.1,
       );
     }

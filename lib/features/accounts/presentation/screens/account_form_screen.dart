@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
@@ -391,10 +392,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                 children: [
                   // How the account will look. Editing shows no balance: the
                   // opening balance is only part of it.
-                  AccountCard(
-                    key: const ValueKey('account-preview'),
-                    account: _preview,
-                    balance: _isEditing ? null : _preview.openingBalance,
+                  CardFlight(
+                    tag: 'account-${widget.initial?.id}',
+                    child: AccountCard(
+                      key: const ValueKey('account-preview'),
+                      account: _preview,
+                      balance: _isEditing ? null : _preview.openingBalance,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Text(

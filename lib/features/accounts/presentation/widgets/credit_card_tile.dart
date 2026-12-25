@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -50,11 +51,14 @@ class CreditCardTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Column(
         children: [
-          AccountCard(
-            hideBalance: hideBalance,
-            account: card.account,
-            balance: card.balance,
-            onTap: onTap,
+          CardFlight(
+            tag: 'account-${card.account.id}',
+            child: AccountCard(
+              hideBalance: hideBalance,
+              account: card.account,
+              balance: card.balance,
+              onTap: onTap,
+            ),
           ),
           CreditCardDetails(card: card, today: today, onPay: onPay),
         ],
