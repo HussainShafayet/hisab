@@ -425,6 +425,8 @@ const bnCore = <String, String>{
   '{n} rows': '{n}টি সারি',
   '{n} transactions': '{n}টি লেনদেন',
   '{percent}% of the budget used': 'বাজেটের {percent}% খরচ হয়েছে',
+  'Balance day by day': 'দিনে দিনে ব্যালেন্স',
+  'Start of the month': 'মাসের শুরু',
   '{percent}% of the month gone': 'মাসের {percent}% গেছে',
   'The line on a bar is today. A bar past it is spent faster than the days go.': 'বারের উপরের দাগটা আজকের দিন। বার দাগ পেরিয়ে গেলে দিনের চেয়ে দ্রুত খরচ হচ্ছে।',
   '{rows} rows, {columns} columns': '{rows}টি সারি, {columns}টি কলাম',

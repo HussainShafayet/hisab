@@ -21,12 +21,20 @@ Phone feedback (2026-11-05): "accounts route ta aro improve kora jay and UI also
     Not for an archived account.
   - A **month switcher** and a card with *In*, *Out* and *Net* of that month
     (`detail-summary`).
+  - **Balance day by day** (`day-balances`, `DayBalanceCard`): a line through the
+    balance at the end of each day of that month, up to today, with what it was
+    at the start and what it became (*৳500.00 → ৳47,750.00*). Touching the line
+    tells the day and its balance. Hidden balances leave the line only. Not shown
+    for a month without entries.
   - Every entry that touched the account that month, by day, as in the
     Transactions tab; a tap opens it, a long press opens Edit / Duplicate /
     Delete (`showTransactionActions`; delete has an **Undo**). *Nothing on this
     account in {month}* when there is none.
 
 ## Rules
+- `dayBalances` (`day_balances.dart`) works backwards from the balance now, taking
+  off what came after, so the line always ends at the balance on the card.
+  Balance fixes count here, as they move the balance.
 - `activityByAccount` (`account_activity.dart`): income is in, spending is out; a
   transfer is out of the sender and in to the receiver (its fee is a separate
   expense on the sender); balance fixes are left out, as in every other total.
@@ -36,5 +44,5 @@ Phone feedback (2026-11-05): "accounts route ta aro improve kora jay and UI also
   or gone) is ignored.
 
 ## Tests
-`test/features/accounts/domain/account_activity_test.dart`,
+`test/features/accounts/domain/account_activity_test.dart`, `day_balances_test.dart`,
 `test/features/accounts/presentation/account_detail_test.dart`.
