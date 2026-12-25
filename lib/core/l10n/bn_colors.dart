@@ -1,0 +1,23 @@
+/// The names of the category colors, as a screen reader says them.
+const bnColors = <String, String>{
+  'Red': 'লাল',
+  'Pink': 'গোলাপি',
+  'Purple': 'বেগুনি',
+  'Violet': 'হালকা বেগুনি',
+  'Indigo': 'নীলচে বেগুনি',
+  'Blue': 'নীল',
+  'Sky blue': 'আকাশি',
+  'Cyan': 'ফিরোজা',
+  'Teal': 'নীলচে সবুজ',
+  'Green': 'সবুজ',
+  'Light green': 'হালকা সবুজ',
+  'Orange': 'কমলা',
+  'Deep orange': 'গাঢ় কমলা',
+  'Brown': 'বাদামি',
+  'Blue grey': 'নীলচে ধূসর',
+  'Grey': 'ধূসর',
+  'Dark pink': 'গাঢ় গোলাপি',
+  'Dark brown': 'গাঢ় বাদামি',
+  'Dark green': 'গাঢ় সবুজ',
+  'Olive green': 'জলপাই সবুজ',
+};

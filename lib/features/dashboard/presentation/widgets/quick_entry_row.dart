@@ -15,6 +15,7 @@ import 'package:hishab/features/categories/presentation/widgets/category_avatar.
 import 'package:hishab/features/dashboard/domain/quick_entries.dart';
 import 'package:hishab/features/dashboard/presentation/providers/quick_entries_provider.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/dashboard_cards.dart';
+import 'package:hishab/features/transactions/domain/note_label.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
@@ -194,4 +195,4 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
 
 /// The note it is called by, or its category.
 String _label(QuickEntry entry) =>
-    entry.note.isEmpty ? categoryLabel(entry.label) : entry.label;
+    entry.note.isEmpty ? categoryLabel(entry.label) : noteLabel(entry.label);

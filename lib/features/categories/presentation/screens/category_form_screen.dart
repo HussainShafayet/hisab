@@ -496,7 +496,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                       for (final color in categoryColors)
                         ChoiceCell(
                           key: ValueKey('color-${color.toRadixString(16)}'),
-                          label: 'Color ${color.toRadixString(16)}',
+                          label: colorName(color),
                           selected: _color == color,
                           onTap: () => setState(() => _color = color),
                           child: Container(

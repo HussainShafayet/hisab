@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/l10n/bn_icon_names.dart';
+import 'package:hishab/core/l10n/translator.dart';
 
 /// Icons a category can use, by the key saved in the database. The seeded
 /// categories and the "Balance adjustment" category only use keys from here
@@ -325,3 +327,39 @@ const categoryColors = <int>[
 
 /// Color used for a brand-new category.
 const defaultCategoryColor = 0xFF26A69A;
+
+/// What the icon [key] is called: in the search, and by a screen reader.
+String iconName(String key) =>
+    (isBangla ? bnIconNames[key] : null) ?? key.replaceAll('_', ' ');
+
+/// Whether the icon [key] is what [query] looks for, in English or Bangla.
+bool iconMatches(String key, String query) {
+  final wanted = query.trim().toLowerCase();
+  return key.replaceAll('_', ' ').contains(wanted) ||
+      (bnIconNames[key]?.contains(wanted) ?? false);
+}
+
+/// What a screen reader says for the category color [color].
+String colorName(int color) => switch (color) {
+  0xFFEF5350 => tr('Red'),
+  0xFFEC407A => tr('Pink'),
+  0xFFAB47BC => tr('Purple'),
+  0xFF7E57C2 => tr('Violet'),
+  0xFF5C6BC0 => tr('Indigo'),
+  0xFF42A5F5 => tr('Blue'),
+  0xFF29B6F6 => tr('Sky blue'),
+  0xFF26C6DA => tr('Cyan'),
+  0xFF26A69A => tr('Teal'),
+  0xFF66BB6A => tr('Green'),
+  0xFF9CCC65 => tr('Light green'),
+  0xFFFFA726 => tr('Orange'),
+  0xFFFF7043 => tr('Deep orange'),
+  0xFF8D6E63 => tr('Brown'),
+  0xFF78909C => tr('Blue grey'),
+  0xFF9E9E9E => tr('Grey'),
+  0xFFD81B60 => tr('Dark pink'),
+  0xFF6D4C41 => tr('Dark brown'),
+  0xFF43A047 => tr('Dark green'),
+  0xFF7CB342 => tr('Olive green'),
+  _ => tr('Color'),
+};

@@ -105,7 +105,7 @@ Future<Uint8List> buildReportPdf(
         [
           DateFormat('d MMM').format(item.date),
           item.categoryLabel ?? tr('No category'),
-          if (item.note.isNotEmpty) item.note,
+          if (item.note.isNotEmpty) item.noteLabel,
         ].join(' · '),
         formatPoisha(item.amount),
       ]);

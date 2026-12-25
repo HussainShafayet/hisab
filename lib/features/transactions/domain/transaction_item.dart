@@ -1,6 +1,7 @@
 import 'package:hishab/features/categories/domain/category_label.dart'
     as labels;
 import 'package:hishab/features/transactions/domain/feeling.dart';
+import 'package:hishab/features/transactions/domain/note_label.dart' as notes;
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 /// A transaction together with the names the UI needs to show it.
@@ -52,6 +53,9 @@ class TransactionItem {
     null => null,
   };
   final String? categoryIcon;
+
+  /// [note] as it is shown: a note the app wrote is in the app's language.
+  String get noteLabel => notes.noteLabel(note, ofLoan: isAdjustment);
   final int? categoryColor;
 
   /// The parent of the category, when the category is a sub-category.

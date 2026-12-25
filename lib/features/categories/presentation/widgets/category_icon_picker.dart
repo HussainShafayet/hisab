@@ -131,8 +131,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
     final query = _search.text.trim().toLowerCase();
     final shown = [
       for (final entry in categoryIcons.entries)
-        if (query.isEmpty || entry.key.replaceAll('_', ' ').contains(query))
-          entry,
+        if (query.isEmpty || iconMatches(entry.key, query)) entry,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,7 +164,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
                   for (final entry in shown)
                     ChoiceCell(
                       key: ValueKey('icon-${entry.key}'),
-                      label: entry.key.replaceAll('_', ' '),
+                      label: iconName(entry.key),
                       selected: widget.value == entry.key,
                       onTap: () => widget.onChanged(entry.key),
                       child: CategoryMark(entry.key),

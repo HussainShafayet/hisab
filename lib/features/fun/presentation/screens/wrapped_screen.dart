@@ -99,7 +99,7 @@ List<WrapPage> wrappedPages(MonthWrapped w, {bool hideIncome = false}) {
         caption: [
           if (biggest.categoryName != null) biggest.categoryLabel!,
           DateFormat('d MMM').format(biggest.date),
-          if (biggest.note.isNotEmpty) biggest.note,
+          if (biggest.note.isNotEmpty) biggest.noteLabel,
         ].join(' · '),
         icon: Icons.trending_up,
       ),
