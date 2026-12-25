@@ -327,7 +327,7 @@ class WalletStrip extends ConsumerWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         itemCount: accounts.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) => SizedBox(
           width: walletCardWidth(MediaQuery.sizeOf(context).width),
           child: AccountCard(

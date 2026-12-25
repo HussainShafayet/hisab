@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -46,7 +47,7 @@ class HighlightsCard extends ConsumerWidget {
       VoidCallback? onTap,
     }) => InkWell(
       key: key,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: Corners.small,
       onTap: onTap,
       child: Container(
         width: 150,
@@ -55,13 +56,13 @@ class HighlightsCard extends ConsumerWidget {
           color: theme.colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.5,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Corners.small,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(label, style: theme.textTheme.labelMedium),
             const SizedBox(height: 2),
             Text(
@@ -164,7 +165,7 @@ class HighlightsCard extends ConsumerWidget {
                                         : colors.expense.withValues(
                                             alpha: 0.35,
                                           ),
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: Corners.tiny,
                                   ),
                                 ),
                               ),

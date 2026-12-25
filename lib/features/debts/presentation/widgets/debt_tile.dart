@@ -151,7 +151,7 @@ class DebtTile extends StatelessWidget {
                 color: amountColor,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(

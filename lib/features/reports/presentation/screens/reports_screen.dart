@@ -3,6 +3,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -200,7 +201,7 @@ class _ReportContentState extends State<_ReportContent> {
       target,
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
-          : const Duration(milliseconds: 300),
+          : Motion.normal,
     );
   }
 

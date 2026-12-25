@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:intl/intl.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -173,10 +174,7 @@ class _Mark extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(
-        color: ground,
-        borderRadius: BorderRadius.circular(13),
-      ),
+      decoration: BoxDecoration(color: ground, borderRadius: Corners.small),
       child: Icon(icon, color: ink),
     );
   }
@@ -263,7 +261,7 @@ class GroupedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const corner = Radius.circular(20);
+    const corner = Corners.cardRadius;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Material(
@@ -347,7 +345,7 @@ class TransactionSummary extends ConsumerWidget {
               ),
             ],
           ),
-          if (footer != null) ...[const SizedBox(height: 10), footer!],
+          if (footer != null) ...[const SizedBox(height: 12), footer!],
         ],
       ),
     );

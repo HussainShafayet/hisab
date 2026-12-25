@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 
@@ -18,7 +19,7 @@ class MaskedAmount extends ConsumerWidget {
     final theme = Theme.of(context);
     return Material(
       color: theme.colorScheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: Corners.card,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
         child: Row(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:hishab/core/theme/tokens.dart';
 
 /// Wraps a screen's scaffold so its add button can step aside while the list
 /// is read. Put [ScrollAwareFab] on the button itself.
@@ -99,7 +100,7 @@ class ScrollAwareFab extends StatelessWidget {
       valueListenable: scope,
       builder: (context, visible, child) => AnimatedScale(
         scale: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 180),
+        duration: Motion.quick,
         curve: Curves.easeOut,
         child: IgnorePointer(
           ignoring: !visible,

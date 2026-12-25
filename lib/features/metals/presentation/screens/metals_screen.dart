@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
@@ -19,8 +20,8 @@ import 'package:hishab/features/metals/presentation/widgets/holding_sheet.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:intl/intl.dart';
 
-const _goldColor = Color(0xFFD4A017);
-const _silverColor = Color(0xFF90A4AE);
+const _goldColor = Palette.goldMetal;
+const _silverColor = Palette.silverMetal;
 
 /// The gold and silver the person keeps, what it is worth today and, with a
 /// tap, today's market price from the internet. The price of a bhori can

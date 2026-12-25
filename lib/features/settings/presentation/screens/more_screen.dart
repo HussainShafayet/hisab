@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
@@ -579,7 +580,7 @@ class _MoreTile extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Material(
         color: colors.primaryContainer.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Corners.card,
         clipBehavior: Clip.antiAlias,
         child: tile,
       ),

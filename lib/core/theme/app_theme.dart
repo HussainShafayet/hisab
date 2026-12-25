@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/fonts.dart';
+import 'package:hishab/core/theme/palette.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/readable_width.dart';
 
 /// Material 3 light and dark themes generated from a single seed color.
@@ -8,7 +10,7 @@ import 'package:hishab/core/widgets/readable_width.dart';
 /// `abstract final class` is the Dart 3 idiom for a namespace of static members:
 /// it can neither be instantiated nor extended.
 abstract final class AppTheme {
-  static const _seed = Color(0xFF00796B);
+  static const _seed = Palette.teal;
 
   static ThemeData light() => _build(Brightness.light, FinanceColors.light);
 
@@ -50,19 +52,19 @@ abstract final class AppTheme {
       ),
       // Rounder than the default, to feel friendlier.
       cardTheme: CardThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: Corners.card),
       ),
       dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: Corners.hero),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         // The coin's gold, so adding stands apart from the teal.
-        backgroundColor: const Color(0xFFFFD166),
-        foregroundColor: const Color(0xFF1D2A00),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        backgroundColor: Palette.gold,
+        foregroundColor: Palette.onGold,
+        shape: RoundedRectangleBorder(borderRadius: Corners.card),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: Corners.small),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -482,7 +483,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                         color: Theme.of(context)
                             .colorScheme
                             .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: Corners.small,
                       ),
                       child: Text(
                         tr(
@@ -633,11 +634,11 @@ class _TypeTile extends StatelessWidget {
       child: InkWell(
         key: ValueKey('type-${type.name}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Corners.card,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: Corners.card,
             color: selected ? scheme.primaryContainer : null,
             border: Border.all(
               color: selected ? scheme.primary : scheme.outlineVariant,
@@ -651,7 +652,7 @@ class _TypeTile extends StatelessWidget {
                 radius: 18,
                 child: Icon(type.icon, color: Colors.white, size: 20),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   type.label,

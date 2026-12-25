@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
@@ -118,7 +119,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                     child: PressSink(
                       child: Material(
                         color: theme.colorScheme.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: Corners.card,
                         clipBehavior: Clip.antiAlias,
                         child: Tooltip(
                           // Also what a screen reader says the tap does.
@@ -148,7 +149,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                                           square: true,
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
+                                      const SizedBox(height: 8),
                                     ],
                                     Text(
                                       entry.label,

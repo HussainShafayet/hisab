@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
@@ -94,7 +95,7 @@ class _Shortcut extends StatelessWidget {
     return Expanded(
       child: PressSink(
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Corners.card,
           onTap: () => context.push(route),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),

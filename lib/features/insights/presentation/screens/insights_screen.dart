@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -98,7 +99,7 @@ class InsightRow extends StatelessWidget {
     final linked = insight.link != null;
     return InkWell(
       key: ValueKey('insight-row-${insight.kind.name}'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: Corners.small,
       onTap: linked ? () => openInsight(context, insight) : null,
       child: Padding(
         padding: const EdgeInsets.only(top: 12),

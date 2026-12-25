@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -551,7 +552,7 @@ class _Summary extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.schedule, size: 18, color: colors.expense),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       totals.overdueCount == 1
@@ -598,7 +599,7 @@ class _UpcomingCard extends StatelessWidget {
             for (final due in dues)
               InkWell(
                 key: ValueKey('upcoming-${due.item.debt.id}'),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: Corners.small,
                 onTap: () => context.push(AppRoutes.debt(due.item.debt.id)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),

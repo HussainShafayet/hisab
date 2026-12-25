@@ -100,7 +100,7 @@ class ChallengeTile extends StatelessWidget {
                       backgroundColor:
                           theme.colorScheme.surfaceContainerHighest,
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       challengeStatusLine(item, today),
                       key: ValueKey('challenge-status-${item.challenge.id}'),

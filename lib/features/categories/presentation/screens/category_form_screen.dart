@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
@@ -257,7 +258,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: Corners.card,
                     ),
                     child: Row(
                       children: [
@@ -368,7 +369,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                   InkWell(
                     key: const ValueKey('parent-field'),
                     onTap: _chooseParent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: Corners.small,
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: tr('Inside'),
@@ -477,13 +478,13 @@ class _PickerCell extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Corners.small,
         child: Container(
           width: 48,
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Corners.small,
             color: selected ? scheme.primaryContainer : null,
             border: Border.all(
               color: selected ? scheme.primary : scheme.outlineVariant,
@@ -514,7 +515,7 @@ class _ParentSuggestionBanner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
         decoration: BoxDecoration(
           color: theme.colorScheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Corners.small,
         ),
         child: Row(
           children: [

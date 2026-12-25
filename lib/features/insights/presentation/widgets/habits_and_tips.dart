@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -65,7 +66,7 @@ class HabitsCard extends ConsumerWidget {
             for (final habit in habits)
               InkWell(
                 key: ValueKey('habit-${habit.categoryId}'),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: Corners.small,
                 onTap: () => ReportLinks.category(
                   context,
                   ref,

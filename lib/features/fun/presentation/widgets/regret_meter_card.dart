@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/transactions/domain/feeling_summary.dart';
@@ -32,7 +33,7 @@ class RegretMeterCard extends ConsumerWidget {
             height: 10,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +61,7 @@ class RegretMeterCard extends ConsumerWidget {
         ? const SizedBox.shrink()
         : Expanded(
             flex: amount,
-            child: ColoredBox(color: color, child: const SizedBox(height: 10)),
+            child: ColoredBox(color: color, child: const SizedBox(height: 12)),
           );
 
     return Card(
@@ -75,9 +76,9 @@ class RegretMeterCard extends ConsumerWidget {
               tr('How your spending felt'),
               style: theme.textTheme.titleSmall,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: Corners.tiny,
               child: Row(
                 children: [
                   part(needColor, summary.need),
@@ -86,7 +87,7 @@ class RegretMeterCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Row(
               children: [
                 legend(needColor, tr('Needed'), summary.need),
@@ -94,7 +95,7 @@ class RegretMeterCard extends ConsumerWidget {
                 legend(regretColor, tr('Regret'), summary.regret),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               regretLine(summary, formatPoisha(summary.regret)),
               key: const ValueKey('regret-line'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/motion.dart';
 
 /// The five tabs' screens, only the one at [index] showing. Every tab stays
@@ -20,7 +21,7 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
   // Short, so the tab is ready to use almost at once.
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 220),
+    duration: Motion.normal,
     value: 1,
   );
   late final CurvedAnimation _curve = CurvedAnimation(

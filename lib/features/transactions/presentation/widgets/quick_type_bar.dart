@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/transactions/domain/add_transaction_options.dart';
@@ -139,7 +140,7 @@ class _Pill extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: Corners.card,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

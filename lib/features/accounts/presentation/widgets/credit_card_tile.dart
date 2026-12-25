@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -162,7 +163,7 @@ class _OverLimit extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
       decoration: BoxDecoration(
         color: colors.expense.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Corners.small,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

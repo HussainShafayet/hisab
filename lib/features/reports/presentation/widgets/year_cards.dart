@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
@@ -56,10 +57,7 @@ class MonthByMonthCard extends ConsumerWidget {
           width: poisha <= 0
               ? 0
               : (box.maxWidth * poisha / peak).clamp(2, box.maxWidth),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
+          decoration: BoxDecoration(color: color, borderRadius: Corners.tiny),
         ),
       ),
     );
@@ -94,7 +92,7 @@ class MonthByMonthCard extends ConsumerWidget {
                           children: [
                             if (!incomeHidden) ...[
                               bar(month.totals.income, colors.income),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 4),
                             ],
                             bar(month.totals.expense, colors.expense),
                           ],

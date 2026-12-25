@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/motion.dart';
@@ -17,13 +19,13 @@ import 'package:hishab/features/settings/presentation/providers/settings_provide
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 import 'package:intl/intl.dart';
 
-const _soft = Color(0xCCFFFFFF);
+const _soft = Palette.heroSoft;
 
 /// The ring's color on the card's dark teal, which is the same in both themes.
 Color heroRingColor(BudgetLevel level) => switch (level) {
-  BudgetLevel.ok => const Color(0xFFFFD166),
-  BudgetLevel.warning => const Color(0xFFFFB74D),
-  BudgetLevel.over => const Color(0xFFFF9E94),
+  BudgetLevel.ok => Palette.gold,
+  BudgetLevel.warning => Palette.heroWarning,
+  BudgetLevel.over => Palette.heroOver,
 };
 
 /// The top of Home: what all accounts hold, what came and went this month, the
@@ -55,7 +57,7 @@ class HomeHeroCard extends ConsumerWidget {
     final incomeHidden = ref.watch(incomeHiddenProvider);
     final big = theme.textTheme.displaySmall?.tabular.copyWith(
       fontWeight: FontWeight.w700,
-      color: balance < 0 && !hidden ? const Color(0xFFFFE082) : Colors.white,
+      color: balance < 0 && !hidden ? Palette.heroLow : Colors.white,
     );
     final flowStyle = theme.textTheme.titleSmall?.tabular.copyWith(
       fontWeight: FontWeight.w600,
@@ -80,7 +82,7 @@ class HomeHeroCard extends ConsumerWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: _soft),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             fit(
               hidden
                   ? Text(
@@ -107,7 +109,7 @@ class HomeHeroCard extends ConsumerWidget {
         sheen: true,
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: Corners.hero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => context.push(AppRoutes.accounts),
@@ -160,7 +162,7 @@ class HomeHeroCard extends ConsumerWidget {
                                     )
                                   : AnimatedAmount(poisha: balance, style: big),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Wrap(
                               spacing: 16,
                               runSpacing: 4,
@@ -168,7 +170,7 @@ class HomeHeroCard extends ConsumerWidget {
                                 flow(
                                   tr('In'),
                                   totals.income,
-                                  const Color(0xFFC8F5CE),
+                                  Palette.heroIncome,
                                   covered: incomeHidden
                                       ? HiddenIncome(
                                           spent: spentShare(
@@ -184,7 +186,7 @@ class HomeHeroCard extends ConsumerWidget {
                                 flow(
                                   tr('Out'),
                                   totals.expense,
-                                  const Color(0xFFFFD0CB),
+                                  Palette.heroExpense,
                                 ),
                               ],
                             ),
@@ -230,7 +232,7 @@ class _BudgetRing extends StatelessWidget {
       child: MergeSemantics(
         child: InkWell(
           key: const ValueKey('budget-ring'),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Corners.card,
           onTap: () => context.go(AppRoutes.budget),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -261,7 +263,7 @@ class _BudgetRing extends StatelessWidget {
                                       value: value,
                                       strokeWidth: 8,
                                       color: heroRingColor(item.progress.level),
-                                      backgroundColor: const Color(0x33FFFFFF),
+                                      backgroundColor: Palette.heroTrack,
                                     ),
                               ),
                             ),
@@ -397,19 +399,19 @@ class _LinePainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x4D8FE8D8), Color(0x008FE8D8)],
+            colors: [Palette.heroMintGlow, Palette.heroMintClear],
           ).createShader(Offset.zero & size),
       )
       ..drawPath(
         line,
         Paint()
-          ..color = const Color(0xFF8FE8D8)
+          ..color = Palette.heroMint
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round,
       )
-      ..drawCircle(tip, edge, Paint()..color = const Color(0xFFFFD166));
+      ..drawCircle(tip, edge, Paint()..color = Palette.gold);
   }
 
   @override

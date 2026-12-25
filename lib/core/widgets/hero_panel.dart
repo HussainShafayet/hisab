@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
+import 'package:hishab/core/theme/palette.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 
 /// Text and marks on the brand teal of the top cards, the same in both themes.
-const heroSoft = Color(0xCCFFFFFF);
-const heroIncome = Color(0xFFC8F5CE);
-const heroExpense = Color(0xFFFFD0CB);
-const heroAmber = Color(0xFFFFD166);
-const heroLow = Color(0xFFFFE082);
-const heroTile = Color(0x1FFFFFFF);
+const heroSoft = Palette.heroSoft;
+const heroIncome = Palette.heroIncome;
+const heroExpense = Palette.heroExpense;
+const heroAmber = Palette.gold;
+const heroLow = Palette.heroLow;
+const heroTile = Palette.heroTile;
 
 /// The teal card at the top of a screen, with white text on it.
 class HeroPanel extends StatelessWidget {
@@ -31,7 +33,7 @@ class HeroPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(28);
+    final radius = Corners.hero;
     final theme = Theme.of(context);
     return Container(
       margin: margin,
@@ -67,7 +69,7 @@ class HeroChip extends StatelessWidget {
   const HeroChip(
     this.child, {
     this.background = heroAmber,
-    this.foreground = const Color(0xFF3A2A00),
+    this.foreground = Palette.onPill,
     super.key,
   });
 
@@ -78,10 +80,7 @@ class HeroChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: background, borderRadius: Corners.small),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         child: DefaultTextStyle.merge(
@@ -115,7 +114,7 @@ class HeroTile extends StatelessWidget {
     return MergeSemantics(
       child: Material(
         color: heroTile,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Corners.card,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
@@ -80,7 +82,7 @@ class AccountCard extends StatelessWidget {
   final Widget? footer;
 
   static const _white = Colors.white;
-  static const _whiteSoft = Color(0xCCFFFFFF);
+  static const _whiteSoft = Palette.heroSoft;
 
   /// The drawing of its kind, in the corner of a colored card.
   Widget _art(BuildContext context, Widget child) => plain
@@ -129,9 +131,7 @@ class AccountCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final ink = plain ? scheme.onSurface : _white;
     final soft = plain ? scheme.onSurfaceVariant : _whiteSoft;
-    final warn = plain
-        ? context.financeColors.expense
-        : const Color(0xFFFFE082);
+    final warn = plain ? context.financeColors.expense : Palette.heroLow;
 
     // A plain card names only what is unusual about a balance.
     final labelled = !plain || card || low;
@@ -187,7 +187,7 @@ class AccountCard extends StatelessWidget {
         enabled: onTap != null,
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Corners.card,
           clipBehavior: Clip.antiAlias,
           child: Ink(
             decoration: BoxDecoration(
@@ -275,7 +275,7 @@ class AccountCard extends StatelessWidget {
                         ],
                       ),
                       if (stacked && balance != null) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         balanceColumn(
                           CrossAxisAlignment.start,
                           Alignment.centerLeft,
@@ -302,7 +302,7 @@ class AccountCard extends StatelessWidget {
                           card &&
                           limit != null &&
                           balance != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         _LimitBar(
                           owed: balance! < 0 ? -balance! : 0,
                           limit: limit,
@@ -313,7 +313,7 @@ class AccountCard extends StatelessWidget {
                           !hideBalance &&
                           showAllowance &&
                           account.hasDollarAllowance) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         DollarAllowanceBar(account: account, plain: plain),
                       ],
                       ?footer,
@@ -322,7 +322,7 @@ class AccountCard extends StatelessWidget {
                           const SizedBox(height: 2)
                         else ...[
                           const SizedBox(height: 8),
-                          const Divider(height: 1, color: Color(0x55FFFFFF)),
+                          const Divider(height: 1, color: Palette.heroLine),
                           const SizedBox(height: 8),
                         ],
                         Row(
@@ -353,7 +353,7 @@ class AccountCard extends StatelessWidget {
                                     const Icon(
                                       Icons.warning_amber_rounded,
                                       size: 16,
-                                      color: Color(0xFFFFE082),
+                                      color: Palette.heroLow,
                                     ),
                                     const SizedBox(width: 4),
                                   ],
@@ -381,7 +381,7 @@ class AccountCard extends StatelessWidget {
                                                             !twoLimits &&
                                                             -after > limit)
                                                       : after < 0)
-                                                  ? const Color(0xFFFFE082)
+                                                  ? Palette.heroLow
                                                   : _white,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -416,7 +416,7 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: const Color(0x33FFFFFF),
+      backgroundColor: Palette.heroTrack,
       child: Icon(icon, color: Colors.white, size: radius < 20 ? 18 : null),
     );
   }
@@ -455,7 +455,7 @@ class _LimitBar extends StatelessWidget {
   /// On the screen's own ground instead of a colored card.
   final bool plain;
 
-  static const _amber = Color(0xFFFFE082);
+  static const _amber = Palette.heroLow;
 
   @override
   Widget build(BuildContext context) {
@@ -468,7 +468,7 @@ class _LimitBar extends StatelessWidget {
           ? warn
           : plain
           ? theme.colorScheme.onSurfaceVariant
-          : const Color(0xCCFFFFFF),
+          : Palette.heroSoft,
     );
 
     return Column(
@@ -484,7 +484,7 @@ class _LimitBar extends StatelessWidget {
               : Colors.white,
           backgroundColor: plain
               ? theme.colorScheme.surfaceContainerHighest
-              : const Color(0x33FFFFFF),
+              : Palette.heroTrack,
         ),
         const SizedBox(height: 4),
         Row(

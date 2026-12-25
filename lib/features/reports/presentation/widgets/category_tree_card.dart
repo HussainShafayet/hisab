@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/reports/presentation/report_links.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
@@ -224,7 +225,7 @@ class _TreeRow extends StatelessWidget {
     return InkWell(
       key: ValueKey('tree-row-$id$suffix'),
       onTap: hasChildren ? onToggle : onOpen,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: Corners.small,
       child: Padding(
         padding: EdgeInsets.fromLTRB(row.depth * 16.0, 6, 0, 6),
         child: Column(
@@ -248,7 +249,7 @@ class _TreeRow extends StatelessWidget {
                   color: category.color,
                   radius: 14,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   flex: 3,
                   child: Text(

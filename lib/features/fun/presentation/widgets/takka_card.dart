@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/fun/domain/quips.dart';
 import 'package:hishab/features/fun/presentation/widgets/takka.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
@@ -44,14 +45,14 @@ class _TakkaCardState extends ConsumerState<TakkaCard> {
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHigh,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(4),
-                  topRight: Radius.circular(16),
-                  bottomLeft: Radius.circular(16),
-                  bottomRight: Radius.circular(16),
+                  topLeft: Corners.tinyRadius,
+                  topRight: Corners.cardRadius,
+                  bottomLeft: Corners.cardRadius,
+                  bottomRight: Corners.cardRadius,
                 ),
               ),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
+                duration: Motion.normal,
                 child: Text(
                   tr(quip.text),
                   key: ValueKey(quip.text),

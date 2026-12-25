@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/app.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/database/database_provider.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -156,10 +157,7 @@ void main() {
       await openTab(tester, 'Reports');
       await finish(tester);
       final chart = find.byType(BarChart, skipOffstage: false);
-      expect(
-        tester.widget<BarChart>(chart).duration,
-        const Duration(milliseconds: 350),
-      );
+      expect(tester.widget<BarChart>(chart).duration, Motion.normal);
     });
   });
 

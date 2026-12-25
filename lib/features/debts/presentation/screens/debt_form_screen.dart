@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -266,7 +267,7 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
         InkWell(
           key: const ValueKey('paid-for-me-category'),
           onTap: _chooseCategory,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Corners.small,
           child: InputDecorator(
             decoration: InputDecoration(
               labelText: tr('Expense category'),
@@ -569,14 +570,14 @@ class _DirectionTile extends StatelessWidget {
       child: Material(
         color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Corners.small,
           side: BorderSide(
             color: selected ? scheme.primary : scheme.outlineVariant,
           ),
         ),
         child: InkWell(
           onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Corners.small,
           child: Opacity(
             opacity: enabled || selected ? 1 : 0.5,
             child: Padding(
@@ -585,7 +586,7 @@ class _DirectionTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(icon, size: 20),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(title, style: theme.textTheme.titleSmall),
                   Text(subtitle, style: theme.textTheme.bodySmall),
                 ],

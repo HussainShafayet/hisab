@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 
 /// A short tick in the middle of the screen with a light vibration: what was
 /// written is saved. It stays a moment even when the screen that saved has
@@ -33,7 +34,7 @@ class _SaveTickState extends State<SaveTick>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: Motion.grow,
   );
   late final _opacity = TweenSequence<double>([
     TweenSequenceItem(tween: Tween(begin: 0, end: 1), weight: 20),
