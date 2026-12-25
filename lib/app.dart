@@ -8,6 +8,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/alert_route.dart';
 import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/theme/app_theme.dart';
+import 'package:hishab/core/theme/opening_look.dart';
 import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
@@ -97,6 +98,11 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     pendingNotificationRoute.addListener(_openTappedNotification);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openTappedNotification(),
+    );
+    ref.listenManual(
+      preferencesProvider.select((p) => p.theme),
+      (_, theme) => ref.read(openingLookProvider).set(theme.name),
+      fireImmediately: true,
     );
   }
 

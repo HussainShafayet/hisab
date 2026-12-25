@@ -2,6 +2,7 @@ package com.hishab.app
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.app.UiModeManager
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -71,6 +72,26 @@ class MainActivity : FlutterActivity() {
                     // No browser or no email app on the phone.
                     result.success(false)
                 }
+            }
+        // The screen before the app draws itself takes the app's own theme.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/look")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val manager = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+                    manager.setApplicationNightMode(
+                        when (call.argument<String>("theme")) {
+                            "light" -> UiModeManager.MODE_NIGHT_NO
+                            "dark" -> UiModeManager.MODE_NIGHT_YES
+                            // For one app this means: as the phone.
+                            else -> UiModeManager.MODE_NIGHT_AUTO
+                        },
+                    )
+                }
+                result.success(null)
             }
         // App lock: the phone's own screen lock.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/app_lock")
