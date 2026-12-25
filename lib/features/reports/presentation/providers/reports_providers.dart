@@ -3,6 +3,7 @@ import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/reports/data/reports_repository.dart';
+import 'package:hishab/features/reports/domain/balance_point.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
 import 'package:hishab/features/reports/domain/report_data.dart';
@@ -31,6 +32,15 @@ final yearMonthsProvider = FutureProvider.autoDispose
           .watch(reportsRepositoryProvider)
           .monthlyTotals(DateTime(year, 12), count: 12);
     });
+
+/// The total balance at the end of each of the last months, up to now. It is
+/// calculated again after any change to the data.
+final balanceHistoryProvider = FutureProvider.autoDispose<List<BalancePoint>>((
+  ref,
+) {
+  ref.watch(dataChangesProvider);
+  return ref.watch(reportsRepositoryProvider).balanceHistory(ref.watchNow());
+});
 
 /// What this month's money came to for every category, groups included: a
 /// group's amount is its own money plus everything inside it. Expense and

@@ -20,6 +20,9 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// were added after [version] back out, so the file looks as that version left
 /// it and the upgrade can add them again.
 Future<void> dropColumnsAfter(AppDatabase db, int version) async {
+  if (version < 27) {
+    await db.customStatement('DROP TABLE IF EXISTS receipt_photos');
+  }
   if (version < 26) {
     await db.customStatement(
       'ALTER TABLE accounts DROP COLUMN usd_matched_due',
@@ -204,7 +207,7 @@ void main() {
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
       // Every upgrade step ran, up to the current version.
-      expect(version.read<int>('user_version'), 26);
+      expect(version.read<int>('user_version'), 27);
     },
   );
 
@@ -234,7 +237,7 @@ void main() {
     expect(await db.settingsDao.getAll(), {'language': 'bangla'});
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 3 adds the loan tables', () async {
@@ -277,7 +280,7 @@ void main() {
     expect((await db.debtsDao.getWithPaid(debt))!.paid, 400);
     expect((await db.accountsDao.getById(account))!.name, 'Cash');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 5 adds the credit card columns', () async {
@@ -317,7 +320,32 @@ void main() {
     expect(saved.creditLimit, 5000000);
     expect(saved.billDueDay, 15);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
+  });
+
+  test('upgrading from version 26 adds the receipt photos', () async {
+    final dir = Directory.systemTemp.createTempSync('hishab_migration_test_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/test.sqlite');
+
+    var db = AppDatabase.withExecutor(
+      NativeDatabase(file),
+      seedDefaults: false,
+    );
+    await db.accountsDao.insertAccount(
+      AccountsCompanion.insert(name: 'Cash', type: AccountType.cash),
+    );
+    await dropColumnsAfter(db, 26);
+    await db.customStatement('PRAGMA user_version = 26');
+    await db.close();
+
+    db = AppDatabase.withExecutor(NativeDatabase(file), seedDefaults: false);
+    addTearDown(db.close);
+
+    expect(await db.select(db.accounts).get(), hasLength(1));
+    expect(await db.receiptPhotosDao.getAll(), isEmpty);
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 25 adds the matched dollars', () async {
@@ -355,7 +383,7 @@ void main() {
     );
     expect((await db.accountsDao.getById(line))!.usdMatchedDue, 900);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 24 adds the dollar allowance columns', () async {
@@ -405,7 +433,7 @@ void main() {
     expect(after.usdCycleStart, DateTime(2026, 3, 1));
     expect(after.usdUsedBefore, 5000);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 6 adds the dollar columns', () async {
@@ -460,7 +488,7 @@ void main() {
     expect((await db.accountsDao.getById(card))!.usdLimit, 25000);
     expect((await db.transactionsDao.getById(after))!.usdAmount, 2500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 7 adds the savings goal tables', () async {
@@ -493,7 +521,7 @@ void main() {
     );
     expect((await db.goalsDao.getWithSaved(goal))!.saved, 1500);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 8 adds tags', () async {
@@ -545,7 +573,7 @@ void main() {
     );
     expect((await db.transactionsDao.getById(after))!.tagId, trip);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 9 adds the bazar list tables', () async {
@@ -576,7 +604,7 @@ void main() {
     expect((await db.bazarDao.getItem(id))!.quantity, 1);
     expect((await db.bazarDao.priceFor('rice'))!.price, 12000);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test(
@@ -603,7 +631,7 @@ void main() {
         contains('app_settings'),
       );
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 26);
+      expect(version.read<int>('user_version'), 27);
       expect(
         tables.map((t) => t.read<String>('name')),
         containsAll(['debts', 'debt_payments', 'recurring_rules']),
@@ -637,7 +665,7 @@ void main() {
     );
     expect((await db.metalsDao.getById(id))!.name, 'Necklace');
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 12 adds the investment tables', () async {
@@ -681,7 +709,7 @@ void main() {
         .get();
     expect(indexes, hasLength(1));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 13 adds the notification history', () async {
@@ -713,7 +741,7 @@ void main() {
     expect(rows.single.title, 'Bill');
     expect(rows.single.seen, isFalse);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 26);
+    expect(version.read<int>('user_version'), 27);
   });
 
   test('upgrading from version 14 adds the challenges table', () async {
@@ -939,7 +967,7 @@ void main() {
         for (final c in columns) c.read<String>('name'),
       ], contains('transaction_id'));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 26);
+      expect(version.read<int>('user_version'), 27);
     },
   );
 
@@ -1002,7 +1030,7 @@ void main() {
       addTearDown(db.close);
 
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 26);
+      expect(version.read<int>('user_version'), 27);
       // Every entry is still in its own category.
       for (final MapEntry(key: category, value: tx) in entries.entries) {
         expect((await db.transactionsDao.getById(tx))!.categoryId, category);

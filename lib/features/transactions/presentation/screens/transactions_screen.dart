@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
@@ -34,7 +35,15 @@ import 'package:hishab/features/transactions/presentation/widgets/transaction_ti
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({this.initialFilter, this.title, super.key});
+  const TransactionsScreen({
+    this.initialFilter,
+    this.title,
+    this.startSelecting = false,
+    super.key,
+  });
+
+  /// Opens with the ticks on, to choose several entries at once.
+  final bool startSelecting;
 
   /// The filter the list starts with, when it is opened from a report.
   final TransactionFilter? initialFilter;
@@ -61,7 +70,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _hiddenIds = <int>{};
 
   /// Several rows are being chosen, to change or delete them together.
-  bool _selecting = false;
+  late bool _selecting = widget.startSelecting;
   final _selected = <int>{};
 
   @override
@@ -557,6 +566,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       if (_filter.isActive) {
         return EmptyState(
           icon: Icons.search_off,
+          tone: BadgeTone.blue,
           title: tr('No results'),
           message: tr('Nothing found. Try a different search or filter.'),
           action: FilledButton(
@@ -567,6 +577,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       }
       return EmptyState(
         icon: Icons.receipt_long_outlined,
+        tone: BadgeTone.blue,
         title: tr('Nothing recorded in {month}', {'month': monthLabel(_month)}),
         message: tr('Tap + to add one.'),
         action: FilledButton(

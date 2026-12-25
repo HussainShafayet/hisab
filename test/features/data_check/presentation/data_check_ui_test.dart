@@ -14,7 +14,7 @@ Finder appBarTitle(String title) =>
 Future<void> openCheck(WidgetTester tester, AppDatabase db) async {
   useTallScreen(tester);
   await pumpAppWithDatabase(tester, db);
-  await openFromMore(tester, 'Entries to check');
+  await openFromMore(tester, 'Clean up');
 }
 
 Future<int> spend(
@@ -44,8 +44,46 @@ void main() {
 
     await openCheck(tester, db);
 
-    expect(appBarTitle('Entries to check'), findsOneWidget);
+    expect(appBarTitle('Clean up'), findsOneWidget);
     expect(find.text('Everything looks fine'), findsOneWidget);
+  });
+
+  testWithDatabase('the tools are together at the top and open', (
+    tester,
+    db,
+  ) async {
+    await seedBasics(db);
+    await openCheck(tester, db);
+
+    // Merging asks first.
+    await tester.tap(find.byKey(const ValueKey('clean-categoryTidy')));
+    await tester.pumpAndSettle();
+    expect(find.text('Merge doubled categories?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // The list opens with the ticks on.
+    await tester.tap(find.byKey(const ValueKey('clean-bulkEdit')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('selection-category')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // The balance check asks which account.
+    await tester.tap(find.byKey(const ValueKey('clean-balanceAudit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Which account?'), findsOneWidget);
+    await tester.tap(
+      find
+          .byWidgetPredicate(
+            (w) => w.key.toString().contains('account-option-'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(appBarTitle('Check the balance'), findsOneWidget);
   });
 
   testWithDatabase('an empty app is fine too', (tester, db) async {
@@ -201,7 +239,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Entries to check'), findsOneWidget);
-    expect(find.text('Duplicates, odd dates and amounts'), findsOneWidget);
+    expect(find.text('Clean up'), findsOneWidget);
+    expect(find.text('Find mistakes and put things in order'), findsOneWidget);
   });
 }

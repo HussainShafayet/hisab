@@ -46,6 +46,8 @@ enum AppFeature {
   searchFilters(FeatureGroup.entering, FeatureMode.medium),
   smsPaste(FeatureGroup.entering, FeatureMode.medium),
   addSeveral(FeatureGroup.entering, FeatureMode.medium),
+  splitEntry(FeatureGroup.entering, FeatureMode.medium),
+  receipts(FeatureGroup.entering, FeatureMode.medium),
   csvImport(FeatureGroup.entering, FeatureMode.medium),
   recurring(FeatureGroup.plans, FeatureMode.medium),
   goals(FeatureGroup.plans, FeatureMode.medium),

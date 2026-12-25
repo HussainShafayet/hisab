@@ -61,6 +61,8 @@ String featureTitle(AppFeature feature) => switch (feature) {
   AppFeature.searchFilters => tr('Search filters'),
   AppFeature.smsPaste => tr('Paste an SMS'),
   AppFeature.addSeveral => tr('Add several entries'),
+  AppFeature.splitEntry => tr('Split over categories'),
+  AppFeature.receipts => tr('Photo of the receipt'),
   AppFeature.csvImport => tr('Import from CSV'),
   AppFeature.recurring => tr('Recurring bills and salary'),
   AppFeature.goals => tr('Savings goals'),
@@ -103,6 +105,8 @@ String featureHelp(AppFeature feature) => switch (feature) {
     'Paste a bank or bKash message and the entry fills itself.',
   ),
   AppFeature.addSeveral => tr('Write many entries on one screen, save once.'),
+  AppFeature.splitEntry => tr('One receipt, several categories.'),
+  AppFeature.receipts => tr('Keep a photo of the receipt with an entry.'),
   AppFeature.csvImport => tr('Bring in entries from a spreadsheet (CSV).'),
   AppFeature.recurring => tr('Rent, bills and salary, entered once'),
   AppFeature.goals => tr('Save up for Eid, a laptop or a trip'),
@@ -114,7 +118,8 @@ String featureHelp(AppFeature feature) => switch (feature) {
   AppFeature.creditCards => tr('Card limit, bill day and bill reminders.'),
   AppFeature.zakat => tr('How much zakat is due'),
   AppFeature.reportsExtras => tr(
-    'The year view, spending by account, income by category, savings rate.',
+    'The year view, total balance over time, spending by account, income by '
+    'category, savings rate.',
   ),
   AppFeature.moneyLasts => tr('How many days your money lasts at this pace.'),
   AppFeature.homeShortcuts => tr('A row of quick buttons on Home.'),
@@ -133,7 +138,7 @@ String featureHelp(AppFeature feature) => switch (feature) {
   AppFeature.splitBill => tr('Share a bill with friends'),
   AppFeature.bazarForm => tr('Read the bazar list from a Google Form.'),
   AppFeature.feelings => tr(
-    'Write how an entry felt, and see the regret meter.',
+    'Mark an expense Needed, Wanted or Regret, and see the month on Home.',
   ),
   AppFeature.insights => tr('What your spending says'),
   AppFeature.wrapped => tr('Your month as a short story'),

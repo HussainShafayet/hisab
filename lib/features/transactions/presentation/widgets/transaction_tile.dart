@@ -74,6 +74,7 @@ class TransactionTile extends ConsumerWidget {
       if (item.usdAmount != null) formatUsd(item.usdAmount!),
       if (item.tagName != null) '#${item.tagName}',
       if (item.feeling == Feeling.regret) tr('Regret'),
+      if (item.hasReceipt) tr('Receipt'),
       // A correction is not real income or spending, so it is drawn in the
       // neutral color and says why the day and month totals skip it.
       if (item.isAdjustment)
@@ -307,7 +308,7 @@ class TransactionSummary extends ConsumerWidget {
     const white = TextStyle(color: Colors.white);
 
     return HeroPanel(
-      art: CardArt.receipt,
+      art: CardArt.coin,
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       child: Column(
         children: [

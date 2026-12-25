@@ -99,6 +99,10 @@ class MarkPen {
   void stroke(double x1, double y1, double x2, double y2) =>
       _canvas.drawLine(Offset(x1, y1), Offset(x2, y2), _line);
 
+  /// A wheel.
+  void ring(double x, double y, double radius) =>
+      _canvas.drawCircle(Offset(x, y), radius - 0.9, _line);
+
   /// The lower half of a round bowl.
   void bowl(double left, double top, double right, double depth) => path(
     Path()..addArc(
@@ -416,4 +420,205 @@ final categoryDrawings = <String, void Function(MarkPen)>{
         ..close(),
       soft: true,
     ),
+  // A cycle rickshaw with its hood up.
+  'rickshaw': (p) => p
+    ..path(
+      Path()
+        ..moveTo(1.5, 13)
+        ..quadraticBezierTo(1.5, 3.5, 10.5, 3.5)
+        ..lineTo(12.5, 7)
+        ..lineTo(8.5, 13)
+        ..close(),
+    )
+    ..box(2, 13.6, 12.5, 16, corner: 1, soft: true)
+    ..ring(6.5, 18, 4)
+    ..ring(19, 18, 4)
+    ..line(
+      Path()
+        ..moveTo(10.5, 16)
+        ..lineTo(15.5, 16)
+        ..lineTo(17, 9.5)
+        ..lineTo(19, 18)
+        ..moveTo(15.6, 9.5)
+        ..lineTo(19.5, 9),
+    ),
+  // A motorbike.
+  'two_wheeler': (p) => p
+    ..ring(5.2, 16.6, 3.8)
+    ..ring(18.8, 16.6, 3.8)
+    ..shape([3.5, 9, 10.5, 9.6, 13, 8.2, 16, 9.4, 14.6, 15.4, 8.6, 15.4])
+    ..line(
+      Path()
+        ..moveTo(18.8, 16.6)
+        ..lineTo(15.8, 6)
+        ..lineTo(18.6, 5.4),
+    ),
+  'directions_car': (p) => p
+    ..shape([6.2, 5, 17.8, 5, 20.4, 11.5, 3.6, 11.5], soft: true)
+    ..box(2, 10.8, 22, 18, corner: 2.6)
+    ..box(3.6, 17, 7.2, 21, corner: 1)
+    ..box(16.8, 17, 20.4, 21, corner: 1),
+  // The front of a train on its rails.
+  'train': (p) => p
+    ..path(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRRect(RRect.fromLTRBR(5, 2, 19, 18, const Radius.circular(3.6)))
+        ..addRRect(
+          RRect.fromLTRBR(7.4, 5, 16.6, 10.6, const Radius.circular(1.2)),
+        )
+        ..addOval(const Rect.fromLTRB(7.6, 13, 10, 15.4))
+        ..addOval(const Rect.fromLTRB(14, 13, 16.4, 15.4)),
+    )
+    ..stroke(7.6, 19, 5.4, 22)
+    ..stroke(16.4, 19, 18.6, 22),
+  // A plane from above.
+  'flight': (p) => p
+    ..shape([
+      12,
+      9,
+      22.5,
+      15.5,
+      22.5,
+      17.6,
+      12,
+      14.4,
+      1.5,
+      17.6,
+      1.5,
+      15.5,
+    ], soft: true)
+    ..path(
+      Path()
+        ..moveTo(12, 1.2)
+        ..quadraticBezierTo(14, 3, 14, 7)
+        ..lineTo(13.4, 19)
+        ..lineTo(16.4, 21.4)
+        ..lineTo(16.4, 22.8)
+        ..lineTo(12, 21.8)
+        ..lineTo(7.6, 22.8)
+        ..lineTo(7.6, 21.4)
+        ..lineTo(10.6, 19)
+        ..lineTo(10, 7)
+        ..quadraticBezierTo(10, 3, 12, 1.2)
+        ..close(),
+    ),
+  'shopping_cart': (p) => p
+    ..shape([6, 6.5, 21.8, 6.5, 19.4, 15, 7.8, 15], soft: true)
+    ..line(
+      Path()
+        ..moveTo(1.8, 3.2)
+        ..lineTo(4.8, 3.2)
+        ..lineTo(7.8, 16.6)
+        ..lineTo(19.4, 16.6),
+    )
+    ..dot(9.2, 20.4, 1.9)
+    ..dot(17.8, 20.4, 1.9),
+  // A phone being recharged.
+  'phone_android': (p) => p
+    ..box(5.5, 1.5, 18.5, 22.5, corner: 3, soft: true)
+    ..shape([
+      13.4,
+      5.5,
+      8.4,
+      12.6,
+      11.4,
+      12.6,
+      10.6,
+      18,
+      15.6,
+      10.8,
+      12.6,
+      10.8,
+    ]),
+  // A fuel pump.
+  'local_gas_station': (p) => p
+    ..box(3.5, 2.5, 14.5, 21.5, corner: 2, soft: true)
+    ..box(5.8, 5, 12.2, 10, corner: 1)
+    ..box(2, 20, 16, 22, corner: 0.8)
+    ..line(
+      Path()
+        ..moveTo(14.5, 12)
+        ..lineTo(17, 12)
+        ..lineTo(17, 17)
+        ..quadraticBezierTo(17, 19, 18.8, 19)
+        ..quadraticBezierTo(20.6, 19, 20.6, 17)
+        ..lineTo(20.6, 9)
+        ..lineTo(17.4, 5.6),
+    ),
+  'wallet': (p) => p
+    ..shape([4, 6.5, 16.5, 2.4, 18.4, 6.5], soft: true)
+    ..path(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRRect(RRect.fromLTRBR(2, 6.5, 22, 21, const Radius.circular(2.8)))
+        ..addRRect(
+          RRect.fromLTRBR(14, 11, 23, 16.4, const Radius.circular(2.6)),
+        ),
+    )
+    ..dot(17.4, 13.7, 1.3),
+  // A bank with its pillars.
+  'account_balance': (p) => p
+    ..shape([12, 2, 22.5, 8.6, 1.5, 8.6])
+    ..box(4, 10, 7, 17.4, corner: 0.6, soft: true)
+    ..box(10.5, 10, 13.5, 17.4, corner: 0.6, soft: true)
+    ..box(17, 10, 20, 17.4, corner: 0.6, soft: true)
+    ..box(2, 18.4, 22, 21.6, corner: 1),
+  // A baby's face with one curl.
+  'child_care': (p) => p
+    ..dot(3.6, 12.8, 2.2, soft: true)
+    ..dot(20.4, 12.8, 2.2, soft: true)
+    ..path(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(const Rect.fromLTRB(3.6, 4.4, 20.4, 21.2))
+        ..addOval(const Rect.fromLTRB(7.6, 10.8, 10, 13.2))
+        ..addOval(const Rect.fromLTRB(14, 10.8, 16.4, 13.2))
+        ..addArc(const Rect.fromLTRB(8.6, 12.6, 15.4, 18.4), 0, math.pi),
+    )
+    ..line(
+      Path()
+        ..moveTo(12, 4.6)
+        ..quadraticBezierTo(9.6, 1.6, 12.8, 1.8),
+    ),
+  // Three fuchka on a plate.
+  'fastfood': (p) => p
+    ..dot(7.4, 11.6, 4.2, soft: true)
+    ..dot(16.6, 11.6, 4.2, soft: true)
+    ..dot(12, 8, 4.6)
+    ..bowl(1.5, 15, 22.5, 5.6),
+  'trending_up': (p) => p
+    ..box(3, 14, 7, 21.5, corner: 1, soft: true)
+    ..box(10, 11, 14, 21.5, corner: 1, soft: true)
+    ..box(17, 8.6, 21, 21.5, corner: 1, soft: true)
+    ..line(
+      Path()
+        ..moveTo(3, 10)
+        ..lineTo(9.5, 5.6)
+        ..lineTo(13, 8)
+        ..lineTo(20.4, 2.6)
+        ..moveTo(16.4, 2.4)
+        ..lineTo(20.6, 2.4)
+        ..lineTo(20.6, 6.4),
+    ),
+  // A game pad.
+  'sports_esports': (p) => p
+    ..path(
+      Path()
+        ..moveTo(6.5, 6)
+        ..lineTo(17.5, 6)
+        ..quadraticBezierTo(21, 6, 22.4, 15.4)
+        ..quadraticBezierTo(22.8, 19.6, 19.6, 19.4)
+        ..quadraticBezierTo(18, 19, 16, 15.6)
+        ..lineTo(8, 15.6)
+        ..quadraticBezierTo(6, 19, 4.4, 19.4)
+        ..quadraticBezierTo(1.2, 19.6, 1.6, 15.4)
+        ..quadraticBezierTo(3, 6, 6.5, 6)
+        ..close(),
+      soft: true,
+    )
+    ..stroke(8, 8.6, 8, 12.6)
+    ..stroke(6, 10.6, 10, 10.6)
+    ..dot(15.4, 12, 1.3)
+    ..dot(18, 9.4, 1.3),
 };

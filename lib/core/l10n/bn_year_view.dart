@@ -1,5 +1,7 @@
 /// Bangla for the year view of the reports.
 const bnYearView = <String, String>{
+  'Total balance over time': 'মোট ব্যালান্সের ওঠানামা',
+  'since the end of {month}': '{month} শেষের পর থেকে',
   'Average per month: income {income}, expense {expense}':
       'মাসে গড়ে: আয় {income}, খরচ {expense}',
   'Averages are over the 1 month with entries.':

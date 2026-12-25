@@ -65,8 +65,9 @@
 - [ ] **Google Cloud** (before the testers install): consent screen name Taka
   Gelo Koi; publishing status **In production** (in "Testing" only listed test
   users get in, and their permission ends after 7 days).
-- [ ] **Screenshots** (2 to 8) from the phone. A new install starts in Simple
-  mode, so the first screenshots show Simple; one or two in Full show the rest.
+- [x] **Screenshots** (8 for each language, 1080 x 2160, made-up data):
+  `assets/screenshots/en` for the default listing, `assets/screenshots/bn` under
+  the Bangla translation. The first four show Simple, as a new install is.
 - [x] **Privacy policy URL** answers HTTP 200 today (the repository is public and
   the file is on `main`).
 - [x] **Texts and graphics** match the new name: `store-listing.md` (with the
@@ -102,8 +103,8 @@ database).
      not a trader; a trader's address and phone number are shown to the public.
      It is your own legal statement:
      https://support.google.com/googleplay/android-developer/answer/17594752
-4. **Store listing**: `store-listing.md` and `assets/`; add 2 to 8 phone
-   screenshots from your phone.
+4. **Store listing**: `store-listing.md` and `assets/`; upload the phone
+   screenshots in `assets/screenshots`.
 5. **Release**: Testing, Closed testing (or Internal testing first), Create new
    release. Choose **Play App Signing** (the default): upload `app-release.aab`.
    Add release notes. Send to testers (add their Google emails to a list).

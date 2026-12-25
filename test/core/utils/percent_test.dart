@@ -50,4 +50,23 @@ void main() {
       expect(percentChange(current: 0, previous: 500), -100);
     });
   });
+
+  group('percentShares', () {
+    test('always adds up to 100', () {
+      expect(percentShares([13809, 13535, 7303, 19146]), [
+        '26%',
+        '25%',
+        '13%',
+        '36%',
+      ]);
+      expect(percentShares([1, 1, 1]), ['34%', '33%', '33%']);
+      expect(percentShares([1750, 370]), ['83%', '17%']);
+    });
+
+    test('a tiny part is not nothing, and nothing is 0%', () {
+      expect(percentShares([100000, 1]), ['100%', '<1%']);
+      expect(percentShares([0, 0]), ['0%', '0%']);
+      expect(percentShares([]), isEmpty);
+    });
+  });
 }

@@ -2,16 +2,20 @@ package com.hishab.app
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.app.NotificationManager
+import android.app.UiModeManager
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.CancellationSignal
 import android.provider.MediaStore
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -70,6 +74,56 @@ class MainActivity : FlutterActivity() {
                 } catch (e: Exception) {
                     // No browser or no email app on the phone.
                     result.success(false)
+                }
+            }
+        // The screen before the app draws itself takes the app's own theme.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/look")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val manager = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+                    manager.setApplicationNightMode(
+                        when (call.argument<String>("theme")) {
+                            "light" -> UiModeManager.MODE_NIGHT_NO
+                            "dark" -> UiModeManager.MODE_NIGHT_YES
+                            // For one app this means: as the phone.
+                            else -> UiModeManager.MODE_NIGHT_AUTO
+                        },
+                    )
+                }
+                result.success(null)
+            }
+        // Alert sounds: how loud the phone plays notifications, only read.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hishab/sound")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "state" -> {
+                        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                        val notices =
+                            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                        val filter = notices.currentInterruptionFilter
+                        val stream = AudioManager.STREAM_NOTIFICATION
+                        result.success(
+                            mapOf(
+                                "volume" to audio.getStreamVolume(stream),
+                                "max" to audio.getStreamMaxVolume(stream),
+                                "silent" to (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL),
+                                "doNotDisturb" to
+                                    (filter != NotificationManager.INTERRUPTION_FILTER_ALL &&
+                                        filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN),
+                            ),
+                        )
+                    }
+                    "openSettings" -> try {
+                        startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))
+                        result.success(null)
+                    } catch (e: Exception) {
+                        result.error("failed", e.message, null)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         // App lock: the phone's own screen lock.

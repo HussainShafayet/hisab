@@ -195,7 +195,8 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
     if (start != null) _carried = first;
     if (start?.hasMore ?? false) {
       _notice = tr(
-        'The fee, dollars, trip and feeling stay on the single form.',
+        'The fee, dollars, trip, feeling, receipt and split stay on the '
+        'single form.',
       );
     }
   }

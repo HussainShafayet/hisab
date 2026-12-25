@@ -37,7 +37,10 @@ import 'package:hishab/features/tags/presentation/providers/tags_providers.dart'
 import 'package:hishab/features/tags/presentation/widgets/tag_name_dialog.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/domain/balance_preview.dart';
+import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
+import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
+import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
 import 'package:hishab/features/transactions/domain/quick_entry.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
@@ -216,6 +219,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// How an expense felt afterwards, if the person says.
   Feeling? _feeling;
+
+  /// The photo of the receipt, and whether it was changed here.
+  Uint8List? _receipt;
+  bool _receiptChanged = false;
+
+  /// The parts, when this expense is split over categories.
+  List<SplitPart>? _split;
   late DateTime _day;
 
   /// The clock time chosen by hand. Null means "now" for a new transaction.
@@ -288,7 +298,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _note.text = source?.note ?? '';
     _tagId = source?.tagId;
     _feeling = source?.feeling;
-    _moreOpen = _tagId != null || _feeling != null;
+    final hasReceipt = _isEditing && (source?.hasReceipt ?? false);
+    _moreOpen = _tagId != null || _feeling != null || hasReceipt;
+    if (hasReceipt) _loadReceipt();
     final usd = source?.usdAmount;
     _usd.text = usd == null ? '' : poishaToInput(usd);
     _savedUsd = usd;
@@ -658,6 +670,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
+  Future<void> _loadReceipt() async {
+    final photo = await ref
+        .read(transactionsRepositoryProvider)
+        .receiptOf(widget.args.editId!);
+    if (mounted && !_receiptChanged) setState(() => _receipt = photo);
+  }
+
   void _setType(TransactionType type) {
     setState(() {
       _type = type;
@@ -665,6 +684,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _notice = null;
       // Categories differ between income and expense.
       _categoryId = null;
+      _split = null;
     });
   }
 
@@ -773,6 +793,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       }
     }
 
+    final split = _type == TransactionType.expense ? _split : null;
+    if (split != null && splitTotal(split) != amount) {
+      setState(
+        () => _error = tr(
+          'The parts add up to {parts}, not {amount}. Tap the split to fix it.',
+          {
+            'parts': formatPoisha(splitTotal(split)),
+            'amount': formatPoisha(amount),
+          },
+        ),
+      );
+      return false;
+    }
+
     final isTransfer = _type == TransactionType.transfer;
     final picked = _time;
     final time = picked != null
@@ -791,6 +825,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       usdAmount: usd,
       tagId: isTransfer ? null : _tagId,
       feeling: _type == TransactionType.expense ? _feeling : null,
+      receipt: _receiptChanged ? (bytes: _receipt) : null,
     );
 
     setState(() {
@@ -799,7 +834,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     });
     final repository = ref.read(transactionsRepositoryProvider);
     try {
-      if (_isEditing) {
+      if (split != null) {
+        await repository.saveSplit(
+          input,
+          split,
+          editId: _isEditing ? widget.args.editId : null,
+        );
+        if (!_isEditing) await _rememberSmsAccount();
+      } else if (_isEditing) {
         await repository.updateTransaction(widget.args.editId!, input);
       } else {
         await repository.addTransaction(input, fee: fee);
@@ -851,7 +893,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             _fee.text.trim().isNotEmpty ||
             _usd.text.trim().isNotEmpty ||
             _tagId != null ||
-            _feeling != null,
+            _feeling != null ||
+            _split != null ||
+            _receipt != null,
         onSaved: _emptyAfterMove,
       ),
     );
@@ -864,6 +908,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     setState(() {
       _setAmountText('');
       _categoryId = null;
+      _split = null;
+      _receipt = null;
+      _receiptChanged = false;
       _tagId = null;
       _feeling = null;
       _note.clear();
@@ -903,6 +950,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _setAmountText('');
       _masked = false;
       _categoryId = null;
+      _split = null;
+      _receipt = null;
+      _receiptChanged = false;
       _saving = false;
       _smsSource = null;
       _notice = tr('Saved {amount}. Add the next one.', {'amount': saved});
@@ -1030,6 +1080,52 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       case CategoryTopLevelChosen() || null:
         break;
     }
+  }
+
+  /// Shares the expense over several categories on a page of its own. Without
+  /// an amount on the form, the parts make it.
+  Future<void> _openSplit() async {
+    _amountFocus.unfocus();
+    _closeKeypad();
+    final amount = evaluateAmount(_amount.text);
+    final options = _data.options;
+    final parts = await showSplitExpense(
+      context,
+      total: amount == null || amount <= 0 ? null : amount,
+      categories: options.categoriesFor(TransactionType.expense),
+      frequentIds: options.frequentIdsFor(TransactionType.expense),
+      parts: _split ?? const [],
+      firstCategoryId: _categoryId,
+    );
+    if (parts == null || !mounted) return;
+    setState(() {
+      _split = parts;
+      _categoryId = parts.first.categoryId;
+      _error = null;
+      if (amount == null || amount <= 0) {
+        _setAmountText(poishaToInput(splitTotal(parts)));
+      }
+    });
+  }
+
+  /// Under the category: shares the expense over several.
+  Widget _splitButton(Set<AppFeature> on) {
+    if (_type != TransactionType.expense ||
+        _split != null ||
+        // Its parts would count as real spending.
+        (_isEditing && _data.source!.isAdjustment) ||
+        !on.contains(AppFeature.splitEntry)) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: const ValueKey('split-open'),
+        onPressed: _openSplit,
+        icon: const Icon(Icons.call_split, size: 18),
+        label: Text(tr('Split over categories')),
+      ),
+    );
   }
 
   /// Opens the account sheet and hands the chosen id to [onChosen].
@@ -1311,7 +1407,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   @override
   Widget build(BuildContext context) {
     _followDay(ref.watch(todayProvider));
-    return DiscardGuard(snapshot: _snapshot, child: _buildForm(context));
+    return DiscardGuard(
+      snapshot: _snapshot,
+      alsoChanged: _receiptChanged || _split != null,
+      child: _buildForm(context),
+    );
   }
 
   /// A new entry with nothing written takes the new day. One that is half
@@ -1479,8 +1579,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ..._transferFields(context, balances)
       else ...[
         _categoryArea(context),
+        _splitButton(on),
         _categorySuggestion(context),
-        _standingNote(),
+        // It is about one category, and a split has several.
+        if (_split == null) _standingNote(),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),
           account,
@@ -1779,6 +1881,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// those (and "All"), one tap each; otherwise the tile with the chosen one.
   Widget _categoryArea(BuildContext context) {
     final options = _data.options;
+    if (_split case final split?) {
+      return SplitSummary(
+        parts: split,
+        categories: options.categoriesFor(TransactionType.expense),
+        onTap: _openSplit,
+        onClear: () => setState(() => _split = null),
+      );
+    }
     final frequent = options.frequentIdsFor(_type);
     if (_categoryId != null || frequent.isEmpty) return _categoryTile(context);
 
@@ -1879,15 +1989,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  /// The trip or event and the feeling, folded away: most entries have
-  /// neither.
+  /// The trip or event, the feeling and the receipt, folded away: most
+  /// entries have none.
   Widget _moreDetails(BuildContext context, Set<AppFeature> on) {
     final trips = on.contains(AppFeature.trips);
     final feelings = on.contains(AppFeature.feelings);
+    final receipts = on.contains(AppFeature.receipts);
     // Nothing to fold away: an income or an expense with neither a trip nor a
     // feeling to give.
     if (_type != TransactionType.transfer &&
         !trips &&
+        !receipts &&
+        _receipt == null &&
         !(feelings && _type == TransactionType.expense)) {
       return const SizedBox.shrink();
     }
@@ -1918,6 +2031,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               _feelingSection(),
             ],
           ],
+        // One that is there can be seen also when the feature is off.
+        if (_moreOpen && (receipts || _receipt != null))
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: ReceiptField(
+              bytes: _receipt,
+              onChanged: (bytes) => setState(() {
+                _receipt = bytes;
+                _receiptChanged = true;
+              }),
+            ),
+          ),
       ],
     );
   }

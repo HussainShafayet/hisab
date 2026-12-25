@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
@@ -98,6 +99,7 @@ class RecurringScreen extends ConsumerWidget {
             if (list.isEmpty) {
               return EmptyState(
                 icon: Icons.repeat,
+                tone: BadgeTone.purple,
                 title: tr('Nothing repeats yet'),
                 message: tr(
                   'Add rent, bills or a salary once, and Taka Gelo Koi reminds you or '

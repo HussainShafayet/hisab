@@ -79,9 +79,10 @@ class GoalsScreen extends ConsumerWidget {
                     hiddenCount: hiddenCount,
                   ),
                   SizedBox(
-                    height: 320,
+                    height: 400,
                     child: EmptyState(
                       icon: Icons.flag_outlined,
+                      tone: BadgeTone.orange,
                       title: tr('No goals yet'),
                       message: tr(
                         'Save up for a laptop, a trip or Eid. Set a target and '

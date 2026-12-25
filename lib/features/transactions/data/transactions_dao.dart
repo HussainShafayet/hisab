@@ -3,6 +3,7 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/accounts/data/accounts_table.dart';
 import 'package:hishab/features/categories/data/categories_table.dart';
 import 'package:hishab/features/tags/data/tags_table.dart';
+import 'package:hishab/features/transactions/data/receipt_photos_table.dart';
 import 'package:hishab/features/transactions/data/transactions_table.dart';
 import 'package:hishab/features/transactions/domain/category_usage.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -16,9 +17,12 @@ typedef TransactionWithDetails = ({
   AccountRow? toAccount,
   CategoryRow? category,
   TagRow? tag,
+  bool hasReceipt,
 });
 
-@DriftAccessor(tables: [Transactions, Accounts, Categories, Tags])
+@DriftAccessor(
+  tables: [Transactions, Accounts, Categories, Tags, ReceiptPhotos],
+)
 class TransactionsDao extends DatabaseAccessor<AppDatabase>
     with _$TransactionsDaoMixin {
   TransactionsDao(super.attachedDatabase);
@@ -130,7 +134,14 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
               categories.id.equalsExp(transactions.categoryId),
             ),
             leftOuterJoin(tags, tags.id.equalsExp(transactions.tagId)),
+            // Only whether there is one; the photo itself is not read.
+            leftOuterJoin(
+              receiptPhotos,
+              receiptPhotos.transactionId.equalsExp(transactions.id),
+              useColumns: false,
+            ),
           ])
+          ..addColumns([receiptPhotos.transactionId])
           ..where(where(transactions))
           ..orderBy(
             orderBy ??
@@ -148,6 +159,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
         toAccount: row.readTableOrNull(to),
         category: row.readTableOrNull(categories),
         tag: row.readTableOrNull(tags),
+        hasReceipt: row.read(receiptPhotos.transactionId) != null,
       ),
     );
   }

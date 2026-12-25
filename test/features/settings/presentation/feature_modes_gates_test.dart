@@ -58,8 +58,12 @@ void main() {
 
       expect(key('paste-sms'), findsOneWidget);
       expect(key('add-several'), findsOneWidget);
-      // No trip and no feeling to give yet.
-      expect(key('more-details'), findsNothing);
+      // Only the receipt is folded away: no trip and no feeling to give yet.
+      await tester.tap(key('more-details'));
+      await tester.pumpAndSettle();
+      expect(key('receipt-add'), findsOneWidget);
+      expect(find.text('Trip or event (optional)'), findsNothing);
+      expect(key('feeling-need'), findsNothing);
     });
 
     testWithDatabase('Full has the trip and feeling fold too', (

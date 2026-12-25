@@ -8,6 +8,7 @@ mixin _$TransactionsDaoMixin on DatabaseAccessor<AppDatabase> {
   $CategoriesTable get categories => attachedDatabase.categories;
   $TransactionsTable get transactions => attachedDatabase.transactions;
   $TagsTable get tags => attachedDatabase.tags;
+  $ReceiptPhotosTable get receiptPhotos => attachedDatabase.receiptPhotos;
   TransactionsDaoManager get managers => TransactionsDaoManager(this);
 }
 
@@ -22,4 +23,6 @@ class TransactionsDaoManager {
       $$TransactionsTableTableManager(_db.attachedDatabase, _db.transactions);
   $$TagsTableTableManager get tags =>
       $$TagsTableTableManager(_db.attachedDatabase, _db.tags);
+  $$ReceiptPhotosTableTableManager get receiptPhotos =>
+      $$ReceiptPhotosTableTableManager(_db.attachedDatabase, _db.receiptPhotos);
 }

@@ -113,6 +113,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             if (list.isEmpty) {
               return EmptyState(
                 icon: Icons.timer_outlined,
+                tone: BadgeTone.orange,
                 title: tr('No challenges yet'),
                 message: tr(
                   'Dare yourself: a week without rickshaw, or a month under a '

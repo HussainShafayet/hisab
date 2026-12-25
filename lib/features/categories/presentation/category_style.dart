@@ -72,6 +72,8 @@ const categoryIcons = <String, IconData>{
   'takeout_dining': Icons.takeout_dining,
   'local_dining': Icons.local_dining,
   'directions_bike': Icons.directions_bike,
+  // Material has no cycle rickshaw: `CategoryMark` draws it.
+  'rickshaw': Icons.bike_scooter,
   'electric_rickshaw': Icons.electric_rickshaw,
   'electric_bike': Icons.electric_bike,
   'electric_scooter': Icons.electric_scooter,

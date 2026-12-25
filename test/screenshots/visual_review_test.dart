@@ -480,7 +480,7 @@ Future<void> _variant(
     await review.scroll(-900);
     await review.shot('categories_scrolled');
   });
-  await screen('Entries to check', 'data_check');
+  await screen('Clean up', 'data_check');
   await review.attempt('backup', () async {
     await review.more('Backup & export');
     await review.shot('backup');

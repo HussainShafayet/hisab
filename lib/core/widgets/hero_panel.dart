@@ -43,6 +43,7 @@ class HeroPanel extends StatelessWidget {
         art: art,
         atTop: true,
         sheen: true,
+        quiet: true,
         child: Material(
           color: Colors.transparent,
           borderRadius: radius,

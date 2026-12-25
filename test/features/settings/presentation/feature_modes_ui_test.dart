@@ -112,7 +112,7 @@ void main() {
         'Month wrapped',
         'Challenges',
         'Badges',
-        'Entries to check',
+        'Clean up',
       ]) {
         expect(entry(title), findsNothing, reason: title);
       }
@@ -150,7 +150,7 @@ void main() {
         'Insights & habits',
         'Challenges',
         'Badges',
-        'Entries to check',
+        'Clean up',
       ]) {
         expect(entry(title), findsNothing, reason: title);
       }
@@ -176,7 +176,7 @@ void main() {
         'Insights & habits',
         'Challenges',
         'Badges',
-        'Entries to check',
+        'Clean up',
       ]) {
         expect(entry(title), findsOneWidget, reason: title);
       }

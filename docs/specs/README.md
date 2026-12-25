@@ -37,7 +37,10 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [dashboard](dashboard/) | [Loans up front (Home shortcuts)](dashboard/home-shortcuts.md) | 22 |
 | [metals](metals/) | [Gold & silver](metals/gold-and-silver.md) | 23 |
 | [goals](goals/) | [Eid and festival funds](goals/festival-funds.md) | 24 |
-| [transactions](transactions/) | [How it felt, and the regret meter](transactions/feelings-and-regret.md) | 25 |
+| [reports](reports/) | [Report as a PDF](reports/pdf-report.md) | 57 |
+| [transactions](transactions/) | [Split an expense over categories](transactions/split-over-categories.md) | 57 |
+| [transactions](transactions/) | [Photo of the receipt](transactions/receipt-photo.md) | 57 |
+| [transactions](transactions/) | [How it felt](transactions/feelings-and-regret.md) | 25 |
 | [core](core/) | [Streaks and badges](core/badges-and-streaks.md) | 26 |
 | [budget](budget/) | [Can I afford it?](budget/can-i-afford-it.md) | 27 |
 | [core](core/) | [Month wrapped](core/month-wrapped.md) | 27 |
@@ -54,7 +57,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [transactions](transactions/) | [Choosing several transactions](transactions/bulk-edit.md) | 37 |
 | [categories](categories/) | [Merging two categories](categories/merge-categories.md) | 38 |
 | [reports](reports/) | [The year view of the reports](reports/year-view.md) | 39 |
-| [data_check](data_check/) | [Entries to check](data_check/data-check.md) | 40 |
+| [data_check](data_check/) | [Clean up, with Entries to check](data_check/data-check.md) | 40 |
 | [goals](goals/) | [Festival cards: change, hide, and goals you can edit](goals/festival-cards.md) | 41 |
 | [core](core/) | [Leave without saving?](core/leave-without-saving.md) | 19b |
 | [transactions](transactions/) | [Note suggestions](transactions/note-suggestions.md) | 19b |

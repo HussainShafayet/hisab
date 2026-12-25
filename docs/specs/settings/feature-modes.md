@@ -93,7 +93,7 @@ the ones in the app already.
 | Settings, Help & guide, What's new, language, theme, text size | More | Simple |
 | Launcher shortcuts and the home-screen widget | Phone | Simple |
 | Search filters (by account, category, amount, date) | Search | Medium |
-| Paste an SMS; Add several | Add form | Medium |
+| Paste an SMS; Add several; Split over categories; Photo of the receipt | Add form | Medium |
 | Recurring rent, bills and salary; their reminders | More, Home | Medium |
 | Loans (dhar / baki): parts, charges, reminders | More, Home | Medium |
 | Savings goals and festival funds | More, Home | Medium |
@@ -112,7 +112,7 @@ the ones in the app already.
 | Gold & silver | More | Advanced |
 | Trips & events (tags); Split a bill | More, Add form | Advanced |
 | Bazar list from a Google Form | Bazar | Advanced |
-| How it felt and the regret meter | Add form, Home | Advanced |
+| How it felt: the marks and the card | Add form, Home | Advanced |
 | Insights & habits, Month wrapped, Challenges, Badges and streaks; habit and wrapped alerts | More, Home, alerts | Advanced |
 | Check the balance and its weekly nudge, Entries to check | More, alerts | Advanced |
 | Choosing several transactions, bulk edit, merge and tidy categories, CSV import tools | Lists, Categories, Backup | Advanced |

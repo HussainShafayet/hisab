@@ -77,7 +77,11 @@ backup was only a small line in Settings. Backup & export now starts with a card
   and the app published (or the account listed as a test user).
 - The calls to Drive are plain HTTPS with the access token (`dart:io`): find the
   file by name, then create (multipart) or update (media), or download.
-- Saving never asks anything. When the token is gone it says *Sign in to Google
+- Saving never asks anything: the token is asked for the saved account with
+  `promptIfUnauthorized: false`, never with `attemptLightweightAuthentication`,
+  which opens an account window on Android when it cannot sign in by itself (seen
+  over the camera on the phone, 2026-12-25: the backup runs when the app is left).
+  When the token is gone it says *Sign in to Google
   again.* and the switch is turned off and on to sign in.
 - The device settings `drive_backup_on`, `drive_backup_email`,
   `last_drive_backup_at`, `drive_backup_problem` and `drive_backup_detail` stay
@@ -86,6 +90,7 @@ backup was only a small line in Settings. Backup & export now starts with a card
   next to the automatic backup.
 
 ## Tests
+`test/features/backup/data/drive_gateway_test.dart` (no window is opened),
 `test/features/backup/data/drive_backup_service_test.dart` and
 `test/features/backup/presentation/drive_backup_ui_test.dart`, on a fake Drive
 (`test/helpers/fake_drive_gateway.dart`). The real sign-in and the calls to

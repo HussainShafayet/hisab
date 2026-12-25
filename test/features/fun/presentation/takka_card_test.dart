@@ -102,7 +102,8 @@ void main() {
 
       expect(find.textContaining('Nothing recorded in'), findsOneWidget);
       expect(find.byType(Takka), findsWidgets);
-      expect(find.byIcon(Icons.receipt_long_outlined), findsNothing);
+      // The picture of the page stays, with Takka beside it.
+      expect(find.byIcon(Icons.receipt_long_outlined), findsOneWidget);
     });
 
     testWithDatabase('the plain icon is there when Fun mode is off', (

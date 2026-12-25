@@ -1,4 +1,4 @@
-# Entries to check
+# Clean up (with Entries to check)
 
 ## Goal
 After an import, or after a year of entering, some entries are wrong without
@@ -6,13 +6,20 @@ anyone having noticed: one entered twice, a wrong year, an extra zero. The
 screen finds the likely ones and leaves the choice to the person.
 
 ## Behaviour
-- **More > Setup > Entries to check** (`/more/data-check`, a **?** button for the
+- **More > Setup > Clean up** has the tools that put things in order in one
+  card at the top: *Balance check* (asks which account, then its check page),
+  *Merge categories* (asks first, the same action as in Categories) and *Choose
+  several entries* (the list with the ticks on, `/entries?select=1`). Each is
+  listed while its feature is on, and each stays in its own place too. *Entries
+  to check* comes below them.
+- The page (`/more/data-check`, a **?** button for the
   guide). It looks at every entry, and again after any change. Nothing is
   changed unless the person says so. When there is nothing to see: *Everything
   looks fine*. Otherwise it says *N things to look at* and shows a card for each
   kind that has something:
   1. **Entered twice?** Entries on the same day (any hour) with the same kind,
-     amount, account(s) and note (case and spaces ignored), from ৳500
+     amount, account(s), category (equal parts of a split are no mistake) and
+     note (case and spaces ignored), from ৳500
      (`duplicateMinAmount`): rickshaw twice for ৳20 is a day, not a mistake.
      Each group says *N times, amount, date*, lists its entries (a tap opens
      one to edit) and has **Delete the extra N**: after a question, the first

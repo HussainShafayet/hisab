@@ -5,6 +5,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart'
+    show
+        AuthorizationRequestDetails,
+        ClearAuthorizationTokenParams,
+        ClientAuthorizationTokensForScopesParameters,
+        GoogleSignInPlatform;
 
 /// The OAuth client of the Google Cloud project "Hishab" that is made for the
 /// web: Android's sign-in needs it as `serverClientId`. It is an identifier, not
@@ -64,13 +70,14 @@ abstract interface class DriveGateway {
   /// Forgets the account on this phone.
   Future<void> signOut();
 
-  /// Writes [bytes] as [name], over the file of that name Taka Gelo Koi made before.
-  /// Does not ask anything: throws [DriveProblem.needsSignIn] when it would
+  /// Writes [bytes] as [name] in the Drive of [account] (its email), over the file
+  /// of that name Taka Gelo Koi made before. Does not ask anything: throws [DriveProblem.needsSignIn] when it would
   /// have to.
-  Future<void> upload(String name, Uint8List bytes);
+  Future<void> upload(String name, Uint8List bytes, {String? account});
 
-  /// The newest file of that name Taka Gelo Koi made, or null when there is none.
-  Future<DriveFile?> download(String name);
+  /// The newest file of that name Taka Gelo Koi made in the Drive of [account], or
+  /// null when there is none. Does not ask anything either.
+  Future<DriveFile?> download(String name, {String? account});
 }
 
 class GoogleDriveGateway implements DriveGateway {
@@ -119,18 +126,27 @@ class GoogleDriveGateway implements DriveGateway {
     }
   }
 
-  /// The headers of a request, from the account that is signed in, without
-  /// asking the person anything.
-  Future<Map<String, String>> _headers() async {
+  /// The headers of a request for [account], without asking the person
+  /// anything. Not `attemptLightweightAuthentication`: on Android that opens a
+  /// window to choose an account when it cannot sign in by itself, and a backup
+  /// runs when the app is left, so the window came over the camera or over
+  /// another app.
+  Future<Map<String, String>> _headers(String? account) async {
     try {
       await _init();
-      final account = await GoogleSignIn.instance
-          .attemptLightweightAuthentication();
-      final headers = await account?.authorizationClient.authorizationHeaders(
-        const [driveScope],
-      );
-      if (headers == null) throw const DriveException(DriveProblem.needsSignIn);
-      return headers;
+      final tokens = await GoogleSignInPlatform.instance
+          .clientAuthorizationTokensForScopes(
+            ClientAuthorizationTokensForScopesParameters(
+              request: AuthorizationRequestDetails(
+                scopes: const [driveScope],
+                userId: null,
+                email: account,
+                promptIfUnauthorized: false,
+              ),
+            ),
+          );
+      if (tokens == null) throw const DriveException(DriveProblem.needsSignIn);
+      return {'Authorization': 'Bearer ${tokens.accessToken}'};
     } on GoogleSignInException catch (error) {
       throw DriveException(
         DriveProblem.needsSignIn,
@@ -139,14 +155,28 @@ class GoogleDriveGateway implements DriveGateway {
     }
   }
 
+  /// Google did not take this token: the phone must not hand it out again.
+  Future<void> _forgetToken(Map<String, String> headers) async {
+    try {
+      await GoogleSignInPlatform.instance.clearAuthorizationToken(
+        ClearAuthorizationTokenParams(
+          accessToken: headers['Authorization']!.substring('Bearer '.length),
+        ),
+      );
+    } on Object {
+      // The next try asks for a token all the same.
+    }
+  }
+
   /// One request to Google Drive. Returns the status and the body.
   Future<(int, Uint8List)> _send(
     String method,
     Uri uri, {
+    required String? account,
     Map<String, String> extra = const {},
     List<int>? body,
   }) async {
-    final headers = await _headers();
+    final headers = await _headers(account);
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20);
     try {
@@ -167,6 +197,7 @@ class GoogleDriveGateway implements DriveGateway {
       final data = bytes.takeBytes();
       final status = response.statusCode;
       if (status == 401) {
+        await _forgetToken(headers);
         throw const DriveException(DriveProblem.needsSignIn, 'HTTP 401');
       }
       if (status == 403) {
@@ -205,7 +236,10 @@ class GoogleDriveGateway implements DriveGateway {
     return 'HTTP $status $text'.trim();
   }
 
-  Future<({String id, DateTime? modified})?> _find(String name) async {
+  Future<({String id, DateTime? modified})?> _find(
+    String name,
+    String? account,
+  ) async {
     final query = "name = '$name' and trashed = false";
     final uri = Uri.https('www.googleapis.com', '/drive/v3/files', {
       'q': query,
@@ -213,7 +247,7 @@ class GoogleDriveGateway implements DriveGateway {
       'orderBy': 'modifiedTime desc',
       'pageSize': '1',
     });
-    final (_, body) = await _send('GET', uri);
+    final (_, body) = await _send('GET', uri, account: account);
     final files = (jsonDecode(utf8.decode(body)) as Map)['files'] as List;
     if (files.isEmpty) return null;
     final file = files.first as Map;
@@ -224,8 +258,8 @@ class GoogleDriveGateway implements DriveGateway {
   }
 
   @override
-  Future<void> upload(String name, Uint8List bytes) async {
-    final existing = await _find(name);
+  Future<void> upload(String name, Uint8List bytes, {String? account}) async {
+    final existing = await _find(name, account);
     if (existing != null) {
       final uri = Uri.https(
         'www.googleapis.com',
@@ -235,6 +269,7 @@ class GoogleDriveGateway implements DriveGateway {
       await _send(
         'PATCH',
         uri,
+        account: account,
         extra: const {'Content-Type': 'application/json'},
         body: bytes,
       );
@@ -259,19 +294,20 @@ class GoogleDriveGateway implements DriveGateway {
     await _send(
       'POST',
       uri,
+      account: account,
       extra: const {'Content-Type': 'multipart/related; boundary=$boundary'},
       body: body.takeBytes(),
     );
   }
 
   @override
-  Future<DriveFile?> download(String name) async {
-    final file = await _find(name);
+  Future<DriveFile?> download(String name, {String? account}) async {
+    final file = await _find(name, account);
     if (file == null) return null;
     final uri = Uri.https('www.googleapis.com', '/drive/v3/files/${file.id}', {
       'alt': 'media',
     });
-    final (_, body) = await _send('GET', uri);
+    final (_, body) = await _send('GET', uri, account: account);
     return DriveFile(bytes: body, modified: file.modified);
   }
 }

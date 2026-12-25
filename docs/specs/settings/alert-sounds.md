@@ -14,6 +14,12 @@ find out.
 - **Settings > Alerts > Alert sounds** (`alert-sounds`, `/more/settings/alerts`).
   - A status card (`alerts-status`): *Notifications are allowed.* or *Notifications
     are off for Taka Gelo Koi.* with an **Allow** button (asks the phone).
+  - A volume card (`alerts-volume`), only when something keeps an alert from being
+    heard: Do not disturb, silent or vibrate, a notification volume of zero, or a
+    low one (a third or less). **Phone's sound settings** (`alerts-sound-settings`)
+    opens them, and the card is checked again on the way back. *Hear it* says the
+    same instead of *Sent*. Found on the phone (2026-12-25): the sounds played, at
+    volume 1 of 7.
   - Each alert (bill, loan, daily reminder, budget almost used, budget crossed,
     habit, month wrapped, zakat) has **Funny / Phone's / Silent**
     (`alert-mode-<channel>`) and a **Hear it** button (`alert-test-<channel>`) that
@@ -35,6 +41,10 @@ find out.
   scheduled again when a choice changes (`reminderSyncProvider` watches it).
   `notificationsAllowed()` asks the phone (`areNotificationsEnabled`).
 
+- `PhoneSound` (`lib/core/notifications/phone_sound.dart`, channel `hishab/sound`)
+  only reads the volume; the app never changes it and needs no permission.
+
 ## Tests
+`test/core/notifications/phone_sound_test.dart`,
 `test/core/notifications/alert_sound_mode_test.dart`, `alert_sounds_test.dart`,
 `test/features/settings/presentation/alert_sounds_screen_test.dart`.

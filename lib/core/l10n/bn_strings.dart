@@ -57,7 +57,10 @@ import 'package:hishab/core/l10n/bn_setup.dart';
 import 'package:hishab/core/l10n/bn_search.dart';
 import 'package:hishab/core/l10n/bn_sms.dart';
 import 'package:hishab/core/l10n/bn_tx_overview.dart';
+import 'package:hishab/core/l10n/bn_receipts.dart';
+import 'package:hishab/core/l10n/bn_report_pdf.dart';
 import 'package:hishab/core/l10n/bn_split.dart';
+import 'package:hishab/core/l10n/bn_split_entry.dart';
 import 'package:hishab/core/l10n/bn_tags.dart';
 import 'package:hishab/core/l10n/bn_wrapped.dart';
 import 'package:hishab/core/l10n/bn_year_view.dart';
@@ -91,6 +94,9 @@ const bnStrings = <String, String>{
   ...bnEntryForm,
   ...bnErrors,
   ...bnFeelings,
+  ...bnReceipts,
+  ...bnReportPdf,
+  ...bnSplitEntry,
   ...bnFestivals,
   ...bnFilters,
   ...bnFriendly,

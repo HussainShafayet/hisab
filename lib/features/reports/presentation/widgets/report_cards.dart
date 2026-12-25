@@ -496,6 +496,7 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
       showIncome ? widget.incomeCategories : widget.categories,
     );
     final total = slices.fold(0, (sum, s) => sum + s.amount);
+    final shares = percentShares([for (final s in slices) s.amount]);
 
     return Card(
       key: const ValueKey('category-pie'),
@@ -581,10 +582,11 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
                 ],
               ),
               const SizedBox(height: 8),
-              for (final slice in slices)
+              for (final (index, slice) in slices.indexed)
                 _LegendRow(
                   slice: slice,
                   total: total,
+                  share: shares[index],
                   onTap: widget.range == null || slice.categoryId == null
                       ? null
                       : () => ReportLinks.category(
@@ -607,10 +609,18 @@ class _CategoryPieCardState extends ConsumerState<CategoryPieCard> {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({required this.slice, required this.total, this.onTap});
+  const _LegendRow({
+    required this.slice,
+    required this.total,
+    required this.share,
+    this.onTap,
+  });
 
   final PieSlice slice;
   final int total;
+
+  /// Its percent; those of all the rows add up to 100.
+  final String share;
 
   /// Lists the entries of the category.
   final VoidCallback? onTap;
@@ -648,7 +658,7 @@ class _LegendRow extends StatelessWidget {
               SizedBox(
                 width: 40,
                 child: Text(
-                  formatPercent(slice.amount, total),
+                  share,
                   textAlign: TextAlign.end,
                   style: theme.textTheme.bodySmall?.tabular.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

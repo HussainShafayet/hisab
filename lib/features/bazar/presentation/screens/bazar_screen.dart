@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
@@ -447,6 +448,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               data: (list) => list.isEmpty
                   ? EmptyState(
                       icon: Icons.shopping_basket_outlined,
+                      tone: BadgeTone.orange,
                       title: tr('Your list is empty'),
                       message: tr(
                         'Add what you need to buy. Prices you enter are '
