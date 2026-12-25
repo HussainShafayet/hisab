@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/widgets/skeleton.dart';
 import 'package:hishab/features/fun/domain/takka_mood.dart';
 import 'package:hishab/features/fun/presentation/widgets/takka.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
@@ -62,13 +63,23 @@ class EmptyState extends ConsumerWidget {
   }
 }
 
-/// Shown while data is being loaded.
+/// Shown while data is being loaded: the shape of the page to come.
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
+  const LoadingView({super.key}) : _page = true;
+
+  /// A spinner, for a small place such as a sheet.
+  const LoadingView.small({super.key}) : _page = false;
+
+  final bool _page;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
+    return Semantics(
+      label: tr('Loading'),
+      child: _page
+          ? const PageSkeleton()
+          : const Center(child: CircularProgressIndicator()),
+    );
   }
 }
 

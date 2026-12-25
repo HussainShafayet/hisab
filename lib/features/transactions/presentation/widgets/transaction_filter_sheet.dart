@@ -481,7 +481,7 @@ class _TransactionFilterSheetState
                           ref.invalidate(categoriesProvider(true));
                         },
                       )
-                    : const LoadingView(),
+                    : const LoadingView.small(),
               ),
       ),
     );

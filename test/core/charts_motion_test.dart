@@ -6,6 +6,7 @@ import 'package:hishab/app.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/stream_river.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -27,20 +28,13 @@ Future<void> spend(AppDatabase db) async {
   }
 }
 
-/// Where the gold dot of Home's spending line is, for a line 300 wide.
-double? dotX(WidgetTester tester) {
-  final paint = find.descendant(
-    of: find.byKey(const ValueKey('hero-line')),
-    matching: find.byType(CustomPaint),
+/// How much of Home's river is there, or null without one.
+double? riverDrawn(WidgetTester tester) {
+  final paint = find.byWidgetPredicate(
+    (w) => w is CustomPaint && w.painter is RiverPainter,
   );
   if (paint.evaluate().isEmpty) return null;
-  final canvas = TestRecordingCanvas();
-  tester.widget<CustomPaint>(paint).painter!.paint(canvas, const Size(300, 44));
-  final dots = canvas.invocations.where(
-    (call) => call.invocation.memberName == #drawCircle,
-  );
-  if (dots.isEmpty) return null;
-  return (dots.single.invocation.positionalArguments.first as Offset).dx;
+  return (tester.widget<CustomPaint>(paint).painter! as RiverPainter).drawn;
 }
 
 /// Pumps short frames until [ready], so an animation can be seen half way.
@@ -73,11 +67,8 @@ double barHeight(WidgetTester tester, int day) =>
     tester.getSize(find.byKey(ValueKey('report-day-${day - 1}'))).height;
 
 void main() {
-  group('the spending line on Home', () {
-    testWithDatabase('is drawn from the left, the dot stops at today', (
-      tester,
-      db,
-    ) async {
+  group('the river on Home', () {
+    testWithDatabase('runs in from the left', (tester, db) async {
       useTallScreen(tester);
       motionOn(tester);
       await spend(db);
@@ -90,25 +81,25 @@ void main() {
           child: const HishabApp(),
         ),
       );
-      await pumpUntil(tester, () => dotX(tester) != null);
-      final early = dotX(tester)!;
-      expect(early, lessThan(200));
+      await pumpUntil(tester, () => riverDrawn(tester) != null);
+      final early = riverDrawn(tester)!;
+      expect(early, lessThan(0.7));
 
       await tester.pump(const Duration(milliseconds: 100));
-      expect(dotX(tester), greaterThan(early));
+      expect(riverDrawn(tester), greaterThan(early));
 
       await finish(tester);
-      expect(dotX(tester), closeTo(296, 0.5)); // 300 less the edge
+      expect(riverDrawn(tester), 1);
     });
 
-    testWithDatabase('a month with no spending has no line', (
+    testWithDatabase('a month with no spending has no river', (
       tester,
       db,
     ) async {
       useTallScreen(tester);
       await seedBasics(db);
       await pumpAppWithDatabase(tester, db);
-      expect(find.byKey(const ValueKey('hero-line')), findsNothing);
+      expect(find.byKey(const ValueKey('hero-river')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -138,7 +129,7 @@ void main() {
       useTallScreen(tester);
       await spend(db);
       await pumpAppWithDatabase(tester, db);
-      expect(dotX(tester), closeTo(296, 0.5));
+      expect(riverDrawn(tester), 1);
       await openTab(tester, 'Reports');
       final most = find.byKey(const ValueKey('report-day-4'));
       await pumpUntil(tester, () => most.evaluate().isNotEmpty);

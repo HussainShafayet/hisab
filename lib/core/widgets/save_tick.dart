@@ -1,17 +1,14 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/haptics.dart';
 
 /// A short tick in the middle of the screen with a light vibration: what was
 /// written is saved. It stays a moment even when the screen that saved has
 /// closed, and takes no taps. With animations off on the phone, only the
 /// vibration.
 void showSaveTick(BuildContext context) {
-  // Not waited for: saving must not hang on the phone's vibration.
-  unawaited(HapticFeedback.lightImpact());
+  Haptics.saved();
   if (MediaQuery.disableAnimationsOf(context)) return;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;

@@ -183,7 +183,7 @@ class CardArtPainter extends CustomPainter {
       text: TextSpan(
         text: '৳',
         style: TextStyle(
-          fontFamily: banglaFont,
+          fontFamily: appFont,
           fontSize: r * 1.05,
           height: 1,
           fontWeight: FontWeight.w700,

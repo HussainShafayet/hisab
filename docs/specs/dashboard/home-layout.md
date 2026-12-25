@@ -7,9 +7,11 @@ the money first, what needs doing next, the rest further down.
 ## Behaviour
 - **The top card** (`total-balance`, design A chosen 2026-11-30): total balance
   with the eye (`toggle-balances`), *In* and *Out* of the month, the budget as a
-  ring (`budget-ring`, opens Budget; *No monthly budget* without one) and a line
-  of each day's spending (`hero-line`, left out while nothing is spent). A tap
-  elsewhere opens Accounts. With *Hide balances*, balance, In and Out show dots;
+  ring (`budget-ring`, opens Budget; *No monthly budget* without one) and a river
+  of where the money went (`hero-river`, left out while nothing is spent): the
+  three biggest categories and *Others*, each arm as wide as its share. A tap
+  elsewhere opens Accounts. Each day's spending is in Reports. With *Hide balances*, balance, In and Out show dots and the river
+  has no percentages;
   with *Hide income*, In shows the hidden-income dots and bar.
 - **The order**, top to bottom: the top card; **Takka** (while Fun mode is on);
   the wallets; **One tap, written**; *You can spend today*; what needs the

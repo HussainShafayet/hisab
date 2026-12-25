@@ -24,8 +24,6 @@ abstract final class Palette {
   static const heroWarning = Color(0xFFFFB74D);
   static const heroOver = Color(0xFFFF9E94);
   static const heroMint = Color(0xFF8FE8D8);
-  static const heroMintGlow = Color(0x4D8FE8D8);
-  static const heroMintClear = Color(0x008FE8D8);
 
   // Light pills and buttons on a top card, and the text in them.
   static const pill = Color(0xFFFFE7B0);

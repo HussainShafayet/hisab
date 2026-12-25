@@ -28,8 +28,8 @@ const bnOverdrawn = <String, String>{
   'The fee, dollars, trip and feeling stay on the single form.':
       'ফি, ডলার, ভ্রমণ আর অনুভূতি একক ফর্মেই থাকে।',
   'Show the amount': 'পরিমাণ দেখান',
-  'Spending of each day this month': 'এ মাসের প্রতিদিনের খরচ',
-  'Spending each day': 'প্রতিদিনের খরচ',
+  'Where this month\'s money went': 'এ মাসের টাকা কোথায় গেল',
+  'Loading': 'লোড হচ্ছে',
   'One tap, written': 'এক চাপে লেখা',
   '{name} {amount} written.': '{name} {amount} লেখা হলো।',
   'Streak and insights': 'ধারা ও পরামর্শ',
