@@ -81,9 +81,9 @@ class TransactionTile extends ConsumerWidget {
       if (item.isAdjustment)
         (item.note.isEmpty || item.note == balanceAdjustmentNote)
             ? tr('Balance fix, not in your totals')
-            : tr('{note} · not in your totals', {'note': item.note})
+            : tr('{note} · not in your totals', {'note': item.noteLabel})
       else if (item.note.isNotEmpty)
-        item.note,
+        item.noteLabel,
     ];
 
     return ListTile(

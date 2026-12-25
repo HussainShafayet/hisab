@@ -19,6 +19,21 @@ is a choice from a list, not a guess.
   the parent's icon and color. A category saved from here returns its id, so
   the transaction form can choose it at once.
 
+- **Name in Bangla (optional)** comes under the name when the app has no Bangla
+  for it and it is not written in Bangla already. The lists show it when the
+  app is in Bangla; in English the name stays. The preview and the sentence use
+  it too. Emptying it takes it away; renaming the category takes it along.
+
+## How the Bangla name is kept
+- One setting, `category_names_bn` (JSON, lower-case name → Bangla), so it needs
+  no column, goes along in a backup by itself, and goes with Delete everything.
+  Two categories with the same name share it.
+- `categoryLabel` asks the person's names first, then the app's. They are plain
+  state like the language (`setOwnBanglaNames`): read before the first frame,
+  set by the save itself, and set again by `HishabApp` when a restore brings
+  others (the screens are then built again).
+- Names in Bangla also work in the one-line entry and in search.
+
 ## Rules
 - The places offered are `categoryParentProblem(...) == null`: not itself or
   anything inside it, same type, not archived, within five levels. The current
@@ -26,6 +41,7 @@ is a choice from a list, not a guess.
 - Switching the type forgets the chosen place.
 
 ## Tests
+- `test/features/categories/presentation/own_bangla_name_test.dart`
 - `test/features/categories/presentation/categories_screen_test.dart`
   (groups "adding a category", "editing a category", "categories inside
   categories", "the category form")

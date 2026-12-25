@@ -5,7 +5,7 @@ const bnDollars = <String, String>{
   'For a dual currency card: the dollar limit your bank shows, like 74. Then the limit above is the taka limit only, like 111200.': 'ডুয়াল কারেন্সি কার্ডের জন্য: ব্যাংক যে ডলার লিমিট দেখায়, যেমন 74। তখন উপরের লিমিট শুধু টাকার লিমিট, যেমন 111200।',
   'Limit in dollars (optional)': 'ডলারে লিমিট (ঐচ্ছিক)',
   'Limits {taka} and {usd}': 'লিমিট {taka} ও {usd}',
-  'To spend on this card, add an expense with it. For a purchase in dollars, fill in the dollar box too. When the bill comes, tap Pay bill under the card.': 'এই কার্ডে খরচ করতে এটি দিয়ে একটি খরচ যোগ করুন। ডলারে কেনাকাটা হলে ডলারের ঘরটিও পূরণ করুন। বিল এলে কার্ডের নিচে Pay bill চাপুন।',
+  'To spend on this card, add an expense with it. For a purchase in dollars, fill in the dollar box too. When the bill comes, tap Pay bill under the card.': 'এই কার্ডে খরচ করতে এটি দিয়ে একটি খরচ যোগ করুন। ডলারে কেনাকাটা হলে ডলারের ঘরটিও পূরণ করুন। বিল এলে কার্ডের নিচে "বিল দিন" চাপুন।',
   'About {rate} for each dollar.': 'প্রতি ডলারে প্রায় {rate}।',
   'Dollars still due: {amount}': 'ডলারে এখনও বাকি: {amount}',
   'Dollars this payment clears (optional)':

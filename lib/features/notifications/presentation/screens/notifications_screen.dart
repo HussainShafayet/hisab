@@ -12,10 +12,10 @@ import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/notifications/domain/logged_notification.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
-import 'package:intl/intl.dart';
 
 /// What the app has told you: the notifications that showed, newest first,
 /// under a heading for their day. (What is set to show later is not listed.)
@@ -220,10 +220,7 @@ class _NotificationTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
-            localizeDigits(DateFormat('h:mm a').format(item.at)),
-            style: theme.textTheme.labelMedium,
-          ),
+          Text(formatClockTime(item.at), style: theme.textTheme.labelMedium),
           if (unseen)
             Container(
               key: ValueKey('unseen-dot-${item.id}'),

@@ -12,6 +12,7 @@ import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/parent_suggestion.dart';
@@ -20,6 +21,8 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_icon_picker.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
+
+final _banglaLetters = RegExp('[\u0980-\u09FF]');
 
 /// Creates a category, or edits the one with [categoryId]. When creating,
 /// [initialType] and [initialParentId] pre-fill the form (used by
@@ -103,7 +106,21 @@ class _CategoryForm extends ConsumerStatefulWidget {
 
 class _CategoryFormState extends ConsumerState<_CategoryForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.label);
+  late final _name = TextEditingController(text: _openedName);
+
+  /// The name as the form shows it on opening: in Bangla for one the app
+  /// knows, as it was typed for one with a Bangla name in the field below.
+  late final String? _openedName = switch (widget.initial) {
+    null => null,
+    final c when ownBanglaName(c.name) != null => c.name,
+    final c => c.label,
+  };
+  late final _bangla = TextEditingController(
+    text: switch (widget.initial) {
+      null => null,
+      final c => ownBanglaName(c.name),
+    },
+  );
   late CategoryType _type =
       widget.initial?.type ??
       widget.presetParent?.type ??
@@ -130,6 +147,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   @override
   void dispose() {
     _name.dispose();
+    _bangla.dispose();
     _nameFocus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -151,6 +169,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
         await repository.updateCategory(
           widget.initial!.id,
           name: _nameToSave,
+          banglaName: _asksBangla ? _bangla.text : '',
           parentId: _parentId,
           icon: _icon,
           color: _color,
@@ -158,6 +177,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       } else {
         createdId = await repository.createCategory(
           name: _nameToSave,
+          banglaName: _asksBangla ? _bangla.text : null,
           type: _type,
           parentId: _parentId,
           icon: _icon,
@@ -181,13 +201,29 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   String get _nameToSave {
     final typed = _name.text.trim();
     final initial = widget.initial;
-    if (initial != null && initial.label == typed) return initial.name;
+    if (initial != null && _openedName == typed) return initial.name;
     for (final c in widget.all) {
       if (c.type == _type && c.parentId == _parentId && c.label == typed) {
         return c.name;
       }
     }
     return typed;
+  }
+
+  /// Whether to ask for the name in Bangla: not when the app knows it, nor when
+  /// it is in Bangla already. One that was given stays in sight.
+  bool get _asksBangla {
+    final typed = _name.text.trim();
+    if (typed.isEmpty || _banglaLetters.hasMatch(typed)) return false;
+    return _bangla.text.trim().isNotEmpty || knownBanglaName(typed) == null;
+  }
+
+  /// The name as the lists will show it, in the language of the app.
+  String get _shownName {
+    final bangla = _bangla.text.trim();
+    return isBangla && _asksBangla && bangla.isNotEmpty
+        ? bangla
+        : _name.text.trim();
   }
 
   /// Categories of the chosen type this one can go inside, in tree order:
@@ -255,7 +291,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
 
   String? _sentence() {
     if (_isEditing) return null;
-    final name = _name.text.trim();
+    final name = _shownName;
     return _parentId == null
         ? tr('{name} becomes a group of its own.', {'name': name})
         : tr('{name} goes inside {place}.', {
@@ -265,7 +301,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   }
 
   /// What the text fields held on opening, to tell if anything was typed.
-  late final _snapshot = TextSnapshot([_name]);
+  late final _snapshot = TextSnapshot([_name, _bangla]);
 
   @override
   Widget build(BuildContext context) =>
@@ -273,7 +309,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
 
   Widget _buildForm(BuildContext context) {
     final theme = Theme.of(context);
-    final typedName = _name.text.trim();
+    final typedName = _shownName;
 
     return Scaffold(
       appBar: AppBar(
@@ -353,18 +389,47 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                         ? tr('Enter a name')
                         : null,
                   ),
-                  if (_suggestion case final suggested?)
-                    _ParentSuggestionBanner(
-                      parent: suggested,
-                      onApply: () => setState(() {
-                        _parentId = suggested.id;
-                        // A new category looks like the group it joins.
-                        if (_icon == 'category') _icon = suggested.icon;
-                        if (_color == defaultCategoryColor) {
-                          _color = suggested.color;
-                        }
-                      }),
-                    ),
+                  // One place in the list for what comes and goes: a child
+                  // more would move the icon picker and empty its search.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_asksBangla)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: TextFormField(
+                            key: const ValueKey('category-bangla-name'),
+                            controller: _bangla,
+                            textInputAction: TextInputAction.done,
+                            onChanged: (_) => setState(() {}),
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(
+                                CategoriesRepository.maxNameLength,
+                              ),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: tr('Name in Bangla (optional)'),
+                              helperText: tr(
+                                'Shown when the app is in Bangla.',
+                              ),
+                              helperMaxLines: 2,
+                            ),
+                          ),
+                        ),
+                      if (_suggestion case final suggested?)
+                        _ParentSuggestionBanner(
+                          parent: suggested,
+                          onApply: () => setState(() {
+                            _parentId = suggested.id;
+                            // A new category looks like the group it joins.
+                            if (_icon == 'category') _icon = suggested.icon;
+                            if (_color == defaultCategoryColor) {
+                              _color = suggested.color;
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 20),
                   SegmentedButton<CategoryType>(
                     showSelectedIcon: false,
@@ -440,7 +505,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                       for (final color in categoryColors)
                         ChoiceCell(
                           key: ValueKey('color-${color.toRadixString(16)}'),
-                          label: 'Color ${color.toRadixString(16)}',
+                          label: colorName(color),
                           selected: _color == color,
                           onTap: () => setState(() => _color = color),
                           child: Container(

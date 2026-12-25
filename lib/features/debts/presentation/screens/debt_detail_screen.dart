@@ -22,6 +22,7 @@ import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
 import 'package:hishab/features/debts/presentation/widgets/payoff_card.dart';
+import 'package:hishab/features/transactions/domain/note_label.dart';
 import 'package:intl/intl.dart';
 
 /// One loan: what is left, the payments so far, and a way to add one.
@@ -386,7 +387,8 @@ class DebtDetailScreen extends ConsumerWidget {
                   subtitle: Text(
                     [
                       DateFormat('d MMM yyyy').format(payment.paidOn),
-                      if (payment.note.isNotEmpty) payment.note,
+                      if (payment.note.isNotEmpty)
+                        noteLabel(payment.note, ofLoan: true),
                     ].join(' · '),
                   ),
                   trailing: IconButton(

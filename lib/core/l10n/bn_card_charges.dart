@@ -19,7 +19,7 @@ const bnCardCharges = <String, String>{
   'Government tax on the fees above': 'ওপরের ফির ওপর সরকারি কর',
   'Small yearly or monthly charges': 'ছোট বার্ষিক বা মাসিক চার্জ',
   'Goes in Fees & charges, or choose another':
-      'Fees & charges-এ যাবে, বা অন্যটা বেছে নিন',
+      '"ফি ও চার্জ"-এ যাবে, বা অন্যটা বেছে নিন',
   'There is no "{name}" category yet.':
       '"{name}" নামে কোনো ক্যাটাগরি এখনো নেই।',
   'Make it': 'বানিয়ে নিন',

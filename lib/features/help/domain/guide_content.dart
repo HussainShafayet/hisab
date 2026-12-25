@@ -196,6 +196,7 @@ const guideTopics = <GuideTopic>[
       ]),
       GuideSection('Adding your own', steps: true, [
         'Tap the add button and type a name. Choose an icon and a colour. Icons has over 200 icons with a search, Emoji takes any emoji (tap one or type it), and Photo takes a picture from your phone, up to 10 MB: it is made small and kept in backups.',
+        'A name of your own can have a Bangla name too: write it under Name in Bangla. The field is there when the app does not know the name already, and the lists show it when the app is in Bangla.',
         'Under Inside, choose the category it belongs to, or leave it at the top. Taka Gelo Koi suggests a place for a new name, like Looks like it goes inside Fish.',
         'Archive a category you no longer use. Old transactions keep it. It asks nothing: Undo stays on the screen for 8 seconds and brings back only what that archive hid.',
       ]),
@@ -604,7 +605,7 @@ const guideTopics = <GuideTopic>[
     route: AppRoutes.settings,
     sections: [
       GuideSection('What you can change', [
-        'Language switches between English and Bangla at any time, with Bengali digits in Bangla. The categories the app came with change language too; the ones you made stay as you wrote them. Settings is a menu of pages: Appearance, Entries and budget, Privacy, Alerts and fun, Data and About.',
+        'Language switches between English and Bangla at any time, with Bengali digits in Bangla. The categories the app came with change language too, and so do your own when their name is a common one or you gave them a Bangla name. Accounts, people and notes stay as you wrote them. Settings is a menu of pages: Appearance, Entries and budget, Privacy, Alerts and fun, Data and About.',
         'Theme follows the phone, or stays light or dark.',
         'Amount entry chooses a plain number keyboard or the calculator keypad for new transactions.',
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',

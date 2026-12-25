@@ -14,6 +14,7 @@ import 'package:hishab/core/l10n/bn_categories_pack.dart';
 import 'package:hishab/core/l10n/bn_category_standing.dart';
 import 'package:hishab/core/l10n/bn_category_tidy.dart';
 import 'package:hishab/core/l10n/bn_challenges.dart';
+import 'package:hishab/core/l10n/bn_colors.dart';
 import 'package:hishab/core/l10n/bn_core.dart';
 import 'package:hishab/core/l10n/bn_daily.dart';
 import 'package:hishab/core/l10n/bn_data_check.dart';
@@ -45,6 +46,7 @@ import 'package:hishab/core/l10n/bn_metals.dart';
 import 'package:hishab/core/l10n/bn_modes.dart';
 import 'package:hishab/core/l10n/bn_money_lasts.dart';
 import 'package:hishab/core/l10n/bn_more.dart';
+import 'package:hishab/core/l10n/bn_notes.dart';
 import 'package:hishab/core/l10n/bn_notifications.dart';
 import 'package:hishab/core/l10n/bn_overdrawn.dart';
 import 'package:hishab/core/l10n/bn_privacy_policy.dart';
@@ -103,6 +105,8 @@ const bnStrings = <String, String>{
   ...bnFriendly,
   ...bnForm,
   ...bnForms,
+  ...bnNotes,
+  ...bnColors,
   ...bnFun,
   ...bnGoals,
   ...bnInsights,

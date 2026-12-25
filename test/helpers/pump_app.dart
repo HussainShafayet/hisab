@@ -9,6 +9,7 @@ import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 
 import 'test_database.dart';
 
@@ -28,6 +29,7 @@ void testWithDatabase(
   testWidgets(description, skip: skip, (tester) async {
     // The language is global state, so every test starts and ends in English.
     setAppLanguage(AppLanguage.english);
+    setOwnBanglaNames(const {});
     // No animations: Takka stands still and amounts show at once, so a
     // screen settles and `find.text` sees the final value.
     tester.platformDispatcher.accessibilityFeaturesTestValue =

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,8 @@ import 'package:hishab/core/theme/opening_look.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
+import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:hishab/features/reminders/alert_watcher.dart';
@@ -166,6 +169,9 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     super.dispose();
   }
 
+  /// Goes up when the Bangla names of categories changed under the screens.
+  int _namesRound = 0;
+
   @override
   Widget build(BuildContext context) {
     // Adds what is due for the recurring items that add themselves, and sets
@@ -182,11 +188,18 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     // Set before anything below is built, so every `tr` already answers in
     // the chosen language.
     setAppLanguage(preferences.language);
+    // The Bangla names of the person's own categories. A form that saves one
+    // has set it already; a restored backup brings others.
+    final names = ref.watch(ownBanglaNamesProvider).value;
+    if (names != null && !mapEquals(names, ownBanglaNames)) {
+      setOwnBanglaNames(names);
+      if (isBangla) _namesRound++;
+    }
 
     return MaterialApp.router(
       // Texts are looked up while building, not through the context, so a new
-      // language needs the whole tree to be built again. A new key does that.
-      key: ValueKey(preferences.language),
+      // language (or other category names) needs the whole tree to be built again. A new key does that.
+      key: ValueKey((preferences.language, _namesRound)),
       scaffoldMessengerKey: ref.watch(rootMessengerKeyProvider),
       onGenerateTitle: (_) => tr('Taka Gelo Koi'),
       debugShowCheckedModeBanner: false,

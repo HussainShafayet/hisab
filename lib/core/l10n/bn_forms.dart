@@ -59,4 +59,6 @@ const bnForms = <String, String>{
   'The same as it cost.': 'যা লেগেছিল তা-ই।',
   '{amount} more than it cost.': 'যা লেগেছিল তার চেয়ে {amount} বেশি।',
   '{amount} less than it cost.': 'যা লেগেছিল তার চেয়ে {amount} কম।',
+  'Name in Bangla (optional)': 'বাংলায় নাম (ঐচ্ছিক)',
+  'Shown when the app is in Bangla.': 'অ্যাপ বাংলায় থাকলে এই নাম দেখাবে।',
 };

@@ -33,7 +33,9 @@ List<Release> releases() => [
     tr(
       'Forms that lead the way: the button at the bottom says what is still missing, a picture at the top takes shape as you type, and what will be saved is written in one sentence.',
     ),
-    tr("In Bangla, the app's own categories now have Bangla names."),
+    tr(
+      "In Bangla, the app's own categories now have Bangla names, and you can give one to a category of your own. Times say the part of the day.",
+    ),
     tr(
       'One expense over several categories, a photo of its receipt, and the '
       'report as a PDF to share.',

@@ -3,18 +3,32 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:intl/intl.dart';
 
-/// A clock time like `3:45 PM`, with Bangla digits when the app is in Bangla.
-/// Newer date formats put a narrow no-break space before AM/PM; a plain space
-/// reads the same and matches what people type.
-String formatClockTime(DateTime time) =>
-    localizeDigits(DateFormat.jm().format(time).replaceAll('\u202f', ' '));
+/// The part of the day an hour is in, as it is said in Bangla. The hours are
+/// those of the Unicode locale data for Bangla.
+String _banglaDayPart(int hour) => switch (hour) {
+  >= 4 && < 6 => 'ভোর',
+  >= 6 && < 12 => 'সকাল',
+  >= 12 && < 16 => 'দুপুর',
+  >= 16 && < 18 => 'বিকাল',
+  >= 18 && < 20 => 'সন্ধ্যা',
+  _ => 'রাত',
+};
+
+/// A clock time like `3:45 PM`; in Bangla `দুপুর ৩:৪৫`, with the part of the
+/// day in front as people say it. Every clock time in the app comes from here
+/// or from [formatDayAndTime].
+String formatClockTime(DateTime time) => isBangla
+    ? '${_banglaDayPart(time.hour)} '
+          '${localizeDigits(DateFormat('h:mm').format(time))}'
+    : DateFormat('h:mm a').format(time);
 
 /// A day and time like `5 Nov, 3:45 PM` (the year is added when it is not
 /// [now]'s year).
-String formatDayAndTime(DateTime when, DateTime now) => localizeDigits(
-  DateFormat(when.year == now.year ? 'd MMM, h:mm a' : 'd MMM yyyy, h:mm a')
-      .format(when),
-);
+String formatDayAndTime(DateTime when, DateTime now) {
+  final day = DateFormat(when.year == now.year ? 'd MMM' : 'd MMM yyyy')
+      .format(when);
+  return '${localizeDigits(day)}, ${formatClockTime(when)}';
+}
 
 /// Asks for a day from 2000 up to [today]. A [selected] day after today opens
 /// on today. Returns the day at midnight, or null when it is cancelled.

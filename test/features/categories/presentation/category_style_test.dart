@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/core/l10n/bn_icon_names.dart';
 import 'package:hishab/features/categories/domain/default_categories.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 
 void main() {
+  test('every icon has a Bangla name and is found by either', () {
+    expect(bnIconNames.keys.toSet(), categoryIcons.keys.toSet());
+    expect(iconMatches('mosque', 'মসজিদ'), isTrue);
+    expect(iconMatches('mosque', ' Mosq'), isTrue);
+    expect(iconMatches('mosque', 'বাস'), isFalse);
+  });
+
+  test('every color has a name of its own', () {
+    expect({
+      for (final color in categoryColors) colorName(color),
+    }, hasLength(categoryColors.length));
+  });
+
   final seeded = flattenDefaults([
     ...defaultExpenseCategories,
     ...defaultIncomeCategories,
