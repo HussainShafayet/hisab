@@ -20,6 +20,8 @@ language can be changed at any time.
   drinks*, *Bonus*) is shown in Bangla too, from
   `lib/core/l10n/bn_common_category_names.dart`. Upper and lower case and extra
   spaces do not matter, for these and for the app's own names.
+- Any other category of the person's own can get a Bangla name on its form
+  (see `categories/category-form.md`).
 - The categories the app makes itself (the defaults, old and new, and the ones
   for loans, investments and corrections) are shown in Bangla: *Food* is
   *খাবার*. The saved name stays English, so rules, imports, the CSV and backups

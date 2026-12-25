@@ -86,6 +86,25 @@ void main() {
     }
   });
 
+  test('a Bangla name of the person comes first and can be taken away', () {
+    addTearDown(() => setOwnBanglaNames(const {}));
+    setAppLanguage(AppLanguage.bangla);
+    var names = withOwnBanglaName(const {}, 'Forgot to budget', ' ভুলে গেছি ');
+    names = withOwnBanglaName(names, 'Drinks', 'শরবত');
+    setOwnBanglaNames(names);
+    expect(categoryLabel('forgot to Budget'), 'ভুলে গেছি');
+    expect(categoryLabel('Drinks'), 'শরবত');
+    setOwnBanglaNames(withOwnBanglaName(names, 'drinks', ''));
+    expect(categoryLabel('Drinks'), 'পানীয়');
+  });
+
+  test('a damaged setting gives no names', () {
+    for (final text in [null, '', 'x', '[1]', '{"a": 1, "b": " "}']) {
+      expect(parseOwnBanglaNames(text), isEmpty);
+    }
+    expect(parseOwnBanglaNames('{"My Cat": "মিনি"}'), {'my cat': 'মিনি'});
+  });
+
   test('the path is shown in Bangla and found by both names', () {
     setAppLanguage(AppLanguage.bangla);
     final food = _category(1, 'Food');

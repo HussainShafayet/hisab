@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
@@ -59,9 +62,10 @@ class CategoriesRepository {
 
   /// Returns the new category's id. A sub-category passes its parent's
   /// [parentId] (which can itself be a sub-category) and the same [type] as
-  /// that parent.
+  /// that parent. [banglaName] is what it is called when the app is in Bangla.
   Future<int> createCategory({
     required String name,
+    String? banglaName,
     required CategoryType type,
     int? parentId,
     required String icon,
@@ -73,7 +77,7 @@ class CategoriesRepository {
           final cleanName = _validatedName(name);
           _validateParent(all, parentId: parentId, type: type);
           _ensureNameFree(all, cleanName, type: type, parentId: parentId);
-          return _db.categoriesDao.insertCategory(
+          final id = await _db.categoriesDao.insertCategory(
             CategoriesCompanion.insert(
               name: cleanName,
               type: type,
@@ -85,6 +89,8 @@ class CategoriesRepository {
               ),
             ),
           );
+          if (banglaName != null) await _saveBanglaName(cleanName, banglaName);
+          return id;
         })
         .then((id) async {
           if (icon.startsWith('image:')) {
@@ -188,10 +194,12 @@ class CategoriesRepository {
 
   /// The type of a category never changes, because old transactions depend
   /// on it. Pass a different [parentId] to move it, or null to make it
-  /// top-level.
+  /// top-level. [banglaName] is what it is called when the app is in Bangla:
+  /// empty takes it away, null leaves it.
   Future<void> updateCategory(
     int id, {
     required String name,
+    String? banglaName,
     required int? parentId,
     required String icon,
     required int color,
@@ -233,8 +241,58 @@ class CategoriesRepository {
       if (icon.startsWith('image:') || current.icon.startsWith('image:')) {
         await _db.categoryImagesDao.deleteUnused();
       }
+      if (banglaName != null) {
+        await _saveBanglaName(
+          cleanName,
+          banglaName,
+          // The old name is done with, unless another category has it too.
+          before: all.any((c) => c.id != id && c.name == current.name)
+              ? null
+              : current.name,
+        );
+      }
     });
   }
+
+  /// Keeps [bangla] for the category name [name]. The last step of a save: the
+  /// lists are read again when the transaction ends, and show it then.
+  Future<void> _saveBanglaName(
+    String name,
+    String bangla, {
+    String? before,
+  }) async {
+    if (bangla.trim().length > maxNameLength) {
+      throw ValidationException(
+        tr('Name must be {max} characters or fewer.', {'max': maxNameLength}),
+      );
+    }
+    final saved = parseOwnBanglaNames(
+      (await _db.settingsDao.getAll())[ownBanglaNamesKey],
+    );
+    final names = withOwnBanglaName(
+      before == null ? saved : withOwnBanglaName(saved, before, ''),
+      name,
+      bangla,
+    );
+    if (!mapEquals(names, saved)) {
+      await _db.settingsDao.put(
+        ownBanglaNamesKey,
+        names.isEmpty ? null : jsonEncode(names),
+      );
+    }
+    setOwnBanglaNames(names);
+  }
+
+  /// The Bangla names of the person's own categories, as they change.
+  Stream<Map<String, String>> watchBanglaNames() => _db.settingsDao
+      .watchAll()
+      .map((settings) => settings[ownBanglaNamesKey])
+      .distinct()
+      .map(parseOwnBanglaNames);
+
+  /// A one-off read of [watchBanglaNames], for the start of the app.
+  Future<Map<String, String>> getBanglaNames() async =>
+      parseOwnBanglaNames((await _db.settingsDao.getAll())[ownBanglaNamesKey]);
 
   /// Hides the category and everything inside it from lists. Transactions
   /// that use them are untouched. Returns the ids it archived, leaving out

@@ -6,8 +6,7 @@ const bnWhatsNew = <String, String>{
   'The balance of the account and the total of the category change while you type an amount, before you save.': 'পরিমাণ লিখতে লিখতেই অ্যাকাউন্টের ব্যালেন্স আর ক্যাটাগরির মোট বদলায়, সংরক্ষণের আগেই।',
   'More to see at a glance: today marked on your budgets, a bar under each day in Transactions, rings on loans, goals and festival funds, and the balance of an account day by day.': 'এক নজরে আরও কিছু: বাজেটে আজকের দাগ, লেনদেনে প্রতিটি দিনের নিচে একটি বার, ধার, লক্ষ্য ও উৎসবের তহবিলে রিং, আর অ্যাকাউন্টের দিনে দিনে ব্যালেন্স।',
   'Forms that lead the way: the button at the bottom says what is still missing, a picture at the top takes shape as you type, and what will be saved is written in one sentence.': 'পথ দেখানো ফর্ম: নিচের বোতামই বলে কী বাকি আছে, লিখতে লিখতেই উপরে ছবি তৈরি হয়, আর কী সেভ হবে তা এক বাক্যে লেখা থাকে।',
-  "In Bangla, the app's own categories now have Bangla names.":
-      'বাংলায় অ্যাপের নিজের ক্যাটাগরিগুলোর নামও এখন বাংলায়।',
+  "In Bangla, the app's own categories now have Bangla names, and you can give one to a category of your own. Times say the part of the day.": 'বাংলায় অ্যাপের নিজের ক্যাটাগরিগুলোর নামও এখন বাংলায়, আর আপনার নিজের ক্যাটাগরিরও বাংলা নাম দিতে পারেন। সময় লেখা হয় সকাল, দুপুর, রাত বলে।',
   'One expense over several categories, a photo of its receipt, and the report as a PDF to share.':
       'এক খরচ কয়েক ক্যাটাগরিতে ভাগ, তার রসিদের ছবি, আর হিসাবের PDF শেয়ার।',
   'Your total balance over time in Reports, and Clean up under More: mistakes to check, a balance check and doubled categories in one place.': 'রিপোর্টে সময়ের সঙ্গে আপনার মোট ব্যালেন্স, আর আরও-তে "গুছিয়ে নিন": যাচাই করার ভুল, হিসাব মেলানো আর একই নামের ক্যাটাগরি এক জায়গায়।',

@@ -25,6 +25,11 @@ final categoriesProvider = StreamProvider.autoDispose
           .watchCategories(includeArchived: includeArchived),
     );
 
+/// The Bangla names the person gave their own categories.
+final ownBanglaNamesProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(categoriesRepositoryProvider).watchBanglaNames(),
+);
+
 /// How many default categories this install is missing, for the "add the
 /// Bangladesh categories" row on the Categories screen.
 final missingDefaultCountProvider = Provider.autoDispose<int>(

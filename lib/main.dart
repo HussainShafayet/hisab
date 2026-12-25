@@ -9,6 +9,8 @@ import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/core/theme/fonts.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/features/categories/data/categories_repository.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/whats_new/data/seen_version.dart';
@@ -29,6 +31,7 @@ Future<void> main() async {
   // does not start in English and then switch.
   final preferences = await SettingsRepository(database).load();
   setAppLanguage(preferences.language);
+  setOwnBanglaNames(await CategoriesRepository(database).getBanglaNames());
   // Month and day names for both languages.
   await initializeDateFormatting('en');
   await initializeDateFormatting('bn');
