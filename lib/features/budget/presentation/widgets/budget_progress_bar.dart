@@ -16,19 +16,57 @@ Color budgetLevelColor(BuildContext context, BudgetLevel level) {
 }
 
 class BudgetProgressBar extends StatelessWidget {
-  const BudgetProgressBar({required this.progress, super.key});
+  const BudgetProgressBar({required this.progress, this.today, super.key});
 
   final BudgetProgress progress;
 
+  /// Where today stands in the month, 0 to 1, marked on the bar. A bar that is
+  /// past the mark is spent faster than the days go. Null for no mark.
+  final double? today;
+
   @override
   Widget build(BuildContext context) {
+    final today = this.today;
+    final used = tr('{percent}% of the budget used', {
+      'percent': progress.percent,
+    });
+    final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: tr('{percent}% of the budget used', {'percent': progress.percent}),
-      child: GrowingBar(
-        value: progress.fraction,
-        minHeight: 8,
-        color: budgetLevelColor(context, progress.level),
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+      label: today == null
+          ? used
+          : '$used, ${tr('{percent}% of the month gone', {'percent': (today * 100).round()})}',
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          GrowingBar(
+            value: progress.fraction,
+            minHeight: 8,
+            color: budgetLevelColor(context, progress.level),
+            backgroundColor: scheme.surfaceContainerHighest,
+          ),
+          if (today != null)
+            Positioned(
+              top: -4,
+              bottom: -4,
+              left: 0,
+              right: 0,
+              child: Align(
+                alignment: Alignment(today * 2 - 1, 0),
+                // The edge keeps the mark apart from a bar of any color.
+                child: Container(
+                  key: const ValueKey('today-mark'),
+                  width: 5,
+                  decoration: BoxDecoration(
+                    color: scheme.onSurface,
+                    border: Border.symmetric(
+                      vertical: BorderSide(color: scheme.surfaceContainerLow),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

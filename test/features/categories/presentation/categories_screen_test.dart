@@ -138,9 +138,14 @@ void main() {
       await openFromMore(tester, 'Categories');
       await openAddForm(tester);
 
-      await tapSave(tester, 'Add category');
-
-      expect(find.text('Enter a name'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the name'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(FilledButton, 'Add category'), findsNothing);
       expect(find.text('New category'), findsOneWidget);
     });
 

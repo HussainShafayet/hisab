@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_preview.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/data/parent_suggestion.dart';
@@ -16,7 +19,6 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_icon_picker.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// Creates a category, or edits the one with [categoryId]. When creating,
 /// [initialType] and [initialParentId] pre-fill the form (used by
@@ -105,7 +107,7 @@ class _CategoryForm extends ConsumerStatefulWidget {
 
 class _CategoryFormState extends ConsumerState<_CategoryForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
+  late final _name = TextEditingController(text: widget.initial?.label);
   late CategoryType _type =
       widget.initial?.type ??
       widget.presetParent?.type ??
@@ -120,6 +122,8 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       widget.initial?.color ??
       widget.presetParent?.color ??
       defaultCategoryColor;
+  final _nameFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -130,6 +134,8 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
   @override
   void dispose() {
     _name.dispose();
+    _nameFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -148,14 +154,14 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       if (_isEditing) {
         await repository.updateCategory(
           widget.initial!.id,
-          name: _name.text,
+          name: _nameToSave,
           parentId: _parentId,
           icon: _icon,
           color: _color,
         );
       } else {
         createdId = await repository.createCategory(
-          name: _name.text,
+          name: _nameToSave,
           type: _type,
           parentId: _parentId,
           icon: _icon,
@@ -171,6 +177,21 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
         });
       }
     }
+  }
+
+  /// A category the app made is shown in Bangla but saved in English: its
+  /// Bangla name, typed or left as it was, means that category. So saving
+  /// without a change keeps the name, and a second one is refused.
+  String get _nameToSave {
+    final typed = _name.text.trim();
+    final initial = widget.initial;
+    if (initial != null && initial.label == typed) return initial.name;
+    for (final c in widget.all) {
+      if (c.type == _type && c.parentId == _parentId && c.label == typed) {
+        return c.name;
+      }
+    }
+    return typed;
   }
 
   /// Categories of the chosen type this one can go inside, in tree order:
@@ -227,6 +248,26 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     return parent.isArchived ? tr('{name} (archived)', {'name': path}) : path;
   }
 
+  /// What is still missing.
+  FormStep? get _next => _name.text.trim().isEmpty
+      ? FormStep(
+          tr('Write the name'),
+          () => goToField(_nameFocus, top: _scroll),
+          quiet: true,
+        )
+      : null;
+
+  String? _sentence() {
+    if (_isEditing) return null;
+    final name = _name.text.trim();
+    return _parentId == null
+        ? tr('{name} becomes a group of its own.', {'name': name})
+        : tr('{name} goes inside {place}.', {
+            'name': name,
+            'place': _parentLabel,
+          });
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_name]);
 
@@ -248,18 +289,15 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   // How the category will look in lists.
-                  Container(
+                  FormPreview(
                     key: const ValueKey('category-preview'),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      borderRadius: Corners.card,
-                    ),
+                    color: Color(_color),
                     child: Row(
                       children: [
                         CategoryAvatar(icon: _icon, color: _color, radius: 28),
@@ -304,6 +342,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: _name,
+                    focusNode: _nameFocus,
                     autofocus: !_isEditing,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
@@ -419,34 +458,17 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                         ),
                     ],
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(
-                    _isEditing ? tr('Save changes') : tr('Add category'),
-                  ),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next,
+            sentence: _sentence(),
+            error: _error,
+            saving: _saving,
+            saveLabel: _isEditing ? tr('Save changes') : tr('Add category'),
+            onSave: _save,
           ),
         ],
       ),
@@ -517,23 +539,30 @@ class _ParentSuggestionBanner extends StatelessWidget {
           color: theme.colorScheme.secondaryContainer,
           borderRadius: Corners.small,
         ),
-        child: Row(
+        child: OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowAlignment: OverflowBarAlignment.end,
           children: [
-            Icon(
-              Icons.lightbulb_outline,
-              size: 18,
-              color: theme.colorScheme.onSecondaryContainer,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                tr('Looks like it goes inside {place}.', {
-                  'place': parent.name,
-                }),
-                style: theme.textTheme.bodySmall?.copyWith(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lightbulb_outline,
+                  size: 18,
                   color: theme.colorScheme.onSecondaryContainer,
                 ),
-              ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    tr('Looks like it goes inside {place}.', {
+                      'place': parent.label,
+                    }),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ],
             ),
             TextButton(
               key: const ValueKey('parent-suggestion-apply'),

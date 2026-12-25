@@ -9,6 +9,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/insights/domain/habits.dart';
 import 'package:hishab/features/insights/presentation/money_tips.dart';
 import 'package:hishab/features/insights/presentation/providers/habits_providers.dart';
@@ -71,7 +72,7 @@ class HabitsCard extends ConsumerWidget {
                   context,
                   ref,
                   categoryId: habit.categoryId,
-                  name: habit.name,
+                  name: categoryLabel(habit.name),
                   range: range,
                   type: TransactionType.expense,
                 ),
@@ -83,7 +84,10 @@ class HabitsCard extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(habit.name, style: theme.textTheme.bodyLarge),
+                            Text(
+                              categoryLabel(habit.name),
+                              style: theme.textTheme.bodyLarge,
+                            ),
                             Text(
                               tr('{count} times in 30 days', {
                                 'count': habit.count,

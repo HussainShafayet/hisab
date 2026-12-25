@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/files/file_gateway.dart';
-import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/core/l10n/app_language.dart';
+import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/debts/data/debts_repository.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../../../helpers/fake_file_gateway.dart';
 import '../../../helpers/fixtures.dart';
@@ -49,7 +49,7 @@ void main() {
       // Overflows are reported as exceptions, which fail the test.
       expect(tester.takeException(), isNull);
       final screen = tester.view.physicalSize;
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         final rect = tester.getRect(find.text(label));
         expect(rect.bottom, lessThanOrEqualTo(screen.height), reason: label);
         expect(rect.right, lessThanOrEqualTo(screen.width), reason: label);
@@ -62,7 +62,7 @@ void main() {
         tester.getRect(find.byKey(const ValueKey('key-+'))).bottom,
         lessThanOrEqualTo(screen.height),
       );
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         expect(
           tester.getRect(find.text(label)).bottom,
           lessThanOrEqualTo(screen.height),
@@ -324,6 +324,26 @@ void main() {
       },
     );
   }
+
+  testWithDatabase('the category keeps room for its name on a small phone '
+      'with big letters', (tester, db) async {
+    tester.view.physicalSize = const Size(320, 915);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final b = await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    await chooseCategory(tester, b.food);
+
+    final name = find.byKey(const ValueKey('category-value'));
+    await tester.ensureVisible(name);
+    expect(find.text('Change'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Change')), findsWidgets);
+    expect(tester.getSize(name).width, greaterThan(110));
+    expect(tester.takeException(), isNull);
+  });
 
   for (final scale in [1.0, 1.5]) {
     testWithDatabase('the loan screens fit a small phone (text x$scale)', (
@@ -600,7 +620,10 @@ void main() {
       expect(tester.getRect(total).right, closeTo(360 - 16, 1));
     });
 
-    testWithDatabase('the save buttons stay on one line', (tester, db) async {
+    testWithDatabase('the button at the bottom stays on one line', (
+      tester,
+      db,
+    ) async {
       useSmallPhone(tester);
       await tester.runAsync(loadRealFonts);
       await seedBasics(db);
@@ -608,7 +631,7 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
 
-      for (final label in ['Save', 'Save & new']) {
+      for (final label in ['Write the amount']) {
         expect(
           tester.getSize(find.text(label)).height,
           lessThan(24),

@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
+import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -23,8 +26,8 @@ import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_account_field.dart';
+import 'package:hishab/features/debts/presentation/widgets/loan_scene.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// Adds a loan, or edits the one with [debtId]. [initialPerson] fills in the
 /// name of a new loan, and [initialDirection] says which way it starts (the tab
@@ -112,6 +115,9 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
   bool _paidForMe = false;
   int? _categoryId;
   List<Category> _categories = const [];
+  final _personFocus = FocusNode();
+  final _amountFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -172,6 +178,9 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
     _person.dispose();
     _amount.dispose();
     _note.dispose();
+    _personFocus.dispose();
+    _amountFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -299,6 +308,59 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
     );
   }
 
+  /// What is still missing, in the order of the form.
+  FormStep? get _next {
+    if (_person.text.trim().isEmpty) {
+      return FormStep(
+        tr('Write the name'),
+        () => goToField(_personFocus, top: _scroll),
+        quiet: true,
+      );
+    }
+    if ((parseTakaToPoisha(_amount.text) ?? 0) <= 0) {
+      return FormStep(
+        tr('Write the amount'),
+        () => goToField(_amountFocus, top: _scroll),
+      );
+    }
+    if (_isPaidForMe && _categoryId == null) {
+      return FormStep(tr('Choose a category'), _chooseCategory);
+    }
+    return null;
+  }
+
+  /// What saving does, in one sentence. Nothing when editing: part of the loan
+  /// may be paid already.
+  String? _sentence(List<AccountWithBalance> accounts) {
+    if (_isEditing) return null;
+    final values = {
+      'name': _person.text.trim(),
+      'amount': formatPoisha(parseTakaToPoisha(_amount.text) ?? 0),
+      'account':
+          accounts
+              .where((a) => a.account.id == _accountId)
+              .firstOrNull
+              ?.account
+              .name ??
+          '',
+    };
+    if (_isPaidForMe) {
+      return tr(
+        '{amount} is noted as your expense, and you owe {name}.',
+        values,
+      );
+    }
+    final lent = _direction == DebtDirection.lent;
+    if (_accountId == null) {
+      return lent
+          ? tr('{name} will owe you {amount}.', values)
+          : tr('You will owe {name} {amount}.', values);
+    }
+    return lent
+        ? tr('{amount} leaves {account}, and {name} owes you.', values)
+        : tr('{amount} goes into {account}, and you owe {name}.', values);
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_person, _amount, _note]);
 
@@ -334,10 +396,21 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  LoanScene(
+                    key: const ValueKey('loan-scene'),
+                    person: _person.text,
+                    amount: parseTakaToPoisha(_amount.text),
+                    lent: lent,
+                    color: lent
+                        ? context.financeColors.income
+                        : context.financeColors.warning,
+                  ),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -382,6 +455,9 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _person,
+                    key: const ValueKey('loan-person'),
+                    focusNode: _personFocus,
+                    onEditingComplete: _amountFocus.requestFocus,
                     autofocus: !_isEditing && widget.initialPerson == null,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
@@ -391,7 +467,11 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
                         DebtsRepository.maxPersonLength,
                       ),
                     ],
-                    decoration: InputDecoration(labelText: tr('Name')),
+                    decoration: InputDecoration(
+                      labelText: lent
+                          ? tr('Who did you give it to?')
+                          : tr('Who did you take it from?'),
+                    ),
                     validator: (value) => (value?.trim().isEmpty ?? true)
                         ? tr('Enter a name')
                         : null,
@@ -421,6 +501,7 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
                   const SizedBox(height: 16),
                   MoneyFormField(
                     controller: _amount,
+                    focusNode: _amountFocus,
                     label: tr('Amount'),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -507,32 +588,17 @@ class _DebtFormState extends ConsumerState<_DebtForm> {
                       ],
                     ),
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saving ? null : _save,
-                  child: Text(_isEditing ? tr('Save changes') : tr('Add loan')),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next,
+            sentence: _sentence(accounts),
+            error: _error,
+            saving: _saving,
+            saveLabel: _isEditing ? tr('Save changes') : tr('Add loan'),
+            onSave: _save,
           ),
         ],
       ),

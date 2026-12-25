@@ -1,4 +1,6 @@
 import 'package:hishab/features/budget/domain/budget_progress.dart';
+import 'package:hishab/features/categories/domain/category_label.dart'
+    as labels;
 
 /// One budget of a month together with what has been spent against it.
 class BudgetItem {
@@ -19,6 +21,12 @@ class BudgetItem {
   /// Null for the overall budget of the month.
   final int? categoryId;
   final String? categoryName;
+
+  /// [categoryName] as it is shown.
+  String? get categoryLabel => switch (categoryName) {
+    final name? => labels.categoryLabel(name),
+    null => null,
+  };
   final String? categoryIcon;
   final int? categoryColor;
 

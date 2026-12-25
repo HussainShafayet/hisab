@@ -1,23 +1,27 @@
-import 'package:hishab/core/theme/palette.dart';
-import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
-import 'package:hishab/core/widgets/motion.dart';
-import 'package:hishab/core/widgets/hero_panel.dart';
-import 'package:hishab/features/budget/domain/budget_placement.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
-import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
+import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_progress_bar.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 
 /// "৳2,500.00 left", "Nothing left" or "Over by ৳500.00".
 String budgetRemainingText(BudgetProgress progress) {
@@ -110,6 +114,7 @@ class OverallBudgetCard extends StatelessWidget {
         : null;
 
     final ring = heroRingColor(progress.level);
+    final gone = showPace ? monthGone(month, today) : null;
     final small = theme.textTheme.bodySmall?.copyWith(color: heroSoft);
 
     return HeroPanel(
@@ -139,6 +144,12 @@ class OverallBudgetCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (gone != null)
+                      Transform.rotate(
+                        key: const ValueKey('overall-today-mark'),
+                        angle: gone * 2 * math.pi,
+                        child: const _RingMark(),
+                      ),
                     Padding(
                       padding: const EdgeInsets.all(18),
                       child: FittedBox(
@@ -284,6 +295,36 @@ class OverallBudgetCard extends StatelessWidget {
   }
 }
 
+/// Today on the ring of the month: a short line across it, at the top until it
+/// is turned.
+class _RingMark extends StatelessWidget {
+  const _RingMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          top: -10,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              width: 4,
+              height: 20,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: Corners.tiny,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A category's budget: name, how much is used, a bar and what is left.
 class CategoryBudgetTile extends StatelessWidget {
   const CategoryBudgetTile({
@@ -293,6 +334,7 @@ class CategoryBudgetTile extends StatelessWidget {
     required this.onTap,
     this.placement = const BudgetPlacement(),
     this.onShowEntries,
+    this.showPace = true,
     super.key,
   });
 
@@ -303,6 +345,9 @@ class CategoryBudgetTile extends StatelessWidget {
   final DateTime month;
   final DateTime today;
   final VoidCallback onTap;
+
+  /// Whether today is marked on the bar.
+  final bool showPace;
 
   /// Where the category sits, shown so same-named budgets can be told apart.
   final BudgetPlacement placement;
@@ -339,7 +384,7 @@ class CategoryBudgetTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          item.categoryName ?? tr('Category'),
+                          item.categoryLabel ?? tr('Category'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -348,7 +393,7 @@ class CategoryBudgetTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Flexible(
+                      Expanded(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
@@ -400,7 +445,10 @@ class CategoryBudgetTile extends StatelessWidget {
                       style: muted,
                     ),
                   const SizedBox(height: 8),
-                  BudgetProgressBar(progress: progress),
+                  BudgetProgressBar(
+                    progress: progress,
+                    today: showPace ? monthGone(month, today) : null,
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -554,7 +602,8 @@ class UnbudgetedCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${group.name} · ${formatPoisha(group.total)}',
+                        '${categoryLabel(group.name)} · '
+                        '${formatPoisha(group.total)}',
                         key: ValueKey('unbudgeted-${group.categoryId}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

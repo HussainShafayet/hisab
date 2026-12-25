@@ -148,7 +148,6 @@ void main() {
     test('categoryPathLabel joins the names', () {
       final map = byId(list);
       expect(categoryPathLabel(list[2], map), 'C1 › C2 › C3');
-      expect(categoryPathLabel(list[2], map, separator: ' > '), 'C1 > C2 > C3');
       expect(categoryPathLabel(list[0], map), 'C1');
     });
 

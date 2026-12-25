@@ -7,12 +7,16 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_preview.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/investments/data/investments_repository.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:intl/intl.dart';
 
 /// Adds an investment, or changes the name, note and start day of one.
 class InvestmentFormScreen extends ConsumerWidget {
@@ -65,6 +69,8 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
   late final _note = TextEditingController(text: widget.initial?.note);
   late DateTime _startedOn =
       widget.initial?.startedOn ?? dateOnly(ref.read(clockProvider)());
+  final _nameFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -74,6 +80,8 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
   void dispose() {
     _name.dispose();
     _note.dispose();
+    _nameFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -125,6 +133,60 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
     }
   }
 
+  /// What is still missing.
+  FormStep? get _next => _name.text.trim().isEmpty
+      ? FormStep(
+          tr('Write the name'),
+          () => goToField(_nameFocus, top: _scroll),
+          quiet: true,
+        )
+      : null;
+
+  /// The top of the form: the investment as a young plant, with its name and
+  /// the day it started.
+  Widget _scene(ThemeData theme) {
+    final name = _name.text.trim();
+    return FormPreview(
+      color: theme.colorScheme.primary,
+      child: Row(
+        children: [
+          GlossBadge(
+            color: theme.colorScheme.primary,
+            radius: 28,
+            child: const Icon(Icons.spa, size: 30),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name.isEmpty ? tr('Your investment') : name,
+                  key: const ValueKey('investment-scene-name'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: name.isEmpty
+                        ? theme.colorScheme.onSurfaceVariant
+                        : null,
+                  ),
+                ),
+                Text(
+                  tr('Growing since {date}', {
+                    'date': DateFormat('d MMM yyyy').format(_startedOn),
+                  }),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_name, _note]);
 
@@ -144,11 +206,16 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
           children: [
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 children: [
+                  _scene(theme),
+                  const SizedBox(height: 20),
                   TextFormField(
                     key: const ValueKey('investment-name'),
                     controller: _name,
+                    focusNode: _nameFocus,
+                    onChanged: (_) => setState(() {}),
                     autofocus: !_isEditing,
                     textCapitalization: TextCapitalization.words,
                     inputFormatters: [
@@ -182,34 +249,19 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
                     value: _startedOn,
                     onPick: _pickDay,
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const ValueKey('investment-form-save'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _isEditing ? tr('Save changes') : tr('Add investment'),
-                    ),
-                  ),
-                ),
-              ),
+            FormSaveBar(
+              next: _next,
+              sentence: _isEditing
+                  ? null
+                  : tr('Next, write how much you put in.'),
+              error: _error,
+              saving: _saving,
+              saveLabel: _isEditing ? tr('Save changes') : tr('Add investment'),
+              saveKey: const ValueKey('investment-form-save'),
+              onSave: _save,
             ),
           ],
         ),

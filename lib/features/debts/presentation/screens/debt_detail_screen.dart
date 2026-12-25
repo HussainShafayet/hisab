@@ -8,20 +8,20 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
-import 'package:hishab/core/widgets/card_flight.dart';
-import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/art_card.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
+import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
-import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
-import 'package:hishab/features/debts/presentation/widgets/payoff_card.dart';
-import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_actions.dart';
+import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
+import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
+import 'package:hishab/features/debts/presentation/widgets/payoff_card.dart';
 import 'package:intl/intl.dart';
 
 /// One loan: what is left, the payments so far, and a way to add one.
@@ -173,38 +173,67 @@ class DebtDetailScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          debtDirectionText(debt.debt.direction),
-                          style: theme.textTheme.labelLarge,
+                        Row(
+                          children: [
+                            ProgressRing(
+                              key: const ValueKey('loan-ring'),
+                              value: debt.progress,
+                              color: color,
+                              stroke: 8,
+                              gap: 6,
+                              child: SizedBox.square(
+                                dimension: 52,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    localizeDigits(
+                                      '${(debt.progress * 100).floor()}%',
+                                    ),
+                                    key: const ValueKey('loan-percent'),
+                                    style: theme.textTheme.titleMedium?.tabular
+                                        .copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    debtDirectionText(debt.debt.direction),
+                                    style: theme.textTheme.labelLarge,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      formatPoisha(debt.remaining),
+                                      key: const ValueKey('remaining'),
+                                      style: theme
+                                          .textTheme
+                                          .displaySmall
+                                          ?.tabular
+                                          .copyWith(
+                                            color: color,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                  Text(
+                                    lent
+                                        ? tr('left to get back')
+                                        : tr('left to pay back'),
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            formatPoisha(debt.remaining),
-                            key: const ValueKey('remaining'),
-                            style: theme.textTheme.displaySmall?.tabular
-                                .copyWith(
-                                  color: color,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ),
-                        Text(
-                          lent
-                              ? tr('left to get back')
-                              : tr('left to pay back'),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 12),
-                        GrowingBar(
-                          value: debt.progress,
-                          minHeight: 8,
-                          color: color,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
-                        ),
                         const SizedBox(height: 8),
                         Text(
                           tr('Paid {paid} of {total}', {

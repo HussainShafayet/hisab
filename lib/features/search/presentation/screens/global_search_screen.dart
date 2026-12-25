@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -16,6 +15,7 @@ import 'package:hishab/features/categories/presentation/widgets/category_avatar.
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/search/domain/search_results.dart';
 import 'package:hishab/features/search/presentation/providers/search_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_filter.dart';
 import 'package:hishab/features/transactions/presentation/open_entries.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
@@ -163,7 +163,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openEntries(
                   context,
-                  title: category.name,
+                  title: category.label,
                   filter: TransactionFilter(
                     categoryId: category.id,
                     categoryScope: categoryAndDescendantIds(

@@ -11,7 +11,12 @@ language can be changed at any time.
 - Amounts, counts, percentages and dates are written with Bengali digits
   (`৳১,২৩৪.৫০`, `২৫%`). What is typed into the amount field stays 0-9.
 - Names the person typed (accounts, categories, notes) are never translated.
-  The accounts and categories the app starts with are named in English.
+  The accounts the app starts with are named in English.
+- The categories the app makes itself (the defaults, old and new, and the ones
+  for loans, investments and corrections) are shown in Bangla: *Food* is
+  *খাবার*. The saved name stays English, so rules, imports, the CSV and backups
+  work the same in both languages. Search finds them by either name. Saving the
+  edit form unchanged keeps the saved name; renaming makes it the person's own.
 - Files are always the same whatever the language: backup, CSV (`Date,Type,...`
   and `yyyy-MM-dd`), and file names.
 
@@ -28,6 +33,10 @@ language can be changed at any time.
   builds, and the whole tree is rebuilt when it changes (the app root's key is
   the language). That is why `tr` needs no `BuildContext` and works in enum
   labels and validation messages.
+- `categoryLabel(name)` (`Category.label`, `TransactionItem.categoryLabel`,
+  `categoryPathLabel`) looks a category name up in
+  `lib/core/l10n/bn_category_names.dart`. Use it wherever a name is shown, and
+  the plain `name` wherever one is compared, saved or exported.
 - Numbers go through `localizeDigits` (`formatPoisha`, `formatPercent`, `tr`);
   dates use `intl` with the default locale, set together with the language.
   File names and CSV dates are formatted with the `en` locale.
@@ -39,6 +48,8 @@ language can be changed at any time.
 
 ## Tests
 - `test/core/l10n/translator_test.dart`
+- `test/features/categories/domain/category_label_test.dart` and
+  `test/features/categories/presentation/bangla_names_test.dart`
 - `test/core/l10n/bn_strings_test.dart` (placeholders, coverage of the source)
 - `test/features/settings/presentation/settings_screen_test.dart` (group
   "language")

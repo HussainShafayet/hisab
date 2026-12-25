@@ -8,6 +8,12 @@ and how much will be left.
 - `AccountCard`: a colored card (gradient by kind: cash green, mobile banking
   pink, bank blue, card purple; archived accounts grey) with the name, kind,
   balance and, when asked, an "After this" line.
+- With an amount typed it follows the typing: the slim card of the add form puts
+  the balance next to what it becomes (*৳2,770.00 → ৳2,270.00*) with the change in
+  a pill (*-৳500.00*); the other cards put an arrow up or down before *After
+  this*. The number rolls to its new value (`AmountShift`, `RollingAmount`). The
+  drawing of the card is left out then, so nothing runs behind the figures.
+  Hidden balances stay hidden and there is no pill.
 - "After this" is the balance once the transaction is saved: income adds,
   expense subtracts, a transfer subtracts from "From" (fee included) and adds
   to "To". Nothing is shown until an amount is entered. It follows the

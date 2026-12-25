@@ -86,3 +86,14 @@ ready challenges (`suggest-<preset>`); a tap opens the new form filled from it
 
 ## Change (December 2026)
 The Finished list shows the newest 5; with more, "Show all N finished" opens the rest and "Show fewer" folds them again. See core/ux-pass-phone-review.md.
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+At the top `ChallengeDays`: the name, the dates and one empty circle for each day
+up to a flag (after 31 days "+N"). Steps: *Write the limit* (only for a limit),
+*Write the name*. The sentence is the promise: "Spend nothing on Food for 7
+days."  With large text the two kinds are one above the other.

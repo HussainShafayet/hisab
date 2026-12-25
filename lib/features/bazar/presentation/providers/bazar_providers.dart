@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/features/bazar/data/bazar_repository.dart';
-import 'package:hishab/features/bazar/data/form_inbox_service.dart';
 import 'package:hishab/features/bazar/data/form_inbox_gateway.dart';
+import 'package:hishab/features/bazar/data/form_inbox_service.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
 
 final bazarRepositoryProvider = Provider<BazarRepository>(

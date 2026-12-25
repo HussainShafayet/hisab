@@ -193,7 +193,7 @@ class TopCategoriesCard extends StatelessWidget {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        category.name,
+                                        category.label,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.titleSmall,

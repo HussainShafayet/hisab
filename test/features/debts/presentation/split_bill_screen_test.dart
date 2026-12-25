@@ -146,10 +146,21 @@ void main() {
     await seedBasics(db);
     await pumpAppWithDatabase(tester, db);
     await openFromMore(tester, 'Split a bill');
+    final next = find.byKey(const ValueKey('form-next'));
+    Finder says(String text) =>
+        find.descendant(of: next, matching: find.text(text));
+    expect(says('Write the bill total'), findsOneWidget);
     await enter(tester, 'split-total', '1200');
+    await tester.pumpAndSettle();
+    expect(says('Add a friend'), findsOneWidget);
 
-    await tapKey(tester, 'split-save');
-    expect(find.text('Choose a category.'), findsOneWidget);
+    // A name that is typed but not added yet is added by the button.
+    await enter(tester, 'split-friend-name', 'Rahim');
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(shareOf(tester, 'rahim'), '600');
+    expect(says('Choose a category'), findsOneWidget);
+    expect(find.byKey(const ValueKey('split-save')), findsNothing);
     expect(await db.transactionsDao.getAll(), isEmpty);
   });
 

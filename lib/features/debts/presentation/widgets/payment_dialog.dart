@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_account_field.dart';
+import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// Asks how much was paid back, and when, and records it. Pops with true when
@@ -28,9 +29,7 @@ class PaymentDialog extends ConsumerStatefulWidget {
 
 class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _amount = TextEditingController(
-    text: poishaToInput(widget.item.remaining),
-  );
+  late final _amount = filledIn(poishaToInput(widget.item.remaining));
   final _note = TextEditingController();
   final _fee = TextEditingController();
   late DateTime _day = dateOnly(ref.read(clockProvider)());
@@ -83,6 +82,27 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     }
   }
 
+  bool get _tooMuch =>
+      (parseTakaToPoisha(_amount.text) ?? 0) > widget.item.remaining;
+
+  /// What is left of the loan after this payment, or that it is too much.
+  String? get _result {
+    final paying = parseTakaToPoisha(_amount.text);
+    if (paying == null || paying <= 0) return null;
+    final left = widget.item.remaining - paying;
+    if (_tooMuch) return tr('That is more than what is left to pay.');
+    return left == 0
+        ? tr('This clears the loan.')
+        : tr('{amount} will be left after this.', {
+            'amount': formatPoisha(left),
+          });
+  }
+
+  void _pay(int amount) => setState(() {
+    _amount.text = poishaToInput(amount);
+    _amount.selection = TextSelection.collapsed(offset: _amount.text.length);
+  });
+
   @override
   Widget build(BuildContext context) {
     final all =
@@ -124,6 +144,25 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
               ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ActionChip(
+                    key: const ValueKey('payment-all'),
+                    label: Text(tr('All of it')),
+                    onPressed: () => _pay(widget.item.remaining),
+                  ),
+                  ActionChip(
+                    key: const ValueKey('payment-half'),
+                    label: Text(tr('Half')),
+                    // Whole taka, rounded up.
+                    onPressed: () =>
+                        _pay((widget.item.remaining / 200).ceil() * 100),
+                  ),
+                ],
+              ),
+              ResultLine(_result, warns: _tooMuch),
               const SizedBox(height: 4),
               LoanAccountField(
                 switchKey: const ValueKey('payment-account-switch'),

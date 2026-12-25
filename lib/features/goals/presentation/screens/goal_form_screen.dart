@@ -6,14 +6,17 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_category_dialog.dart';
+import 'package:hishab/features/goals/presentation/widgets/goal_hint.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/features/goals/presentation/widgets/goal_scene.dart';
 
 /// Makes a goal, or edits the one with [goalId].
 class GoalFormScreen extends ConsumerWidget {
@@ -61,7 +64,7 @@ class GoalFormScreen extends ConsumerWidget {
                     appBar: AppBar(title: title),
                     body: ErrorView(message: tr('This goal no longer exists.')),
                   )
-                : _GoalForm(initial: goal.goal);
+                : _GoalForm(initial: goal.goal, saved: goal.saved);
           },
         );
   }
@@ -70,12 +73,16 @@ class GoalFormScreen extends ConsumerWidget {
 class _GoalForm extends ConsumerStatefulWidget {
   const _GoalForm({
     this.initial,
+    this.saved = 0,
     this.prefillName,
     this.prefillDay,
     this.prefillIcon,
   });
 
   final SavingsGoal? initial;
+
+  /// What is put aside for it already (editing only).
+  final int saved;
   final String? prefillName;
   final DateTime? prefillDay;
   final String? prefillIcon;
@@ -99,6 +106,9 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
           ? widget.prefillIcon!
           : defaultGoalIcon);
   late int? _categoryId = widget.initial?.categoryId;
+  final _nameFocus = FocusNode();
+  final _targetFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -124,6 +134,9 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
   void dispose() {
     _name.dispose();
     _target.dispose();
+    _nameFocus.dispose();
+    _targetFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -178,6 +191,44 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
     }
   }
 
+  /// What is still missing, in the order of the form.
+  FormStep? get _next {
+    if (_name.text.trim().isEmpty) {
+      return FormStep(
+        tr('Say what it is for'),
+        () => goToField(_nameFocus, top: _scroll),
+        quiet: true,
+      );
+    }
+    if ((parseTakaToPoisha(_target.text) ?? 0) <= 0) {
+      return FormStep(
+        tr('Write the target'),
+        () => goToField(_targetFocus, top: _scroll),
+      );
+    }
+    return null;
+  }
+
+  /// What the goal asks for, from the target and the day chosen.
+  String? _sentence() {
+    final target = parseTakaToPoisha(_target.text) ?? 0;
+    if (target <= 0) return null;
+    return goalHint(
+      GoalWithSaved(
+        goal: SavingsGoal(
+          id: 0,
+          name: _name.text,
+          target: target,
+          targetDate: _day,
+          icon: _icon,
+          createdAt: ref.read(clockProvider)(),
+        ),
+        saved: widget.saved,
+      ),
+      ref.read(clockProvider)(),
+    );
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_name, _target]);
 
@@ -199,13 +250,25 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  GoalScene(
+                    name: _name.text,
+                    target: parseTakaToPoisha(_target.text),
+                    icon: _icon,
+                    saved: widget.saved,
+                  ),
+                  const SizedBox(height: 20),
                   TextFormField(
                     key: const ValueKey('goal-name'),
                     controller: _name,
+                    focusNode: _nameFocus,
+                    textInputAction: TextInputAction.next,
+                    onEditingComplete: _targetFocus.requestFocus,
+                    onChanged: (_) => setState(() {}),
                     autofocus: !_isEditing,
                     maxLength: 60,
                     textCapitalization: TextCapitalization.sentences,
@@ -221,6 +284,7 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                   MoneyFormField(
                     key: const ValueKey('goal-target'),
                     controller: _target,
+                    focusNode: _targetFocus,
                     label: tr('Target'),
                     helperText: tr('How much you want to have in the end.'),
                     onChanged: (_) => setState(() => _error = null),
@@ -292,33 +356,18 @@ class _GoalFormState extends ConsumerState<_GoalForm> {
                         ),
                     ],
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey('goal-save'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(_isEditing ? tr('Save changes') : tr('Add goal')),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next,
+            sentence: _sentence(),
+            error: _error,
+            saving: _saving,
+            saveLabel: _isEditing ? tr('Save changes') : tr('Add goal'),
+            saveKey: const ValueKey('goal-save'),
+            onSave: _save,
           ),
         ],
       ),

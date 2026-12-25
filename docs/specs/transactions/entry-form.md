@@ -41,6 +41,32 @@ number by default; the calculator is there when wanted.
   after another. A line says "Saved ৳250.00. Add the next one."
 - Editing shows "Save changes" only. Duplicating opens an add form with the
   details copied, dated today.
+- The category card is a twin of the account card: while an amount is typed both
+  carry a pill with the change (`ChangePill`, *+৳250.00*) and a line *before →
+  after* in the same size. Both pills hop at every change, so it is seen that two
+  totals move. The bar and what is left of the budget are inside the card.
+- On a small phone with big letters the category card has no pill, so the name
+  keeps its room.
+
+## The form says what comes next (2026-12-25)
+The form most used has to be clear to someone who never saw it.
+- **The button at the bottom names the next step** (`entry-next`,
+  `nextEntryStep`): *Write the amount*, *Choose account*, *Choose where it goes*
+  (transfer), *Choose a category*, and goes there. Only when nothing is missing
+  do *Save & new* and *Save* (or *Save changes*) take its place, with the entry in
+  one sentence above them (`entry-sentence`): *৳250.00 from Cash, for Food*.
+- Errors stand right above that button, never scrolled away.
+- **The money path** (`MoneyPath`) joins the account card and the category: an
+  arrow down for an expense, up for an income, in the color of the amount once
+  one is written, with *What was it for?* / *Where did it come from?* until a
+  category is chosen, then *Spent on* / *Came from*.
+- The amount has a ring while the keys type there.
+- **Other ways to fill the form** are small named buttons at the top: *One line*
+  (opens the [quick line](quick-type.md)), *SMS*, *Add several*.
+- The quick grid always has something: the categories used often, then the first
+  groups of the list, seven at most and *All*. The app's own categories for loans,
+  investments and corrections are left out.
+- *Split over categories* and the dollars stand side by side.
 
 ## Rules
 - The amount field accepts digits (Bengali too) and one dot, two decimals, 12
@@ -91,7 +117,6 @@ Design: the canvas "Hishab add transaction redesign" (artboards 4 and 5).
   (They were side by side before, with the button laid over the middle: it
   covered part of both cards and left each a small area to tap.) A card not
   chosen yet is a tile that says *From* or *To*.
-- A chosen category shows *Change* beside it (the tile opens the list).
 
 Tests: `transaction_form_screen_test.dart` (groups *the amount*, *the keypad
 and the quick categories*, *more details*), `feeling_ui_test.dart`,
@@ -114,9 +139,15 @@ mode, `turnKeyboardOn`, `turnCalculatorOn`, `openMoreDetails`.
 
 ## How the category stands (phone feedback: "category-r current balance")
 Under the category, once one is chosen, a line says what that category holds in
-the month of the entry's date (`standing-money`): *Spent on Food this month:
-৳4,200.00*, or *Received in Salary this month: ...* for income. With an amount
-typed it ends *..., ৳4,700.00 after this*.
+the month of the entry's date: *Spent on Food this month* with *৳4,200.00*
+(`standing-now`), or *Received in Salary this month* for income. While an amount
+is typed it follows live: *৳4,200.00 → ৳4,700.00* (`standing-after`).
+- A bar (`standing-bar`, `ShiftBar`) shows what was there in full color and this
+  entry in a lighter one. The whole is the budget; the entry's part turns red
+  when it goes over. Without a budget the whole is the category with this entry
+  in it, and the bar shows only while an amount is typed (`StandingLine.fill`).
+- It sits right under the category, before *Split over categories*, so the keypad
+  does not cover it. Screen readers get it as one sentence.
 - The money counts the category and everything inside it, as the budget does:
   expenses (or income) only, never transfers or balance fixes
   (`ReportsDao.ownTotalsByCategory`, `categoryAndDescendantIds`).

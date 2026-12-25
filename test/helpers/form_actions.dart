@@ -68,6 +68,12 @@ Future<void> turnKeyboardOn(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Asks for the one-line entry, which is a button until then.
+Future<void> openQuickLine(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('quick-type-open')));
+  await tester.pumpAndSettle();
+}
+
 /// Opens "More details" (the trip or event and the feeling) on a new form.
 Future<void> openMoreDetails(WidgetTester tester) async {
   final toggle = find.byKey(const ValueKey('more-details'));

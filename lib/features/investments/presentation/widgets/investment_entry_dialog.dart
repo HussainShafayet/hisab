@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
@@ -91,14 +92,14 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
   void _useOwner(OthersMoney owner) {
     _owner = owner;
     _note.text = owner.person;
-    _amount.text = poishaToInput(owner.held);
+    _amount.value = allSelected(poishaToInput(owner.held));
   }
 
   /// Starts the share at all that is left of [source], paid from the account
   /// the profit came into.
   void _useSource(ShareableProfit source) {
     _source = source;
-    _amount.text = poishaToInput(source.left);
+    _amount.value = allSelected(poishaToInput(source.left));
     _accountId = source.entry.accountId;
   }
 
@@ -202,6 +203,21 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
     }
   }
 
+  /// How much is in it after this, for the two that change it.
+  String? get _result {
+    final amount = parseTakaToPoisha(_amount.text);
+    if (amount == null || amount <= 0) return null;
+    final after = switch (widget.kind) {
+      InvestmentEntryKind.putIn => widget.item.stillIn + amount,
+      InvestmentEntryKind.takeBack => widget.item.stillIn - amount,
+      _ => -1,
+    };
+    if (after < 0) return null;
+    return tr('{amount} will be in it after this.', {
+      'amount': formatPoisha(after),
+    });
+  }
+
   /// The chosen account, unless it is not one that can be used (the profit's
   /// account may have been archived since).
   int? _chosenAccount(List<AccountWithBalance> accounts) =>
@@ -303,7 +319,9 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
                 controller: _amount,
                 label: tr('Amount'),
                 autofocus: !_isOthersIn,
+                onChanged: (_) => setState(() {}),
               ),
+              ResultLine(_result),
               const SizedBox(height: 12),
               DropdownButtonFormField<int?>(
                 // A share starts on its profit's account, so the field is made
@@ -408,8 +426,8 @@ class _ValueDialog extends ConsumerStatefulWidget {
 
 class _ValueDialogState extends ConsumerState<_ValueDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _value = TextEditingController(
-    text: widget.item.investment.currentValue == null
+  late final _value = filledIn(
+    widget.item.investment.currentValue == null
         ? ''
         : poishaToInput(widget.item.investment.currentValue!),
   );
@@ -430,6 +448,18 @@ class _ValueDialogState extends ConsumerState<_ValueDialog> {
     } on Object catch (e) {
       if (mounted) setState(() => _error = describeError(e));
     }
+  }
+
+  /// How the typed value compares with what it cost.
+  String? get _result {
+    final value = parseTakaToPoisha(_value.text);
+    if (value == null || value < 0) return null;
+    final more = value - widget.item.stillIn;
+    if (more == 0) return tr('The same as it cost.');
+    final values = {'amount': formatPoisha(more.abs())};
+    return more > 0
+        ? tr('{amount} more than it cost.', values)
+        : tr('{amount} less than it cost.', values);
   }
 
   @override
@@ -461,7 +491,9 @@ class _ValueDialogState extends ConsumerState<_ValueDialog> {
                 controller: _value,
                 label: tr('Worth now'),
                 autofocus: true,
+                onChanged: (_) => setState(() {}),
               ),
+              ResultLine(_result),
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(

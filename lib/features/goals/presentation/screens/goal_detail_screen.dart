@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hishab/core/widgets/card_flight.dart';
-import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -12,12 +10,14 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
+import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_actions.dart';
@@ -67,6 +67,7 @@ class GoalDetailScreen extends ConsumerWidget {
       putIn: putIn,
       today: ref.read(clockProvider)(),
       goal: item.goal,
+      saved: item.saved,
       held: heldByPlace(
         ref.read(goalEntriesProvider(goalId)).value ?? const [],
       ),
@@ -250,14 +251,25 @@ class _Header extends StatelessWidget {
           children: [
             Row(
               children: [
-                GlossBadge(
+                ProgressRing(
+                  key: const ValueKey('goal-ring'),
+                  value: item.fraction,
+                  stroke: 7,
+                  gap: 5,
                   color: item.isReached
-                      ? BadgeTone.green.color
-                      : BadgeTone.orange.color,
-                  radius: 26,
-                  child: Icon(
-                    item.isReached ? Icons.check : goalIconData(item.goal.icon),
-                    size: 28,
+                      ? colors.income
+                      : theme.colorScheme.primary,
+                  child: GlossBadge(
+                    color: item.isReached
+                        ? BadgeTone.green.color
+                        : BadgeTone.orange.color,
+                    radius: 26,
+                    child: Icon(
+                      item.isReached
+                          ? Icons.check
+                          : goalIconData(item.goal.icon),
+                      size: 28,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -290,13 +302,6 @@ class _Header extends StatelessWidget {
                   style: theme.textTheme.titleLarge?.tabular,
                 ),
               ],
-            ),
-            const SizedBox(height: 16),
-            GrowingBar(
-              radius: 6,
-              value: item.fraction,
-              minHeight: 10,
-              color: item.isReached ? colors.income : null,
             ),
             const SizedBox(height: 12),
             Text(

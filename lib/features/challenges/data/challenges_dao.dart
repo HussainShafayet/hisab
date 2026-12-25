@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:hishab/core/database/app_database.dart';
+import 'package:hishab/core/database/category_tree_sql.dart';
 import 'package:hishab/features/challenges/data/challenges_table.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
-import 'package:hishab/core/database/category_tree_sql.dart';
 
 part 'challenges_dao.g.dart';
 

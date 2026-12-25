@@ -42,7 +42,7 @@ void main() {
       await pumpIn(tester, db, 'simple');
       await openAddForm(tester);
 
-      expect(key('quick-type-field'), findsOneWidget);
+      expect(key('quick-type-open'), findsOneWidget);
       expect(key('paste-sms'), findsNothing);
       expect(key('add-several'), findsNothing);
       expect(key('more-details'), findsNothing);

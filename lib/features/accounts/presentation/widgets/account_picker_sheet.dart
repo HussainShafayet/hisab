@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// Lets the user choose one of [accounts] from a sheet of wallet cards, and
 /// returns its id (null when the sheet is dismissed). [balances] maps an

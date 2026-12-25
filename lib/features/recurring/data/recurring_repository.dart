@@ -3,6 +3,7 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
 import 'package:hishab/features/transactions/data/transactions_repository.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
@@ -347,7 +348,7 @@ class RecurringRepository {
     final category = await _db.categoriesDao.getById(categoryId);
     if (category == null) throw ValidationException(tr('Category not found.'));
     if (category.type != type.categoryType) {
-      final args = {'name': category.name};
+      final args = {'name': categoryLabel(category.name)};
       throw ValidationException(
         type == TransactionType.income
             ? tr('The category "{name}" is not an income category.', args)
@@ -356,7 +357,9 @@ class RecurringRepository {
     }
     if (category.isArchived && categoryId != existing?.categoryId) {
       throw ValidationException(
-        tr('The category "{name}" is archived.', {'name': category.name}),
+        tr('The category "{name}" is archived.', {
+          'name': categoryLabel(category.name),
+        }),
       );
     }
     return name;

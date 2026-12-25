@@ -69,7 +69,7 @@ BudgetPlacement budgetPlacement(
 ) {
   final category = byId[categoryId];
   if (category == null) return const BudgetPlacement();
-  final path = categoryPathNames(category, byId);
+  final path = categoryPathLabels(category, byId);
   String? countedIn;
   int? countedInId;
   final seen = <int>{categoryId};
@@ -78,7 +78,7 @@ BudgetPlacement budgetPlacement(
     final parent = byId[parentId];
     if (parent == null) break;
     if (budgeted.contains(parent.id)) {
-      countedIn = parent.name;
+      countedIn = parent.label;
       countedInId = parent.id;
       break;
     }

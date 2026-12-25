@@ -6,17 +6,27 @@ import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/features/transactions/data/form_draft_store.dart';
 import 'package:hishab/features/transactions/data/receipt_picker.dart';
+import 'package:hishab/features/transactions/domain/form_draft.dart';
 
 /// On the form: a button to add the photo of the receipt, or the photo small
 /// with a tap to see it big and a cross to take it off.
 class ReceiptField extends ConsumerWidget {
-  const ReceiptField({required this.bytes, required this.onChanged, super.key});
+  const ReceiptField({
+    required this.bytes,
+    required this.onChanged,
+    this.draft,
+    super.key,
+  });
 
   final Uint8List? bytes;
 
   /// Gets the new photo, or null when it was taken off.
   final ValueChanged<Uint8List?> onChanged;
+
+  /// The form as it is now, kept while another app takes the photo.
+  final FormDraft Function()? draft;
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     FocusScope.of(context).unfocus();
@@ -46,11 +56,16 @@ class ReceiptField extends ConsumerWidget {
       ),
     );
     if (camera == null) return;
+    final store = ref.read(formDraftStoreProvider);
+    final draft = this.draft?.call();
     try {
+      if (draft != null) await store.keep(draft);
       final photo = await ref.read(receiptPickerProvider).pick(camera: camera);
       if (photo != null && context.mounted) onChanged(photo);
     } on Object {
       messenger.showError(tr('The photo could not be opened. Try again.'));
+    } finally {
+      if (draft != null) await store.forget();
     }
   }
 

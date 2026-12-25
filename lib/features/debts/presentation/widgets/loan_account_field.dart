@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// "Update my account too": a switch that, when on, shows the account as a
 /// wallet card with its balance now and after this money moves.

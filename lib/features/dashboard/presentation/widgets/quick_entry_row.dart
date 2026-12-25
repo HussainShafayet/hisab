@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/theme/tokens.dart';
-import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/press_sink.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/dashboard/domain/quick_entries.dart';
@@ -57,7 +58,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
       if (mounted) showSaveTick(context);
       messenger.showMessage(
         tr('{name} {amount} written.', {
-          'name': entry.label,
+          'name': _label(entry),
           'amount': formatPoisha(entry.amount),
         }),
         duration: undoDuration,
@@ -152,7 +153,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
                                       const SizedBox(height: 8),
                                     ],
                                     Text(
-                                      entry.label,
+                                      _label(entry),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.labelLarge,
@@ -190,3 +191,7 @@ class _QuickEntryRowState extends ConsumerState<QuickEntryRow> {
     );
   }
 }
+
+/// The note it is called by, or its category.
+String _label(QuickEntry entry) =>
+    entry.note.isEmpty ? categoryLabel(entry.label) : entry.label;

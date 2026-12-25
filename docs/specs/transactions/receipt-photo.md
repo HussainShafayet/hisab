@@ -14,6 +14,12 @@ the entry.
 - With the feature off, a photo that is there can still be seen and taken off.
 - Leaving the form with a photo not saved asks first.
 
+- Android may close the app while the camera or the photo picker is open. The
+  form is kept for that time (`FormDraft`, device setting `entry_draft`, never in
+  a backup). The next start opens it again, filled and with the photo
+  (`retrieveLostData`), and says *What you were writing is back.* Leaving it
+  asks. Once, and only within a day.
+
 ## Rules
 - One photo for each entry, in the table `receipt_photos` (schema 27), keyed by
   the transaction. JPEG, at most 1200 x 1800 at quality 60: about 100 to 200 KB,

@@ -24,7 +24,7 @@ More → **Loans** (বাংলা: ধার ও বাকি).
   - *People*: one row per person with what is left between us ("Owes you",
     "You owe", "Even", "All paid"), how many loans, and "Late". A tap opens the
     person.
-- **A loan card**: person, "Owes you" / "You owe", what is left, a progress bar,
+- **A loan card**: person, "Owes you" / "You owe", what is left, a ring around the badge for how much is paid (`ProgressRing`),
   "Paid ৳400.00 of ৳1,000.00" and when it is due ("Due 20 Oct", "Due today",
   "3 days late", "All paid"). "Show paid ones" brings the paid loans in (last).
 - **Quick actions**: a long press opens a sheet (Add a payment, All paid, Send a
@@ -38,6 +38,13 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 - **One person**: a card with who owes whom and the difference, the loans with
   that person (open first, then "Paid"), **Add loan** (name filled in), **Send a
   reminder** (when they owe me) and **Set off** (see below).
+- The form leads the way, like the entry form (`FormSaveBar`,
+  `lib/core/widgets/form_save_bar.dart`, shared by all forms): one button that
+  names what is missing (*Write the name*, *Write the amount*, *Choose a
+  category*) and goes there; once ready it is *Add loan*, with one sentence
+  above it that says what saving does ("Rahim will owe you ৳500.00."). Errors
+  show in the same place. At the top (`LoanScene`) me and the person, with the
+  amount and an arrow between us that turns round with the kind of loan.
 - **New loan**: two big choices, *I gave money* ("They will pay me back") or
   *I took money* ("I will pay it back"); the name (one-tap chips for names used
   before); the amount; **Update my account too** (a switch: when on, the account
@@ -155,3 +162,10 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 
 ## Change (December 2026)
 Under a person's name the loan list says who owes whom, the day it was given and the note ("Owes you · 23 Dec · transportation"), so two loans of one person can be told apart. See core/ux-pass-phone-review.md.
+
+- **What comes of it** (`ResultLine`, `lib/core/widgets/result_line.dart`): under the amount of *Add a payment*, what will be
+  left ("৳600.00 will be left after this." / "This clears the loan."), with the
+  chips *All of it* and *Half* (whole taka, rounded up). Under a late fee, what I
+  will owe in all. A payment that is more
+  than what is left says so at once, in red. The amount filled in is selected, so
+  typing replaces it.

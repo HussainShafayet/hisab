@@ -8,24 +8,21 @@ import 'package:hishab/features/bazar/domain/shopping.dart';
 /// What was entered for an item.
 typedef BazarItemEdit = ({String name, int quantity, int? price});
 
-/// Edits [item]: its name, how many, and the price of one. Without an [item]
-/// it adds a new one, starting with [name]. Null when cancelled.
+/// Edits [item]: its name, how many, and the price of one. Null when cancelled.
 Future<BazarItemEdit?> showBazarItemDialog(
   BuildContext context, {
-  ShoppingItem? item,
-  String name = '',
+  required ShoppingItem item,
 }) {
   return showDialog<BazarItemEdit>(
     context: context,
-    builder: (context) => _BazarItemDialog(item: item, name: name),
+    builder: (context) => _BazarItemDialog(item: item),
   );
 }
 
 class _BazarItemDialog extends StatefulWidget {
-  const _BazarItemDialog({required this.item, required this.name});
+  const _BazarItemDialog({required this.item});
 
-  final ShoppingItem? item;
-  final String name;
+  final ShoppingItem item;
 
   @override
   State<_BazarItemDialog> createState() => _BazarItemDialogState();
@@ -33,14 +30,10 @@ class _BazarItemDialog extends StatefulWidget {
 
 class _BazarItemDialogState extends State<_BazarItemDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(
-    text: widget.item?.name ?? widget.name,
-  );
-  late final _quantity = TextEditingController(
-    text: '${widget.item?.quantity ?? 1}',
-  );
+  late final _name = TextEditingController(text: widget.item.name);
+  late final _quantity = TextEditingController(text: '${widget.item.quantity}');
   late final _price = TextEditingController(
-    text: switch (widget.item?.price) {
+    text: switch (widget.item.price) {
       final price? => poishaToInput(price),
       null => '',
     },
@@ -69,7 +62,7 @@ class _BazarItemDialogState extends State<_BazarItemDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.item == null ? tr('Add an item') : tr('Edit item')),
+      title: Text(tr('Edit item')),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(

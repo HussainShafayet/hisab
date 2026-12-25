@@ -9,8 +9,8 @@ import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/form_actions.dart';
 import '../../../helpers/pump_app.dart';
-import '../../../helpers/time_picker_actions.dart';
 import '../../../helpers/test_database.dart';
+import '../../../helpers/time_picker_actions.dart';
 
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
@@ -274,7 +274,12 @@ void main() {
       await openAddForm(tester);
 
       await chooseCategory(tester, b.food);
-      await tapText(tester, 'Save');
+      // The button names what is missing, and goes there.
+      expect(find.text('Save'), findsNothing);
+      expect(find.byType(AmountKeypad), findsNothing);
+      await tapText(tester, 'Write the amount');
+      expect(find.byType(AmountKeypad), findsOneWidget);
+      await tapText(tester, 'Write the amount');
 
       expect(find.text('Enter an amount.'), findsOneWidget);
       expect(appBarTitle('Add transaction'), findsOneWidget);
@@ -288,9 +293,10 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '50');
-      await tapText(tester, 'Save');
+      expect(find.text('What was it for?'), findsOneWidget);
+      await tapText(tester, 'Choose a category');
 
-      expect(find.text('Choose a category.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('category-search')), findsOneWidget);
       expect(await savedRows(db), isEmpty);
     });
 
@@ -306,7 +312,7 @@ void main() {
 
       await turnCalculatorOn(tester);
       await tapCalcKeys(tester, '5-10');
-      await tapText(tester, 'Save');
+      await tapText(tester, 'Write the amount');
 
       expect(find.text('Enter an amount.'), findsOneWidget);
     });
@@ -974,7 +980,7 @@ void main() {
       expect(balanceNow(tester, b.cash), '৳4,000.00');
     });
 
-    testWithDatabase('does not clear anything when saving fails', (
+    testWithDatabase('is there only once nothing is missing', (
       tester,
       db,
     ) async {
@@ -984,10 +990,17 @@ void main() {
       await openAddForm(tester);
 
       await typeAmount(tester, '250');
-      await tester.tap(find.byKey(const ValueKey('save-and-new')));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('save-and-new')), findsNothing);
+      await chooseCategory(
+        tester,
+        (await db.categoriesDao.getAll())
+            .firstWhere((c) => c.name == 'Food')
+            .id,
+      );
 
-      expect(find.text('Choose a category.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('save-and-new')), findsOneWidget);
+      // What will be saved, in words.
+      expect(find.text('৳250.00 from Cash, for Food'), findsOneWidget);
       expect(amountText(tester), '250');
     });
   });
@@ -1120,12 +1133,9 @@ void main() {
       await tapText(tester, 'Transfer');
 
       await typeAmount(tester, '500');
-      await tapText(tester, 'Save');
+      await tapText(tester, 'Choose where it goes');
 
-      expect(
-        find.text('Choose the account the money goes to.'),
-        findsOneWidget,
-      );
+      expect(find.text('Move money to'), findsOneWidget);
       expect(await savedRows(db), isEmpty);
     });
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/insights/domain/insights.dart';
 import 'package:intl/intl.dart';
 
@@ -33,11 +34,14 @@ String insightText(Insight insight) {
       );
     case InsightKind.categoryJump:
       return tr('{name} is up {amount} on the same days last month.', {
-        'name': args['name']!,
+        'name': categoryLabel(args['name']! as String),
         'amount': money('amount'),
       });
     case InsightKind.topCategory:
-      return tr("{name} is {percent}% of this month's spending.", args);
+      return tr("{name} is {percent}% of this month's spending.", {
+        'name': categoryLabel(args['name']! as String),
+        'percent': args['percent'],
+      });
     case InsightKind.recurringSoon:
       final days = args['days']! as int;
       return switch (days) {
@@ -59,7 +63,7 @@ String insightText(Insight insight) {
     case InsightKind.biggestExpense:
       return tr('{amount} on {label} is your biggest expense this month.', {
         'amount': money('amount'),
-        'label': args['label']!,
+        'label': categoryLabel(args['label']! as String),
       });
     case InsightKind.savingsKept:
       return tr('You have kept {percent}% of your income so far.', args);

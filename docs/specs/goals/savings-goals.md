@@ -9,7 +9,7 @@ it as spending.
 ## Behaviour
 - **More > Savings goals** lists the goals, oldest first, under a summary of what
   is put aside across all of them. Empty, it invites the first goal.
-- A goal card shows an icon, the name, a progress bar, `saved of target`, the
+- A goal card shows its icon in a ring that fills (`ProgressRing`), the name, `saved of target`, the
   percent, and one line on what to do next (`goalHint`):
   - reached: *Goal reached*;
   - no day: *X to go*;
@@ -47,3 +47,17 @@ it as spending.
 - `test/features/goals/presentation/goals_screen_test.dart` (list, form, goal
   screen)
 - `test/core/database/migration_test.dart` (version 7 to 8)
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+At the top `GoalScene`: the goal's icon in the ring that will fill up (with what
+is saved, when editing), its name and the target. Steps: *Say what it is for*,
+*Write the target*. The sentence is the goal's own hint: with a day, how much to
+put aside each month.
+
+Putting money in or taking it out says what the goal holds after it (`ResultLine`, `lib/core/widgets/result_line.dart`):
+"৳5,000.00 of ৳80,000.00 after this." or "Goal reached".

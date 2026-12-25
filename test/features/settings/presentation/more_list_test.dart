@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
-import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/data/debts_repository.dart';
+import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/settings/presentation/screens/more_screen.dart';
 
 import '../../../helpers/pump_app.dart';

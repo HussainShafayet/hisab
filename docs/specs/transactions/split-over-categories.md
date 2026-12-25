@@ -14,6 +14,9 @@ category, the totals of all three are wrong.
 - Back on the form, the parts stand where the category was: a tap changes them,
   the cross goes back to one category. If the amount is changed after that,
   saving says so and saves nothing.
+- Each part, on the page and back on the form, says how its category stands this
+  month and what is left of the budget over it, with the parts as they are typed
+  (`EntryStanding`). Two parts in one category or budget count together there.
 - Saving makes one ordinary expense for each part, with the same account, date,
   note, trip and feeling, all or none. So budgets, reports, the CSV and the
   backup need nothing new. Each part is edited and deleted on its own.

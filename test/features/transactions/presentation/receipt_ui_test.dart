@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/transactions/data/receipt_picker.dart';
 import 'package:hishab/features/transactions/data/transactions_repository.dart';
 import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
@@ -20,16 +22,29 @@ final pixel = base64Decode(
 );
 
 class FakePicker implements ReceiptPicker {
-  FakePicker(this.result, {this.fails = false});
+  FakePicker(this.result, {this.fails = false, this.never = false});
 
   final Uint8List? result;
   final bool fails;
+
+  /// The camera is open and never answers: the app is closed behind it.
+  final bool never;
+  Uint8List? left;
+  int askedForLost = 0;
+
+  @override
+  Future<Uint8List?> lost() async {
+    askedForLost++;
+    return left;
+  }
+
   final asked = <bool>[];
 
   @override
   Future<Uint8List?> pick({required bool camera}) async {
     asked.add(camera);
     if (fails) throw StateError('no camera');
+    if (never) return Completer<Uint8List?>().future;
     return result;
   }
 }
@@ -82,6 +97,70 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(await repo.receiptOf(id), isNull);
+  });
+
+  testWithDatabase('the form comes back when the app was closed behind the '
+      'camera', (tester, db) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    await pumpAppWithDatabase(
+      tester,
+      db,
+      overrides: [
+        receiptPickerProvider.overrideWithValue(FakePicker(null, never: true)),
+      ],
+    );
+    await openAddForm(tester);
+    await typeAmount(tester, '250');
+    await chooseCategory(tester, b.food);
+    await openMoreDetails(tester);
+    await tapKey(tester, 'receipt-add');
+    await tapKey(tester, 'receipt-camera');
+    expect((await db.settingsDao.getAll())[entryDraftKey], isNotNull);
+
+    // Android closes the app; it starts again with the photo waiting.
+    await tester.pumpWidget(const SizedBox());
+    final picker = FakePicker(null)..left = pixel;
+    final overrides = [receiptPickerProvider.overrideWithValue(picker)];
+    await pumpAppWithDatabase(tester, db, overrides: overrides);
+
+    expect(amountText(tester), '250');
+    expect(categoryShown(tester), 'Food');
+    expect(key('receipt-open'), findsOneWidget);
+    expect(find.text('What you were writing is back.'), findsOneWidget);
+    // Nothing was saved, so leaving asks.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'discard-keep');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final entry = (await db.select(db.transactions).get()).single;
+    expect(entry.amount, 25000);
+    expect(await TransactionsRepository(db).receiptOf(entry.id), pixel);
+
+    // Only once: the next start is a plain one.
+    await tester.pumpWidget(const SizedBox());
+    await pumpAppWithDatabase(tester, db, overrides: overrides);
+    expect(find.text('What you were writing is back.'), findsNothing);
+    expect(picker.askedForLost, 1);
+  });
+
+  testWithDatabase('a photo taken or not, no form is left behind', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await seedBasics(db);
+    await pumpAppWithDatabase(
+      tester,
+      db,
+      overrides: [receiptPickerProvider.overrideWithValue(FakePicker(null))],
+    );
+    await openAddForm(tester);
+    await openMoreDetails(tester);
+    await tapKey(tester, 'receipt-add');
+    await tapKey(tester, 'receipt-camera');
+    expect((await db.settingsDao.getAll())[entryDraftKey], isNull);
   });
 
   testWithDatabase('a photo that is not saved is asked about', (

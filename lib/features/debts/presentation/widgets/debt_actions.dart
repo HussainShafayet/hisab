@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hishab/features/fun/presentation/celebrate.dart';
-import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
-import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
+import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
 import 'package:hishab/features/debts/presentation/widgets/pay_all_dialog.dart';
 import 'package:hishab/features/debts/presentation/widgets/payment_dialog.dart';
+import 'package:hishab/features/fun/presentation/celebrate.dart';
 
 /// Things to do with one loan, shared by the list, the person screen and the
 /// loan screen.

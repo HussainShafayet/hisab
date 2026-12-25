@@ -7,14 +7,15 @@ import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/transactions/data/transactions_dao.dart';
 import 'package:hishab/features/transactions/domain/add_transaction_options.dart';
 import 'package:hishab/features/transactions/domain/category_usage.dart';
-import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
+import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -226,7 +227,9 @@ class TransactionsRepository {
       }
       if (category.isArchived) {
         throw ValidationException(
-          tr('The category "{name}" is archived.', {'name': category.name}),
+          tr('The category "{name}" is archived.', {
+            'name': categoryLabel(category.name),
+          }),
         );
       }
       final before = <int, int?>{};
@@ -242,7 +245,7 @@ class TransactionsRepository {
           );
         }
         if (category.type != existing.type.categoryType) {
-          final args = {'name': category.name};
+          final args = {'name': categoryLabel(category.name)};
           throw ValidationException(
             existing.type == TransactionType.income
                 ? tr('The category "{name}" is not an income category.', args)
@@ -349,7 +352,9 @@ class TransactionsRepository {
       final usage = await _db.transactionsDao.categoryUsage(type, since: since);
       final frequent = [
         for (final category in sortCategoriesByUsage(tree, usage))
-          if (usage.containsKey(category.id)) category.id,
+          if (usage.containsKey(category.id) &&
+              !notPickedByHand.contains(category.name))
+            category.id,
       ].take(maxFrequentCategories).toList();
       return (tree: tree, frequent: frequent);
     }
@@ -426,7 +431,7 @@ class TransactionsRepository {
       throw ValidationException(tr('Category not found.'));
     }
     if (category.type != input.type.categoryType) {
-      final args = {'name': category.name};
+      final args = {'name': categoryLabel(category.name)};
       throw ValidationException(
         input.type == TransactionType.income
             ? tr('The category "{name}" is not an income category.', args)
@@ -435,7 +440,9 @@ class TransactionsRepository {
     }
     if (category.isArchived && category.id != existing?.categoryId) {
       throw ValidationException(
-        tr('The category "{name}" is archived.', {'name': category.name}),
+        tr('The category "{name}" is archived.', {
+          'name': categoryLabel(category.name),
+        }),
       );
     }
   }

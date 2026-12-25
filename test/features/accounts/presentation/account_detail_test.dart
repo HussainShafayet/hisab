@@ -138,6 +138,47 @@ void main() {
       expect(find.text('Transfer'), findsWidgets);
     });
 
+    testWithDatabase('a line shows the balance day by day', (tester, db) async {
+      useTallScreen(tester);
+      await seed(db);
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Accounts');
+      await tester.tap(accountCard('Cash'));
+      await tester.pumpAndSettle();
+
+      String text(String key) =>
+          tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+      expect(text('month-start-balance'), '-৳70.00');
+      expect(text('month-end-balance'), '৳48,680.00');
+
+      // The month before ends where this one starts.
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      expect(text('month-start-balance'), '৳0.00');
+      expect(text('month-end-balance'), '-৳70.00');
+
+      // Nothing happened in August: no line.
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('day-balances')), findsNothing);
+    });
+
+    testWithDatabase('the line tells no amount while balances are hidden', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await seed(db);
+      await db.settingsDao.put('hide_balances', 'true');
+      await pumpAppWithDatabase(tester, db);
+      await openFromMore(tester, 'Accounts');
+      await tester.tap(accountCard('Cash'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('day-balances')), findsOneWidget);
+      expect(find.byKey(const ValueKey('month-end-balance')), findsNothing);
+    });
+
     testWithDatabase('goes back a month', (tester, db) async {
       useTallScreen(tester);
       final a = await seed(db);

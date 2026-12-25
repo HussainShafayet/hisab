@@ -24,8 +24,8 @@ import 'package:hishab/features/accounts/presentation/widgets/account_card.dart'
 import 'package:hishab/features/debts/data/debts_repository.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
-import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
+import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../helpers/fake_file_gateway.dart';

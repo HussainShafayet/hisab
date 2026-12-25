@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
+import 'package:hishab/core/widgets/amount_shift.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 import '../../../helpers/fixtures.dart';
@@ -39,18 +40,37 @@ void main() {
         await openAddForm(tester);
         await chooseCategory(tester, b.food);
 
-        expect(
-          shown(tester, 'standing-money'),
-          'Spent on Food this month: ৳4,200.00',
-        );
+        expect(shown(tester, 'standing-title'), 'Spent this month');
+        expect(shown(tester, 'standing-now'), '৳4,200.00');
+        expect(find.byKey(const ValueKey('standing-after')), findsNothing);
+        expect(find.byKey(const ValueKey('standing-bar')), findsNothing);
 
         await typeAmount(tester, '500');
         await tester.pumpAndSettle();
 
         expect(
-          shown(tester, 'standing-money'),
-          'Spent on Food this month: ৳4,200.00, ৳4,700.00 after this',
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.label ==
+                    'Spent on Food this month: ৳4,200.00, ৳4,700.00 after this',
+          ),
+          findsOneWidget,
         );
+        expect(shown(tester, 'standing-now'), '৳4,200.00');
+        expect(shown(tester, 'standing-after'), '৳4,700.00');
+
+        // It follows the typing, both ways, before anything is saved.
+        await typeAmount(tester, '50');
+        await tester.pumpAndSettle();
+        expect(shown(tester, 'standing-after'), '৳4,250.00');
+        expect(shown(tester, 'balance-change'), '-৳50.00');
+        // The category card says it too, as the account card does.
+        expect(shown(tester, 'standing-change'), '+৳50.00');
+        await typeAmount(tester, '');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('standing-after')), findsNothing);
+        expect(find.byKey(const ValueKey('balance-change')), findsNothing);
         expect(find.byKey(const ValueKey('standing-budget')), findsNothing);
       },
     );
@@ -85,8 +105,15 @@ void main() {
         'Budget for Food: ৳5,800.00 left',
       );
 
+      ShiftBar bar() =>
+          tester.widget(find.byKey(const ValueKey('standing-bar')));
+      expect(bar().before, closeTo(0.42, 0.001));
+      expect(bar().after, closeTo(0.42, 0.001));
+
       await typeAmount(tester, '7000');
       await tester.pumpAndSettle();
+      expect(bar().before, closeTo(0.42, 0.001));
+      expect(bar().after, closeTo(1.12, 0.001));
 
       expect(
         shown(tester, 'standing-budget'),
@@ -114,10 +141,8 @@ void main() {
       await tester.pumpAndSettle();
       await chooseCategory(tester, b.salary);
 
-      expect(
-        shown(tester, 'standing-money'),
-        'Received in Salary this month: ৳50,000.00',
-      );
+      expect(shown(tester, 'standing-title'), 'Received this month');
+      expect(shown(tester, 'standing-now'), '৳50,000.00');
     });
 
     testWithDatabase('does not repeat the wallets under the account', (

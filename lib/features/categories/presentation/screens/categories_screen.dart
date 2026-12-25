@@ -7,11 +7,10 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
-import 'package:hishab/core/widgets/icon_badge.dart';
-import 'package:hishab/core/widgets/scroll_aware_fab.dart';
-import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/show_archived_chip.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -22,10 +21,11 @@ import 'package:hishab/features/categories/presentation/widgets/category_avatar.
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/features/categories/presentation/widgets/tidy_categories.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
-import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
+import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 
 /// The categories as a tree: each one can be opened and closed to show or
 /// hide what is inside it.
@@ -383,7 +383,7 @@ class _CategoryTile extends ConsumerWidget {
         ],
       ),
       title: Text(
-        category.name,
+        category.label,
         style: muted
             ? TextStyle(color: theme.colorScheme.onSurfaceVariant)
             : null,
@@ -482,7 +482,7 @@ class _CategoryTile extends ConsumerWidget {
     if (childCount > 0) {
       messenger.showError(
         tr('"{name}" has sub-categories. Move or merge them first.', {
-          'name': category.name,
+          'name': category.label,
         }),
       );
       return;
@@ -496,7 +496,7 @@ class _CategoryTile extends ConsumerWidget {
     );
     final pick = await showCategoryPicker(
       context,
-      title: tr('Merge "{name}" into', {'name': category.name}),
+      title: tr('Merge "{name}" into', {'name': category.label}),
       categories: flattenCategoryTree(buildCategoryTree(options)),
       allowAdd: false,
     );
@@ -504,7 +504,10 @@ class _CategoryTile extends ConsumerWidget {
     final into = byId[pick.id];
     if (into == null) return;
 
-    final args = {'from': category.name, 'into': categoryPathLabel(into, byId)};
+    final args = {
+      'from': category.label,
+      'into': categoryPathLabel(into, byId),
+    };
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -569,10 +572,10 @@ class _CategoryTile extends ConsumerWidget {
     messenger.showMessage(
       inside > 0
           ? tr('{name} archived, with {n} inside it', {
-              'name': category.name,
+              'name': category.label,
               'n': inside,
             })
-          : tr('{name} archived', {'name': category.name}),
+          : tr('{name} archived', {'name': category.label}),
       duration: undoDuration,
       action: SnackBarAction(
         label: tr('Undo'),

@@ -11,7 +11,7 @@ import '../../../helpers/pump_app.dart';
 Future<void> openLoans(WidgetTester tester) => openFromMore(tester, 'Loans');
 
 Future<void> saveALoan(WidgetTester tester) async {
-  await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Karim');
+  await tester.enterText(find.byKey(const ValueKey('loan-person')), 'Karim');
   await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '250');
   await tester.tap(find.widgetWithText(FilledButton, 'Add loan'));
   await tester.pumpAndSettle();

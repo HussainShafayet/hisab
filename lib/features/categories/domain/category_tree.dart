@@ -1,5 +1,6 @@
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 
 /// How many levels categories can go: a top-level one is level 1, so with 5
@@ -97,12 +98,24 @@ List<String> categoryPathNames(Category category, Map<int, Category> byId) {
   return names.reversed.toList();
 }
 
-/// `Food › Restaurant › Dinner`, or just `Dinner` for a top-level category.
-String categoryPathLabel(
+/// `Food › Restaurant › Dinner`, or just `Dinner` for a top-level category, as
+/// it is shown (see `categoryLabel`).
+String categoryPathLabel(Category category, Map<int, Category> byId) =>
+    categoryPathLabels(category, byId).join(' › ');
+
+/// [categoryPathNames] as they are shown.
+List<String> categoryPathLabels(Category category, Map<int, Category> byId) =>
+    categoryPathNames(category, byId).map(categoryLabel).toList();
+
+/// Whether [query], in small letters, is in the path of [category]: as it is
+/// shown, or as it is saved (`food` finds খাবার).
+bool categoryPathHas(
   Category category,
-  Map<int, Category> byId, {
-  String separator = ' › ',
-}) => categoryPathNames(category, byId).join(separator);
+  Map<int, Category> byId,
+  String query,
+) =>
+    categoryPathLabel(category, byId).toLowerCase().contains(query) ||
+    categoryPathNames(category, byId).join(' › ').toLowerCase().contains(query);
 
 /// The ids of [id] and every category inside it, at any depth.
 Set<int> categoryAndDescendantIds(int id, Iterable<Category> categories) {

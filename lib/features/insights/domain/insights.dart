@@ -1,5 +1,5 @@
-import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/reports/domain/category_total.dart';
 
 /// What an insight is about. The text for each is in `insight_text.dart`.

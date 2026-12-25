@@ -1,3 +1,5 @@
+import 'package:hishab/features/categories/domain/category_label.dart'
+    as labels;
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -43,6 +45,12 @@ class TransactionItem {
   /// Null for transfers.
   final int? categoryId;
   final String? categoryName;
+
+  /// [categoryName] as it is shown.
+  String? get categoryLabel => switch (categoryName) {
+    final name? => labels.categoryLabel(name),
+    null => null,
+  };
   final String? categoryIcon;
   final int? categoryColor;
 

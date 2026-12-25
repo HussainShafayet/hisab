@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/widgets/rate_credit.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
@@ -13,6 +11,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/credit_card.dart';
@@ -20,12 +19,13 @@ import 'package:hishab/features/accounts/presentation/providers/accounts_provide
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
+import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/metals/presentation/providers/metals_providers.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/zakat/data/zakat_settings_repository.dart';
 import 'package:hishab/features/zakat/domain/zakat.dart';
 import 'package:hishab/features/zakat/presentation/providers/zakat_providers.dart';
-import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:intl/intl.dart';
 
 /// A rough zakat calculator: what is held in the accounts and elsewhere, less

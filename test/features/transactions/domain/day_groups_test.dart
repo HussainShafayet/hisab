@@ -124,5 +124,19 @@ void main() {
       expect(groups[1].income, 0);
       expect(groups[1].expense, 40);
     });
+
+    test('the busiest day is the full length of the bars', () {
+      final groups = groupByDay([
+        item(1, expense, 100, DateTime(2026, 10, 11)),
+        item(2, expense, 250, DateTime(2026, 10, 11)),
+        item(3, expense, 40, DateTime(2026, 10, 10)),
+        item(4, income, 9000, DateTime(2026, 10, 9)),
+      ]);
+
+      expect(busiestDay(groups), 350);
+      // One day with spending has nothing to compare with.
+      expect(busiestDay(groups.skip(1)), isNull);
+      expect(busiestDay(const []), isNull);
+    });
   });
 }

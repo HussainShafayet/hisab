@@ -8,6 +8,7 @@ import 'package:hishab/features/backup/domain/csv_table.dart';
 import 'package:hishab/features/backup/domain/import_mapping.dart';
 import 'package:hishab/features/backup/domain/import_plan.dart';
 import 'package:hishab/features/backup/domain/sheet_date.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
 
@@ -731,7 +732,7 @@ class _NewCategoryRow extends StatelessWidget {
               if (suggestion != null)
                 Text(
                   tr('Looks like "{name}", which you have.', {
-                    'name': suggestion.name,
+                    'name': categoryLabel(suggestion.name),
                   }),
                   style: theme.textTheme.bodySmall,
                 ),

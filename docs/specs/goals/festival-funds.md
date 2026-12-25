@@ -12,7 +12,7 @@ left and make it one tap to start a savings goal for it.
   - *Start a fund*: opens the new goal form with the name (*Eid-ul-Fitr
     2027*), the day and the gift icon filled in; the person only types the
     target; or
-  - the fund: a progress bar, saved of target, and *Put aside X a month* (or
+  - the fund: a ring around the badge that fills (`ProgressRing`), saved of target, and *Put aside X a month* (or
     *The fund is ready!*). A tap opens the goal.
 - A note says the days of Eid are a guess: the moon decides. The day of a fund
   can be changed in the goal like any goal's.

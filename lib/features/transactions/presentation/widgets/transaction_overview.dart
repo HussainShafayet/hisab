@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:hishab/core/theme/tokens.dart';
-import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/transactions/domain/transaction_stats.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -138,7 +139,7 @@ class TransactionStatsRow extends StatelessWidget {
             fact(
               const ValueKey('stat-top'),
               Icons.pie_chart_outline,
-              tr('Most on {name}', {'name': top.name}),
+              tr('Most on {name}', {'name': categoryLabel(top.name)}),
             ),
         ],
       ),

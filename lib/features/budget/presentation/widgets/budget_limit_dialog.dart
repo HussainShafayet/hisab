@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 
 /// What the budget dialog returns: a limit to save (with the category chosen
 /// when the dialog offered a choice), or [remove].
@@ -57,10 +58,8 @@ class BudgetLimitDialog extends StatefulWidget {
 
 class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _amount = TextEditingController(
-    text: widget.initialAmount == null
-        ? ''
-        : poishaToInput(widget.initialAmount!),
+  late final _amount = filledIn(
+    widget.initialAmount == null ? '' : poishaToInput(widget.initialAmount!),
   );
   late int? _categoryId = widget.categoryChoices
       ?.where((choice) => choice.id == widget.initialCategoryId)
@@ -97,6 +96,7 @@ class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
     final choices = widget.categoryChoices;
 
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: Form(
         key: _formKey,
@@ -125,11 +125,17 @@ class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
             MoneyFormField(
               controller: _amount,
               label: tr('Monthly limit'),
-              autofocus: choices == null,
-              onChanged: (_) {
-                if (_error != null) setState(() => _error = null);
-              },
+              // Also when the category is chosen already.
+              autofocus: choices == null || _categoryId != null,
+              onChanged: (_) => setState(() => _error = null),
             ),
+            ResultLine(switch (parseTakaToPoisha(_amount.text)) {
+              // Whole taka: it is only to get a feel for the limit.
+              final limit? when limit >= 3000 => tr('About {amount} a day.', {
+                'amount': formatPoisha(limit ~/ 3000 * 100),
+              }),
+              _ => null,
+            }),
             if (widget.showNoCarry)
               CheckboxListTile(
                 key: const ValueKey('no-carry'),

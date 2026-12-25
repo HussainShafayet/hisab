@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
@@ -7,10 +8,9 @@ import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
 import 'package:hishab/features/reports/domain/year_facts.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
+import 'package:intl/intl.dart';
 
 /// A year, month by month: for each month the income and the expense as two
 /// thin bars, and what was left, with what the year says under them. A tap on

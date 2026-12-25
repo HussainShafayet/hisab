@@ -5,6 +5,7 @@ import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/features/budget/data/budgets_repository.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:hishab/features/reminders/data/alert_queries.dart';
 import 'package:hishab/features/reminders/domain/alerts.dart';
@@ -94,7 +95,7 @@ final alertWatcherProvider = FutureProvider<void>((ref) async {
       await remember(key, day);
       final alert = habitAlertFor(
         categoryId: categoryId,
-        category: name,
+        category: categoryLabel(name),
         count: stats.count,
         total: stats.total,
         now: now,

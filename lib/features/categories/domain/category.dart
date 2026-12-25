@@ -1,3 +1,4 @@
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 
 class Category {
@@ -14,6 +15,10 @@ class Category {
 
   final int id;
   final String name;
+
+  /// [name] as it is shown, see `categoryLabel`.
+  String get label => categoryLabel(name);
+
   final CategoryType type;
 
   /// Null for a top-level category. Sub-categories go one level deep only.

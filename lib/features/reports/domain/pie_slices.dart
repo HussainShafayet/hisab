@@ -34,7 +34,7 @@ List<PieSlice> buildPieSlices(
 }) {
   final spent = totals.where((c) => c.total > 0).toList();
   PieSlice slice(CategoryTotal c) => PieSlice(
-    label: c.name,
+    label: c.label,
     amount: c.total,
     color: c.color,
     icon: c.icon,

@@ -22,6 +22,19 @@ List<Release> releases() => [
       'the arm, the more went there.',
     ),
     tr(
+      'The balance of the account and the total of the category change while '
+      'you type an amount, before you save.',
+    ),
+    tr(
+      'More to see at a glance: today marked on your budgets, a bar under '
+      'each day in Transactions, rings on loans, goals and festival funds, '
+      'and the balance of an account day by day.',
+    ),
+    tr(
+      'Forms that lead the way: the button at the bottom says what is still missing, a picture at the top takes shape as you type, and what will be saved is written in one sentence.',
+    ),
+    tr("In Bangla, the app's own categories now have Bangla names."),
+    tr(
       'One expense over several categories, a photo of its receipt, and the '
       'report as a PDF to share.',
     ),

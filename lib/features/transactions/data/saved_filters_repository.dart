@@ -1,6 +1,6 @@
 import 'package:hishab/core/database/app_database.dart';
-import 'package:hishab/features/transactions/domain/transaction_filter.dart';
 import 'package:hishab/features/transactions/domain/saved_filter.dart';
+import 'package:hishab/features/transactions/domain/transaction_filter.dart';
 
 /// The filters the person saved, kept in the app settings (so a backup holds
 /// them) under one name.

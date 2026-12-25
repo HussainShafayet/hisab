@@ -60,8 +60,8 @@ class SimilarCategories {
   final String? firstPath;
   final String? secondPath;
 
-  String get firstLabel => firstPath ?? first.name;
-  String get secondLabel => secondPath ?? second.name;
+  String get firstLabel => firstPath ?? first.label;
+  String get secondLabel => secondPath ?? second.label;
 }
 
 /// What sits in "Other" and "Other income": spending nobody named.

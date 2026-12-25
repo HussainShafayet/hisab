@@ -5,8 +5,13 @@ Plan the shopping, know roughly what it will cost, and turn what was bought
 into one expense, with prices remembered for the next list.
 
 ## Behaviour
-- **More > Bazar list**. At the top, a field to add an item (the add button or
-  the keyboard's done), and below it chips of remembered prices
+- **More > Bazar list**. At the top, a field to add an item. Once a name is typed,
+  how many (`-`, a number that can be typed, `+`) and the price of one show under
+  it, both optional, with **one** button: *Add to the list*, and what it comes to
+  once there is a price. The keyboard's done does the same. The cursor stays in
+  the name for the next item, and the bar at the bottom makes room while the
+  keyboard is open. (There were two buttons side by side, add and add with
+  details, and it was not clear which to tap.) Below it are chips of remembered prices
   (`Rice - 120.00`): tapping one adds that item with its price. Typing narrows
   the chips to the names that contain the text. Empty, the list invites the
   first item.
@@ -14,8 +19,6 @@ into one expense, with prices remembered for the next list.
   price` (or just the price, or *No price yet*) and the line total. Ticked items
   sink to the bottom. Tapping a row edits name, how many and the price of one;
   swiping it away deletes it.
-- Next to the add button, **Add with how many and the price** opens the same
-  form as editing, starting with what was typed, so an item can be added whole.
 - The menu at the top has *Share the list* (opens the share sheet with what is
   still to buy as a message: the date, a line for each item with how many and
   what it costs, and *About ৳X*; ticked items are left out; off when nothing

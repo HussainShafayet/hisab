@@ -100,3 +100,15 @@ the `POST_NOTIFICATIONS` permission the plugin declares.
 - `test/features/recurring/presentation/recurring_screen_test.dart`
 - `test/core/notifications/reminder_scheduler_test.dart`
 - `test/core/database/migration_test.dart` (version 4 to 5)
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+At the top `RecurringScene`: the name, the amount (covered when income is hidden)
+and the next three days as leaves of a calendar (fewer when it ends before), in
+the color of an expense or an income. Steps: *Write the name*, *Write the
+amount*, *Choose a category*, *Choose account* (the last two open the picker).
+The sentence: "Every month ৳12,000.00 goes out of City Bank, next on 1 Jan.".

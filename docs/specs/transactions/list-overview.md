@@ -19,6 +19,9 @@ korle kemon hobe?".
   `Food › Kacha bazar` first in its second line (`categoryPath`), so *Fish*
   and a *Fish* somewhere else can be told apart.
 - Time of day under each amount (see entry-form).
+- **A bar under each day** (`day-bar`, also on the account page): what that day
+  spent, next to the day that spent the most among the ones shown (`busiestDay`).
+  Income has no bar. None when fewer than two days have spending.
 
 ## Behaviour: the form
 - ~~A strip of what each kind of account holds, under the account card~~ was

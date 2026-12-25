@@ -47,6 +47,7 @@ class StandingLine {
     this.budgetName,
     this.budgetLeft,
     this.budgetLeftAfter,
+    this.budgetLimit,
   });
 
   /// In poisha: this month in the category, without this entry.
@@ -65,26 +66,52 @@ class StandingLine {
   /// In poisha: what is left with this entry. Negative when it goes over.
   final int? budgetLeftAfter;
 
+  /// In poisha: the whole budget, or null when none covers the category.
+  final int? budgetLimit;
+
+  /// How full the bar is without and with this entry, 0 to 1 (more when over).
+  /// The whole is the budget; without one it is the category with this entry in
+  /// it, so the bar shows how big a part this entry is.
+  ({double before, double after})? get fill {
+    final limit = budgetLimit;
+    final left = budgetLeft;
+    final leftAfter = budgetLeftAfter;
+    if (limit != null && limit > 0 && left != null && leftAfter != null) {
+      return (
+        before: (limit - left) / limit,
+        after: (limit - leftAfter) / limit,
+      );
+    }
+    if (!hasEntry || after <= 0) return null;
+    return (before: now / after, after: 1);
+  }
+
   bool get hasEntry => after != now;
 }
 
 /// Works out the [StandingLine]. [entry] is the amount being written (zero
 /// while empty). [counted] is the part of [standing] that this very entry
 /// already makes, when an entry is edited in the same category and month, so
-/// it is not counted twice.
+/// it is not counted twice. [budgetEntry] and [budgetCounted] are the same for
+/// the covering budget, which can hold more of the entry than the category.
 StandingLine standingLine(
   CategoryStanding standing, {
   required int entry,
   int counted = 0,
+  int? budgetEntry,
+  int? budgetCounted,
 }) {
   final now = standing.total - counted;
   final budget = standing.budget;
-  final left = budget == null ? null : budget.limit - (budget.spent - counted);
+  final left = budget == null
+      ? null
+      : budget.limit - (budget.spent - (budgetCounted ?? counted));
   return StandingLine(
     now: now,
     after: now + entry,
     budgetName: budget?.categoryName,
+    budgetLimit: budget?.limit,
     budgetLeft: left,
-    budgetLeftAfter: left == null ? null : left - entry,
+    budgetLeftAfter: left == null ? null : left - (budgetEntry ?? entry),
   );
 }

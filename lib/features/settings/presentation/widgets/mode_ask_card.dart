@@ -5,8 +5,8 @@ import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/settings/domain/mode_ask.dart';
-import 'package:hishab/features/settings/presentation/widgets/offer_card.dart';
 import 'package:hishab/features/settings/presentation/screens/settings_screen.dart';
+import 'package:hishab/features/settings/presentation/widgets/offer_card.dart';
 
 /// On Home, once, after some use of Simple mode: "Want more?". *Take a look*
 /// opens Settings > Modes and *Not now* puts the question away for good. The

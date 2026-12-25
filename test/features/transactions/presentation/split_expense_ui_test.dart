@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,9 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
+
+import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/fonts.dart';
@@ -28,7 +32,65 @@ Future<void> choosePart(WidgetTester tester, int index, int id) async {
   await tapKey(tester, 'category-option-$id');
 }
 
+/// What each category will hold, from the top down.
+List<String> shifts(WidgetTester tester, {String name = 'standing-after'}) => [
+  for (final text in tester.widgetList<Text>(key(name))) text.data!,
+];
+
 void main() {
+  testWithDatabase('the parts say how their category and budget stand', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    final fish = await db.categoriesDao.insertCategory(
+      CategoriesCompanion.insert(
+        name: 'Fish',
+        type: CategoryType.expense,
+        parentId: Value(b.food),
+        icon: const Value('restaurant'),
+        color: const Value(0xFFEF5350),
+      ),
+    );
+    await db.budgetsDao.insertBudget(
+      BudgetsCompanion.insert(
+        month: '2026-10',
+        categoryId: Value(b.food),
+        amount: 100000,
+      ),
+    );
+    await addTransaction(
+      db,
+      type: TransactionType.expense,
+      amount: 20000,
+      accountId: b.cash,
+      categoryId: fish,
+      date: DateTime(2026, 10, 3, 12),
+    );
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    await tapKey(tester, 'split-open');
+    await choosePart(tester, 0, b.food);
+    await tapKey(tester, 'split-category-1');
+    await tapKey(tester, 'category-expand-${b.food}');
+    await tapKey(tester, 'category-option-$fish');
+    // Before anything is typed, only how they stand now.
+    expect(shifts(tester, name: 'standing-now'), ['৳200.00', '৳200.00']);
+    expect(shifts(tester), isEmpty);
+
+    await tester.enterText(key('split-amount-0'), '100');
+    await tester.enterText(key('split-amount-1'), '50');
+    await tester.pumpAndSettle();
+    // Fish is inside Food, so Food gets both; the budget is the same one.
+    expect(shifts(tester), ['৳350.00', '৳250.00']);
+    const budget = 'Budget for Food: ৳800.00 left, ৳650.00 after this';
+    expect(shifts(tester, name: 'standing-budget'), [budget, budget]);
+
+    await tapKey(tester, 'split-done');
+    expect(shifts(tester), ['৳350.00', '৳250.00']);
+  });
+
   testWithDatabase('one expense is shared over two categories', (
     tester,
     db,
@@ -52,8 +114,8 @@ void main() {
     await tapKey(tester, 'split-done');
 
     expect(key('split-summary'), findsOneWidget);
-    // The note about one category would count the whole amount on it.
-    expect(find.textContaining('this month:'), findsNothing);
+    // Each part says how its own category stands, with its own amount.
+    expect(shifts(tester), ['৳650.00', '৳350.00']);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

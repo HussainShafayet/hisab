@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
-import 'package:hishab/features/transactions/domain/transaction_type.dart';
-import 'package:intl/intl.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
+import 'package:intl/intl.dart';
 
 /// The recurring items that are due and waiting: each can be added as a
 /// transaction or skipped. Shows nothing when none is waiting.

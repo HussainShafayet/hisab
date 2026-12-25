@@ -4,7 +4,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:intl/intl.dart';
 
@@ -80,9 +80,14 @@ class DebtTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  GlossBadge(
+                  ProgressRing(
+                    key: ValueKey('debt-ring-${item.debt.id}'),
+                    value: item.progress,
                     color: amountColor,
-                    child: Icon(lent ? Icons.call_made : Icons.call_received),
+                    child: GlossBadge(
+                      color: amountColor,
+                      child: Icon(lent ? Icons.call_made : Icons.call_received),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -143,13 +148,6 @@ class DebtTile extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              GrowingBar(
-                value: item.progress,
-                minHeight: 6,
-                color: amountColor,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
               const SizedBox(height: 8),
               Row(

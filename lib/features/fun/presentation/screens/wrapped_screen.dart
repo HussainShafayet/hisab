@@ -14,13 +14,14 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/fun/domain/takka_mood.dart';
 import 'package:hishab/features/fun/domain/wrapped.dart';
 import 'package:hishab/features/fun/presentation/providers/wrapped_providers.dart';
 import 'package:hishab/features/fun/presentation/widgets/takka.dart';
+import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/transactions/domain/feeling_summary.dart';
 import 'package:intl/intl.dart';
-import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 
 /// One card of the wrapped: a picture (an icon or Takka), a line above, the
 /// big thing, and a line below.
@@ -84,7 +85,7 @@ List<WrapPage> wrappedPages(MonthWrapped w, {bool hideIncome = false}) {
     if (top != null)
       WrapPage(
         title: tr('Most of your money went to'),
-        big: tr(top),
+        big: categoryLabel(top),
         caption: tr('{amount}, {percent}% of your spending.', {
           'amount': formatPoisha(w.topCategoryAmount),
           'percent': (w.topShare * 100).round(),
@@ -96,7 +97,7 @@ List<WrapPage> wrappedPages(MonthWrapped w, {bool hideIncome = false}) {
         title: tr('Your biggest single spend'),
         big: formatPoisha(biggest.amount),
         caption: [
-          if (biggest.categoryName != null) tr(biggest.categoryName!),
+          if (biggest.categoryName != null) biggest.categoryLabel!,
           DateFormat('d MMM').format(biggest.date),
           if (biggest.note.isNotEmpty) biggest.note,
         ].join(' · '),
