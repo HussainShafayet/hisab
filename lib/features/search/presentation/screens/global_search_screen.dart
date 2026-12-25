@@ -13,6 +13,7 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 import 'package:hishab/features/search/domain/search_results.dart';
 import 'package:hishab/features/search/presentation/providers/search_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
@@ -179,10 +180,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             for (final item in results.loans)
               ListTile(
                 key: ValueKey('search-loan-${item.debt.id}'),
-                leading: const IconBadge(
-                  Icons.handshake_outlined,
-                  tone: BadgeTone.teal,
-                ),
+                leading: PersonAvatar(item.debt.person, radius: 18),
                 title: Text(item.debt.person),
                 subtitle: Text(
                   item.isSettled

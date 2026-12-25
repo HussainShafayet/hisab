@@ -17,6 +17,7 @@ import 'package:hishab/features/debts/presentation/providers/debts_providers.dar
 import 'package:hishab/features/debts/presentation/widgets/debt_actions.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_list_item.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 
 /// Every loan with one person, and what is left between the two of us.
 class PersonDebtsScreen extends ConsumerWidget {
@@ -82,7 +83,21 @@ class _PersonView extends ConsumerWidget {
 
     return ScrollAwareFabScope(
       child: Scaffold(
-        appBar: AppBar(title: Text(person.name)),
+        appBar: AppBar(
+          title: Row(
+            children: [
+              PersonAvatar(person.name, radius: 16),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  person.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
         floatingActionButton: ScrollAwareFab(
           child: FloatingActionButton.extended(
             key: const ValueKey('add-loan-for-person'),

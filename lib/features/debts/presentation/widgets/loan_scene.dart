@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/form_preview.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 
 /// The top of the loan form: me on one side, the person on the other, and the
 /// money between us with an arrow the way it goes. It turns round when the
@@ -35,11 +36,11 @@ class LoanScene extends StatelessWidget {
     final name = person.trim();
     final money = amount ?? 0;
 
-    Widget side(Widget face, Color ground, String label) => Expanded(
+    Widget side(Widget face, String label) => Expanded(
       flex: 3,
       child: Column(
         children: [
-          GlossBadge(radius: 26, color: ground, child: face),
+          face,
           const SizedBox(height: 8),
           // Shrinks a little before it is cut.
           FittedBox(
@@ -65,7 +66,14 @@ class LoanScene extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            side(const Icon(Icons.person, size: 28), scheme.primary, tr('You')),
+            side(
+              GlossBadge(
+                radius: 26,
+                color: scheme.primary,
+                child: const Icon(Icons.person, size: 28),
+              ),
+              tr('You'),
+            ),
             Expanded(
               flex: 4,
               child: Column(
@@ -128,16 +136,12 @@ class LoanScene extends StatelessWidget {
             ),
             side(
               name.isEmpty
-                  ? const Icon(Icons.question_mark, size: 24)
-                  : Text(
-                      name.characters.first.toUpperCase(),
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-              name.isEmpty ? scheme.outline : color,
+                  ? GlossBadge(
+                      radius: 26,
+                      color: scheme.outline,
+                      child: const Icon(Icons.question_mark, size: 24),
+                    )
+                  : PersonAvatar(name, radius: 26),
               name.isEmpty ? tr('Who?') : name,
             ),
           ],

@@ -36,7 +36,7 @@ abstract final class Palette {
 
   // Kinds of account.
   static const cash = Color(0xFF2E7D32);
-  static const mobileBanking = Color(0xFFAD1457);
+  static const mobileBanking = Color(0xFFA0206F);
   static const bank = Color(0xFF1565C0);
   static const debitCard = Color(0xFF5E35B1);
   static const creditCard = Color(0xFFD84315);
@@ -52,6 +52,19 @@ abstract final class Palette {
   static const badgeGold = Color(0xFFB26A00);
   static const badgeRed = Color(0xFFC62828);
   static const badgeSlate = Color(0xFF546E7A);
+
+  /// The people of loans, one for each name. White stands clear on all of them,
+  /// and none is the green or red that says which way money goes.
+  static const people = <Color>[
+    Color(0xFF1565C0),
+    Color(0xFF5E35B1),
+    Color(0xFF8E24AA),
+    Color(0xFFA0206F),
+    Color(0xFF00728A),
+    Color(0xFF9A5B00),
+    Color(0xFF6D4C41),
+    Color(0xFF455A64),
+  ];
 
   /// Ink on the white paper of a report made into a PDF.
   static const printInk = Color(0xFF1B2420);

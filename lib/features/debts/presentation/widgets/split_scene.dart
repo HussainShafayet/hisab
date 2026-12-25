@@ -4,6 +4,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/form_preview.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 
 /// The top of "Split a bill": everyone at the table, me first, each with their
 /// part of the bill under their face.
@@ -18,32 +19,37 @@ class SplitScene extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    Widget face(Widget child, Color color, String label, String amount) =>
-        SizedBox(
-          width: MediaQuery.textScalerOf(context).scale(72).clamp(72, 104),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GlossBadge(radius: 22, color: color, child: child),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium,
-              ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  amount,
-                  style: theme.textTheme.labelLarge?.tabular.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+    Widget face(
+      Widget child,
+      Color color,
+      String label,
+      String amount, {
+      Widget? avatar,
+    }) => SizedBox(
+      width: MediaQuery.textScalerOf(context).scale(72).clamp(72, 104),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          avatar ?? GlossBadge(radius: 22, color: color, child: child),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium,
           ),
-        );
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: theme.textTheme.labelLarge?.tabular.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     return FormPreview(
       color: scheme.primary,
       child: Wrap(
@@ -59,17 +65,11 @@ class SplitScene extends StatelessWidget {
           ),
           for (final friend in friends)
             face(
-              Text(
-                friend.name.characters.first.toUpperCase(),
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              const SizedBox.shrink(),
               scheme.tertiary,
               friend.name,
               formatPoisha(friend.amount),
+              avatar: PersonAvatar(friend.name, radius: 22),
             ),
           if (friends.isEmpty)
             face(
