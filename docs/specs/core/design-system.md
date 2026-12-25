@@ -23,6 +23,8 @@ The app is known at a glance, and every page is built from the same few parts.
   in the database are the same as before.
 - **Vibration** (`Haptics`): a tab was picked, something was saved, something was
   removed that can be undone, something went wrong. A plain message has none.
+- **Opening the app**: the logo on the color of the page, light or dark after the
+  phone's own setting (`colors.xml`, `styles.xml`).
 - **Loading**: a page shows its shape (`PageSkeleton`) after a short moment; a
   small place such as a sheet shows a spinner.
 - **Card flights** (`CardFlight`): the card of an account, loan or goal flies to
