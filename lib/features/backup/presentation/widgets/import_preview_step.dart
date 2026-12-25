@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/backup/domain/import_plan.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:intl/intl.dart';
 
@@ -351,7 +352,7 @@ class _NewCategoryRow extends StatelessWidget {
               if (suggestion != null)
                 Text(
                   tr('Looks like "{name}", which you have.', {
-                    'name': suggestion.name,
+                    'name': categoryLabel(suggestion.name),
                   }),
                   style: theme.textTheme.bodySmall,
                 ),

@@ -676,6 +676,21 @@ void main() {
       ]);
     });
 
+    test("the app's own categories are never among the frequent", () async {
+      final loans = await insertTestCategory(db, name: loanCategoryName);
+      final fix = await insertTestCategory(
+        db,
+        name: balanceAdjustmentCategoryName,
+      );
+      for (final id in [loans, loans, fix, food]) {
+        await repo.addTransaction(expense(categoryId: id));
+      }
+
+      final options = await repo.loadAddOptions(now: _now);
+
+      expect(options.frequentExpenseIds, [food]);
+    });
+
     test('show at most six frequent categories', () async {
       final ids = <int>[];
       for (var i = 0; i < 8; i++) {

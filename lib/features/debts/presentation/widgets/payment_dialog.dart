@@ -30,9 +30,7 @@ class PaymentDialog extends ConsumerStatefulWidget {
 
 class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _amount = TextEditingController(
-    text: poishaToInput(widget.item.remaining),
-  );
+  late final _amount = filledIn(poishaToInput(widget.item.remaining));
   final _note = TextEditingController();
   final _fee = TextEditingController();
   late DateTime _day = dateOnly(ref.read(clockProvider)());
@@ -85,13 +83,15 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     }
   }
 
-  /// What is left of the loan after this payment. Nothing when it is more than
-  /// what is left: saving says so.
+  bool get _tooMuch =>
+      (parseTakaToPoisha(_amount.text) ?? 0) > widget.item.remaining;
+
+  /// What is left of the loan after this payment, or that it is too much.
   String? get _result {
     final paying = parseTakaToPoisha(_amount.text);
     if (paying == null || paying <= 0) return null;
     final left = widget.item.remaining - paying;
-    if (left < 0) return null;
+    if (_tooMuch) return tr('That is more than what is left to pay.');
     return left == 0
         ? tr('This clears the loan.')
         : tr('{amount} will be left after this.', {
@@ -163,7 +163,7 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                   ),
                 ],
               ),
-              ResultLine(_result),
+              ResultLine(_result, warns: _tooMuch),
               const SizedBox(height: 4),
               LoanAccountField(
                 switchKey: const ValueKey('payment-account-switch'),

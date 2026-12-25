@@ -58,10 +58,8 @@ class BudgetLimitDialog extends StatefulWidget {
 
 class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _amount = TextEditingController(
-    text: widget.initialAmount == null
-        ? ''
-        : poishaToInput(widget.initialAmount!),
+  late final _amount = filledIn(
+    widget.initialAmount == null ? '' : poishaToInput(widget.initialAmount!),
   );
   late int? _categoryId = widget.categoryChoices
       ?.where((choice) => choice.id == widget.initialCategoryId)
@@ -127,7 +125,8 @@ class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
             MoneyFormField(
               controller: _amount,
               label: tr('Monthly limit'),
-              autofocus: choices == null,
+              // Also when the category is chosen already.
+              autofocus: choices == null || _categoryId != null,
               onChanged: (_) => setState(() => _error = null),
             ),
             ResultLine(switch (parseTakaToPoisha(_amount.text)) {

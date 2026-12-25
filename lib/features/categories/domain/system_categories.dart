@@ -26,3 +26,12 @@ const investmentCategoryName = 'Investments';
 /// The income category of the profit received from an investment. Unlike the
 /// money put in and taken back, profit counts as income.
 const investmentProfitCategoryName = 'Investment profit';
+
+/// The app's own categories for loans, investments and corrections. They are
+/// never offered as quick picks: nobody chooses them by hand.
+const notPickedByHand = {
+  balanceAdjustmentCategoryName,
+  loanCategoryName,
+  investmentCategoryName,
+  investmentProfitCategoryName,
+};

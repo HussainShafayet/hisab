@@ -10,15 +10,9 @@ List<Category> quickCategories(
   AddTransactionOptions options,
   TransactionType type,
 ) {
-  const notByHand = {
-    balanceAdjustmentCategoryName,
-    loanCategoryName,
-    investmentCategoryName,
-    investmentProfitCategoryName,
-  };
   final usable = [
     for (final c in options.categoriesFor(type))
-      if (!c.isArchived && !notByHand.contains(c.name)) c,
+      if (!c.isArchived && !notPickedByHand.contains(c.name)) c,
   ];
   final byId = {for (final c in usable) c.id: c};
   final often = [for (final id in options.frequentIdsFor(type)) ?byId[id]];
