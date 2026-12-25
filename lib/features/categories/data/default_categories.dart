@@ -163,7 +163,7 @@ const defaultExpenseCategories = [
         'City travel',
         children: [
           DefaultCategory('Bus'),
-          DefaultCategory('Rickshaw'),
+          DefaultCategory('Rickshaw', icon: 'rickshaw'),
           DefaultCategory('CNG', icon: 'local_taxi'),
           DefaultCategory('Auto', icon: 'local_taxi'),
           DefaultCategory(
