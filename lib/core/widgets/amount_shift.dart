@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/motion.dart';
@@ -86,6 +87,55 @@ class AmountShift extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What the entry being written adds or takes: "+৳250.00". The account and the
+/// category each carry one, and both hop at every change of the amount, so it
+/// is seen that two totals move.
+class ChangePill extends StatelessWidget {
+  const ChangePill({
+    required this.change,
+    required this.color,
+    required this.ground,
+    this.textKey,
+    super.key,
+  });
+
+  /// In poisha; nothing shows when it is zero.
+  final int change;
+  final Color color;
+  final Color ground;
+  final Key? textKey;
+
+  @override
+  Widget build(BuildContext context) {
+    if (change == 0) return const SizedBox.shrink();
+    final pill = DecoratedBox(
+      decoration: BoxDecoration(color: ground, borderRadius: Corners.small),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${change > 0 ? '+' : ''}${formatPoisha(change)}',
+            key: textKey,
+            style: Theme.of(context).textTheme.labelLarge?.tabular
+                .copyWith(color: color),
+          ),
+        ),
+      ),
+    );
+    if (motionOff(context)) return pill;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(change),
+      tween: Tween(begin: 1.15, end: 1),
+      duration: Motion.normal,
+      curve: Curves.easeOutCubic,
+      builder: (context, scale, child) =>
+          Transform.scale(scale: scale, child: child),
+      child: pill,
     );
   }
 }

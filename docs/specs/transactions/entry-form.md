@@ -41,8 +41,12 @@ number by default; the calculator is there when wanted.
   after another. A line says "Saved ৳250.00. Add the next one."
 - Editing shows "Save changes" only. Duplicating opens an add form with the
   details copied, dated today.
-- On a small phone with big letters the category tile shows a pencil instead of
-  the word *Change*, so the name keeps its room.
+- The category card is a twin of the account card: while an amount is typed both
+  carry a pill with the change (`ChangePill`, *+৳250.00*) and a line *before →
+  after* in the same size. Both pills hop at every change, so it is seen that two
+  totals move. The bar and what is left of the budget are inside the card.
+- On a small phone with big letters the category card has no pill, so the name
+  keeps its room.
 
 ## Rules
 - The amount field accepts digits (Bengali too) and one dot, two decimals, 12

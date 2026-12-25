@@ -14,6 +14,7 @@ import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/amount_shift.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
@@ -1641,7 +1642,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         _categoryArea(context),
         // Right under the category, where the keypad does not cover it. It is
         // about one category, and a split has several.
-        if (_split == null) _standingNote(),
         _splitButton(on),
         _categorySuggestion(context),
         if (!accountOnTop && account != null) ...[
@@ -2265,10 +2265,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final caption = _type == TransactionType.income
         ? tr('Income category')
         : tr('Expense category');
-    // On a small phone with big letters the word would leave no room for the
-    // name.
+    // On a small phone with big letters the pill would leave no room for the
+    // name; the line below says the same.
     final media = MediaQuery.of(context);
     final tight = media.size.width / media.textScaler.scale(1) < 260;
+    final scheme = theme.colorScheme;
 
     return Material(
       color: theme.colorScheme.surfaceContainerHigh,
@@ -2279,69 +2280,76 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         onTap: _chooseCategory,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
+          child: Column(
             children: [
-              if (selected != null)
-                CategoryAvatar(icon: selected.icon, color: selected.color)
-              else
-                CircleAvatar(
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.category_outlined,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      caption,
-                      style: theme.textTheme.labelMedium?.copyWith(
+              Row(
+                children: [
+                  if (selected != null)
+                    CategoryAvatar(icon: selected.icon, color: selected.color)
+                  else
+                    CircleAvatar(
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.category_outlined,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(
-                      selected == null
-                          ? tr('Choose a category')
-                          : selected.isArchived
-                          ? tr('{name} (archived)', {
-                              'name': categoryPathLabel(selected, byId),
-                            })
-                          : categoryPathLabel(selected, byId),
-                      key: const ValueKey('category-value'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: selected == null
-                            ? theme.colorScheme.onSurfaceVariant
-                            : null,
-                      ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          caption,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Text(
+                          selected == null
+                              ? tr('Choose a category')
+                              : selected.isArchived
+                              ? tr('{name} (archived)', {
+                                  'name': categoryPathLabel(selected, byId),
+                                })
+                              : categoryPathLabel(selected, byId),
+                          key: const ValueKey('category-value'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: selected == null
+                                ? theme.colorScheme.onSurfaceVariant
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (selected != null && tight)
-                Icon(
-                  Icons.edit_outlined,
-                  color: theme.colorScheme.primary,
-                  semanticLabel: tr('Change'),
-                )
-              else if (selected != null)
-                Text(
-                  tr('Change'),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
                   ),
-                )
-              else
-                Icon(
-                  Icons.search,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  semanticLabel: tr('Search categories'),
-                ),
+                  const SizedBox(width: 8),
+                  if (selected != null) ...[
+                    if (!tight && !_masked)
+                      ChangePill(
+                        change: evaluateAmount(_amount.text) ?? 0,
+                        color: scheme.onPrimaryContainer,
+                        ground: scheme.primaryContainer,
+                        textKey: const ValueKey('standing-change'),
+                      ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.unfold_more,
+                      color: scheme.onSurfaceVariant,
+                      semanticLabel: tr('Change'),
+                    ),
+                  ] else
+                    Icon(
+                      Icons.search,
+                      color: theme.colorScheme.onSurfaceVariant,
+                      semanticLabel: tr('Search categories'),
+                    ),
+                ],
+              ),
+              _standingNote(),
             ],
           ),
         ),

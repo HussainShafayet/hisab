@@ -8,7 +8,7 @@ import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/transactions/domain/category_standing.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
-/// Under the category on the entry form: what the category holds this month
+/// Below the name of a category, in the same card: what it holds this month
 /// (with this entry added once an amount is typed) and what is left of the
 /// budget that covers it. The numbers and the bar follow the typing.
 class CategoryStandingNote extends StatelessWidget {
@@ -81,12 +81,13 @@ class CategoryStandingNote extends StatelessWidget {
 
     final scheme = theme.colorScheme;
     final fill = line.fill;
-    final strong = theme.textTheme.titleSmall?.tabular.copyWith(
+    // As large as on the account card, for the two are read together.
+    final strong = theme.textTheme.titleMedium?.tabular.copyWith(
       fontWeight: FontWeight.w700,
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+      padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -99,24 +100,25 @@ class CategoryStandingNote extends StatelessWidget {
                   flex: 2,
                   child: Text(
                     spent
-                        ? tr('Spent on {name} {when}', params)
-                        : tr('Received in {name} {when}', params),
+                        ? tr('Spent {when}', params)
+                        : tr('Received {when}', params),
                     key: const ValueKey('standing-title'),
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: muted,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  flex: 3,
+                  flex: 5,
                   child: line.hasEntry
                       ? AmountShift(
                           before: line.now,
                           after: line.after,
                           beforeKey: const ValueKey('standing-now'),
                           afterKey: const ValueKey('standing-after'),
-                          beforeStyle: muted?.tabular,
+                          beforeStyle: theme.textTheme.bodyMedium?.tabular
+                              .copyWith(color: scheme.onSurfaceVariant),
                           afterStyle: strong,
                         )
                       : FittedBox(

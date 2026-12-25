@@ -40,7 +40,7 @@ void main() {
         await openAddForm(tester);
         await chooseCategory(tester, b.food);
 
-        expect(shown(tester, 'standing-title'), 'Spent on Food this month');
+        expect(shown(tester, 'standing-title'), 'Spent this month');
         expect(shown(tester, 'standing-now'), '৳4,200.00');
         expect(find.byKey(const ValueKey('standing-after')), findsNothing);
         expect(find.byKey(const ValueKey('standing-bar')), findsNothing);
@@ -65,6 +65,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(shown(tester, 'standing-after'), '৳4,250.00');
         expect(shown(tester, 'balance-change'), '-৳50.00');
+        // The category card says it too, as the account card does.
+        expect(shown(tester, 'standing-change'), '+৳50.00');
         await typeAmount(tester, '');
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('standing-after')), findsNothing);
@@ -139,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
       await chooseCategory(tester, b.salary);
 
-      expect(shown(tester, 'standing-title'), 'Received in Salary this month');
+      expect(shown(tester, 'standing-title'), 'Received this month');
       expect(shown(tester, 'standing-now'), '৳50,000.00');
     });
 

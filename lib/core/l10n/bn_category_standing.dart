@@ -2,8 +2,8 @@
 const bnCategoryStanding = <String, String>{
   'this month': 'এই মাসে',
   'in {month}': '{month} মাসে',
-  'Spent on {name} {when}': '{when} {name}-এ খরচ',
-  'Received in {name} {when}': '{when} {name}-এ পাওয়া',
+  'Spent {when}': '{when} খরচ',
+  'Received {when}': '{when} পাওয়া',
   'Spent on {name} {when}: {now}': '{when} {name}-এ খরচ: {now}',
   'Spent on {name} {when}: {now}, {after} after this':
       '{when} {name}-এ খরচ: {now}, এটা ধরে {after}',

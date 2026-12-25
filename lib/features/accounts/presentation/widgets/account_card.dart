@@ -450,23 +450,11 @@ class _ChangePill extends StatelessWidget {
     return Expanded(
       child: Align(
         alignment: AlignmentDirectional.centerEnd,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Palette.heroTrack,
-            borderRadius: Corners.small,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '${change > 0 ? '+' : ''}${formatPoisha(change)}',
-                key: const ValueKey('balance-change'),
-                style: Theme.of(context).textTheme.labelLarge?.tabular
-                    .copyWith(color: Colors.white),
-              ),
-            ),
-          ),
+        child: ChangePill(
+          change: change,
+          color: Colors.white,
+          ground: Palette.heroTrack,
+          textKey: const ValueKey('balance-change'),
         ),
       ),
     );
