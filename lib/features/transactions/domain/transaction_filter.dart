@@ -186,6 +186,7 @@ List<TransactionItem> applyTransactionFilter(
     if (text.isEmpty) return true;
     return item.note.toLowerCase().contains(text) ||
         (item.categoryName?.toLowerCase().contains(text) ?? false) ||
+        (item.categoryLabel?.toLowerCase().contains(text) ?? false) ||
         poishaToInput(item.amount).contains(text);
   }
 

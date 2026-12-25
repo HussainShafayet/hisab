@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,18 +15,15 @@ import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
-import 'package:hishab/features/bazar/domain/shopping.dart';
-import 'package:hishab/features/bazar/presentation/providers/bazar_providers.dart';
-import 'package:hishab/features/bazar/presentation/widgets/bazar_item_dialog.dart';
-import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-
-import 'dart:async';
-
-import 'package:intl/intl.dart';
 import 'package:hishab/features/bazar/data/form_inbox_gateway.dart';
 import 'package:hishab/features/bazar/data/form_inbox_service.dart';
+import 'package:hishab/features/bazar/domain/shopping.dart';
 import 'package:hishab/features/bazar/presentation/form_texts.dart';
+import 'package:hishab/features/bazar/presentation/providers/bazar_providers.dart';
+import 'package:hishab/features/bazar/presentation/widgets/bazar_item_dialog.dart';
 import 'package:hishab/features/bazar/presentation/widgets/form_link_dialog.dart';
+import 'package:hishab/features/help/presentation/widgets/help_button.dart';
+import 'package:intl/intl.dart';
 
 /// The bazar (shopping) list: add what is needed, tick what is bought, and
 /// turn the ticked items into one expense. Prices are remembered, so the next

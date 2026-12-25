@@ -70,8 +70,7 @@ SearchResults searchAll(
     ],
     categories: [
       for (final category in all)
-        if (!category.isArchived &&
-            _has(categoryPathLabel(category, byId), needle))
+        if (!category.isArchived && categoryPathHas(category, byId, needle))
           category,
     ],
     loans: [

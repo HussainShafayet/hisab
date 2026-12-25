@@ -7,6 +7,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -16,7 +17,6 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/providers/challenges_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// The lengths offered as buttons, in days.
 const _lengths = [3, 7, 14, 30];
@@ -91,7 +91,7 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   late bool _repeats = widget.initial?.repeats ?? false;
   bool _saving = false;
   String? _error;
-  List<({int id, String label, String name})> _choices = const [];
+  List<({int id, String label, String name, String shown})> _choices = const [];
 
   bool get _isEditing => widget.initial != null;
 
@@ -123,7 +123,7 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   }
 
   String? get _categoryName =>
-      _choices.where((c) => c.id == _categoryId).firstOrNull?.name;
+      _choices.where((c) => c.id == _categoryId).firstOrNull?.shown;
 
   String _suggestedTitle() => challengeTitle(
     kind: _kind,
@@ -234,13 +234,15 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   }
 
   /// The category called [name] (ignoring case), if there is one.
-  ({int id, String label, String name})? _choiceNamed(String name) => _choices
+  ({int id, String label, String name, String shown})? _choiceNamed(
+    String name,
+  ) => _choices
       .where((c) => c.name.toLowerCase() == name.toLowerCase())
       .firstOrNull;
 
   /// The expense categories, each followed by what is inside it, labelled with
   /// the whole path (`Food › Fish`).
-  List<({int id, String label, String name})> _categoryChoices(
+  List<({int id, String label, String name, String shown})> _categoryChoices(
     List<Category> all,
   ) {
     final byId = {for (final c in all) c.id: c};
@@ -248,7 +250,12 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
       for (final c in flattenCategoryTree(
         buildCategoryTree(all.where((c) => c.type == CategoryType.expense)),
       ))
-        (id: c.id, label: categoryPathLabel(c, byId), name: c.name),
+        (
+          id: c.id,
+          label: categoryPathLabel(c, byId),
+          name: c.name,
+          shown: c.label,
+        ),
     ];
   }
 

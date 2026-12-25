@@ -69,7 +69,7 @@ Future<Uint8List> buildReportPdf(
     pages.heading(title);
     for (final (index, c) in shown.indexed) {
       pages.bar(
-        c.name,
+        c.label,
         formatPoisha(c.total),
         shares[index],
         c.total / shown.first.total,
@@ -104,7 +104,7 @@ Future<Uint8List> buildReportPdf(
       pages.row([
         [
           DateFormat('d MMM').format(item.date),
-          item.categoryName ?? tr('No category'),
+          item.categoryLabel ?? tr('No category'),
           if (item.note.isNotEmpty) item.note,
         ].join(' · '),
         formatPoisha(item.amount),

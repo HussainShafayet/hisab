@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -13,6 +12,7 @@ import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_account_field.dart';
+import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// Asks how much was paid back, and when, and records it. Pops with true when

@@ -3,6 +3,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:intl/intl.dart';
@@ -35,7 +36,10 @@ class ChallengeTile extends StatelessWidget {
     final theme = Theme.of(context);
     final state = item.stateOn(today);
     final color = challengeColor(context, state);
-    final scope = item.categoryName ?? tr('All spending');
+    final scope = switch (item.categoryName) {
+      final name? => categoryLabel(name),
+      null => tr('All spending'),
+    };
 
     return ArtCard(
       icon: Icons.timer,

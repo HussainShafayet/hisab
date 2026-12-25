@@ -15,24 +15,24 @@ import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account_activity.dart';
-import 'package:hishab/features/accounts/domain/day_balances.dart';
-import 'package:hishab/features/accounts/presentation/widgets/day_balance_card.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
-import 'package:hishab/features/accounts/presentation/providers/balance_audit_providers.dart';
+import 'package:hishab/features/accounts/domain/day_balances.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
-import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
+import 'package:hishab/features/accounts/presentation/providers/balance_audit_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
+import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/accounts/presentation/widgets/adjust_balance_dialog.dart';
+import 'package:hishab/features/accounts/presentation/widgets/card_dollar_tracking.dart';
 import 'package:hishab/features/accounts/presentation/widgets/credit_card_tile.dart';
+import 'package:hishab/features/accounts/presentation/widgets/day_balance_card.dart';
+import 'package:hishab/features/accounts/presentation/widgets/dollar_allowance_details.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/domain/day_groups.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
-import 'package:hishab/features/accounts/presentation/widgets/dollar_allowance_details.dart';
-import 'package:hishab/features/accounts/presentation/widgets/card_dollar_tracking.dart';
 
 /// "Checked 5 days ago, it matched."
 String lastCheckedText(BalanceAudit audit, DateTime now) {

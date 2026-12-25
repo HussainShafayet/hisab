@@ -4,6 +4,7 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/amount_shift.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/transactions/domain/category_standing.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -34,7 +35,7 @@ class CategoryStandingNote extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final params = {
-      'name': categoryName,
+      'name': categoryLabel(categoryName),
       'when': when,
       'now': formatPoisha(line.now),
       'after': formatPoisha(line.after),
@@ -57,7 +58,7 @@ class CategoryStandingNote extends StatelessWidget {
     var over = false;
     if (left != null && leftAfter != null) {
       final budgetParams = {
-        'name': line.budgetName ?? categoryName,
+        'name': categoryLabel(line.budgetName ?? categoryName),
         'left': formatPoisha(left),
         'after': formatPoisha(leftAfter),
         'over': formatPoisha(-(line.hasEntry ? leftAfter : left)),

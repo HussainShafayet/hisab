@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/theme/tokens.dart';

@@ -10,13 +10,13 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
 import 'package:hishab/features/tags/presentation/screens/tags_screen.dart';
 import 'package:hishab/features/tags/presentation/widgets/tag_name_dialog.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
-import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
-import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
 
 enum _TagAction { rename, delete }
 

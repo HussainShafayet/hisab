@@ -359,7 +359,7 @@ class _MoneyRiver extends StatelessWidget {
               category.total,
               shares[index],
               Color(category.color),
-              category.name,
+              category.label,
               CategoryAvatar(
                 icon: category.icon,
                 color: category.color,

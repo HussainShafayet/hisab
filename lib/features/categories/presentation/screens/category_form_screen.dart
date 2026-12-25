@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/data/parent_suggestion.dart';
@@ -16,7 +17,6 @@ import 'package:hishab/features/categories/presentation/providers/categories_pro
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_icon_picker.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// Creates a category, or edits the one with [categoryId]. When creating,
 /// [initialType] and [initialParentId] pre-fill the form (used by
@@ -105,7 +105,7 @@ class _CategoryForm extends ConsumerStatefulWidget {
 
 class _CategoryFormState extends ConsumerState<_CategoryForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
+  late final _name = TextEditingController(text: widget.initial?.label);
   late CategoryType _type =
       widget.initial?.type ??
       widget.presetParent?.type ??
@@ -148,14 +148,14 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
       if (_isEditing) {
         await repository.updateCategory(
           widget.initial!.id,
-          name: _name.text,
+          name: _nameToSave,
           parentId: _parentId,
           icon: _icon,
           color: _color,
         );
       } else {
         createdId = await repository.createCategory(
-          name: _name.text,
+          name: _nameToSave,
           type: _type,
           parentId: _parentId,
           icon: _icon,
@@ -171,6 +171,21 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
         });
       }
     }
+  }
+
+  /// A category the app made is shown in Bangla but saved in English: its
+  /// Bangla name, typed or left as it was, means that category. So saving
+  /// without a change keeps the name, and a second one is refused.
+  String get _nameToSave {
+    final typed = _name.text.trim();
+    final initial = widget.initial;
+    if (initial != null && initial.label == typed) return initial.name;
+    for (final c in widget.all) {
+      if (c.type == _type && c.parentId == _parentId && c.label == typed) {
+        return c.name;
+      }
+    }
+    return typed;
   }
 
   /// Categories of the chosen type this one can go inside, in tree order:
@@ -528,7 +543,7 @@ class _ParentSuggestionBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 tr('Looks like it goes inside {place}.', {
-                  'place': parent.name,
+                  'place': parent.label,
                 }),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSecondaryContainer,

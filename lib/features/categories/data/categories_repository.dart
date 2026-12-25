@@ -5,6 +5,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/data/category_pack.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 
@@ -266,7 +267,7 @@ class CategoriesRepository {
         if (parent.isArchived) {
           throw ValidationException(
             tr('Restore "{name}" first, it is this sub-category\'s parent.', {
-              'name': parent.name,
+              'name': categoryLabel(parent.name),
             }),
           );
         }
@@ -308,7 +309,9 @@ class CategoriesRepository {
       }
       if (into.isArchived) {
         throw ValidationException(
-          tr('The category "{name}" is archived.', {'name': into.name}),
+          tr('The category "{name}" is archived.', {
+            'name': categoryLabel(into.name),
+          }),
         );
       }
       if (all.any((c) => c.parentId == fromId && !c.isArchived)) {

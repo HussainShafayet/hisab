@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
@@ -13,7 +14,6 @@ import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_category_dialog.dart';
 import 'package:hishab/features/goals/presentation/widgets/goal_icons.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// Makes a goal, or edits the one with [goalId].
 class GoalFormScreen extends ConsumerWidget {

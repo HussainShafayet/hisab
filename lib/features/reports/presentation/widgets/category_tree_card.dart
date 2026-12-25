@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/dates.dart';
-import 'package:hishab/features/reports/presentation/report_links.dart';
-import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
-import 'package:hishab/features/transactions/domain/transaction_type.dart';
-import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/percent.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
+import 'package:hishab/features/reports/presentation/report_links.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 /// Where the money went (or came from), down the category tree: each group
 /// shows the total of what is inside it, and opens to show the categories
@@ -174,7 +174,7 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
                           context,
                           ref,
                           categoryId: row.branch.category.id,
-                          name: row.branch.category.name,
+                          name: row.branch.category.label,
                           range: widget.range!,
                           type: _income
                               ? TransactionType.income
@@ -263,8 +263,8 @@ class _TreeRow extends StatelessWidget {
                   flex: 3,
                   child: Text(
                     row.isOwn
-                        ? tr('Directly in {name}', {'name': category.name})
-                        : category.name,
+                        ? tr('Directly in {name}', {'name': category.label})
+                        : category.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium,

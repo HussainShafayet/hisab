@@ -7,12 +7,12 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/investments/data/investments_repository.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
 
 /// Adds an investment, or changes the name, note and start day of one.
 class InvestmentFormScreen extends ConsumerWidget {

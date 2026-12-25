@@ -1,19 +1,20 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:hishab/core/database/category_fixes.dart';
 import 'package:hishab/core/notifications/alert_kind.dart';
 import 'package:hishab/features/accounts/data/accounts_dao.dart';
 import 'package:hishab/features/accounts/data/accounts_table.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
+import 'package:hishab/features/backup/data/import_batches_table.dart';
 import 'package:hishab/features/bazar/data/bazar_dao.dart';
 import 'package:hishab/features/bazar/data/bazar_table.dart';
-import 'package:hishab/features/backup/data/import_batches_table.dart';
 import 'package:hishab/features/budget/data/budgets_dao.dart';
 import 'package:hishab/features/budget/data/budgets_table.dart';
-import 'package:hishab/features/categories/data/category_images_dao.dart';
-import 'package:hishab/features/categories/data/category_images_table.dart';
 import 'package:hishab/features/categories/data/categories_dao.dart';
 import 'package:hishab/features/categories/data/categories_table.dart';
+import 'package:hishab/features/categories/data/category_images_dao.dart';
+import 'package:hishab/features/categories/data/category_images_table.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/challenges/data/challenges_dao.dart';
@@ -49,8 +50,6 @@ import 'package:hishab/features/transactions/data/transactions_dao.dart';
 import 'package:hishab/features/transactions/data/transactions_table.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
-
-import 'package:hishab/core/database/category_fixes.dart';
 
 part 'app_database.g.dart';
 

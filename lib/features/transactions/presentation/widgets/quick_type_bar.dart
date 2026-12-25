@@ -115,8 +115,7 @@ class _QuickTypeBarState extends State<QuickTypeBar> {
                       : formatPoisha(entry.amount!),
                   theme,
                 ),
-                if (entry.category != null)
-                  _Pill(tr(entry.category!.name), theme),
+                if (entry.category != null) _Pill(entry.category!.label, theme),
                 if (entry.account != null)
                   _Pill(tr(entry.account!.name), theme),
                 if (entry.day != null)

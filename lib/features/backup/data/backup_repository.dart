@@ -1,7 +1,5 @@
 import 'package:csv/csv.dart';
 import 'package:drift/drift.dart';
-import 'package:hishab/features/challenges/domain/challenge.dart';
-import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -11,10 +9,12 @@ import 'package:hishab/features/backup/domain/backup_reminder.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
+import 'package:hishab/features/challenges/domain/challenge.dart';
+import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/metals/domain/metals.dart';
-import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 /// Saving everything to a file and bringing it back, and exporting the
 /// transactions as a spreadsheet.
@@ -705,9 +705,7 @@ class BackupRepository {
 
     String categoryPath(CategoryRow? category) {
       final domain = category == null ? null : byId[category.id];
-      return domain == null
-          ? ''
-          : categoryPathLabel(domain, byId, separator: ' > ');
+      return domain == null ? '' : categoryPathNames(domain, byId).join(' > ');
     }
 
     final table = <List<String>>[

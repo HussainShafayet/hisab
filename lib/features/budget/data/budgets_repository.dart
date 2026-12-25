@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/budget/data/budgets_dao.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 
@@ -194,7 +195,9 @@ class BudgetsRepository {
     }
     if (category.isArchived) {
       throw ValidationException(
-        tr('The category "{name}" is archived.', {'name': category.name}),
+        tr('The category "{name}" is archived.', {
+          'name': categoryLabel(category.name),
+        }),
       );
     }
   }

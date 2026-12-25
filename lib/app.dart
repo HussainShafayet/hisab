@@ -3,24 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/alert_route.dart';
 import 'package:hishab/core/router/app_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
-import 'package:hishab/features/transactions/data/form_draft_store.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/core/theme/opening_look.dart';
-import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
+import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
+import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
 import 'package:hishab/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:hishab/features/reminders/alert_watcher.dart';
 import 'package:hishab/features/reminders/reminder_sync.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
-import 'package:hishab/core/database/database_provider.dart';
-import 'package:hishab/core/utils/clock.dart';
-import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
+import 'package:hishab/features/transactions/data/form_draft_store.dart';
 
 /// Root widget. A [ConsumerStatefulWidget] is a StatefulWidget that has a
 /// `ref` for reading Riverpod providers, like a component using hooks.

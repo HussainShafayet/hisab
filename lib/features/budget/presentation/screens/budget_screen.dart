@@ -17,6 +17,7 @@ import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
+import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/budget/presentation/providers/budget_providers.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_cards.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_entries_sheet.dart';
@@ -26,11 +27,10 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
-import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/recurring/presentation/providers/recurring_providers.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 
@@ -90,7 +90,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     final result = await showDialog<BudgetDialogResult>(
       context: context,
       builder: (context) => BudgetLimitDialog(
-        title: tr('{name} budget', {'name': item.categoryName}),
+        title: tr('{name} budget', {'name': item.categoryLabel}),
         initialAmount: item.setAmount,
         canRemove: true,
         showNoCarry: ref.read(preferencesProvider).budgetRollover,
@@ -392,7 +392,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                     : () => showBudgetEntries(
                         context,
                         name: byId[item.categoryId] == null
-                            ? (item.categoryName ?? '')
+                            ? (item.categoryLabel ?? '')
                             : categoryPathLabel(byId[item.categoryId]!, byId),
                         month: _month,
                         categoryIds: categoryAndDescendantIds(

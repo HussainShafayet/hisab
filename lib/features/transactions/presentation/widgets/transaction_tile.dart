@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/theme/tokens.dart';
-import 'package:intl/intl.dart';
-import 'package:hishab/core/widgets/growing_bar.dart';
-import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/card_art.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
@@ -18,6 +17,7 @@ import 'package:hishab/features/transactions/domain/day_groups.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
+import 'package:intl/intl.dart';
 
 /// One row of the transaction list. Income is green with a plus, expense is
 /// red with a minus and a transfer is neutral.
@@ -111,7 +111,7 @@ class TransactionTile extends ConsumerWidget {
               square: true,
             ),
       title: Text(
-        isTransfer ? tr('Transfer') : item.categoryName ?? tr('No category'),
+        isTransfer ? tr('Transfer') : item.categoryLabel ?? tr('No category'),
       ),
       subtitle: Text(
         details.join(' · '),

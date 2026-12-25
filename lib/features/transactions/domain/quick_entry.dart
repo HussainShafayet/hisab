@@ -1,3 +1,4 @@
+import 'package:hishab/core/l10n/bn_category_names.dart';
 import 'package:hishab/core/l10n/bn_strings.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -333,7 +334,7 @@ Category? _matchCategory({
       )
       .where((c) => !c.isArchived)
       .toList();
-  String bangla(Category c) => _key(bnStrings[c.name] ?? '');
+  String bangla(Category c) => _key(bnCategoryNames[c.name] ?? '');
 
   bool named(Category c, String text) =>
       _key(c.name) == text || bangla(c) == text;

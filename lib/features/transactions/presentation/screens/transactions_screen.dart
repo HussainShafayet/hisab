@@ -9,7 +9,9 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/range_banner.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -17,22 +19,20 @@ import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
-import 'package:hishab/features/transactions/domain/day_groups.dart';
+import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/transactions/domain/day_groups.dart';
 import 'package:hishab/features/transactions/domain/transaction_filter.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_stats.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
-import 'package:hishab/features/transactions/presentation/widgets/account_choice_sheet.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
-import 'package:hishab/core/widgets/month_switcher.dart';
-import 'package:hishab/core/widgets/range_banner.dart';
+import 'package:hishab/features/transactions/presentation/widgets/account_choice_sheet.dart';
 import 'package:hishab/features/transactions/presentation/widgets/filter_chips.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_filter_sheet.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_overview.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
-import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({
@@ -436,7 +436,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     if (id == null || parentId == null) return null;
     final category = byId[id];
     if (category == null) return null;
-    final names = categoryPathNames(category, byId);
+    final names = categoryPathLabels(category, byId);
     return names.length < 2
         ? null
         : names.sublist(0, names.length - 1).join(' › ');

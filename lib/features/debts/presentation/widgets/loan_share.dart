@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:intl/intl.dart';
 
 /// A friendly message to send to someone who owes me [amount] (in poisha),

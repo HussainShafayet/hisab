@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/core/l10n/translator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/features/insights/domain/insights.dart';
-import 'package:hishab/features/insights/presentation/screens/insights_screen.dart';
 import 'package:hishab/features/insights/presentation/providers/insights_providers.dart';
+import 'package:hishab/features/insights/presentation/screens/insights_screen.dart';
 
 /// Short observations about this month: what changed, what is coming. Shows
 /// nothing while loading or when there is nothing to say.

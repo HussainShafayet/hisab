@@ -148,8 +148,8 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
   }
 
   String _label(Category category) => category.isArchived
-      ? tr('{name} (archived)', {'name': category.name})
-      : category.name;
+      ? tr('{name} (archived)', {'name': category.label})
+      : category.label;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +159,7 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
         ? const <Category>[]
         : [
             for (final c in widget.categories)
-              if (categoryPathLabel(c, _byId).toLowerCase().contains(query)) c,
+              if (categoryPathHas(c, _byId, query)) c,
           ];
 
     return Column(
@@ -235,8 +235,11 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
             label: _label(category),
             subtitle: category.parentId == null
                 ? null
-                : categoryPathNames(category, _byId)
-                      .sublist(0, categoryPathNames(category, _byId).length - 1)
+                : categoryPathLabels(category, _byId)
+                      .sublist(
+                        0,
+                        categoryPathLabels(category, _byId).length - 1,
+                      )
                       .join(' › '),
             selected: category.id == widget.selectedId,
             onTap: () => _pick(category),
@@ -253,7 +256,7 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
     final nameCount = <String, int>{};
     for (final c in widget.categories) {
       nameCount.update(
-        c.name.toLowerCase(),
+        c.label.toLowerCase(),
         (count) => count + 1,
         ifAbsent: () => 1,
       );
@@ -306,9 +309,9 @@ class _CategoryPickerSheetState extends State<CategoryPickerSheet> {
                       radius: 10,
                     ),
                     label: Text(
-                      nameCount[category.name.toLowerCase()]! > 1
+                      nameCount[category.label.toLowerCase()]! > 1
                           ? categoryPathLabel(category, _byId)
-                          : category.name,
+                          : category.label,
                     ),
                     onPressed: () => _pick(category),
                   ),

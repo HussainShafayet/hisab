@@ -3,6 +3,7 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/challenges/data/challenges_dao.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
@@ -224,7 +225,9 @@ class ChallengesRepository {
     }
     if (category.isArchived) {
       throw ValidationException(
-        tr('The category "{name}" is archived.', {'name': category.name}),
+        tr('The category "{name}" is archived.', {
+          'name': categoryLabel(category.name),
+        }),
       );
     }
   }

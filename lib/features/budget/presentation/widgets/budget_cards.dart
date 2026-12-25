@@ -1,26 +1,26 @@
 import 'dart:math' as math;
 
-import 'package:hishab/core/theme/tokens.dart';
-import 'package:hishab/core/theme/palette.dart';
-import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
-import 'package:hishab/core/widgets/motion.dart';
-import 'package:hishab/core/widgets/hero_panel.dart';
-import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
-import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
+import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_progress_bar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
+import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 
 /// "৳2,500.00 left", "Nothing left" or "Over by ৳500.00".
 String budgetRemainingText(BudgetProgress progress) {
@@ -383,7 +383,7 @@ class CategoryBudgetTile extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          item.categoryName ?? tr('Category'),
+                          item.categoryLabel ?? tr('Category'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(

@@ -8,12 +8,12 @@ import 'package:hishab/features/budget/domain/safe_to_spend.dart';
 import 'package:hishab/features/debts/data/debts_repository.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/insights/domain/habits.dart';
-import 'package:hishab/features/transactions/data/transactions_repository.dart';
-import 'package:hishab/features/transactions/domain/feeling.dart';
-import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/insights/domain/insights.dart';
 import 'package:hishab/features/recurring/data/recurring_repository.dart';
 import 'package:hishab/features/reports/data/reports_repository.dart';
+import 'package:hishab/features/transactions/data/transactions_repository.dart';
+import 'package:hishab/features/transactions/domain/feeling.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 /// Gathers the numbers the insights are worked out from.
 class InsightsRepository {

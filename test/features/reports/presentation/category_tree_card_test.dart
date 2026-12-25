@@ -1,21 +1,20 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
 import 'package:hishab/features/reports/presentation/widgets/category_tree_card.dart';
+import 'package:hishab/features/settings/domain/app_preferences.dart';
+import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/test_database.dart';
 import 'reports_screen_test.dart' show openReports;
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hishab/features/settings/domain/app_preferences.dart';
-import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 Category cat(
   int id,

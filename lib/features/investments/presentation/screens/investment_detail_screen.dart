@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
-import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
@@ -14,8 +14,8 @@ import 'package:hishab/features/accounts/presentation/providers/accounts_provide
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_entry_dialog.dart';
-import 'package:hishab/features/investments/presentation/widgets/investment_format.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_facts_card.dart';
+import 'package:hishab/features/investments/presentation/widgets/investment_format.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_summary.dart';
 import 'package:intl/intl.dart';
 
