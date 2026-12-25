@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/core/widgets/motion.dart';
@@ -110,6 +113,7 @@ class OverallBudgetCard extends StatelessWidget {
         : null;
 
     final ring = heroRingColor(progress.level);
+    final gone = showPace ? monthGone(month, today) : null;
     final small = theme.textTheme.bodySmall?.copyWith(color: heroSoft);
 
     return HeroPanel(
@@ -139,6 +143,12 @@ class OverallBudgetCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (gone != null)
+                      Transform.rotate(
+                        key: const ValueKey('overall-today-mark'),
+                        angle: gone * 2 * math.pi,
+                        child: const _RingMark(),
+                      ),
                     Padding(
                       padding: const EdgeInsets.all(18),
                       child: FittedBox(
@@ -284,6 +294,36 @@ class OverallBudgetCard extends StatelessWidget {
   }
 }
 
+/// Today on the ring of the month: a short line across it, at the top until it
+/// is turned.
+class _RingMark extends StatelessWidget {
+  const _RingMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          top: -10,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              width: 4,
+              height: 20,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: Corners.tiny,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A category's budget: name, how much is used, a bar and what is left.
 class CategoryBudgetTile extends StatelessWidget {
   const CategoryBudgetTile({
@@ -293,6 +333,7 @@ class CategoryBudgetTile extends StatelessWidget {
     required this.onTap,
     this.placement = const BudgetPlacement(),
     this.onShowEntries,
+    this.showPace = true,
     super.key,
   });
 
@@ -303,6 +344,9 @@ class CategoryBudgetTile extends StatelessWidget {
   final DateTime month;
   final DateTime today;
   final VoidCallback onTap;
+
+  /// Whether today is marked on the bar.
+  final bool showPace;
 
   /// Where the category sits, shown so same-named budgets can be told apart.
   final BudgetPlacement placement;
@@ -348,7 +392,7 @@ class CategoryBudgetTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Flexible(
+                      Expanded(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
@@ -400,7 +444,10 @@ class CategoryBudgetTile extends StatelessWidget {
                       style: muted,
                     ),
                   const SizedBox(height: 8),
-                  BudgetProgressBar(progress: progress),
+                  BudgetProgressBar(
+                    progress: progress,
+                    today: showPace ? monthGone(month, today) : null,
+                  ),
                   Row(
                     children: [
                       Expanded(

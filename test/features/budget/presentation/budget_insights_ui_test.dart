@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/features/budget/presentation/widgets/budget_progress_bar.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/pump_app.dart';
@@ -33,6 +34,33 @@ void main() {
           findsOneWidget,
         );
       }
+    });
+
+    testWithDatabase('today is marked on the ring and on the bars', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final b = await seedBasics(db);
+      await setBudget(db, '2026-10', 1000000);
+      await setBudget(db, '2026-10', 300000, categoryId: b.food);
+      await spend(db, b, b.food, 250000, DateTime(2026, 10, 5));
+      await pumpAppWithDatabase(tester, db);
+      await openBudget(tester);
+
+      expect(find.byKey(const ValueKey('overall-today-mark')), findsOneWidget);
+      expect(find.byKey(const ValueKey('today-mark-note')), findsOneWidget);
+      // 11 of 31 days along the bar, which is already past it.
+      final bar = tester.getRect(find.byType(BudgetProgressBar));
+      final mark = tester.getCenter(find.byKey(const ValueKey('today-mark')));
+      expect((mark.dx - bar.left) / bar.width, closeTo(11 / 31, 0.01));
+
+      // Another month has no today.
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('today-mark')), findsNothing);
+      expect(find.byKey(const ValueKey('overall-today-mark')), findsNothing);
+      expect(find.byKey(const ValueKey('today-mark-note')), findsNothing);
     });
 
     testWithDatabase('a slow month stays within the budget', (

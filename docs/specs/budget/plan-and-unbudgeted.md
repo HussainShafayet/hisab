@@ -33,3 +33,11 @@ kora jay".
 ## Tests
 `test/features/budget/domain/budget_insights_test.dart`,
 `test/features/budget/presentation/budget_insights_ui_test.dart`.
+
+## Today on the bars
+The ring of the top card and the bar of each category budget carry a mark where
+today stands in the month (`monthGone`: day 11 of 31 is 35%). A bar past its mark
+is spent faster than the days go. Only in the month today is in, and only with
+Budget extras (Standard and Full), like the pace chip. A line under *By category*
+says what the mark is (`today-mark-note`), and screen readers hear *35% of the
+month gone* after the share that is used. Tests: `budget_insights_ui_test.dart`.

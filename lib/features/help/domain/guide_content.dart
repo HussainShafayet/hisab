@@ -218,7 +218,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Setting it up', steps: true, [
         'Open the Budget tab and set the overall limit for the month.',
         'Optionally set limits for single categories, like Food, with Add beside By category. Copy last month\'s budget to save time.',
-        'Bars turn amber near the limit and red once it is crossed.',
+        'Bars turn amber near the limit and red once it is crossed. The line on a bar, and on the ring of the top card, is today: a bar past it is spent faster than the days go.',
         'The top card says what is left to spend, how much that is a day and where the month may end at this pace. Under the categories are the spending that has no budget yet, with a button to give it one, and how much of the budget is planned in categories. For the pace only everyday spending is repeated: a bill, or one spend of a tenth of the budget or more, is counted once, and recurring bills still to come are added.',
         'A category budget counts everything inside the category too. The card shows where the category sits, says when a bigger budget also counts it, and warns when the budgets inside ask for more than its limit. The list button shows what was spent this month.',
       ]),

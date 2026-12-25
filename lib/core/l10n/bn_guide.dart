@@ -129,8 +129,7 @@ const bnGuide = <String, String>{
   'Edit a budget and tick Do not carry over this budget to keep it out. While the switch is off, the Budget tab tells you how much last month left.': 'বাজেট বদলাতে গিয়ে "এই বাজেট পরের মাসে নেবেন না" টিক দিলে সেটি বাদ থাকে। সুইচ বন্ধ থাকলে গত মাসে কত বেঁচেছিল তা বাজেট ট্যাবে বলে দেয়।',
   'Only what is left is carried. Overspending does not make next month smaller. A month without that budget starts again from zero.': 'শুধু যা বাঁচে তা-ই যায়। বেশি খরচ করলে পরের মাস ছোট হয় না। যে মাসে সেই বাজেট নেই, সেখান থেকে আবার শূন্য থেকে শুরু।',
   'Optionally set limits for single categories, like Food, with Add beside By category. Copy last month\'s budget to save time.': 'চাইলে "ক্যাটাগরি অনুযায়ী"-র পাশের "যোগ করুন" দিয়ে খাবারের মতো আলাদা ক্যাটাগরির সীমাও দিন। সময় বাঁচাতে গত মাসের বাজেট কপি করুন।',
-  'Bars turn amber near the limit and red once it is crossed.':
-      'সীমার কাছাকাছি গেলে বার হলুদ হয়, পেরিয়ে গেলে লাল।',
+  'Bars turn amber near the limit and red once it is crossed. The line on a bar, and on the ring of the top card, is today: a bar past it is spent faster than the days go.': 'সীমার কাছাকাছি গেলে বার হলুদ হয়, পেরিয়ে গেলে লাল। বারের উপরের দাগ আর উপরের কার্ডের রিং-এর দাগ হলো আজকের দিন: বার দাগ পেরিয়ে গেলে দিনের চেয়ে দ্রুত খরচ হচ্ছে।',
   'What it feeds': 'যেখানে কাজে লাগে',
   'Home\'s Safe to spend today uses the overall budget.':
       'হোমের "আজকের নিরাপদ খরচ" মোট বাজেট থেকে হিসাব করে।',

@@ -16,6 +16,7 @@ import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/budget/domain/budget_insights.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
+import 'package:hishab/features/budget/domain/budget_progress.dart';
 import 'package:hishab/features/budget/presentation/providers/budget_providers.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_cards.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_entries_sheet.dart';
@@ -335,6 +336,22 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
           actionKey: const ValueKey('add-category-budget'),
           onAction: () => _addCategory(data),
         ),
+        if (extras &&
+            data.categories.isNotEmpty &&
+            monthGone(_month, now) != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              tr(
+                'The line on a bar is today. A bar past it is spent faster than '
+                'the days go.',
+              ),
+              key: const ValueKey('today-mark-note'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (data.categories.isEmpty) ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -368,6 +385,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
                 item: item,
                 month: _month,
                 today: now,
+                showPace: extras,
                 onTap: () => _editCategory(item),
                 onShowEntries: item.categoryId == null
                     ? null

@@ -46,6 +46,14 @@ int? daysLeftInMonth(DateTime month, DateTime today) {
   return daysInMonth(target) - today.day + 1;
 }
 
+/// How much of [month] is gone when [today] ends, 0 to 1: where the bar of a
+/// budget would stand if every day took the same. Null when [month] is not the
+/// one [today] is in.
+double? monthGone(DateTime month, DateTime today) =>
+    monthStart(month) == monthStart(today)
+    ? today.day / daysInMonth(today)
+    : null;
+
 /// What can still be spent each day to stay within the budget: the remaining
 /// amount divided by the days left, rounded down to a whole poisha. Zero when
 /// nothing is left. Null when [month] is already over.
