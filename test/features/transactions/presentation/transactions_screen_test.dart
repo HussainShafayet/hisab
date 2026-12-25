@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
@@ -129,6 +130,32 @@ void main() {
       expect(find.text('-৳80.00'), findsNWidgets(2));
       // September is not shown.
       expect(find.text('-৳500.00'), findsNothing);
+    });
+
+    testWithDatabase('a bar under each day compares what was spent', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      final b = await seedBasics(db);
+      for (final (day, amount) in [(9, 40000), (10, 10000)]) {
+        await addTransaction(
+          db,
+          type: TransactionType.expense,
+          amount: amount,
+          accountId: b.cash,
+          categoryId: b.food,
+          date: DateTime(2026, 10, day, 12),
+        );
+      }
+      await pumpAppWithDatabase(tester, db);
+      await tester.tap(find.byType(NavigationDestination).at(1));
+      await tester.pumpAndSettle();
+
+      final bars = tester.widgetList<GrowingBar>(
+        find.byKey(const ValueKey('day-bar')),
+      );
+      expect([for (final bar in bars) bar.value], [0.25, 1.0]);
     });
 
     testWithDatabase('shows the month summary without transfers', (

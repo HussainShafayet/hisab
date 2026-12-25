@@ -132,6 +132,9 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
       ),
     );
 
+    final days = groupByDay(mine);
+    final busiest = busiestDay(days);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(account.name),
@@ -301,8 +304,12 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
               ),
             )
           else
-            for (final group in groupByDay(mine)) ...[
-              DayHeader(group: group, label: dayLabel(group.day, now)),
+            for (final group in days) ...[
+              DayHeader(
+                group: group,
+                label: dayLabel(group.day, now),
+                busiest: busiest,
+              ),
               for (final entry in group.items)
                 TransactionTile(
                   key: ValueKey('detail-entry-${entry.id}'),

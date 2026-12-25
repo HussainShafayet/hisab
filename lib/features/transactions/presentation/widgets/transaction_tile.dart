@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:intl/intl.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
@@ -184,10 +185,19 @@ class _Mark extends StatelessWidget {
 /// The header above the transactions of one day: the date on the left and
 /// the day's income and expense on the right.
 class DayHeader extends ConsumerWidget {
-  const DayHeader({required this.group, required this.label, super.key});
+  const DayHeader({
+    required this.group,
+    required this.label,
+    this.busiest,
+    super.key,
+  });
 
   final DayGroup group;
   final String label;
+
+  /// What the day with the most spending spent (`busiestDay`): this day's bar is
+  /// its part of that. Null for no bar.
+  final int? busiest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -196,53 +206,73 @@ class DayHeader extends ConsumerWidget {
     final colors = context.financeColors;
     final style = theme.textTheme.labelLarge?.tabular;
 
+    final busiest = this.busiest;
+    final row = Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        // The amounts sit on the right and shrink instead of overflowing
+        // when they are big.
+        Expanded(
+          flex: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (group.income > 0)
+                  incomeHidden
+                      ? HiddenIncome(
+                          style: style?.copyWith(color: colors.income),
+                        )
+                      : Text(
+                          '+${formatPoisha(group.income)}',
+                          style: style?.copyWith(color: colors.income),
+                        ),
+                if (group.income > 0 && group.expense > 0)
+                  const SizedBox(width: 12),
+                if (group.expense > 0)
+                  Text(
+                    formatPoisha(-group.expense),
+                    style: style?.copyWith(color: colors.expense),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+      child: busiest == null || group.expense <= 0
+          ? row
+          : Column(
+              children: [
+                row,
+                const SizedBox(height: 4),
+                // Only a picture of the figure above it.
+                ExcludeSemantics(
+                  child: GrowingBar(
+                    key: const ValueKey('day-bar'),
+                    value: group.expense / busiest,
+                    minHeight: 4,
+                    color: colors.expense.withValues(alpha: 0.6),
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ],
             ),
-          ),
-          // The amounts sit on the right and shrink instead of overflowing
-          // when they are big.
-          Expanded(
-            flex: 3,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (group.income > 0)
-                    incomeHidden
-                        ? HiddenIncome(
-                            style: style?.copyWith(color: colors.income),
-                          )
-                        : Text(
-                            '+${formatPoisha(group.income)}',
-                            style: style?.copyWith(color: colors.income),
-                          ),
-                  if (group.income > 0 && group.expense > 0)
-                    const SizedBox(width: 12),
-                  if (group.expense > 0)
-                    Text(
-                      formatPoisha(-group.expense),
-                      style: style?.copyWith(color: colors.expense),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -591,6 +591,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       for (final c in ref.watch(categoriesProvider(true)).value ?? const [])
         c.id: c,
     };
+    final days = groupByDay(shown);
+    final busiest = busiestDay(days);
     final totals = totalsOf(shown);
     final range = _filter.range ?? monthRange(_month);
     final stats = statsOf(shown, range: range, now: now);
@@ -608,8 +610,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ),
       ],
       body: [
-        for (final group in groupByDay(shown)) ...[
-          DayHeader(group: group, label: dayLabel(group.day, now)),
+        for (final group in days) ...[
+          DayHeader(
+            group: group,
+            label: dayLabel(group.day, now),
+            busiest: busiest,
+          ),
           for (final (index, item) in group.items.indexed)
             arriving(
               arrived++,

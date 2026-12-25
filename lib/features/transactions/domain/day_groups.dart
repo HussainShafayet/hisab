@@ -44,3 +44,14 @@ List<DayGroup> groupByDay(Iterable<TransactionItem> items) {
   final days = byDay.keys.toList()..sort((a, b) => b.compareTo(a));
   return [for (final day in days) DayGroup(day: day, items: byDay[day]!)];
 }
+
+/// The most that was spent on one of [groups], in poisha: the full length of
+/// the bars under the day headers. Null when fewer than two days have
+/// spending, since there is nothing to compare then.
+int? busiestDay(Iterable<DayGroup> groups) {
+  final spent = [
+    for (final group in groups)
+      if (group.expense > 0) group.expense,
+  ];
+  return spent.length < 2 ? null : spent.reduce((a, b) => a > b ? a : b);
+}
