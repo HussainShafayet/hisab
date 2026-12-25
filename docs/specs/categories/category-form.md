@@ -30,3 +30,13 @@ is a choice from a list, not a guess.
   (groups "adding a category", "editing a category", "categories inside
   categories", "the category form")
 - `test/features/transactions/presentation/small_screen_test.dart`
+
+## The form leads the way (2026-12-25)
+
+Like the entry form, one button at the bottom (`FormSaveBar`) names what is
+missing and goes there, and becomes the save button once the form is ready, with
+one sentence above it that says what saving does. Errors show in the same place.
+
+The preview at the top takes the chosen color. Step: *Write the name*. The
+sentence says where it goes: "Fuchka goes inside Food."
+The suggestion's button moves under its words when the text is large.
