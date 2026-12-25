@@ -39,6 +39,17 @@ Future<DriveBackupStatus> statusOf(AppDatabase db) async =>
     DriveBackupStatus.fromSettings(await db.settingsDao.getAll());
 
 void main() {
+  test('the copy goes to the account that was chosen', () async {
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    await oneEntry(db);
+    final gateway = FakeDriveGateway();
+    final service = serviceFor(db, gateway);
+    await service.turnOn(now);
+    await service.run(now);
+    expect(gateway.accounts, ['me@gmail.com', 'me@gmail.com']);
+  });
+
   group('DriveBackupService', () {
     test(
       'turning on signs in, remembers the account and saves a copy',

@@ -65,6 +65,7 @@ class DriveBackupService {
       await gateway.upload(
         driveBackupFileName,
         Uint8List.fromList(utf8.encode(backup.encode())),
+        account: saved[driveEmailKey],
       );
       await db.settingsDao.put(lastDriveBackupKey, now.toIso8601String());
       // A copy off the phone is a backup: Home stops asking for one.
@@ -115,13 +116,17 @@ class DriveBackupService {
   }
 
   Future<DriveFile?> _download() async {
+    final saved = await db.settingsDao.getAll();
     try {
-      return await gateway.download(driveBackupFileName);
+      return await gateway.download(
+        driveBackupFileName,
+        account: saved[driveEmailKey],
+      );
     } on DriveException catch (error) {
       if (error.problem != DriveProblem.needsSignIn) rethrow;
       final email = await gateway.signIn();
       await db.settingsDao.put(driveEmailKey, email);
-      return gateway.download(driveBackupFileName);
+      return gateway.download(driveBackupFileName, account: email);
     }
   }
 

@@ -21,6 +21,9 @@ class FakeDriveGateway implements DriveGateway {
 
   var signInCalls = 0;
   var signOutCalls = 0;
+
+  /// The accounts [upload] and [download] were asked for, in order.
+  final accounts = <String?>[];
   final uploads = <({String name, Uint8List bytes})>[];
 
   @override
@@ -39,7 +42,8 @@ class FakeDriveGateway implements DriveGateway {
   }
 
   @override
-  Future<void> upload(String name, Uint8List bytes) async {
+  Future<void> upload(String name, Uint8List bytes, {String? account}) async {
+    accounts.add(account);
     if (!signedIn) throw const DriveException(DriveProblem.needsSignIn);
     final problem = uploadFails;
     if (problem != null) throw DriveException(problem, 'HTTP 403 test');
@@ -47,7 +51,8 @@ class FakeDriveGateway implements DriveGateway {
   }
 
   @override
-  Future<DriveFile?> download(String name) async {
+  Future<DriveFile?> download(String name, {String? account}) async {
+    accounts.add(account);
     if (!signedIn) throw const DriveException(DriveProblem.needsSignIn);
     return file;
   }
