@@ -92,21 +92,26 @@ class StandingLine {
 /// Works out the [StandingLine]. [entry] is the amount being written (zero
 /// while empty). [counted] is the part of [standing] that this very entry
 /// already makes, when an entry is edited in the same category and month, so
-/// it is not counted twice.
+/// it is not counted twice. [budgetEntry] and [budgetCounted] are the same for
+/// the covering budget, which can hold more of the entry than the category.
 StandingLine standingLine(
   CategoryStanding standing, {
   required int entry,
   int counted = 0,
+  int? budgetEntry,
+  int? budgetCounted,
 }) {
   final now = standing.total - counted;
   final budget = standing.budget;
-  final left = budget == null ? null : budget.limit - (budget.spent - counted);
+  final left = budget == null
+      ? null
+      : budget.limit - (budget.spent - (budgetCounted ?? counted));
   return StandingLine(
     now: now,
     after: now + entry,
     budgetName: budget?.categoryName,
     budgetLimit: budget?.limit,
     budgetLeft: left,
-    budgetLeftAfter: left == null ? null : left - entry,
+    budgetLeftAfter: left == null ? null : left - (budgetEntry ?? entry),
   );
 }

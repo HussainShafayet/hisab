@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hishab/core/theme/tokens.dart';
-import 'package:hishab/core/widgets/rate_credit.dart';
-import 'package:hishab/core/widgets/save_tick.dart';
-import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
-import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
-import 'package:hishab/features/transactions/domain/batch_rows.dart';
+import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
+import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/rate_credit.dart';
+import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -28,44 +29,41 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
+import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
+import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
 import 'package:hishab/features/tags/presentation/widgets/tag_name_dialog.dart';
+import 'package:hishab/features/transactions/data/form_draft_store.dart';
+import 'package:hishab/features/transactions/data/note_queries.dart';
+import 'package:hishab/features/transactions/data/sms_memory.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/domain/balance_preview.dart';
+import 'package:hishab/features/transactions/domain/batch_rows.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
-import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
-import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
-import 'package:hishab/features/transactions/domain/quick_entry.dart';
-import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
-import 'package:hishab/features/transactions/domain/transaction_input.dart';
-import 'package:hishab/features/transactions/domain/transaction_type.dart';
-import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
-import 'package:hishab/features/transactions/domain/category_standing.dart';
-import 'package:hishab/features/transactions/presentation/providers/category_standing_providers.dart';
-import 'package:hishab/features/transactions/presentation/widgets/category_standing_note.dart';
-import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
-import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
-import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
-import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:intl/intl.dart';
-import 'package:hishab/core/widgets/discard_guard.dart';
-import 'package:hishab/features/transactions/domain/note_suggestion.dart';
-import 'package:flutter/services.dart';
-import 'package:hishab/core/database/database_provider.dart';
-import 'package:hishab/features/transactions/data/note_queries.dart';
-import 'package:hishab/features/transactions/data/form_draft_store.dart';
-import 'package:hishab/features/transactions/data/sms_memory.dart';
 import 'package:hishab/features/transactions/domain/form_draft.dart';
+import 'package:hishab/features/transactions/domain/note_suggestion.dart';
+import 'package:hishab/features/transactions/domain/quick_entry.dart';
 import 'package:hishab/features/transactions/domain/sms_duplicate.dart';
 import 'package:hishab/features/transactions/domain/sms_entry.dart';
 import 'package:hishab/features/transactions/domain/sms_plan.dart';
-import 'package:hishab/core/utils/date_labels.dart';
+import 'package:hishab/features/transactions/domain/transaction_input.dart';
+import 'package:hishab/features/transactions/domain/transaction_type.dart';
+import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
+import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
+import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
+import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
+import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
+import 'package:hishab/features/transactions/presentation/widgets/entry_standing.dart';
+import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
+import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
+import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
+import 'package:intl/intl.dart';
 
 /// Adds a transaction, edits the one with [editId], or adds a copy of the one
 /// with [duplicateId] (same details, dated today). With [payCardId] it starts
@@ -1171,6 +1169,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       frequentIds: options.frequentIdsFor(TransactionType.expense),
       parts: _split ?? const [],
       firstCategoryId: _categoryId,
+      standingOf: _standingOf,
     );
     if (parts == null || !mounted) return;
     setState(() {
@@ -1386,40 +1385,26 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     if (id == null || _masked || _type == TransactionType.transfer) {
       return const SizedBox.shrink();
     }
-    final month = monthStart(_day);
-    final standing = ref
-        .watch(
-          categoryStandingProvider((categoryId: id, type: _type, month: month)),
-        )
-        .value;
-    if (standing == null) return const SizedBox.shrink();
-    final name = _data.options
-        .categoriesFor(_type)
-        .where((category) => category.id == id)
-        .firstOrNull
-        ?.name;
-    if (name == null) return const SizedBox.shrink();
+    return _standingOf(id, [
+      (categoryId: id, amount: evaluateAmount(_amount.text) ?? 0),
+    ]);
+  }
+
+  /// How the category [id] stands with [parts], the entry as it is written now.
+  Widget _standingOf(int id, List<SplitPart> parts) {
     final source = _data.source;
-    final counted =
-        _isEditing &&
-            source != null &&
-            source.categoryId == id &&
-            source.type == _type &&
-            monthStart(source.date) == month
-        ? source.amount
-        : 0;
-    final today = ref.read(clockProvider)();
-    return CategoryStandingNote(
-      line: standingLine(
-        standing,
-        entry: evaluateAmount(_amount.text) ?? 0,
-        counted: counted,
-      ),
-      categoryName: name,
+    final savedIn = _isEditing && source?.type == _type
+        ? source?.categoryId
+        : null;
+    return EntryStanding(
+      categoryId: id,
+      parts: parts,
       type: _type,
-      when: month == monthStart(today)
-          ? tr('this month')
-          : tr('in {month}', {'month': DateFormat('MMM yyyy').format(month)}),
+      day: _day,
+      categories: _data.options.categoriesFor(_type),
+      saved: savedIn == null
+          ? null
+          : (categoryId: savedIn, amount: source!.amount, date: source.date),
     );
   }
 
@@ -1962,6 +1947,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         parts: split,
         categories: options.categoriesFor(TransactionType.expense),
         onTap: _openSplit,
+        standingOf: _standingOf,
         onClear: () => setState(() => _split = null),
       );
     }
@@ -2041,7 +2027,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                   color: category.color,
                   radius: 16,
                 ),
-                label: category.name,
+                label: category.label,
                 onTap: () => _setCategory(category.id),
               ),
             tile(
@@ -2279,6 +2265,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     final caption = _type == TransactionType.income
         ? tr('Income category')
         : tr('Expense category');
+    // On a small phone with big letters the word would leave no room for the
+    // name.
+    final media = MediaQuery.of(context);
+    final tight = media.size.width / media.textScaler.scale(1) < 260;
 
     return Material(
       color: theme.colorScheme.surfaceContainerHigh,
@@ -2333,7 +2323,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 ),
               ),
               const SizedBox(width: 8),
-              if (selected != null)
+              if (selected != null && tight)
+                Icon(
+                  Icons.edit_outlined,
+                  color: theme.colorScheme.primary,
+                  semanticLabel: tr('Change'),
+                )
+              else if (selected != null)
                 Text(
                   tr('Change'),
                   style: theme.textTheme.labelLarge?.copyWith(

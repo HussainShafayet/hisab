@@ -41,6 +41,8 @@ number by default; the calculator is there when wanted.
   after another. A line says "Saved ৳250.00. Add the next one."
 - Editing shows "Save changes" only. Duplicating opens an add form with the
   details copied, dated today.
+- On a small phone with big letters the category tile shows a pencil instead of
+  the word *Change*, so the name keeps its room.
 
 ## Rules
 - The amount field accepts digits (Bengali too) and one dot, two decimals, 12

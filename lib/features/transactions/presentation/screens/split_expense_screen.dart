@@ -11,6 +11,9 @@ import 'package:hishab/features/categories/presentation/widgets/category_avatar.
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
 
+/// How a category stands with the parts as they are now.
+typedef StandingOf = Widget Function(int categoryId, List<SplitPart> parts);
+
 /// Opens the page that shares one expense over categories, and returns the
 /// parts (null when it was left without saving). [total] is null when the
 /// amount is not written yet: the parts then make it.
@@ -21,6 +24,7 @@ Future<List<SplitPart>?> showSplitExpense(
   List<int> frequentIds = const [],
   List<SplitPart> parts = const [],
   int? firstCategoryId,
+  StandingOf? standingOf,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<List<SplitPart>>(
     fullscreenDialog: true,
@@ -30,6 +34,7 @@ Future<List<SplitPart>?> showSplitExpense(
       frequentIds: frequentIds,
       parts: parts,
       firstCategoryId: firstCategoryId,
+      standingOf: standingOf,
     ),
   ),
 );
@@ -56,6 +61,7 @@ class SplitExpenseScreen extends StatefulWidget {
     this.frequentIds = const [],
     this.parts = const [],
     this.firstCategoryId,
+    this.standingOf,
     super.key,
   });
 
@@ -64,6 +70,7 @@ class SplitExpenseScreen extends StatefulWidget {
   final List<int> frequentIds;
   final List<SplitPart> parts;
   final int? firstCategoryId;
+  final StandingOf? standingOf;
 
   @override
   State<SplitExpenseScreen> createState() => _SplitExpenseScreenState();
@@ -132,6 +139,12 @@ class _SplitExpenseScreenState extends State<SplitExpenseScreen> {
     }
   }
 
+  /// The parts that have a category, whatever is typed in them so far.
+  List<SplitPart> get _soFar => [
+    for (final part in _parts)
+      if (part.categoryId case final id?) (categoryId: id, amount: part.poisha),
+  ];
+
   void _giveRest(_Part part) => setState(() {
     part.amount.text = poishaToInput(part.poisha + _left);
   });
@@ -160,7 +173,7 @@ class _SplitExpenseScreenState extends State<SplitExpenseScreen> {
                     ),
                   )
                 : CategoryAvatar(icon: category.icon, color: category.color),
-            title: Text(category?.name ?? tr('Choose a category')),
+            title: Text(category?.label ?? tr('Choose a category')),
             trailing: _parts.length > 2
                 ? IconButton(
                     key: ValueKey('split-remove-$index'),
@@ -184,6 +197,15 @@ class _SplitExpenseScreenState extends State<SplitExpenseScreen> {
               onChanged: (_) => setState(() {}),
             ),
           ),
+          if ((part.categoryId, widget.standingOf) case (
+            final id?,
+            final standingOf?,
+          ))
+            Padding(
+              key: ValueKey('split-standing-$index'),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: standingOf(id, _soFar),
+            ),
           if (_left > 0)
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -305,6 +327,7 @@ class SplitSummary extends StatelessWidget {
     required this.categories,
     required this.onTap,
     required this.onClear,
+    this.standingOf,
     super.key,
   });
 
@@ -312,6 +335,7 @@ class SplitSummary extends StatelessWidget {
   final List<Category> categories;
   final VoidCallback onTap;
   final VoidCallback onClear;
+  final StandingOf? standingOf;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +368,7 @@ class SplitSummary extends StatelessWidget {
                   ),
                 ],
               ),
-              for (final part in parts)
+              for (final part in parts) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(0, 4, 12, 4),
                   child: Row(
@@ -356,7 +380,7 @@ class SplitSummary extends StatelessWidget {
                           radius: 14,
                         ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(byId[part.categoryId]?.name ?? '')),
+                      Expanded(child: Text(byId[part.categoryId]?.label ?? '')),
                       const SizedBox(width: 8),
                       // A long amount in big letters shrinks to fit.
                       Expanded(
@@ -372,6 +396,12 @@ class SplitSummary extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (standingOf case final standingOf?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(36, 0, 8, 8),
+                    child: standingOf(part.categoryId, parts),
+                  ),
+              ],
             ],
           ),
         ),

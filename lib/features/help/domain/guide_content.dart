@@ -131,7 +131,7 @@ const guideTopics = <GuideTopic>[
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
         'In Add several, every row uses the date at the top. Tap Same date as above on a row to give that row its own day and time.',
         'The clock chip next to the date sets the time. It says Now until you pick one.',
-        'One receipt with food, soap and a toy on it? Tap Split over categories under the category, give each part its category and amount, and it is saved as one expense for each. An entry saved earlier can be split from its edit screen.',
+        'One receipt with food, soap and a toy on it? Tap Split over categories under the category, give each part its category and amount, and it is saved as one expense for each. While you type, each part says what its category holds and what is left of its budget. An entry saved earlier can be split from its edit screen.',
         'Under More details you can keep a photo of the receipt: take one or choose one from your photos. It is made small, stays on your phone and goes into the backup, so many photos make the backup file bigger. If the phone closes the app while the camera is open, your entry comes back when the app opens again. The entry says Receipt in the list; open it to see the photo.',
         'Needed, Wanted or Regret on an expense lets Home show how the month felt. Tap one of the three there to see its entries.',
         'A tag (Trips & events) groups the expenses of a trip or an occasion.',
@@ -603,7 +603,7 @@ const guideTopics = <GuideTopic>[
     route: AppRoutes.settings,
     sections: [
       GuideSection('What you can change', [
-        'Language switches between English and Bangla at any time, with Bengali digits in Bangla. Settings is a menu of pages: Appearance, Entries and budget, Privacy, Alerts and fun, Data and About.',
+        'Language switches between English and Bangla at any time, with Bengali digits in Bangla. The categories the app came with change language too; the ones you made stay as you wrote them. Settings is a menu of pages: Appearance, Entries and budget, Privacy, Alerts and fun, Data and About.',
         'Theme follows the phone, or stays light or dark.',
         'Amount entry chooses a plain number keyboard or the calculator keypad for new transactions.',
         'Default account is the wallet a new transaction starts with. Week starts on decides what "this week" means.',
