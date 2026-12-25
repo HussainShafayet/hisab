@@ -7,6 +7,8 @@ import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/alert_route.dart';
 import 'package:hishab/core/router/app_router.dart';
+import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/features/transactions/data/form_draft_store.dart';
 import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/core/theme/opening_look.dart';
 import 'package:hishab/features/lock/presentation/app_lock_gate.dart';
@@ -99,6 +101,7 @@ class _HishabAppState extends ConsumerState<HishabApp> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _openTappedNotification(),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bringBackForm());
     ref.listenManual(
       preferencesProvider.select((p) => p.theme),
       (_, theme) => ref.read(openingLookProvider).set(theme.name),
@@ -126,6 +129,25 @@ class _HishabAppState extends ConsumerState<HishabApp> {
         _takeInNewDay();
         _waitForTomorrow();
       },
+    );
+  }
+
+  /// Android may close the app while the camera takes the photo of a receipt.
+  /// The entry that was being written then comes back, with the photo.
+  Future<void> _bringBackForm() async {
+    final draft = await ref
+        .read(formDraftStoreProvider)
+        .bringBack(ref.read(clockProvider)());
+    if (draft == null || !mounted) return;
+    final id = draft.editId;
+    unawaited(
+      ref
+          .read(routerProvider)
+          .push(
+            id == null
+                ? AppRoutes.addTransaction
+                : AppRoutes.editTransaction(id),
+          ),
     );
   }
 

@@ -132,7 +132,7 @@ const guideTopics = <GuideTopic>[
         'In Add several, every row uses the date at the top. Tap Same date as above on a row to give that row its own day and time.',
         'The clock chip next to the date sets the time. It says Now until you pick one.',
         'One receipt with food, soap and a toy on it? Tap Split over categories under the category, give each part its category and amount, and it is saved as one expense for each. An entry saved earlier can be split from its edit screen.',
-        'Under More details you can keep a photo of the receipt: take one or choose one from your photos. It is made small, stays on your phone and goes into the backup, so many photos make the backup file bigger. The entry says Receipt in the list; open it to see the photo.',
+        'Under More details you can keep a photo of the receipt: take one or choose one from your photos. It is made small, stays on your phone and goes into the backup, so many photos make the backup file bigger. If the phone closes the app while the camera is open, your entry comes back when the app opens again. The entry says Receipt in the list; open it to see the photo.',
         'Needed, Wanted or Regret on an expense lets Home show how the month felt. Tap one of the three there to see its entries.',
         'A tag (Trips & events) groups the expenses of a trip or an occasion.',
       ]),

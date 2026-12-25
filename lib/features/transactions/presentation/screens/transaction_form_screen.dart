@@ -59,7 +59,9 @@ import 'package:hishab/features/transactions/domain/note_suggestion.dart';
 import 'package:flutter/services.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/features/transactions/data/note_queries.dart';
+import 'package:hishab/features/transactions/data/form_draft_store.dart';
 import 'package:hishab/features/transactions/data/sms_memory.dart';
+import 'package:hishab/features/transactions/domain/form_draft.dart';
 import 'package:hishab/features/transactions/domain/sms_duplicate.dart';
 import 'package:hishab/features/transactions/domain/sms_entry.dart';
 import 'package:hishab/features/transactions/domain/sms_plan.dart';
@@ -231,6 +233,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// The clock time chosen by hand. Null means "now" for a new transaction.
   TimeOfDay? _time;
 
+  /// The form came back after the app was closed behind the camera: what is on
+  /// it is not saved, so leaving asks.
+  bool _broughtBack = false;
+
   /// Whether the amount is typed with the calculator keypad, so it can be a
   /// sum like `1200+350`. Otherwise it is a plain number typed on the keyboard.
   bool _calculator = false;
@@ -376,12 +382,81 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
     if (_isAdding && card == null) _suggestCategory = widget.suggestCategory;
 
+    final kept = ref.read(formDraftStoreProvider).take(widget.args.editId);
+    if (kept != null) _bringBack(kept.draft, kept.photo);
+
     for (final node in [_amountFocus, _noteFocus, _feeFocus, _usdFocus]) {
       node.addListener(_onFocusChanged);
     }
   }
 
   void _onFocusChanged() => setState(() {});
+
+  /// The form as it is now.
+  FormDraft _draft() {
+    final time = _time;
+    return FormDraft(
+      savedAt: ref.read(clockProvider)(),
+      editId: widget.args.editId,
+      type: _type,
+      amount: _amount.text,
+      note: _note.text,
+      fee: _fee.text,
+      usd: _usd.text,
+      accountId: _accountId,
+      toAccountId: _toAccountId,
+      categoryId: _categoryId,
+      tagId: _tagId,
+      feeling: _feeling,
+      day: _day,
+      minutes: time == null ? null : time.hour * 60 + time.minute,
+      split: _split,
+      smsSource: _smsSource,
+      smsWalletIsTo: _smsWalletIsTo,
+      receiptTakenOff: _receiptChanged && _receipt == null,
+    );
+  }
+
+  /// Fills the form with [draft], and with the [photo] that was taken. An
+  /// account or category that is gone is left out.
+  void _bringBack(FormDraft draft, Uint8List? photo) {
+    int? account(int? id) =>
+        _data.options.accounts.any((a) => a.id == id) ? id : null;
+    final categories = _data.options.categoriesFor(draft.type);
+    bool known(int? id) => categories.any((c) => c.id == id);
+
+    _broughtBack = true;
+    _keypadOpen = false;
+    _type = draft.type;
+    _amount.text = draft.amount;
+    _note.text = draft.note;
+    _fee.text = draft.fee;
+    _usd.text = draft.usd;
+    _dollarsOpen = draft.usd.isNotEmpty;
+    _accountId = account(draft.accountId) ?? _accountId;
+    _toAccountId = account(draft.toAccountId);
+    _categoryId = known(draft.categoryId) ? draft.categoryId : null;
+    _tagId = draft.tagId;
+    _feeling = draft.feeling;
+    _day = draft.day;
+    final minutes = draft.minutes;
+    _time = minutes == null
+        ? null
+        : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+    final split = draft.split;
+    _split = split != null && split.every((part) => known(part.categoryId))
+        ? split
+        : null;
+    _smsSource = draft.smsSource;
+    _smsWalletIsTo = draft.smsWalletIsTo;
+    if (photo != null || draft.receiptTakenOff) {
+      _receipt = photo;
+      _receiptChanged = true;
+    }
+    // The photo is there.
+    _moreOpen = true;
+    _notice = tr('What you were writing is back.');
+  }
 
   /// Fills the form with what the quick-type line understood. What it did not
   /// understand stays as it was.
@@ -1409,7 +1484,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _followDay(ref.watch(todayProvider));
     return DiscardGuard(
       snapshot: _snapshot,
-      alsoChanged: _receiptChanged || _split != null,
+      alsoChanged: _receiptChanged || _split != null || _broughtBack,
       child: _buildForm(context),
     );
   }
@@ -2038,6 +2113,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             padding: const EdgeInsets.only(top: 16),
             child: ReceiptField(
               bytes: _receipt,
+              draft: _draft,
               onChanged: (bytes) => setState(() {
                 _receipt = bytes;
                 _receiptChanged = true;

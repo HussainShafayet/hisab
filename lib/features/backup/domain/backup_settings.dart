@@ -55,6 +55,10 @@ const formDetailKey = 'bazar_form_detail';
 /// screen lock, and a restore must not switch it off.
 const incomeLockKey = 'income_lock';
 
+/// The entry form as it was when the camera was opened (see `FormDraft`). It is
+/// only there while the camera is open.
+const entryDraftKey = 'entry_draft';
+
 /// The version whose news this phone has seen (see What's new).
 const seenVersionKey = 'seen_version';
 
@@ -70,6 +74,7 @@ bool isDeviceSetting(String key) =>
     key == walletsSetKey ||
     key == incomeLockKey ||
     key == seenVersionKey ||
+    key == entryDraftKey ||
     key == lastAutoBackupKey ||
     key == autoBackupProblemKey ||
     key == driveEnabledKey ||

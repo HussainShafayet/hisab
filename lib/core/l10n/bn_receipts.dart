@@ -8,6 +8,7 @@ const bnReceipts = <String, String>{
   'Take a photo': 'ছবি তুলুন',
   'Choose from your photos': 'আপনার ছবি থেকে বাছুন',
   'Take the photo off': 'ছবি বাদ দিন',
+  'What you were writing is back.': 'আপনি যা লিখছিলেন তা ফিরে এসেছে।',
   'The photo could not be opened. Try again.':
       'ছবিটি খোলা গেল না। আবার চেষ্টা করুন।',
 };
