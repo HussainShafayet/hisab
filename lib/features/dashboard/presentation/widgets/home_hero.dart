@@ -106,6 +106,7 @@ class HomeHeroCard extends ConsumerWidget {
         art: CardArt.coin,
         atTop: true,
         sheen: true,
+        quiet: true,
         child: Material(
           color: Colors.transparent,
           borderRadius: Corners.hero,
@@ -328,14 +329,24 @@ class _MoneyRiver extends StatelessWidget {
     ];
     final rest = spent - named.fold<int>(0, (sum, c) => sum + c.total);
 
-    RiverArm arm(int amount, Color color, String label, Widget mark) =>
-        RiverArm(
-          amount: amount,
-          color: Color.lerp(color, Colors.white, 0.35)!,
-          label: label,
-          mark: mark,
-          note: hidden ? null : formatPercent(amount, spent),
-        );
+    final shares = percentShares([
+      for (final category in named) category.total,
+      if (rest > 0) rest,
+    ]);
+
+    RiverArm arm(
+      int amount,
+      String share,
+      Color color,
+      String label,
+      Widget mark,
+    ) => RiverArm(
+      amount: amount,
+      color: Color.lerp(color, Colors.white, 0.35)!,
+      label: label,
+      mark: mark,
+      note: hidden ? null : share,
+    );
 
     return Semantics(
       key: const ValueKey('hero-river'),
@@ -343,9 +354,10 @@ class _MoneyRiver extends StatelessWidget {
       label: tr('Where this month\'s money went'),
       child: StreamRiver(
         arms: [
-          for (final category in named)
+          for (final (index, category) in named.indexed)
             arm(
               category.total,
+              shares[index],
               Color(category.color),
               category.name,
               CategoryAvatar(
@@ -357,6 +369,7 @@ class _MoneyRiver extends StatelessWidget {
           if (rest > 0)
             arm(
               rest,
+              shares.last,
               Palette.silverMetal,
               tr('Others'),
               const CircleAvatar(

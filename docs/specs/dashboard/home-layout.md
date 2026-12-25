@@ -9,10 +9,13 @@ the money first, what needs doing next, the rest further down.
   with the eye (`toggle-balances`), *In* and *Out* of the month, the budget as a
   ring (`budget-ring`, opens Budget; *No monthly budget* without one) and a river
   of where the money went (`hero-river`, left out while nothing is spent): the
-  three biggest categories and *Others*, each arm as wide as its share. A tap
+  three biggest categories and *Others*, each arm as wide as its share. The
+  shares add up to exactly 100% (`percentShares`). A tap
   elsewhere opens Accounts. Each day's spending is in Reports. With *Hide balances*, balance, In and Out show dots and the river
   has no percentages;
   with *Hide income*, In shows the hidden-income dots and bar.
+- **The wallets**: a tap opens the account's page with its entries; changing the
+  account is the pencil there.
 - **The order**, top to bottom: the top card; **Takka** (while Fun mode is on);
   the wallets; **One tap, written**; *You can spend today*; what needs the
   person (one bar for two or more, see below); welcome and *Month wrapped*; the
