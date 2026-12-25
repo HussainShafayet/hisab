@@ -89,6 +89,8 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
         ref.watch(featureOnProvider(AppFeature.reportsExtras));
     final branches = _branches;
     final grand = branches.fold<int>(0, (sum, b) => sum + b.total);
+    // The top rows add up to exactly 100.
+    final shares = percentShares([for (final b in branches) b.total]);
     final groups = [
       for (final b in flattenBranches(branches))
         if (b.children.isNotEmpty) b.category.id,
@@ -161,6 +163,9 @@ class _CategoryTreeCardState extends ConsumerState<CategoryTreeCard> {
                 _TreeRow(
                   row: row,
                   grand: grand,
+                  share: row.depth == 0
+                      ? shares[branches.indexOf(row.branch)]
+                      : null,
                   isOpen: _open.contains(row.branch.category.id),
                   onToggle: () => _toggle(row.branch.category.id),
                   onOpen: widget.range == null
@@ -199,6 +204,7 @@ class _TreeRow extends StatelessWidget {
     required this.row,
     required this.grand,
     required this.isOpen,
+    this.share,
     required this.onToggle,
     this.onOpen,
   });
@@ -208,6 +214,9 @@ class _TreeRow extends StatelessWidget {
 
   final _Row row;
   final int grand;
+
+  /// The percent of a top row; one inside a group works out its own.
+  final String? share;
   final bool isOpen;
   final VoidCallback onToggle;
 
@@ -310,7 +319,7 @@ class _TreeRow extends StatelessWidget {
                   SizedBox(
                     width: 40,
                     child: Text(
-                      formatPercent(amount, grand),
+                      share ?? formatPercent(amount, grand),
                       textAlign: TextAlign.end,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

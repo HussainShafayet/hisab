@@ -146,6 +146,13 @@ class TopCategoriesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final rest =
+        monthExpense - categories.fold<int>(0, (sum, c) => sum + c.total);
+    // As on the river at the top: with the rest they add up to 100.
+    final shares = percentShares([
+      for (final category in categories) category.total,
+      if (rest > 0) rest,
+    ]);
 
     return Card(
       key: const ValueKey('top-categories'),
@@ -164,7 +171,7 @@ class TopCategoriesCard extends StatelessWidget {
               )
             : Column(
                 children: [
-                  for (final category in categories)
+                  for (final (index, category) in categories.indexed)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -221,10 +228,7 @@ class TopCategoriesCard extends StatelessWidget {
                                     SizedBox(
                                       width: 40,
                                       child: Text(
-                                        formatPercent(
-                                          category.total,
-                                          monthExpense,
-                                        ),
+                                        shares[index],
                                         textAlign: TextAlign.end,
                                         style:
                                             theme.textTheme.bodySmall?.tabular,
