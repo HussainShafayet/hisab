@@ -5,10 +5,10 @@ import 'package:hishab/core/theme/app_theme.dart';
 import 'package:hishab/core/theme/fonts.dart';
 
 void main() {
-  test('both themes fall back to the Bangla font', () {
+  test('both themes are written in the font of the app', () {
     for (final theme in [AppTheme.light(), AppTheme.dark()]) {
-      expect(theme.textTheme.bodyMedium?.fontFamilyFallback, [banglaFont]);
-      expect(theme.textTheme.headlineMedium?.fontFamilyFallback, [banglaFont]);
+      expect(theme.textTheme.bodyMedium?.fontFamily, appFont);
+      expect(theme.textTheme.headlineMedium?.fontFamily, appFont);
     }
   });
 
@@ -23,6 +23,6 @@ void main() {
     for (final path in named) {
       expect(File(path).existsSync(), isTrue, reason: path);
     }
-    expect(pubspec, contains('family: $banglaFont'));
+    expect(pubspec, contains('family: $appFont'));
   });
 }

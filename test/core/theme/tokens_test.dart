@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/theme/tokens.dart';
 
-/// Drawings have colors of their own.
-const _drawings = {'takka.dart', 'confetti.dart'};
+/// Drawings have colors and curves of their own.
+const _drawings = {'takka.dart', 'confetti.dart', 'category_mark.dart'};
 
 /// Lines of the app, outside the theme files, where [pattern] matches and
 /// [allowed] does not accept the match.
@@ -26,7 +26,9 @@ List<String> _uses(RegExp pattern, {bool Function(RegExpMatch)? allowed}) {
 
 void main() {
   test('corners come from Corners', () {
-    expect(_uses(RegExp(r'Radius\.circular\([0-9.]+\)')), isEmpty);
+    final uses = _uses(RegExp(r'Radius\.circular\([0-9.]+\)'))
+      ..removeWhere((use) => _drawings.any(use.contains));
+    expect(uses, isEmpty);
   });
 
   test('colors come from the theme or Palette', () {
@@ -45,7 +47,7 @@ void main() {
     );
   });
 
-  test('durations come from Motion, but for the two celebrations', () {
+  test('durations come from Motion', () {
     final uses = _uses(RegExp(r'Duration\(milliseconds: [0-9]+\)'))
       ..removeWhere((use) => _drawings.any(use.contains));
     expect(uses, isEmpty);

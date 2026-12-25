@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:hishab/core/theme/fonts.dart';
 
 /// Loads Roboto and the Material icons from the Flutter SDK, plus the app's
-/// own Bangla font.
+/// own font.
 ///
 /// `flutter test` draws all text with "Ahem", where every letter is a square.
 /// That makes text much wider than on a phone, so a test about how text fits
@@ -27,9 +27,9 @@ Future<void> loadRealFonts() async {
     FontLoader('MaterialIcons')
       ..addFont(read('$fonts/MaterialIcons-Regular.otf')),
     ['Regular', 'Medium', 'SemiBold', 'Bold'].fold(
-      FontLoader(banglaFont),
+      FontLoader(appFont),
       (loader, weight) =>
-          loader..addFont(read('assets/fonts/NotoSansBengali-$weight.ttf')),
+          loader..addFont(read('assets/fonts/AnekBangla-$weight.ttf')),
     ),
   ];
   await Future.wait([for (final loader in loaders) loader.load()]);
