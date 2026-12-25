@@ -14,8 +14,12 @@ language can be changed at any time.
   *দুপুর ৩:৪৫* (ভোর from 4, সকাল from 6, দুপুর from 12, বিকাল from 16, সন্ধ্যা
   from 18, রাত from 20). `formatClockTime` and `formatDayAndTime` write every
   clock time in the app.
-- Names the person typed (accounts, categories, notes) are never translated.
+- Names the person typed (accounts, people, notes, tags) are never translated.
   The accounts the app starts with are named in English.
+- A category of the person's own with a common name (*Street Food*, *soft
+  drinks*, *Bonus*) is shown in Bangla too, from
+  `lib/core/l10n/bn_common_category_names.dart`. Upper and lower case and extra
+  spaces do not matter, for these and for the app's own names.
 - The categories the app makes itself (the defaults, old and new, and the ones
   for loans, investments and corrections) are shown in Bangla: *Food* is
   *খাবার*. The saved name stays English, so rules, imports, the CSV and backups

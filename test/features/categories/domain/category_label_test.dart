@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/bn_category_names.dart';
+import 'package:hishab/core/l10n/bn_common_category_names.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/features/categories/data/legacy_defaults.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -61,6 +62,28 @@ void main() {
     setAppLanguage(AppLanguage.bangla);
     expect(categoryLabel('Food'), 'খাবার');
     expect(categoryLabel('My shop 2'), 'My shop 2');
+  });
+
+  test('upper and lower case and extra spaces do not matter', () {
+    setAppLanguage(AppLanguage.bangla);
+    expect(categoryLabel('food'), 'খাবার');
+    expect(categoryLabel(' FAST  food '), 'ফাস্ট ফুড');
+  });
+
+  test('a common name of the person is known too', () {
+    setAppLanguage(AppLanguage.bangla);
+    expect(categoryLabel('Street Food'), 'রাস্তার খাবার');
+    expect(categoryLabel('Soft drinks'), 'কোমল পানীয়');
+    setAppLanguage(AppLanguage.english);
+    expect(categoryLabel('Street Food'), 'Street Food');
+  });
+
+  test('a common name is lower case and not one of the app itself', () {
+    final own = {for (final name in bnCategoryNames.keys) name.toLowerCase()};
+    for (final name in bnCommonCategoryNames.keys) {
+      expect(name, name.toLowerCase());
+      expect(own, isNot(contains(name)));
+    }
   });
 
   test('the path is shown in Bangla and found by both names', () {
