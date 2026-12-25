@@ -528,11 +528,17 @@ const guideTopics = <GuideTopic>[
     id: 'data-check',
     icon: Icons.fact_check_outlined,
     group: 'data',
-    title: 'Entries to check',
-    summary: 'Find entries that may be mistakes, after an import or any time.',
+    title: 'Clean up',
+    summary: 'Find entries that may be mistakes and put things in order, in one place.',
     route: AppRoutes.dataCheck,
     feature: AppFeature.dataCheck,
     sections: [
+      GuideSection('The tools at the top', [
+        'Balance check: choose an account, count the money in it and see whether the app agrees.',
+        'Merge categories: two categories with the same name in the same place become one. No transaction is lost.',
+        'Choose several entries: opens the list with ticks, to change the category of many or delete them at once.',
+        'A tool shows here while its feature is on. Choose features in Settings, then Modes.',
+      ]),
       GuideSection('What it looks for', [
         'Entered twice: the same day, kind, amount, account and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.',
         'Dated in the future: often a wrong year, or a day and month the wrong way round.',

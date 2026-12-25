@@ -618,7 +618,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   initialFilter: args.filter,
                   title: args.title,
                 )
-              : const TransactionsScreen();
+              : TransactionsScreen(
+                  startSelecting: state.uri.queryParameters['select'] == '1',
+                );
         },
       ),
       _Route(

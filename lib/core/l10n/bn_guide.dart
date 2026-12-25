@@ -394,8 +394,17 @@ const bnGuide = <String, String>{
   'Move a category to another place from its Edit screen, under Inside. What is inside it goes with it.': 'একটি ক্যাটাগরি অন্য জায়গায় সরাতে তার সম্পাদনা পাতায় "ভেতরে"-তে যান। এর ভেতরে যা আছে তা সঙ্গে যায়।',
   'Tap Year, above the date, to see a whole year. A bar chart shows each month, and a list gives every month its income, expense and what was left. Tap a month in the list to open it.': 'তারিখের ওপরে "বছর"-এ চাপ দিলে পুরো বছর দেখা যায়। একটি বার চার্টে প্রতিটি মাস দেখা যায়, আর তালিকায় প্রতিটি মাসের আয়, খরচ আর কত বেঁচেছে। তালিকার কোনো মাসে চাপ দিলে সেই মাস খোলে।',
   'Under the list: your average per month, the month you spent most and the month you kept most. Averages count only the months that have entries, so a year you began in October is not pulled down by empty months. The year is compared with the year before.': 'তালিকার নিচে থাকে: মাসে গড়ে কত, কোন মাসে সবচেয়ে বেশি খরচ হয়েছে আর কোন মাসে সবচেয়ে বেশি বেঁচেছে। গড়ে শুধু এন্ট্রি থাকা মাস ধরা হয়, তাই অক্টোবরে শুরু করলে ফাঁকা মাসগুলো গড় কমায় না। বছরটিকে আগের বছরের সঙ্গে তুলনা করা হয়।',
-  'Find entries that may be mistakes, after an import or any time.':
-      'ইমপোর্টের পরে বা যেকোনো সময়, ভুল হতে পারে এমন এন্ট্রি খুঁজে বের করুন।',
+  'Find entries that may be mistakes and put things in order, in one place.':
+      'এক জায়গা থেকে ভুল হতে পারে এমন এন্ট্রি খুঁজুন আর সব গুছিয়ে রাখুন।',
+  'The tools at the top': 'ওপরের কাজগুলো',
+  'Balance check: choose an account, count the money in it and see whether the app agrees.':
+      'হিসাব মেলানো: একটি অ্যাকাউন্ট বাছুন, তাতে কত টাকা আছে গুনুন আর দেখুন অ্যাপের সঙ্গে মেলে কি না।',
+  'Merge categories: two categories with the same name in the same place become one. No transaction is lost.':
+      'ক্যাটাগরি মেলানো: একই জায়গায় একই নামের দুটি ক্যাটাগরি একটি হয়ে যায়। কোনো লেনদেন হারায় না।',
+  'Choose several entries: opens the list with ticks, to change the category of many or delete them at once.':
+      'কয়েকটি এন্ট্রি বাছা: টিক দেওয়ার তালিকা খোলে, একসঙ্গে অনেকগুলোর ক্যাটাগরি বদলাতে বা মুছতে।',
+  'A tool shows here while its feature is on. Choose features in Settings, then Modes.':
+      'যে ফিচার চালু আছে শুধু সেটির কাজ এখানে দেখা যায়। ফিচার বাছুন সেটিংস থেকে মোড-এ।',
   'What it looks for': 'কী খোঁজে',
   'Entered twice: the same day, kind, amount, account and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.': 'দুবার লেখা: একই দিন, ধরন, অঙ্ক, অ্যাকাউন্ট আর নোট, ৳৫০০ থেকে। বাড়তিগুলো মুছুন, দুটোই সত্যি হলে রেখে দিন। ফিরিয়ে আনা ৮ সেকেন্ড থাকে।',
   'Dated in the future: often a wrong year, or a day and month the wrong way round.':

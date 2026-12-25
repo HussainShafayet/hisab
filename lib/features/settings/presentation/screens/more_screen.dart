@@ -248,9 +248,9 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           AppFeature.categories,
         ),
         _Entry(
-          Icons.fact_check_outlined,
-          tr('Entries to check'),
-          tr('Duplicates, odd dates and amounts'),
+          Icons.cleaning_services_outlined,
+          tr('Clean up'),
+          tr('Find mistakes and put things in order'),
           AppRoutes.dataCheck,
           AppFeature.dataCheck,
         ),

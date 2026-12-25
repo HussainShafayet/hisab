@@ -35,7 +35,15 @@ import 'package:hishab/features/transactions/presentation/widgets/transaction_ti
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
-  const TransactionsScreen({this.initialFilter, this.title, super.key});
+  const TransactionsScreen({
+    this.initialFilter,
+    this.title,
+    this.startSelecting = false,
+    super.key,
+  });
+
+  /// Opens with the ticks on, to choose several entries at once.
+  final bool startSelecting;
 
   /// The filter the list starts with, when it is opened from a report.
   final TransactionFilter? initialFilter;
@@ -62,7 +70,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   final _hiddenIds = <int>{};
 
   /// Several rows are being chosen, to change or delete them together.
-  bool _selecting = false;
+  late bool _selecting = widget.startSelecting;
   final _selected = <int>{};
 
   @override

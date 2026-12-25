@@ -54,7 +54,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [transactions](transactions/) | [Choosing several transactions](transactions/bulk-edit.md) | 37 |
 | [categories](categories/) | [Merging two categories](categories/merge-categories.md) | 38 |
 | [reports](reports/) | [The year view of the reports](reports/year-view.md) | 39 |
-| [data_check](data_check/) | [Entries to check](data_check/data-check.md) | 40 |
+| [data_check](data_check/) | [Clean up, with Entries to check](data_check/data-check.md) | 40 |
 | [goals](goals/) | [Festival cards: change, hide, and goals you can edit](goals/festival-cards.md) | 41 |
 | [core](core/) | [Leave without saving?](core/leave-without-saving.md) | 19b |
 | [transactions](transactions/) | [Note suggestions](transactions/note-suggestions.md) | 19b |

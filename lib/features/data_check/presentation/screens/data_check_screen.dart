@@ -8,18 +8,25 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
+import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
+import 'package:hishab/features/categories/presentation/widgets/tidy_categories.dart';
 import 'package:hishab/features/data_check/domain/data_check.dart';
 import 'package:hishab/features/data_check/presentation/providers/data_check_providers.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
+import 'package:hishab/features/settings/domain/app_features.dart';
+import 'package:hishab/features/settings/presentation/feature_texts.dart';
+import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
 import 'package:intl/intl.dart';
 
-/// Looks through the entries for what may be a mistake: an entry made twice,
-/// one dated in the future, one far larger than usual, spending in "Other",
-/// and categories with almost the same name. Nothing is changed unless the
-/// person says so.
+/// Clean up: the tools that put things in order, together in one place, and
+/// below them the entries to check, which may be mistakes: one made twice, one
+/// dated in the future, one far larger than usual, spending in "Other", and
+/// categories with almost the same name. Nothing is changed unless the person
+/// says so.
 class DataCheckScreen extends ConsumerWidget {
   const DataCheckScreen({super.key});
 
@@ -29,7 +36,7 @@ class DataCheckScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('Entries to check')),
+        title: Text(tr('Clean up')),
         actions: const [HelpButton('data-check')],
       ),
       body: check.when(
@@ -38,18 +45,86 @@ class DataCheckScreen extends ConsumerWidget {
           message: describeError(error),
           onRetry: () => ref.invalidate(dataCheckProvider),
         ),
-        data: (data) => data.isClean
-            ? EmptyState(
-                icon: Icons.verified_outlined,
-                tone: BadgeTone.green,
-                title: tr('Everything looks fine'),
-                message: tr(
-                  'No entry made twice, no date in the future, no amount far '
-                  'above the usual, nothing in Other.',
-                ),
-              )
-            : _Findings(data: data),
+        data: (data) => _Findings(data: data),
       ),
+    );
+  }
+}
+
+/// The tools that put things in order. Each is listed while its feature is on;
+/// they stay in their own places too.
+class _Tools extends ConsumerWidget {
+  const _Tools();
+
+  Future<void> _checkBalance(BuildContext context, WidgetRef ref) async {
+    final accounts = await ref.read(accountsProvider(false).future);
+    if (!context.mounted) return;
+    if (accounts.isEmpty) {
+      await context.push(AppRoutes.newAccount);
+      return;
+    }
+    final id = accounts.length == 1
+        ? accounts.single.account.id
+        : await showAccountPicker(
+            context,
+            title: tr('Which account?'),
+            accounts: [for (final item in accounts) item.account],
+            balances: {
+              for (final item in accounts) item.account.id: item.balance,
+            },
+          );
+    if (id == null || !context.mounted) return;
+    await context.push(AppRoutes.auditAccount(id));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(featuresProvider);
+    // Kept ready, so the sheet of accounts opens at once.
+    ref.watch(accountsProvider(false));
+
+    Widget row(
+      AppFeature feature,
+      IconData icon,
+      BadgeTone tone,
+      VoidCallback onTap,
+    ) => ListTile(
+      key: ValueKey('clean-${feature.name}'),
+      leading: IconBadge(icon, tone: tone),
+      title: Text(featureTitle(feature)),
+      subtitle: Text(featureHelp(feature)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+
+    final rows = [
+      if (on.contains(AppFeature.balanceAudit))
+        row(
+          AppFeature.balanceAudit,
+          Icons.balance_outlined,
+          BadgeTone.teal,
+          () => _checkBalance(context, ref),
+        ),
+      if (on.contains(AppFeature.categoryTidy))
+        row(
+          AppFeature.categoryTidy,
+          Icons.call_merge,
+          BadgeTone.orange,
+          () => tidyCategoriesAfterAsking(context, ref),
+        ),
+      if (on.contains(AppFeature.bulkEdit))
+        row(
+          AppFeature.bulkEdit,
+          Icons.checklist,
+          BadgeTone.blue,
+          () => context.push('${AppRoutes.entries}?select=1'),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: rows),
     );
   }
 }
@@ -133,20 +208,39 @@ class _Findings extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
+        const _Tools(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
           child: Text(
-            plural(
-              data.findings,
-              '1 thing to look at. Nothing is changed unless you say so.',
-              '{n} things to look at. Nothing is changed unless you say so.',
-            ),
-            key: const ValueKey('check-count'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            tr('Entries to check'),
+            style: theme.textTheme.titleMedium,
           ),
         ),
+        if (data.isClean)
+          EmptyState(
+            icon: Icons.verified_outlined,
+            tone: BadgeTone.green,
+            title: tr('Everything looks fine'),
+            message: tr(
+              'No entry made twice, no date in the future, no amount far '
+              'above the usual, nothing in Other.',
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(
+              plural(
+                data.findings,
+                '1 thing to look at. Nothing is changed unless you say so.',
+                '{n} things to look at. Nothing is changed unless you say so.',
+              ),
+              key: const ValueKey('check-count'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (data.duplicates.isNotEmpty)
           _Section(
             key: const ValueKey('check-duplicates'),
