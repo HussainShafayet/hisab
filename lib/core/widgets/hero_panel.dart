@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 
 /// Text and marks on the brand teal of the top cards, the same in both themes.
 const heroSoft = Color(0xCCFFFFFF);
@@ -13,6 +14,7 @@ const heroTile = Color(0x1FFFFFFF);
 class HeroPanel extends StatelessWidget {
   const HeroPanel({
     required this.child,
+    this.art = CardArt.coin,
     this.onTap,
     this.margin = const EdgeInsets.fromLTRB(16, 8, 16, 0),
     this.padding = const EdgeInsets.fromLTRB(20, 16, 20, 16),
@@ -20,6 +22,9 @@ class HeroPanel extends StatelessWidget {
   });
 
   final Widget child;
+
+  /// The drawing in the top corner.
+  final CardArt art;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry padding;
@@ -30,22 +35,25 @@ class HeroPanel extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       margin: margin,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: heroGradient(theme),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: padding,
-            // Text on the card is white unless it says otherwise.
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: child,
+      decoration: heroDecoration(theme),
+      clipBehavior: Clip.antiAlias,
+      child: ArtBackdrop(
+        art: art,
+        atTop: true,
+        sheen: true,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: padding,
+              // Text on the card is white unless it says otherwise.
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(color: Colors.white),
+                child: child,
+              ),
             ),
           ),
         ),

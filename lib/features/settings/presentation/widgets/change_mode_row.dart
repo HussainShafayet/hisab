@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/feature_texts.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
@@ -21,11 +22,10 @@ class ChangeModeRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(preferencesProvider.select((p) => p.featureMode));
     if (mode == FeatureMode.advanced) return const SizedBox.shrink();
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: ListTile(
-        leading: Icon(Icons.tune, color: theme.colorScheme.primary),
+        leading: const IconBadge(Icons.tune, tone: BadgeTone.teal),
         title: Text(tr('More features: change mode')),
         subtitle: Text(tr('Now: {mode}', {'mode': modeTitle(mode)})),
         trailing: const Icon(Icons.chevron_right),

@@ -6,6 +6,12 @@ aro smooth".
 ## Behaviour
 - **Each group is a card** with thin dividers (`more-group-<heading>`), instead of
   a long flat list.
+- **Each row leads with a white icon on a glossy colored square** (2026-12-25), one
+  color per group: Money teal, Plans orange, Trips blue, Faith green, Fun purple,
+  Setup slate. The same color in a search and under Turned off. Colors only tell
+  the groups apart; the words say what a row is. `IconBadge` / `BadgeTone`.
+- **The groups arrive one after another** when the page first opens; after a
+  search the list is simply there.
 - **Opened lately** (`more-recent`): under the Help tile, the last four places
   opened from this list as chips (`recent-<route>`), newest first. Nothing before
   the first visit.
@@ -24,4 +30,5 @@ aro smooth".
 
 ## Tests
 `test/features/settings/domain/more_status_test.dart`,
-`test/features/settings/presentation/more_list_test.dart`.
+`test/features/settings/presentation/more_list_test.dart`,
+`test/core/widgets/icon_badge_test.dart` (contrast in both themes).

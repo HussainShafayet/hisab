@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/transactions/data/activity_queries.dart';
 
 /// The key under which "the welcome card was put away" is saved.
@@ -43,7 +44,8 @@ class WelcomeCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Card(
+    return ArtCard(
+      icon: Icons.waving_hand,
       key: const ValueKey('welcome-card'),
       color: colors.primaryContainer,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),

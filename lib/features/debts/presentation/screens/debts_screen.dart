@@ -9,6 +9,9 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/credit_card.dart';
@@ -388,9 +391,8 @@ class _PersonTile extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              CircleAvatar(
-                backgroundColor: color.withValues(alpha: 0.15),
-                foregroundColor: color,
+              GlossBadge(
+                color: color,
                 child: Text(person.name.characters.first.toUpperCase()),
               ),
               const SizedBox(width: 12),
@@ -487,7 +489,9 @@ class _Summary extends StatelessWidget {
       ),
     );
 
-    return Card(
+    return ArtCard(
+      icon: Icons.handshake,
+      tone: BadgeTone.teal,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Padding(
         padding: const EdgeInsets.all(16),

@@ -6,6 +6,8 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_format.dart';
@@ -29,10 +31,12 @@ class InvestmentsHomeCard extends ConsumerWidget {
         ? colors.expense
         : theme.colorScheme.onSurfaceVariant;
 
-    return Card(
+    return ArtCard(
+      icon: Icons.storefront,
+      tone: BadgeTone.teal,
       key: const ValueKey('investments-home-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: () => context.push(AppRoutes.investments),
         child: Padding(

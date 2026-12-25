@@ -5,6 +5,8 @@ import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/backup/domain/backup_settings.dart';
 import 'package:hishab/features/dashboard/domain/setup_steps.dart';
 import 'package:hishab/features/dashboard/presentation/providers/home_layout_providers.dart';
@@ -45,7 +47,9 @@ class SetupChecklistCard extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     final colors = context.financeColors;
-    return Card(
+    return ArtCard(
+      icon: Icons.rocket_launch,
+      tone: BadgeTone.teal,
       key: const ValueKey('setup-checklist'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(

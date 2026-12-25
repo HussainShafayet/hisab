@@ -7,6 +7,8 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
@@ -87,9 +89,8 @@ class TagsScreen extends ConsumerWidget {
                   ListTile(
                     key: ValueKey('tag-row-${item.tag.id}'),
                     onTap: () => context.push(AppRoutes.tag(item.tag.id)),
-                    leading: CircleAvatar(
-                      backgroundColor: theme.colorScheme.secondaryContainer,
-                      foregroundColor: theme.colorScheme.onSecondaryContainer,
+                    leading: GlossBadge(
+                      color: BadgeTone.blue.color,
                       child: const Icon(Icons.luggage_outlined),
                     ),
                     title: Text(

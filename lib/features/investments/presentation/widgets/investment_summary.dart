@@ -3,6 +3,8 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_format.dart';
 
 /// The big number of an investment (or of all of them): what it has made so
@@ -35,7 +37,9 @@ class InvestmentSummary extends StatelessWidget {
         ? colors.expense
         : theme.colorScheme.onSurfaceVariant;
 
-    return Card(
+    return ArtCard(
+      icon: Icons.storefront,
+      tone: BadgeTone.teal,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Padding(
         padding: const EdgeInsets.all(16),

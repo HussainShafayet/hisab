@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/settings/data/settings_repository.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/feature_choices.dart';
@@ -253,7 +255,17 @@ class _ModeCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Card(
+      child: ArtCard(
+        icon: switch (mode) {
+          FeatureMode.simple => Icons.eco,
+          FeatureMode.medium => Icons.sailing,
+          FeatureMode.advanced => Icons.rocket_launch,
+        },
+        tone: switch (mode) {
+          FeatureMode.simple => BadgeTone.green,
+          FeatureMode.medium => BadgeTone.blue,
+          FeatureMode.advanced => BadgeTone.purple,
+        },
         key: ValueKey('mode-${mode.name}'),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(

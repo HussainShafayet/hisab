@@ -5,6 +5,8 @@ import 'package:hishab/features/settings/presentation/providers/settings_provide
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_type_ui.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -108,7 +110,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             if (results.moreTransactions > 0)
               ListTile(
                 key: const ValueKey('search-more'),
-                leading: const Icon(Icons.list_alt_outlined),
+                leading: const IconBadge(
+                  Icons.list_alt_outlined,
+                  tone: BadgeTone.slate,
+                ),
                 title: Text(
                   tr('See all {n} in the list', {
                     'n': results.transactions.length + results.moreTransactions,
@@ -127,9 +132,11 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             for (final item in results.accounts)
               ListTile(
                 key: ValueKey('search-account-${item.account.id}'),
-                leading: Icon(
-                  item.account.type.icon,
+                leading: GlossBadge(
                   color: item.account.type.color,
+                  square: true,
+                  ink: Colors.white,
+                  child: Icon(item.account.type.icon),
                 ),
                 title: Text(item.account.name),
                 subtitle: Text(
@@ -172,7 +179,10 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             for (final item in results.loans)
               ListTile(
                 key: ValueKey('search-loan-${item.debt.id}'),
-                leading: const Icon(Icons.handshake_outlined),
+                leading: const IconBadge(
+                  Icons.handshake_outlined,
+                  tone: BadgeTone.teal,
+                ),
                 title: Text(item.debt.person),
                 subtitle: Text(
                   item.isSettled

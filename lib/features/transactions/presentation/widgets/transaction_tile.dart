@@ -6,6 +6,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
@@ -308,6 +309,7 @@ class TransactionSummary extends ConsumerWidget {
     const white = TextStyle(color: Colors.white);
 
     return HeroPanel(
+      art: CardArt.receipt,
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       child: Column(
         children: [

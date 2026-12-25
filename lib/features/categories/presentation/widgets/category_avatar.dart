@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 
@@ -28,10 +29,6 @@ class CategoryAvatar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final background = Color(color);
-    final foreground =
-        ThemeData.estimateBrightnessForColor(background) == Brightness.dark
-        ? Colors.white
-        : Colors.black87;
     final photoId = imageOfIcon(icon);
     final photo = photoId == null
         ? null
@@ -65,24 +62,13 @@ class CategoryAvatar extends ConsumerWidget {
     } else {
       mark = Icon(
         categoryIconFor(photoId == null ? icon : 'category'),
-        color: foreground,
         size: radius * 1.1,
       );
     }
-    if (square) {
-      return Container(
-        width: radius * 2,
-        height: radius * 2,
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(radius * 0.65),
-        ),
-        child: mark,
-      );
-    }
-    return CircleAvatar(
+    return GlossBadge(
+      color: background,
       radius: radius,
-      backgroundColor: background,
+      square: square,
       child: mark,
     );
   }

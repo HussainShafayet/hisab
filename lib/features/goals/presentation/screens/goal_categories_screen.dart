@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
@@ -75,7 +76,10 @@ class GoalCategoriesScreen extends ConsumerWidget {
                     for (final category in categories)
                       ListTile(
                         key: ValueKey('goal-category-${category.id}'),
-                        leading: Icon(goalIconData(category.icon)),
+                        leading: IconBadge(
+                          goalIconData(category.icon),
+                          tone: BadgeTone.orange,
+                        ),
                         title: Text(category.name),
                         subtitle: Text(
                           tr('{n} goals', {

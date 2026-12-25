@@ -8,6 +8,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
@@ -391,7 +392,7 @@ class _EntryTile extends ConsumerWidget {
     ];
 
     return ListTile(
-      leading: Icon(icon, color: theme.colorScheme.primary),
+      leading: IconBadge(icon, tone: BadgeTone.teal),
       title: Row(
         children: [
           Expanded(child: Text(kindLabel(entry.kind))),

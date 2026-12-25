@@ -3,6 +3,8 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/widgets/investment_format.dart';
 
@@ -41,9 +43,8 @@ class InvestmentTile extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                foregroundColor: theme.colorScheme.onPrimaryContainer,
+              GlossBadge(
+                color: BadgeTone.teal.color,
                 child: const Icon(Icons.storefront_outlined),
               ),
               const SizedBox(width: 12),

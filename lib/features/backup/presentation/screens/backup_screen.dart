@@ -10,6 +10,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/backup/domain/backup_data.dart';
 import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
 import 'package:hishab/features/backup/presentation/widgets/undo_import.dart';
@@ -87,14 +88,20 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           children: [
             ListTile(
               key: const ValueKey('deliver-save'),
-              leading: const Icon(Icons.download_outlined),
+              leading: const IconBadge(
+                Icons.download_outlined,
+                tone: BadgeTone.teal,
+              ),
               title: Text(tr('Save to this phone')),
               subtitle: Text(tr('Choose a folder, for example Downloads')),
               onTap: () => Navigator.of(context).pop(_Delivery.save),
             ),
             ListTile(
               key: const ValueKey('deliver-share'),
-              leading: const Icon(Icons.share_outlined),
+              leading: const IconBadge(
+                Icons.share_outlined,
+                tone: BadgeTone.blue,
+              ),
               title: Text(tr('Share')),
               subtitle: Text(tr('Send it to Google Drive, email, ...')),
               onTap: () => Navigator.of(context).pop(_Delivery.share),
@@ -352,7 +359,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               heading(tr('Backup')),
               ListTile(
                 key: const ValueKey('export-backup'),
-                leading: const Icon(Icons.save_alt),
+                leading: const IconBadge(Icons.save_alt, tone: BadgeTone.teal),
                 title: Text(tr('Export backup')),
                 subtitle: Text(
                   '${tr('Everything in one file: accounts, categories, transactions, budgets and settings.')}\n'
@@ -365,7 +372,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
               ListTile(
                 key: const ValueKey('restore-backup'),
-                leading: const Icon(Icons.restore),
+                leading: const IconBadge(Icons.restore, tone: BadgeTone.orange),
                 title: Text(tr('Restore from backup')),
                 subtitle: Text(
                   tr('Replaces everything on this phone with a backup file.'),
@@ -375,7 +382,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
               ListTile(
                 key: const ValueKey('restore-drive'),
-                leading: const Icon(Icons.add_to_drive_outlined),
+                leading: const IconBadge(
+                  Icons.add_to_drive_outlined,
+                  tone: BadgeTone.blue,
+                ),
                 title: Text(tr('Restore from Google Drive')),
                 subtitle: Text(
                   tr(
@@ -389,7 +399,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               heading(tr('Spreadsheet (CSV)')),
               ListTile(
                 key: const ValueKey('export-csv'),
-                leading: const Icon(Icons.table_view_outlined),
+                leading: const IconBadge(
+                  Icons.table_view_outlined,
+                  tone: BadgeTone.green,
+                ),
                 title: Text(tr('Export transactions')),
                 subtitle: Text(tr('Open them in Google Sheets or Excel.')),
                 enabled: !_busy,
@@ -398,7 +411,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               if (ref.watch(featureOnProvider(AppFeature.csvImport)))
                 ListTile(
                   key: const ValueKey('import-csv'),
-                  leading: const Icon(Icons.upload_file_outlined),
+                  leading: const IconBadge(
+                    Icons.upload_file_outlined,
+                    tone: BadgeTone.purple,
+                  ),
                   title: Text(tr('Import from CSV')),
                   subtitle: Text(
                     tr(
@@ -412,7 +428,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               if (ref.watch(lastImportProvider).value case final last?)
                 ListTile(
                   key: const ValueKey('undo-last-import'),
-                  leading: const Icon(Icons.undo),
+                  leading: const IconBadge(Icons.undo, tone: BadgeTone.slate),
                   title: Text(tr('Undo last import')),
                   subtitle: Text(
                     [

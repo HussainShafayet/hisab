@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/data/debts_repository.dart';
+import 'package:hishab/features/settings/presentation/screens/more_screen.dart';
 
 import '../../../helpers/pump_app.dart';
 
@@ -19,6 +22,63 @@ Future<void> openMoreTab(WidgetTester tester) async {
 // Today is Sunday 11 October 2026.
 void main() {
   group('the More list', () {
+    testWithDatabase('a row has the color of its group, in a search too', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await pumpAppWithDatabase(tester, db);
+      await openMoreTab(tester);
+      BadgeTone tone(String title) => tester
+          .widget<IconBadge>(
+            find.descendant(
+              of: find.widgetWithText(ListTile, title),
+              matching: find.byType(IconBadge),
+            ),
+          )
+          .tone;
+
+      expect(tone('Loans'), BadgeTone.teal);
+      expect(tone('Savings goals'), BadgeTone.orange);
+      expect(tone('Zakat'), BadgeTone.green);
+      expect(tone('Challenges'), BadgeTone.purple);
+      expect(tone('Settings'), BadgeTone.slate);
+
+      await tester.enterText(find.byType(TextField), 'zakat');
+      await tester.pumpAndSettle();
+      expect(tone('Zakat'), BadgeTone.green);
+    });
+
+    testWithDatabase('the groups arrive once, not again after a search', (
+      tester,
+      db,
+    ) async {
+      useTallScreen(tester);
+      await pumpAppWithDatabase(tester, db);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('More'),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(FadeSlideIn), findsWidgets);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'zakat');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump();
+      final more = find.byType(MoreScreen);
+      expect(
+        find.descendant(of: more, matching: find.byType(FadeSlideIn)),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('more-group-Money')), findsOneWidget);
+    });
+
     testWithDatabase('puts each group in a card', (tester, db) async {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);

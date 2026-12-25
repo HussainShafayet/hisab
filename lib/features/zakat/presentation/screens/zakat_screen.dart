@@ -10,6 +10,8 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -348,7 +350,9 @@ class _ZakatScreenState extends ConsumerState<ZakatScreen> {
             child: RateCredit(),
           ),
           heading(tr('Result')),
-          Card(
+          ArtCard(
+            icon: Icons.volunteer_activism,
+            tone: BadgeTone.green,
             margin: const EdgeInsets.symmetric(horizontal: 16),
             child: Padding(
               padding: const EdgeInsets.all(16),

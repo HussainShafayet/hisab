@@ -9,6 +9,9 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/percent.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
@@ -57,6 +60,7 @@ class SpendingTiles extends StatelessWidget {
           Expanded(
             child: _SpendTile(
               key: const ValueKey('spent-today'),
+              icon: Icons.today,
               label: tr('Spent today'),
               amount: today,
             ),
@@ -65,6 +69,7 @@ class SpendingTiles extends StatelessWidget {
           Expanded(
             child: _SpendTile(
               key: const ValueKey('spent-week'),
+              icon: Icons.date_range,
               label: tr('Spent this week'),
               amount: week,
             ),
@@ -76,15 +81,24 @@ class SpendingTiles extends StatelessWidget {
 }
 
 class _SpendTile extends StatelessWidget {
-  const _SpendTile({required this.label, required this.amount, super.key});
+  const _SpendTile({
+    required this.icon,
+    required this.label,
+    required this.amount,
+    super.key,
+  });
 
+  final IconData icon;
   final String label;
   final int amount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return ArtCard(
+      icon: icon,
+      tone: BadgeTone.red,
+      iconSize: 58,
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -189,19 +203,17 @@ class TopCategoriesCard extends StatelessWidget {
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(3),
-                                        child: LinearProgressIndicator(
-                                          value: monthExpense <= 0
-                                              ? 0
-                                              : (category.total / monthExpense)
-                                                    .clamp(0, 1),
-                                          minHeight: 6,
-                                          color: Color(category.color),
-                                          backgroundColor: theme
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                        ),
+                                      child: GrowingBar(
+                                        radius: 3,
+                                        value: monthExpense <= 0
+                                            ? 0
+                                            : (category.total / monthExpense)
+                                                  .clamp(0, 1),
+                                        minHeight: 6,
+                                        color: Color(category.color),
+                                        backgroundColor: theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
                                       ),
                                     ),
                                     const SizedBox(width: 8),

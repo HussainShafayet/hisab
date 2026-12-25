@@ -8,6 +8,8 @@ import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
@@ -203,9 +205,8 @@ class _NotificationTile extends StatelessWidget {
     return ListTile(
       key: ValueKey('notification-${item.id}'),
       onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: theme.colorScheme.secondaryContainer,
-        foregroundColor: theme.colorScheme.onSecondaryContainer,
+      leading: GlossBadge(
+        color: BadgeTone.teal.color,
         child: Icon(_iconOf(item.kind)),
       ),
       title: Text(

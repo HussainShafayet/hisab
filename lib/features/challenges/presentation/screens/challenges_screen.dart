@@ -6,6 +6,8 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -225,10 +227,13 @@ class _Wins extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return ArtCard(
+      icon: Icons.military_tech,
+      tone: BadgeTone.gold,
+      iconSize: 72,
       key: const ValueKey('challenge-wins'),
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      clipBehavior: Clip.antiAlias,
+
       child: ListTile(
         leading: const Icon(Icons.military_tech_outlined),
         title: Text(

@@ -9,6 +9,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/recurring/domain/recurring.dart';
@@ -116,15 +117,11 @@ class RecurringScreen extends ConsumerWidget {
                   ListTile(
                     key: ValueKey('rule-${rule.id}'),
                     onTap: () => context.push(AppRoutes.editRecurring(rule.id)),
-                    leading: CircleAvatar(
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.repeat,
-                        color: rule.type == TransactionType.income
-                            ? colors.income
-                            : colors.expense,
-                      ),
+                    leading: GlossBadge(
+                      color: rule.type == TransactionType.income
+                          ? colors.income
+                          : colors.expense,
+                      child: const Icon(Icons.repeat),
                     ),
                     title: Text(
                       rule.title,

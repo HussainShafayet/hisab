@@ -6,6 +6,8 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/backup/data/auto_backup_gateway.dart';
 import 'package:hishab/features/backup/data/drive_backup_service.dart';
@@ -266,7 +268,9 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard> {
 
     final log = drive?.log ?? const <DriveLogEntry>[];
 
-    return Card(
+    return ArtCard(
+      icon: Icons.shield,
+      tone: BadgeTone.teal,
       key: const ValueKey('backup-status-card'),
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Padding(

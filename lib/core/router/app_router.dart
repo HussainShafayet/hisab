@@ -10,6 +10,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/router/app_shell.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/tab_fade.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/account_detail_screen.dart';
 import 'package:hishab/features/accounts/presentation/screens/accounts_screen.dart';
@@ -127,7 +128,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.home,
     routes: [
       // The five bottom-navigation tabs. Each branch has its own back stack.
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        // Like an indexed stack (every tab kept), but a tab fades in.
+        navigatorContainerBuilder: (context, navigationShell, children) =>
+            TabFade(index: navigationShell.currentIndex, children: children),
         pageBuilder: (context, state, navigationShell) => _page(
           state,
           AppShell(navigationShell: navigationShell),

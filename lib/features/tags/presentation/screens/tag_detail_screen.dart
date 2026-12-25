@@ -7,6 +7,8 @@ import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
@@ -123,67 +125,74 @@ class TagDetailScreen extends ConsumerWidget {
           body: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('Spent in all'),
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
-                      formatPoisha(summary.expense),
-                      key: const ValueKey('tag-expense'),
-                      style: theme.textTheme.headlineSmall?.tabular.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.expense,
-                      ),
-                    ),
-                    if (summary.income > 0)
-                      ref.watch(incomeHiddenProvider)
-                          ? Row(
-                              children: [
-                                Text(
-                                  tr('Received'),
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.income,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                HiddenIncome(
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.income,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Text(
-                              tr('Received {amount}', {
-                                'amount': formatPoisha(summary.income),
-                              }),
-                              key: const ValueKey('tag-income'),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.income,
-                              ),
-                            ),
-                    Text(
-                      [
-                        plural(
-                          summary.count,
-                          '1 transaction',
-                          '{n} transactions',
+              ArtCard(
+                icon: Icons.luggage,
+                tone: BadgeTone.blue,
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('Spent in all'),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                        if (dates.isNotEmpty) dates,
-                      ].join(' · '),
-                      key: const ValueKey('tag-count'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                        Text(
+                          formatPoisha(summary.expense),
+                          key: const ValueKey('tag-expense'),
+                          style: theme.textTheme.headlineSmall?.tabular
+                              .copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.expense,
+                              ),
+                        ),
+                        if (summary.income > 0)
+                          ref.watch(incomeHiddenProvider)
+                              ? Row(
+                                  children: [
+                                    Text(
+                                      tr('Received'),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: colors.income),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    HiddenIncome(
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: colors.income),
+                                    ),
+                                  ],
+                                )
+                              : Text(
+                                  tr('Received {amount}', {
+                                    'amount': formatPoisha(summary.income),
+                                  }),
+                                  key: const ValueKey('tag-income'),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colors.income,
+                                  ),
+                                ),
+                        Text(
+                          [
+                            plural(
+                              summary.count,
+                              '1 transaction',
+                              '{n} transactions',
+                            ),
+                            if (dates.isNotEmpty) dates,
+                          ].join(' · '),
+                          key: const ValueKey('tag-count'),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               if (transactions.isEmpty)

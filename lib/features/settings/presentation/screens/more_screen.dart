@@ -5,6 +5,8 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/more_status.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
@@ -22,6 +24,25 @@ class _Entry {
 
   /// The feature that has to be on for the entry to be listed.
   final AppFeature feature;
+
+  /// The color of its group, so it is the same wherever the entry shows (the
+  /// list, a search, what is turned off).
+  BadgeTone get tone => switch (feature) {
+    AppFeature.accounts ||
+    AppFeature.loans ||
+    AppFeature.investments ||
+    AppFeature.metals => BadgeTone.teal,
+    AppFeature.goals ||
+    AppFeature.recurring ||
+    AppFeature.bazar => BadgeTone.orange,
+    AppFeature.trips || AppFeature.splitBill => BadgeTone.blue,
+    AppFeature.zakat => BadgeTone.green,
+    AppFeature.insights ||
+    AppFeature.wrapped ||
+    AppFeature.challenges ||
+    AppFeature.badges => BadgeTone.purple,
+    _ => BadgeTone.slate,
+  };
 }
 
 /// The "More" tab: entry points to everything that is not a main tab, in
@@ -37,6 +58,9 @@ class MoreScreen extends ConsumerStatefulWidget {
 class _MoreScreenState extends ConsumerState<MoreScreen> {
   final _search = TextEditingController();
   String _query = '';
+
+  /// Whether something was typed since the page opened.
+  bool _searched = false;
 
   @override
   void dispose() {
@@ -272,7 +296,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             child: TextField(
               key: const ValueKey('more-search'),
               controller: _search,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: (value) => setState(() {
+                _query = value;
+                _searched = true;
+              }),
               decoration: InputDecoration(
                 isDense: true,
                 prefixIcon: const Icon(Icons.search),
@@ -336,26 +363,41 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           ),
         ),
       ],
-      for (final (heading, entries) in groups) ...[
-        _Heading(heading),
-        Card(
-          key: ValueKey('more-group-$heading'),
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
+      for (final (index, (heading, entries)) in groups.indexed)
+        _arrive(
+          index,
+          // Keyed, so a group that is added moves in alone and the others stay.
+          ValueKey('more-arrive-$heading'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (index, entry) in entries.indexed) ...[
-                if (index > 0) const Divider(height: 1, indent: 56),
-                _MoreTile(entry: entry),
-              ],
+              _Heading(heading),
+              Card(
+                key: ValueKey('more-group-$heading'),
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final (index, entry) in entries.indexed) ...[
+                      if (index > 0) const Divider(height: 1, indent: 72),
+                      _MoreTile(entry: entry),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-      ],
       ..._turnedOffSection(_turnedOff()),
       const ChangeModeRow(key: ValueKey('more-change-mode')),
     ];
   }
+
+  /// A group arrives after the one above it, once: coming back from a search
+  /// the list is simply there.
+  Widget _arrive(int index, Key key, Widget child) => _searched
+      ? KeyedSubtree(key: key, child: child)
+      : FadeSlideIn(key: key, index: index, child: child);
 
   /// What is turned off, folded, each with a button that turns just that on.
   List<Widget> _turnedOffSection(List<_Entry> entries) {
@@ -374,7 +416,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             data: theme.copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               key: const ValueKey('more-turned-off'),
-              leading: const Icon(Icons.visibility_off_outlined),
+              leading: const IconBadge(
+                Icons.visibility_off_outlined,
+                tone: BadgeTone.slate,
+              ),
               title: Text(tr('Turned off')),
               subtitle: Text(
                 plural(
@@ -393,7 +438,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
 
   Widget _offTile(_Entry entry) => ListTile(
     key: ValueKey('more-off-${entry.feature.name}'),
-    leading: Icon(entry.icon),
+    leading: IconBadge(entry.icon, tone: entry.tone),
     title: Text(entry.title),
     subtitle: Text(entry.subtitle),
     trailing: TextButton(
@@ -504,7 +549,10 @@ class _MoreTile extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final status = ref.watch(moreStatusProvider)[entry.route];
     final tile = ListTile(
-      leading: Icon(entry.icon, color: highlighted ? colors.primary : null),
+      leading: IconBadge(
+        entry.icon,
+        tone: highlighted ? BadgeTone.teal : entry.tone,
+      ),
       title: Text(entry.title),
       subtitle: Text(entry.subtitle),
       trailing: Row(

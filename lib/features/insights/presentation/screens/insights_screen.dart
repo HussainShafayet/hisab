@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/insights/domain/insights.dart';
@@ -37,7 +39,9 @@ class InsightsScreen extends ConsumerWidget {
               message: '$error',
               onRetry: () => ref.invalidate(insightsProvider),
             ),
-            data: (list) => Card(
+            data: (list) => ArtCard(
+              icon: Icons.lightbulb,
+              tone: BadgeTone.purple,
               key: const ValueKey('insights-all'),
               margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Padding(

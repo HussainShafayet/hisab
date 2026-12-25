@@ -5,6 +5,7 @@ import 'package:hishab/core/app_info.dart';
 import 'package:hishab/core/database/database_provider.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/whats_new/data/seen_version.dart';
 
 final newsPendingProvider = StreamProvider<bool>(
@@ -24,11 +25,12 @@ class WhatsNewCard extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onPrimaryContainer;
-    return Card(
+    return ArtCard(
+      icon: Icons.new_releases,
       key: const ValueKey('whats-new-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.primaryContainer,
-      clipBehavior: Clip.antiAlias,
+
       child: ListTile(
         leading: Icon(Icons.new_releases_outlined, color: ink),
         textColor: ink,

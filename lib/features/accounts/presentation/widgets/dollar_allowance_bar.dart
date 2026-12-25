@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 
@@ -51,16 +52,13 @@ class DollarAllowanceBar extends ConsumerWidget {
       key: ValueKey('dollar-allowance-${account.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: allowance.usage,
-            minHeight: 5,
-            color: strong,
-            backgroundColor: plain
-                ? theme.colorScheme.surfaceContainerHighest
-                : const Color(0x33FFFFFF),
-          ),
+        GrowingBar(
+          value: allowance.usage,
+          minHeight: 5,
+          color: strong,
+          backgroundColor: plain
+              ? theme.colorScheme.surfaceContainerHighest
+              : const Color(0x33FFFFFF),
         ),
         const SizedBox(height: 4),
         // Two short texts: side by side when there is room, else the second

@@ -45,14 +45,10 @@ class AnimatedAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (motionOff(context)) {
-      return Text(formatPoisha(poisha), key: textKey, style: style);
-    }
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: poisha.toDouble()),
+    return AnimatedFraction(
+      value: poisha.toDouble(),
       duration: const Duration(milliseconds: 700),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, _) =>
+      builder: (context, value) =>
           Text(formatPoisha(value.round()), key: textKey, style: style),
     );
   }
@@ -130,25 +126,47 @@ class _FadeSlideInState extends State<FadeSlideIn>
 }
 
 /// Builds with a number that eases from 0 to [value] when it first shows (and
-/// from the old to the new value when it changes), for rings and bars.
-class AnimatedFraction extends StatelessWidget {
+/// from the old to the new value when it changes), for rings, bars and charts.
+///
+/// When it comes into view because the list was scrolled it starts at [value],
+/// so scrolling (down, or back up) never plays it.
+class AnimatedFraction extends StatefulWidget {
   const AnimatedFraction({
     required this.value,
     required this.builder,
+    this.duration = const Duration(milliseconds: 900),
     super.key,
   });
 
   final double value;
   final Widget Function(BuildContext context, double value) builder;
+  final Duration duration;
+
+  @override
+  State<AnimatedFraction> createState() => _AnimatedFractionState();
+}
+
+class _AnimatedFractionState extends State<AnimatedFraction> {
+  /// Whether the list around it was already scrolled when it was built.
+  late final bool _scrolledTo;
+
+  @override
+  void initState() {
+    super.initState();
+    final position = context
+        .findAncestorStateOfType<ScrollableState>()
+        ?.position;
+    _scrolledTo = position != null && position.hasPixels && position.pixels > 0;
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (motionOff(context)) return builder(context, value);
+    if (motionOff(context)) return widget.builder(context, widget.value);
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value),
-      duration: const Duration(milliseconds: 900),
+      tween: Tween(begin: _scrolledTo ? widget.value : 0, end: widget.value),
+      duration: widget.duration,
       curve: Curves.easeOutCubic,
-      builder: (context, animated, _) => builder(context, animated),
+      builder: (context, animated, _) => widget.builder(context, animated),
     );
   }
 }

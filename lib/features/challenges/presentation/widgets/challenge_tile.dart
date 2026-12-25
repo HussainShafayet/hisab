@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/growing_bar.dart';
+import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/widgets/challenge_format.dart';
 import 'package:intl/intl.dart';
@@ -34,10 +37,13 @@ class ChallengeTile extends StatelessWidget {
     final color = challengeColor(context, state);
     final scope = item.categoryName ?? tr('All spending');
 
-    return Card(
+    return ArtCard(
+      icon: Icons.timer,
+      tone: BadgeTone.purple,
+      iconSize: 84,
       key: ValueKey('challenge-${item.challenge.id}'),
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      clipBehavior: Clip.antiAlias,
+
       child: InkWell(
         onTap: onEdit,
         child: Padding(
@@ -87,15 +93,12 @@ class ChallengeTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: challengeBarValue(item, today),
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                      ),
+                    GrowingBar(
+                      value: challengeBarValue(item, today),
+                      minHeight: 8,
+                      color: color,
+                      backgroundColor:
+                          theme.colorScheme.surfaceContainerHighest,
                     ),
                     const SizedBox(height: 6),
                     Text(

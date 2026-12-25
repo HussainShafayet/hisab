@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// On Home: asks for a backup when it has been two weeks, or none was ever
@@ -30,7 +31,8 @@ class BackupReminderCard extends ConsumerWidget {
     // With the automatic backup on, a copy is on the phone already: what is
     // asked for is one that survives the phone, sent with one tap.
     final sendAway = ref.watch(preferencesProvider.select((p) => p.autoBackup));
-    return Card(
+    return ArtCard(
+      icon: Icons.backup,
       key: const ValueKey('backup-reminder-card'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       color: theme.colorScheme.tertiaryContainer,
