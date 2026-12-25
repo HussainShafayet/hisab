@@ -1,0 +1,12 @@
+import 'package:flutter/material.dart';
+
+/// The heading of a report card.
+class ReportCardTitle extends StatelessWidget {
+  const ReportCardTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: Theme.of(context).textTheme.titleSmall);
+}
