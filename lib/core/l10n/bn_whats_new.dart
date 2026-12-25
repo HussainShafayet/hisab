@@ -4,6 +4,9 @@ const bnWhatsNew = <String, String>{
   'A new look: colors of khata paper and dark ink, a font of its own for Bangla and English, and category icons drawn for the app, a rickshaw and a bowl of rice among them.': 'নতুন চেহারা: খাতার কাগজ আর গাঢ় কালির রং, বাংলা ও ইংরেজির জন্য নিজস্ব ফন্ট, আর অ্যাপের জন্য আঁকা ক্যাটাগরির আইকন, রিকশা আর ভাতের বাটিও আছে।',
   'Where the money went, as a river on the top card of Home: the wider the arm, the more went there.': 'টাকা কোথায় গেল, হোমের উপরের কার্ডে নদীর মতো: যে ধারা যত চওড়া, সেখানে তত বেশি গেছে।',
   'The balance of the account and the total of the category change while you type an amount, before you save.': 'পরিমাণ লিখতে লিখতেই অ্যাকাউন্টের ব্যালেন্স আর ক্যাটাগরির মোট বদলায়, সংরক্ষণের আগেই।',
+  'More to see at a glance: today marked on your budgets, a bar under each day in Transactions, rings on loans, goals and festival funds, and the balance of an account day by day.': 'এক নজরে আরও কিছু: বাজেটে আজকের দাগ, লেনদেনে প্রতিটি দিনের নিচে একটি বার, ধার, লক্ষ্য ও উৎসবের তহবিলে রিং, আর অ্যাকাউন্টের দিনে দিনে ব্যালেন্স।',
+  "In Bangla, the app's own categories now have Bangla names.":
+      'বাংলায় অ্যাপের নিজের ক্যাটাগরিগুলোর নামও এখন বাংলায়।',
   'One expense over several categories, a photo of its receipt, and the report as a PDF to share.':
       'এক খরচ কয়েক ক্যাটাগরিতে ভাগ, তার রসিদের ছবি, আর হিসাবের PDF শেয়ার।',
   'Your total balance over time in Reports, and Clean up under More: mistakes to check, a balance check and doubled categories in one place.': 'রিপোর্টে সময়ের সঙ্গে আপনার মোট ব্যালেন্স, আর আরও-তে "গুছিয়ে নিন": যাচাই করার ভুল, হিসাব মেলানো আর একই নামের ক্যাটাগরি এক জায়গায়।',
