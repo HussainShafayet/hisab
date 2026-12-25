@@ -114,10 +114,10 @@ Taka Gelo Koi only keeps your own records. It does not lend money, make payments
   the default listing) and `assets/feature-graphic-1024x500-bn.png` (upload it
   under the Bangla translation). Made by `tool/make_feature_graphic.py`; run
   it again after changing the name, a line or the icon.
-- Phone screenshots (at least 2, up to 8; both sides between 320 and 3840 px, the
-  long side at most twice the short side): take them on the phone, for example
-  Home, Add transaction, Budget, Reports, Loans, a loan with a charge, Categories,
-  Backup. Do not show real names or amounts you want private.
+- Phone screenshots: `assets/screenshots/en` (default listing) and
+  `assets/screenshots/bn` (Bangla translation), 8 each, 1080 x 2160, with made-up
+  data. Drawn by `SCREENSHOTS=1 flutter test test/screenshots/store_test.dart`;
+  run it again after a change of the look.
 
 ## Release notes (first release, version 1.19.0)
 Play Console, Release, Release notes. At most 500 characters for each language,
