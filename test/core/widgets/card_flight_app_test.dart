@@ -73,6 +73,20 @@ void main() {
     );
   });
 
+  testWithDatabase('a wallet on Home opens the account, not its form', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is Hero && w.tag == 'account-${b.cash}'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('detail-card')), findsOneWidget);
+  });
+
   testWithDatabase('a loan', (tester, db) async {
     useTallScreen(tester);
     await seedBasics(db);

@@ -341,7 +341,7 @@ class WalletStrip extends ConsumerWidget {
               // account's page.
               showAllowance: false,
               onTap: () => context.push(
-                AppRoutes.editAccount(accounts[index].account.id),
+                AppRoutes.accountDetails(accounts[index].account.id),
               ),
             ),
           ),
