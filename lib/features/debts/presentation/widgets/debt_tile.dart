@@ -3,9 +3,9 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
-import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/progress_ring.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 import 'package:intl/intl.dart';
 
 /// "Owes you" or "You owe".
@@ -84,10 +84,7 @@ class DebtTile extends StatelessWidget {
                     key: ValueKey('debt-ring-${item.debt.id}'),
                     value: item.progress,
                     color: amountColor,
-                    child: GlossBadge(
-                      color: amountColor,
-                      child: Icon(lent ? Icons.call_made : Icons.call_received),
-                    ),
+                    child: PersonAvatar(item.debt.person, lent: lent),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

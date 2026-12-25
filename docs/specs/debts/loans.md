@@ -169,3 +169,22 @@ Under a person's name the loan list says who owes whom, the day it was given and
   will owe in all. A payment that is more
   than what is left says so at once, in red. The amount filled in is selected, so
   typing replaces it.
+
+## Who a loan is with (2026-12-26)
+
+`PersonAvatar` shows the person the same way everywhere: the loan list, the
+People tab, the person's page, the loan's page, the loan form, Split a bill and
+search.
+
+- The first letter of the name (`personLetter`; a Bangla letter without its
+  vowel sign) on a color picked from the name (`personColorIndex`), so one
+  person always has one color. None of the colors is the green or red of the
+  amounts.
+- A name with the word bank, card, or shop / store / dokan / pharmacy (Bangla
+  too) shows that icon instead (`personKind`). Only whole words count.
+- In the loan list a small arrow in the corner says which way the money went;
+  the ring around it still says how much is paid.
+- No photos and no contacts permission. Nothing is saved for it.
+
+Tests: `test/features/debts/domain/person_face_test.dart`,
+`test/features/debts/presentation/person_avatar_test.dart`.

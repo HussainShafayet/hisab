@@ -22,6 +22,7 @@ import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_charge_dialog.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_share.dart';
 import 'package:hishab/features/debts/presentation/widgets/payoff_card.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 import 'package:hishab/features/transactions/domain/note_label.dart';
 import 'package:intl/intl.dart';
 
@@ -135,7 +136,19 @@ class DebtDetailScreen extends ConsumerWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(debt.debt.person),
+            title: Row(
+              children: [
+                PersonAvatar(debt.debt.person, radius: 16),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    debt.debt.person,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
             actions: [
               IconButton(
                 key: const ValueKey('edit-loan'),

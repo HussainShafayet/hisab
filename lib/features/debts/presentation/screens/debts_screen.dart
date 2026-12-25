@@ -9,7 +9,6 @@ import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
-import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
@@ -21,6 +20,7 @@ import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/loan_insights.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/loan_list_item.dart';
+import 'package:hishab/features/debts/presentation/widgets/person_avatar.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
@@ -392,10 +392,7 @@ class _PersonTile extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              GlossBadge(
-                color: color,
-                child: Text(person.name.characters.first.toUpperCase()),
-              ),
+              PersonAvatar(person.name),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
