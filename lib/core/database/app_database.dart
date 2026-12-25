@@ -43,6 +43,8 @@ import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/tags/data/tags_dao.dart';
 import 'package:hishab/features/tags/data/tags_table.dart';
+import 'package:hishab/features/transactions/data/receipt_photos_dao.dart';
+import 'package:hishab/features/transactions/data/receipt_photos_table.dart';
 import 'package:hishab/features/transactions/data/transactions_dao.dart';
 import 'package:hishab/features/transactions/data/transactions_table.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
@@ -75,6 +77,7 @@ final _budgetsMonthCategoryUnique = Index(
     GoalCategories,
     SavingsGoals,
     CategoryImages,
+    ReceiptPhotos,
     GoalEntries,
     Tags,
     ShoppingItems,
@@ -97,6 +100,7 @@ final _budgetsMonthCategoryUnique = Index(
     RecurringDao,
     GoalsDao,
     CategoryImagesDao,
+    ReceiptPhotosDao,
     TagsDao,
     BazarDao,
     MetalsDao,
@@ -132,6 +136,7 @@ class AppDatabase extends _$AppDatabase {
   /// 4: the `debts` and `debt_payments` tables (dhar / baki).
   /// 5: the `recurring_rules` table.
   /// 6: `accounts.credit_limit` and `accounts.bill_due_day` (credit cards).
+  /// 27: the `receipt_photos` table.
   /// 26: `accounts.usd_matched_due` and `usd_matched_at` (a card's dollars
   /// matched with the bank).
   /// 25: `accounts.usd_reset`, `usd_cycle_start` and `usd_used_before` (the
@@ -165,7 +170,7 @@ class AppDatabase extends _$AppDatabase {
   /// 7: `transactions.usd_amount` and `accounts.usd_limit` (dollar spending
   /// on credit cards).
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -313,6 +318,9 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(accounts, accounts.usdMatchedDue);
         await migrator.addColumn(accounts, accounts.usdMatchedAt);
       }
+      if (from < 27) {
+        await migrator.createTable(receiptPhotos);
+      }
       // After the new tables: saving a category may tidy the photos.
       // Health got a group for each person: the old Health things move in,
       // and an install made with the defaults gets the rest of the groups
@@ -326,6 +334,11 @@ class AppDatabase extends _$AppDatabase {
       // connection. It is what stops an account or category that still has
       // transactions from being deleted.
       await customStatement('PRAGMA foreign_keys = ON');
+      // Photos of entries that were deleted, now past Undo.
+      await customStatement(
+        'DELETE FROM receipt_photos '
+        'WHERE transaction_id NOT IN (SELECT id FROM transactions)',
+      );
     },
   );
 }

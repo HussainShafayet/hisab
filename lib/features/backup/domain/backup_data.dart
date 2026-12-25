@@ -49,7 +49,8 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 /// with a dollar limit is then read as before.
 /// 19: a card's dollars matched with the bank (`usdMatchedDue`,
 /// `usdMatchedAt`).
-const backupFormatVersion = 19;
+/// 20: photos of receipts (`receiptPhotos`, the JPEG in base64).
+const backupFormatVersion = 20;
 
 const _appId = 'hishab';
 
@@ -642,6 +643,41 @@ class BackupCategoryImage {
   };
 }
 
+class BackupReceiptPhoto {
+  const BackupReceiptPhoto({
+    required this.transactionId,
+    required this.bytes,
+    required this.createdAt,
+  });
+
+  factory BackupReceiptPhoto.fromJson(Map<String, Object?> json) {
+    const where = 'A receipt photo';
+    final Uint8List bytes;
+    try {
+      bytes = base64Decode(_string(json, 'bytes', where));
+    } on FormatException {
+      _damaged('a receipt photo cannot be read.');
+    }
+    return BackupReceiptPhoto(
+      transactionId: _int(json, 'transactionId', where),
+      bytes: bytes,
+      createdAt: _date(json, 'createdAt', where),
+    );
+  }
+
+  final int transactionId;
+
+  /// A small JPEG.
+  final Uint8List bytes;
+  final DateTime createdAt;
+
+  Map<String, Object?> toJson() => {
+    'transactionId': transactionId,
+    'bytes': base64Encode(bytes),
+    'createdAt': _iso(createdAt),
+  };
+}
+
 class BackupGoalCategory {
   const BackupGoalCategory({
     required this.id,
@@ -1133,6 +1169,7 @@ class BackupData {
     this.debtCharges = const [],
     this.recurringRules = const [],
     this.categoryImages = const [],
+    this.receiptPhotos = const [],
     this.goalCategories = const [],
     this.goals = const [],
     this.goalEntries = const [],
@@ -1215,6 +1252,10 @@ class BackupData {
         for (final item in _optionalList(json, 'categoryImages'))
           BackupCategoryImage.fromJson(_object(item, 'A category photo')),
       ],
+      receiptPhotos: [
+        for (final item in _optionalList(json, 'receiptPhotos'))
+          BackupReceiptPhoto.fromJson(_object(item, 'A receipt photo')),
+      ],
       goalCategories: [
         for (final item in _optionalList(json, 'goalCategories'))
           BackupGoalCategory.fromJson(_object(item, 'A goal category')),
@@ -1271,6 +1312,7 @@ class BackupData {
   final List<BackupDebtCharge> debtCharges;
   final List<BackupRecurringRule> recurringRules;
   final List<BackupCategoryImage> categoryImages;
+  final List<BackupReceiptPhoto> receiptPhotos;
   final List<BackupGoalCategory> goalCategories;
   final List<BackupGoal> goals;
   final List<BackupGoalEntry> goalEntries;
@@ -1298,6 +1340,7 @@ class BackupData {
     'debtCharges': [for (final c in debtCharges) c.toJson()],
     'recurringRules': [for (final r in recurringRules) r.toJson()],
     'categoryImages': [for (final i in categoryImages) i.toJson()],
+    'receiptPhotos': [for (final r in receiptPhotos) r.toJson()],
     'goalCategories': [for (final c in goalCategories) c.toJson()],
     'goals': [for (final g in goals) g.toJson()],
     'goalEntries': [for (final e in goalEntries) e.toJson()],
@@ -1445,6 +1488,15 @@ class BackupData {
       }
     }
     uniqueIds(categoryImages.map((i) => i.id), 'category photos');
+    uniqueIds(receiptPhotos.map((r) => r.transactionId), 'receipt photos');
+    final receiptOwners = {for (final t in transactions) t.id};
+    for (final r in receiptPhotos) {
+      if (!receiptOwners.contains(r.transactionId)) {
+        _damaged(
+          'a receipt photo points to a transaction that is not in the file.',
+        );
+      }
+    }
     uniqueIds(goalCategories.map((c) => c.id), 'goal categories');
     final goalCategoryIds = {for (final c in goalCategories) c.id};
     for (final g in goals) {

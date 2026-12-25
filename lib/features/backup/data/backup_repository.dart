@@ -34,6 +34,7 @@ class BackupRepository {
     final debtCharges = await _db.debtsDao.getAllCharges();
     final recurringRules = await _db.recurringDao.getAll();
     final categoryImages = await _db.categoryImagesDao.getAll();
+    final receiptPhotos = await _db.receiptPhotosDao.getAll();
     final goalCategories = await _db.goalsDao.getAllCategories();
     final goals = await _db.goalsDao.getAllGoals();
     final goalEntries = await _db.goalsDao.getAllEntries();
@@ -215,6 +216,14 @@ class BackupRepository {
             id: i.id,
             bytes: i.bytes,
             createdAt: i.createdAt.toUtc(),
+          ),
+      ],
+      receiptPhotos: [
+        for (final r in receiptPhotos)
+          BackupReceiptPhoto(
+            transactionId: r.transactionId,
+            bytes: r.bytes,
+            createdAt: r.createdAt.toUtc(),
           ),
       ],
       goalCategories: [
@@ -411,6 +420,14 @@ class BackupRepository {
                 id: Value(i.id),
                 bytes: i.bytes,
                 createdAt: Value(i.createdAt),
+              ),
+          ]);
+          batch.insertAll(_db.receiptPhotos, [
+            for (final r in data.receiptPhotos)
+              ReceiptPhotosCompanion.insert(
+                transactionId: Value(r.transactionId),
+                bytes: r.bytes,
+                createdAt: Value(r.createdAt),
               ),
           ]);
           batch.insertAll(_db.goalCategories, [
@@ -644,6 +661,7 @@ class BackupRepository {
     await _db.delete(_db.goalEntries).go();
     await _db.delete(_db.savingsGoals).go();
     await _db.delete(_db.goalCategories).go();
+    await _db.delete(_db.receiptPhotos).go();
     await _db.delete(_db.categoryImages).go();
     await _db.delete(_db.recurringRules).go();
     await _db.delete(_db.debtCharges).go();

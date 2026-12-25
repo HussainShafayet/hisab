@@ -40,6 +40,7 @@ import 'package:hishab/features/transactions/domain/balance_preview.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
+import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
 import 'package:hishab/features/transactions/domain/quick_entry.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
@@ -219,6 +220,10 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// How an expense felt afterwards, if the person says.
   Feeling? _feeling;
 
+  /// The photo of the receipt, and whether it was changed here.
+  Uint8List? _receipt;
+  bool _receiptChanged = false;
+
   /// The parts, when this expense is split over categories.
   List<SplitPart>? _split;
   late DateTime _day;
@@ -293,7 +298,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _note.text = source?.note ?? '';
     _tagId = source?.tagId;
     _feeling = source?.feeling;
-    _moreOpen = _tagId != null || _feeling != null;
+    final hasReceipt = _isEditing && (source?.hasReceipt ?? false);
+    _moreOpen = _tagId != null || _feeling != null || hasReceipt;
+    if (hasReceipt) _loadReceipt();
     final usd = source?.usdAmount;
     _usd.text = usd == null ? '' : poishaToInput(usd);
     _savedUsd = usd;
@@ -663,6 +670,13 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
+  Future<void> _loadReceipt() async {
+    final photo = await ref
+        .read(transactionsRepositoryProvider)
+        .receiptOf(widget.args.editId!);
+    if (mounted && !_receiptChanged) setState(() => _receipt = photo);
+  }
+
   void _setType(TransactionType type) {
     setState(() {
       _type = type;
@@ -811,6 +825,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       usdAmount: usd,
       tagId: isTransfer ? null : _tagId,
       feeling: _type == TransactionType.expense ? _feeling : null,
+      receipt: _receiptChanged ? (bytes: _receipt) : null,
     );
 
     setState(() {
@@ -879,7 +894,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             _usd.text.trim().isNotEmpty ||
             _tagId != null ||
             _feeling != null ||
-            _split != null,
+            _split != null ||
+            _receipt != null,
         onSaved: _emptyAfterMove,
       ),
     );
@@ -893,6 +909,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _setAmountText('');
       _categoryId = null;
       _split = null;
+      _receipt = null;
+      _receiptChanged = false;
       _tagId = null;
       _feeling = null;
       _note.clear();
@@ -933,6 +951,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _masked = false;
       _categoryId = null;
       _split = null;
+      _receipt = null;
+      _receiptChanged = false;
       _saving = false;
       _smsSource = null;
       _notice = tr('Saved {amount}. Add the next one.', {'amount': saved});
@@ -1962,15 +1982,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  /// The trip or event and the feeling, folded away: most entries have
-  /// neither.
+  /// The trip or event, the feeling and the receipt, folded away: most
+  /// entries have none.
   Widget _moreDetails(BuildContext context, Set<AppFeature> on) {
     final trips = on.contains(AppFeature.trips);
     final feelings = on.contains(AppFeature.feelings);
+    final receipts = on.contains(AppFeature.receipts);
     // Nothing to fold away: an income or an expense with neither a trip nor a
     // feeling to give.
     if (_type != TransactionType.transfer &&
         !trips &&
+        !receipts &&
+        _receipt == null &&
         !(feelings && _type == TransactionType.expense)) {
       return const SizedBox.shrink();
     }
@@ -2001,6 +2024,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               _feelingSection(),
             ],
           ],
+        // One that is there can be seen also when the feature is off.
+        if (_moreOpen && (receipts || _receipt != null))
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: ReceiptField(
+              bytes: _receipt,
+              onChanged: (bytes) => setState(() {
+                _receipt = bytes;
+                _receiptChanged = true;
+              }),
+            ),
+          ),
       ],
     );
   }

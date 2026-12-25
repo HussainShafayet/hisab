@@ -24,6 +24,7 @@ class TransactionItem {
     this.categoryIcon,
     this.categoryColor,
     this.categoryParentId,
+    this.hasReceipt = false,
   });
 
   final int id;
@@ -69,4 +70,7 @@ class TransactionItem {
 
   /// How an expense felt, if the person said.
   final Feeling? feeling;
+
+  /// Whether a photo of its receipt is saved with it.
+  final bool hasReceipt;
 }

@@ -29,7 +29,7 @@ List<TransactionInput> splitInputs(
   var takaSoFar = 0;
   var usdSoFar = 0;
   return [
-    for (final part in parts)
+    for (final (index, part) in parts.indexed)
       () {
         int? partUsd;
         if (usd != null) {
@@ -49,6 +49,8 @@ List<TransactionInput> splitInputs(
           usdAmount: partUsd == 0 ? null : partUsd,
           tagId: whole.tagId,
           feeling: whole.feeling,
+          // The photo goes with the first part.
+          receipt: index == 0 ? whole.receipt : null,
         );
       }(),
   ];

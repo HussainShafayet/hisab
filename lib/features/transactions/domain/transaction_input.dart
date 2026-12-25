@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
+
+/// A new photo for the receipt, or with null bytes, the photo taken off.
+typedef ReceiptChange = ({Uint8List? bytes});
 
 /// What the user entered for one transaction. The repository checks it and
 /// saves it. An income or expense has a [categoryId] and no [toAccountId]; a
@@ -16,6 +21,7 @@ class TransactionInput {
     this.usdAmount,
     this.tagId,
     this.feeling,
+    this.receipt,
   });
 
   final TransactionType type;
@@ -40,4 +46,7 @@ class TransactionInput {
 
   /// How an expense felt. Only an expense keeps it.
   final Feeling? feeling;
+
+  /// What happens to the photo of the receipt. Null leaves it as it is.
+  final ReceiptChange? receipt;
 }

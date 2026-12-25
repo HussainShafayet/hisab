@@ -72,6 +72,7 @@ class TransactionsRepository {
       final id = await _db.transactionsDao.insertTransaction(
         _toCompanion(input),
       );
+      await _saveReceipt(id, input);
       if (fee > 0) {
         final feeCategoryId = await _db.categoriesDao.findOrCreateTopLevel(
           transferFeeCategoryName,
@@ -157,6 +158,7 @@ class TransactionsRepository {
           feeling: Value(_feelingOf(input)),
         ),
       );
+      await _saveReceipt(id, input);
     });
   }
 
@@ -504,6 +506,14 @@ class TransactionsRepository {
         feeling: Value(_feelingOf(input)),
       );
 
+  Future<void> _saveReceipt(int id, TransactionInput input) async {
+    final change = input.receipt;
+    if (change != null) await _db.receiptPhotosDao.put(id, change.bytes);
+  }
+
+  /// The photo of the receipt of transaction [id], if there is one.
+  Future<Uint8List?> receiptOf(int id) => _db.receiptPhotosDao.getBytes(id);
+
   /// Only an expense keeps how it felt.
   Feeling? _feelingOf(TransactionInput input) =>
       input.type == TransactionType.expense ? input.feeling : null;
@@ -534,5 +544,6 @@ TransactionItem toTransactionItem(TransactionWithDetails row) {
     tagId: transaction.tagId,
     tagName: row.tag?.name,
     feeling: transaction.feeling,
+    hasReceipt: row.hasReceipt,
   );
 }

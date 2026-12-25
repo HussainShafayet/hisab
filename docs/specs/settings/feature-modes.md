@@ -93,7 +93,7 @@ the ones in the app already.
 | Settings, Help & guide, What's new, language, theme, text size | More | Simple |
 | Launcher shortcuts and the home-screen widget | Phone | Simple |
 | Search filters (by account, category, amount, date) | Search | Medium |
-| Paste an SMS; Add several; Split over categories | Add form | Medium |
+| Paste an SMS; Add several; Split over categories; Photo of the receipt | Add form | Medium |
 | Recurring rent, bills and salary; their reminders | More, Home | Medium |
 | Loans (dhar / baki): parts, charges, reminders | More, Home | Medium |
 | Savings goals and festival funds | More, Home | Medium |

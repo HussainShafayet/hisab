@@ -38,6 +38,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [metals](metals/) | [Gold & silver](metals/gold-and-silver.md) | 23 |
 | [goals](goals/) | [Eid and festival funds](goals/festival-funds.md) | 24 |
 | [transactions](transactions/) | [Split an expense over categories](transactions/split-over-categories.md) | 57 |
+| [transactions](transactions/) | [Photo of the receipt](transactions/receipt-photo.md) | 57 |
 | [transactions](transactions/) | [How it felt](transactions/feelings-and-regret.md) | 25 |
 | [core](core/) | [Streaks and badges](core/badges-and-streaks.md) | 26 |
 | [budget](budget/) | [Can I afford it?](budget/can-i-afford-it.md) | 27 |
