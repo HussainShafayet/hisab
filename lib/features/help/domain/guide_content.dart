@@ -522,7 +522,7 @@ const guideTopics = <GuideTopic>[
       GuideSection('Controlling them', steps: true, [
         'Open Settings > Alerts. Each alert has its own switch.',
         'Funny alert sounds off means your phone\'s usual notification sound.',
-        'In Settings > Alerts > Alert sounds you can choose Funny, Phone\'s or Silent for each alert and tap Hear it to try it now. The screen also says if the phone has turned Taka Gelo Koi\'s notifications off. If you hear nothing, check that the phone is not on silent or Do not disturb.',
+        'In Settings > Alerts > Alert sounds you can choose Funny, Phone\'s or Silent for each alert and tap Hear it to try it now. The screen also says if the phone has turned Taka Gelo Koi\'s notifications off. If the phone is on silent or Do not disturb, or its notification volume is low, the screen says that too, with a button to the phone\'s sound settings.',
         'If a notification never shows up, check that notifications are allowed for Taka Gelo Koi in your phone\'s settings.',
       ]),
     ],

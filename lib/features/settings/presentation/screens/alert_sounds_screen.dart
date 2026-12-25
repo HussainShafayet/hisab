@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/notifications/alert_kind.dart';
 import 'package:hishab/core/notifications/alert_sound_mode.dart';
+import 'package:hishab/core/notifications/phone_sound.dart';
 import 'package:hishab/core/notifications/reminder_scheduler.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/utils/clock.dart';
@@ -12,7 +13,7 @@ import 'package:hishab/features/settings/presentation/providers/alert_sound_prov
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
 /// The sound of each alert, with a button to hear it, and whether the phone
-/// lets Taka Gelo Koi show notifications at all.
+/// lets Taka Gelo Koi show notifications at all and plays them loud enough.
 class AlertSoundsScreen extends ConsumerStatefulWidget {
   const AlertSoundsScreen({super.key});
 
@@ -22,12 +23,53 @@ class AlertSoundsScreen extends ConsumerStatefulWidget {
 
 class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
   bool? _allowed;
+  PhoneSoundState? _sound;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _checkAllowed();
+    _checkSound();
+    // Back from the phone's settings: what was wrong may be right now.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _checkAllowed();
+        _checkSound();
+      },
+    );
   }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _checkSound() async {
+    final sound = await ref.read(phoneSoundProvider).read();
+    if (mounted) setState(() => _sound = sound);
+  }
+
+  /// What keeps an alert from being heard, in words.
+  static String _troubleText(PhoneSoundState sound, SoundTrouble trouble) =>
+      switch (trouble) {
+        SoundTrouble.doNotDisturb => tr(
+          'Do not disturb is on, so you may not hear the alerts.',
+        ),
+        SoundTrouble.silent => tr(
+          'The phone is on silent or vibrate, so alerts make no sound.',
+        ),
+        SoundTrouble.zero => tr(
+          "The phone's notification volume is at zero, so alerts make no "
+          'sound.',
+        ),
+        SoundTrouble.low => tr(
+          "The phone's notification volume is low ({volume} of {max}). You may "
+          'not hear the alerts.',
+          {'volume': '${sound.volume}', 'max': '${sound.max}'},
+        ),
+      };
 
   Future<void> _checkAllowed() async {
     final allowed = await ref
@@ -71,6 +113,13 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
       funSounds: ref.read(preferencesProvider).funSounds,
       overrides: ref.read(alertSoundOverridesProvider).value ?? const {},
     );
+    await _checkSound();
+    final sound = _sound;
+    final trouble = sound?.trouble;
+    if (sound != null && trouble != null) {
+      messenger.showMessage(_troubleText(sound, trouble));
+      return;
+    }
     messenger.showMessage(
       tr('Sent. If you hear nothing, check the phone is not on silent.'),
     );
@@ -82,6 +131,8 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
     final colors = context.financeColors;
     final funSounds = ref.watch(preferencesProvider.select((p) => p.funSounds));
     final overrides = ref.watch(alertSoundOverridesProvider).value ?? const {};
+    final sound = _sound;
+    final trouble = sound?.trouble;
 
     return Scaffold(
       appBar: AppBar(
@@ -127,6 +178,39 @@ class _AlertSoundsScreenState extends ConsumerState<AlertSoundsScreen> {
               ),
             ),
           ),
+          if (sound != null && trouble != null)
+            Card(
+              key: const ValueKey('alerts-volume'),
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          trouble == SoundTrouble.low
+                              ? Icons.volume_down_outlined
+                              : Icons.volume_off_outlined,
+                          color: colors.warning,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(_troubleText(sound, trouble))),
+                      ],
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        key: const ValueKey('alerts-sound-settings'),
+                        onPressed: ref.read(phoneSoundProvider).openSettings,
+                        child: Text(tr("Phone's sound settings")),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text(
