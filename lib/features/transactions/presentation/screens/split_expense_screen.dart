@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
@@ -90,6 +92,25 @@ class _SplitExpenseScreenState extends State<SplitExpenseScreen> {
 
   /// What is not given to a part yet; below zero when it is too much.
   int get _left => (widget.total ?? _given) - _given;
+
+  List<(int?, String)> _read() => [
+    for (final part in _parts) (part.categoryId, part.amount.text.trim()),
+  ];
+
+  late final List<(int?, String)> _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _start = _read();
+  }
+
+  /// Leaving asks first when something was changed here.
+  Future<void> _leave() async {
+    if (listEquals(_read(), _start) || await confirmDiscard(context)) {
+      if (mounted) Navigator.of(context).pop();
+    }
+  }
 
   bool get _ready =>
       _left == 0 &&
@@ -199,68 +220,77 @@ class _SplitExpenseScreenState extends State<SplitExpenseScreen> {
         ? (tr('The parts make the amount.'), theme.colorScheme.onSurfaceVariant)
         : (tr('It adds up.'), theme.colorScheme.primary);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('Split over categories'))),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: 8, bottom: 16),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          formatPoisha(widget.total ?? _given),
-                          style: theme.textTheme.headlineMedium?.tabular,
-                        ),
-                        Text(
-                          status,
-                          key: const ValueKey('split-status'),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: color,
+    return PopScope<List<SplitPart>>(
+      canPop: listEquals(_read(), _start),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr('Split over categories'))),
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(top: 8, bottom: 16),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatPoisha(widget.total ?? _given),
+                            style: theme.textTheme.headlineMedium?.tabular,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  for (final (index, part) in _parts.indexed)
-                    _row(context, index, part),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: TextButton.icon(
-                        key: const ValueKey('split-add'),
-                        onPressed: () => setState(() => _parts.add(_Part())),
-                        icon: const Icon(Icons.add),
-                        label: Text(tr('Add a part')),
+                          Text(
+                            status,
+                            key: const ValueKey('split-status'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: color,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey('split-done'),
-                  onPressed: _ready
-                      ? () => Navigator.of(context).pop([
-                          for (final part in _parts)
-                            (categoryId: part.categoryId!, amount: part.poisha),
-                        ])
-                      : null,
-                  child: Text(tr('Done')),
+                    for (final (index, part) in _parts.indexed)
+                      _row(context, index, part),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: TextButton.icon(
+                          key: const ValueKey('split-add'),
+                          onPressed: () => setState(() => _parts.add(_Part())),
+                          icon: const Icon(Icons.add),
+                          label: Text(tr('Add a part')),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('split-done'),
+                    onPressed: _ready
+                        ? () => Navigator.of(context).pop([
+                            for (final part in _parts)
+                              (
+                                categoryId: part.categoryId!,
+                                amount: part.poisha,
+                              ),
+                          ])
+                        : null,
+                    child: Text(tr('Done')),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

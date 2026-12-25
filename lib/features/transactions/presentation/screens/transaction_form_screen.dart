@@ -1112,6 +1112,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   Widget _splitButton(Set<AppFeature> on) {
     if (_type != TransactionType.expense ||
         _split != null ||
+        // Its parts would count as real spending.
+        (_isEditing && _data.source!.isAdjustment) ||
         !on.contains(AppFeature.splitEntry)) {
       return const SizedBox.shrink();
     }
@@ -1405,7 +1407,11 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   @override
   Widget build(BuildContext context) {
     _followDay(ref.watch(todayProvider));
-    return DiscardGuard(snapshot: _snapshot, child: _buildForm(context));
+    return DiscardGuard(
+      snapshot: _snapshot,
+      alsoChanged: _receiptChanged || _split != null,
+      child: _buildForm(context),
+    );
   }
 
   /// A new entry with nothing written takes the new day. One that is half

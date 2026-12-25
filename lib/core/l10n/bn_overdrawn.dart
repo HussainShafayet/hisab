@@ -25,8 +25,8 @@ const bnOverdrawn = <String, String>{
   'Sounds, reminders, Fun mode': 'শব্দ, রিমাইন্ডার, মজার মোড',
   'Backup, export, delete': 'ব্যাকআপ, এক্সপোর্ট, মুছে ফেলা',
   'Version, privacy policy, contact': 'সংস্করণ, গোপনীয়তা নীতি, যোগাযোগ',
-  'The fee, dollars, trip and feeling stay on the single form.':
-      'ফি, ডলার, ভ্রমণ আর অনুভূতি একক ফর্মেই থাকে।',
+  'The fee, dollars, trip, feeling, receipt and split stay on the single form.':
+      'ফি, ডলার, ভ্রমণ, অনুভূতি, রসিদ আর ভাগ একক ফর্মেই থাকে।',
   'Show the amount': 'পরিমাণ দেখান',
   'Where this month\'s money went': 'এ মাসের টাকা কোথায় গেল',
   'Loading': 'লোড হচ্ছে',

@@ -84,6 +84,29 @@ void main() {
     expect(await repo.receiptOf(id), isNull);
   });
 
+  testWithDatabase('a photo that is not saved is asked about', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await seedBasics(db);
+    await pumpAppWithDatabase(
+      tester,
+      db,
+      overrides: [receiptPickerProvider.overrideWithValue(FakePicker(pixel))],
+    );
+    await openAddForm(tester);
+    await openMoreDetails(tester);
+    await tapKey(tester, 'receipt-add');
+    await tapKey(tester, 'receipt-gallery');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(key('discard-dialog'), findsOneWidget);
+    await tapKey(tester, 'discard-keep');
+    expect(key('receipt-open'), findsOneWidget);
+  });
+
   testWithDatabase('a camera that fails says so', (tester, db) async {
     useTallScreen(tester);
     await seedBasics(db);

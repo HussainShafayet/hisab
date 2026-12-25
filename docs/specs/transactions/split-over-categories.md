@@ -23,7 +23,8 @@ category, the totals of all three are wrong.
 ## Rules
 - Dollars are shared in proportion to the taka, exact to the cent; a part that
   gets none has no dollars.
-- Income and transfers are not split.
+- Income, transfers and balance fixes are not split.
+- Leaving the page or the form with parts not saved asks first.
 - *Entered twice?* in Clean up compares the category too, so two equal parts are
   not called a mistake.
 

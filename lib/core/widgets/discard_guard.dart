@@ -31,9 +31,17 @@ class TextSnapshot {
 /// the typing is thrown away. With nothing typed, going back is immediate.
 /// Saving closes the form by code, which is never asked about.
 class DiscardGuard extends StatelessWidget {
-  const DiscardGuard({required this.snapshot, required this.child, super.key});
+  const DiscardGuard({
+    required this.snapshot,
+    required this.child,
+    this.alsoChanged = false,
+    super.key,
+  });
 
   final TextSnapshot snapshot;
+
+  /// Something other than text was given and not saved, such as a photo.
+  final bool alsoChanged;
   final Widget child;
 
   @override
@@ -42,7 +50,7 @@ class DiscardGuard extends StatelessWidget {
       listenable: snapshot.listenable,
       child: child,
       builder: (context, child) => PopScope(
-        canPop: !snapshot.changed,
+        canPop: !alsoChanged && !snapshot.changed,
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
           final leave = await confirmDiscard(context);

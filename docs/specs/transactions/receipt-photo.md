@@ -12,6 +12,7 @@ the entry.
   until the entry is saved.
 - The entry says *Receipt* in its list line. A copy of an entry has no photo.
 - With the feature off, a photo that is there can still be seen and taken off.
+- Leaving the form with a photo not saved asks first.
 
 ## Rules
 - One photo for each entry, in the table `receipt_photos` (schema 27), keyed by

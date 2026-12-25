@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/database/app_database.dart';
+import 'package:hishab/core/router/app_router.dart';
+import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/features/accounts/data/accounts_repository.dart';
 
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/form_actions.dart';
@@ -87,6 +91,49 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await rows(db)).single.amount, 9000);
+  });
+
+  testWithDatabase('leaving the page with parts written asks first', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    await tapKey(tester, 'split-open');
+    await tester.enterText(key('split-amount-0'), '60');
+    await tester.pump();
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'discard-keep');
+    expect(key('split-done'), findsOneWidget);
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'discard-leave');
+    expect(key('split-done'), findsNothing);
+    expect(key('split-summary'), findsNothing);
+  });
+
+  testWithDatabase('a balance fix cannot be split', (tester, db) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    final before = {for (final r in await rows(db)) r.id};
+    final accounts = AccountsRepository(db);
+    // Below what is there, so the fix is an expense.
+    await accounts.adjustBalance(b.cash, targetBalance: -5000);
+    final fix = (await rows(db)).firstWhere((r) => !before.contains(r.id));
+    expect(fix.isAdjustment, isTrue);
+    await pumpAppWithDatabase(tester, db);
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
+        .read(routerProvider)
+        .go(AppRoutes.editTransaction(fix.id));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit transaction'), findsOneWidget);
+    expect(key('split-open'), findsNothing);
   });
 
   testWithDatabase('an income has no split', (tester, db) async {
