@@ -67,17 +67,6 @@ void main() {
       );
     });
 
-    testWithDatabase('says when the name is missing', (tester, db) async {
-      useTallScreen(tester);
-      await pumpAppWithDatabase(tester, db);
-      await openBazar(tester);
-
-      await tapKey(tester, 'bazar-add');
-
-      expect(find.text('Enter a name.'), findsOneWidget);
-      expect(await db.bazarDao.getAllItems(), isEmpty);
-    });
-
     testWithDatabase('shows the price and the line total', (tester, db) async {
       useTallScreen(tester);
       final rice = await addItem(db, 'Rice', quantity: 5, price: 12000);
@@ -141,19 +130,19 @@ void main() {
       await openBazar(tester);
 
       await enter(tester, 'bazar-name', 'Egg');
-      await tapKey(tester, 'bazar-add-details');
-      // The form starts with what was typed.
-      expect(find.text('Add an item'), findsWidgets);
+      // One button only, with what it comes to.
+      await tapKey(tester, 'bazar-more');
       expect(
         tester
-            .widget<TextFormField>(find.byKey(const ValueKey('item-name')))
+            .widget<TextField>(find.byKey(const ValueKey('bazar-quantity')))
             .controller!
             .text,
-        'Egg',
+        '2',
       );
-      await enter(tester, 'item-quantity', '12');
-      await enter(tester, 'item-price', '15');
-      await tapKey(tester, 'item-save');
+      await enter(tester, 'bazar-quantity', '12');
+      await enter(tester, 'bazar-price', '15');
+      expect(find.text('Add to the list · ৳180.00'), findsOneWidget);
+      await tapKey(tester, 'bazar-add');
 
       final item = (await db.bazarDao.getAllItems()).single;
       expect(item.name, 'Egg');
@@ -168,7 +157,7 @@ void main() {
       );
     });
 
-    testWithDatabase('adding with details can be cancelled', (
+    testWithDatabase('how many and the price wait for a name', (
       tester,
       db,
     ) async {
@@ -176,11 +165,10 @@ void main() {
       await pumpAppWithDatabase(tester, db);
       await openBazar(tester);
 
-      await tapKey(tester, 'bazar-add-details');
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(await db.bazarDao.getAllItems(), isEmpty);
+      expect(find.byKey(const ValueKey('bazar-add')), findsNothing);
+      await enter(tester, 'bazar-name', 'Rice');
+      expect(find.byKey(const ValueKey('bazar-add')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bazar-price')), findsOneWidget);
     });
 
     testWithDatabase('every row has a menu to edit it', (tester, db) async {

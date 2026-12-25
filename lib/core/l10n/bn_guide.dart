@@ -211,8 +211,7 @@ const bnGuide = <String, String>{
   'From then on whatever is answered in the form comes onto the list when you open it, and with Sync now. Each answer comes in once, even after you bought it and took it off the list. Prices, ticking and Done shopping stay in Taka Gelo Koi.': 'এরপর ফর্মে যা উত্তর আসে তা তালিকা খুললে ও "এখন সিঙ্ক করুন"-এ তালিকায় আসে। প্রতিটি উত্তর একবারই আসে, কিনে তালিকা থেকে সরানোর পরও আবার আসে না। দাম, টিক আর কেনা শেষ টাকা গেল কই-তেই থাকে।',
   'Google takes a few minutes to show a new answer, and the list only gets answers, it does not send anything back. Stop adding from the Google Form in the menu turns it off. Anyone with the link of the sheet can read it, so keep to shopping words.': 'গুগলের নতুন উত্তর দেখাতে কয়েক মিনিট লাগে, আর তালিকা শুধু উত্তর নেয়, কিছু ফেরত পাঠায় না। মেনুর "গুগল ফর্ম থেকে যোগ করা বন্ধ করুন" বন্ধ করে। শিটের লিংক যার কাছে আছে সে-ই পড়তে পারে, তাই শুধু বাজারের কথা লিখুন।',
   'Making a list': 'তালিকা বানানো',
-  'Type an item and tap +. The playlist button next to it adds the item with how many and the price.':
-      'জিনিসের নাম লিখে + চাপুন। তার পাশের বোতামে কয়টি ও দামসহ যোগ করা যায়।',
+  'Type an item. How many and the price show under it, if you want them; Add to the list puts it there and waits for the next one.': 'জিনিসের নাম লিখুন। চাইলে তার নিচেই কয়টি আর দাম দিন; "তালিকায় যোগ করুন"-এ চাপ দিলে তালিকায় যায় আর পরেরটা লেখার জন্য তৈরি থাকে।',
   'Chips under the field are prices Taka Gelo Koi remembers. Tap one to add that item with its price.': 'ফিল্ডের নিচের চিপগুলো টাকা গেল কই-এর মনে রাখা দাম। একটি ছুঁলে দামসহ জিনিসটি যোগ হয়।',
   'Tick what you buy. Tap a row to edit it. Each row has a menu to edit or delete, and a delete can be undone.': 'যা কিনলেন তাতে টিক দিন। সারি ছুঁয়ে বদলান। প্রতিটি সারির মেনুতে বদলানো ও মোছা আছে, মোছা ফেরানোও যায়।',
   'Finishing': 'শেষ করা',

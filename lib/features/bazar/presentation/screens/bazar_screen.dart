@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/files/file_gateway.dart';
@@ -8,11 +9,13 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/bazar/data/form_inbox_gateway.dart';
@@ -37,6 +40,13 @@ class BazarScreen extends ConsumerStatefulWidget {
 
 class _BazarScreenState extends ConsumerState<BazarScreen> {
   final _name = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _price = TextEditingController();
+  final _howMany = TextEditingController(text: '1');
+
+  /// How many are typed; one while the box is empty or zero.
+  int get _quantity =>
+      (int.tryParse(_howMany.text) ?? 1).clamp(1, maxItemQuantity);
   String? _error;
   bool _syncing = false;
 
@@ -50,6 +60,9 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _nameFocus.dispose();
+    _price.dispose();
+    _howMany.dispose();
     super.dispose();
   }
 
@@ -136,12 +149,17 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     }
   }
 
-  Future<void> _add(String name, {int? price}) async {
+  /// Puts an item on the list. The cursor stays in the name, for the next one.
+  Future<void> _add(String name, {int quantity = 1, int? price}) async {
     try {
-      await ref.read(bazarRepositoryProvider).addItem(name, price: price);
+      await ref
+          .read(bazarRepositoryProvider)
+          .addItem(name, quantity: quantity, price: price);
       if (mounted) {
         setState(() {
           _name.clear();
+          _price.clear();
+          _howMany.text = '1';
           _error = null;
         });
       }
@@ -150,26 +168,91 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     }
   }
 
-  /// Adds an item with how many and the price, from a small form that starts
-  /// with what is typed.
-  Future<void> _addWithDetails() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final repository = ref.read(bazarRepositoryProvider);
-    final edit = await showBazarItemDialog(context, name: _name.text.trim());
-    if (edit == null || !mounted) return;
-    try {
-      await repository.addItem(
-        edit.name,
-        quantity: edit.quantity,
-        price: edit.price,
-      );
-      setState(() {
-        _name.clear();
-        _error = null;
-      });
-    } on Object catch (e) {
-      messenger.showError(describeError(e));
+  /// Adds what is typed: the name, how many and, when it is written, the price.
+  Future<void> _addTyped() async {
+    final text = _price.text.trim();
+    final price = text.isEmpty ? null : parseTakaToPoisha(text);
+    if (text.isNotEmpty && price == null) {
+      setState(() => _error = tr('Enter a valid amount, like 1500 or 1500.50'));
+      return;
     }
+    await _add(_name.text, quantity: _quantity, price: price);
+  }
+
+  /// The one place to add from. A name is enough; how many and the price show
+  /// once it is typed, with the one button that adds it all.
+  Widget _adder(ThemeData theme) {
+    final typed = _name.text.trim().isNotEmpty;
+    final price = parseTakaToPoisha(_price.text);
+    final stepper = _Stepper(
+      controller: _howMany,
+      value: _quantity,
+      onChanged: () => setState(() {}),
+    );
+    final priceField = MoneyFormField(
+      key: const ValueKey('bazar-price'),
+      controller: _price,
+      label: tr('Price of one (optional)'),
+      isRequired: false,
+      onChanged: (_) => setState(() => _error = null),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const ValueKey('bazar-name'),
+            controller: _name,
+            focusNode: _nameFocus,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: tr('Add an item'),
+              hintText: tr('Rice, oil, eggs...'),
+              prefixIcon: const Icon(Icons.add_shopping_cart),
+              errorText: _error,
+            ),
+            onChanged: (_) => setState(() => _error = null),
+            // Empty, so the keyboard stays for the next item.
+            onEditingComplete: () {},
+            onSubmitted: (_) => typed ? _addTyped() : _nameFocus.unfocus(),
+          ),
+          if (typed) ...[
+            const SizedBox(height: 8),
+            // Side by side, or one above the other when the text is large.
+            if (MediaQuery.textScalerOf(context).scale(10) > 14) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: stepper,
+              ),
+              const SizedBox(height: 12),
+              priceField,
+            ] else
+              Row(
+                children: [
+                  stepper,
+                  const SizedBox(width: 8),
+                  Expanded(child: priceField),
+                ],
+              ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const ValueKey('bazar-add'),
+              onPressed: _addTyped,
+              icon: const Icon(Icons.add),
+              label: Text(
+                price == null
+                    ? tr('Add to the list')
+                    : tr('Add to the list · {amount}', {
+                        'amount': formatPoisha(price * _quantity),
+                      }),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   /// Takes an item off the list, with a way to get it back.
@@ -294,6 +377,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     final formStatus = ref.watch(formInboxStatusProvider).value;
     final theme = Theme.of(context);
     final query = _name.text.trim();
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final suggestions =
         ref.watch(priceSuggestionsProvider(query)).value ?? const [];
 
@@ -379,107 +463,152 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          if (formStatus != null && formStatus.linked)
-            _FormNote(status: formStatus),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('bazar-name'),
-                    controller: _name,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: tr('Add an item'),
-                      hintText: tr('Rice, oil, eggs...'),
-                      errorText: _error,
-                    ),
-                    onChanged: (_) => setState(() => _error = null),
-                    onSubmitted: _add,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  key: const ValueKey('bazar-add-details'),
-                  tooltip: tr('Add with how many and the price'),
-                  onPressed: _addWithDetails,
-                  icon: const Icon(Icons.playlist_add),
-                ),
-                IconButton.filled(
-                  key: const ValueKey('bazar-add'),
-                  tooltip: tr('Add'),
-                  onPressed: () => _add(_name.text),
-                  icon: const Icon(Icons.add),
-                ),
-              ],
+      body: LayoutBuilder(
+        builder: (context, box) => Column(
+          children: [
+            if (formStatus != null && formStatus.linked)
+              _FormNote(status: formStatus),
+            ConstrainedBox(
+              // With the keyboard and big letters it scrolls in what is there.
+              constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
+              child: SingleChildScrollView(child: _adder(theme)),
             ),
-          ),
-          if (suggestions.isNotEmpty)
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  for (final s in suggestions)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8, top: 8),
-                      child: ActionChip(
-                        key: ValueKey('suggest-${priceKey(s.name)}'),
-                        label: Text('${s.name} · ${formatPoisha(s.price)}'),
-                        onPressed: () => _add(s.name, price: s.price),
+            if (suggestions.isNotEmpty)
+              SizedBox(
+                height: 48,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  children: [
+                    for (final s in suggestions)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8, top: 8),
+                        child: ActionChip(
+                          key: ValueKey('suggest-${priceKey(s.name)}'),
+                          label: Text('${s.name} · ${formatPoisha(s.price)}'),
+                          onPressed: () => _add(s.name, price: s.price),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          Expanded(
-            child: items.when(
-              loading: () => const LoadingView(),
-              error: (error, _) => ErrorView(
-                message: describeError(error),
-                onRetry: () => ref.invalidate(bazarItemsProvider),
-              ),
-              data: (list) => list.isEmpty
-                  ? EmptyState(
-                      icon: Icons.shopping_basket_outlined,
-                      tone: BadgeTone.orange,
-                      title: tr('Your list is empty'),
-                      message: tr(
-                        'Add what you need to buy. Prices you enter are '
-                        'remembered for next time.',
-                      ),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      children: [
-                        for (final (index, item) in list.indexed)
-                          arriving(
-                            index,
-                            _ItemRow(
-                              key: ValueKey('item-${item.id}'),
-                              item: item,
-                              onTick: (done) => ref
-                                  .read(bazarRepositoryProvider)
-                                  .setDone(item.id, done: done),
-                              onEdit: () => _edit(item),
-                              onDelete: () => _remove(item),
+            Expanded(
+              child: items.when(
+                loading: () => const LoadingView(),
+                error: (error, _) => ErrorView(
+                  message: describeError(error),
+                  onRetry: () => ref.invalidate(bazarItemsProvider),
+                ),
+                data: (list) => list.isEmpty
+                    ? EmptyState(
+                        icon: Icons.shopping_basket_outlined,
+                        tone: BadgeTone.orange,
+                        title: tr('Your list is empty'),
+                        message: tr(
+                          'Add what you need to buy. Prices you enter are '
+                          'remembered for next time.',
+                        ),
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        children: [
+                          for (final (index, item) in list.indexed)
+                            arriving(
+                              index,
+                              _ItemRow(
+                                key: ValueKey('item-${item.id}'),
+                                item: item,
+                                onTick: (done) => ref
+                                    .read(bazarRepositoryProvider)
+                                    .setDone(item.id, done: done),
+                                onEdit: () => _edit(item),
+                                onDelete: () => _remove(item),
+                              ),
                             ),
-                          ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
+            ),
+            // The keyboard needs the room.
+            if (items.value case final list? when list.isNotEmpty && !typing)
+              _TotalsBar(
+                totals: totalsOf(list),
+                onFinish: () => _finish(list),
+                theme: theme,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How many: one less, the number (which can be typed), one more.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.controller,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final int value;
+  final VoidCallback onChanged;
+
+  void _set(int value) {
+    controller.text = '$value';
+    onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.colorScheme.outline),
+        borderRadius: Corners.small,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: const ValueKey('bazar-less'),
+            tooltip: tr('One less'),
+            onPressed: value > 1 ? () => _set(value - 1) : null,
+            icon: const Icon(Icons.remove),
+          ),
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(32),
+            child: Semantics(
+              label: tr('How many'),
+              child: TextField(
+                key: const ValueKey('bazar-quantity'),
+                controller: controller,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
+                onChanged: (_) => onChanged(),
+                style: theme.textTheme.titleMedium?.tabular,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                ),
+              ),
             ),
           ),
-          if (items.value case final list? when list.isNotEmpty)
-            _TotalsBar(
-              totals: totalsOf(list),
-              onFinish: () => _finish(list),
-              theme: theme,
-            ),
+          IconButton(
+            key: const ValueKey('bazar-more'),
+            tooltip: tr('One more'),
+            onPressed: value < maxItemQuantity ? () => _set(value + 1) : null,
+            icon: const Icon(Icons.add),
+          ),
         ],
       ),
     );

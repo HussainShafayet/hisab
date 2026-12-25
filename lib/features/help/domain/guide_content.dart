@@ -401,7 +401,7 @@ const guideTopics = <GuideTopic>[
     feature: AppFeature.bazar,
     sections: [
       GuideSection('Making a list', steps: true, [
-        'Type an item and tap +. The playlist button next to it adds the item with how many and the price.',
+        'Type an item. How many and the price show under it, if you want them; Add to the list puts it there and waits for the next one.',
         'Chips under the field are prices Taka Gelo Koi remembers. Tap one to add that item with its price.',
         'Tick what you buy. Tap a row to edit it. Each row has a menu to edit or delete, and a delete can be undone.',
       ]),
