@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -22,6 +23,7 @@ import 'package:hishab/features/categories/presentation/widgets/category_picker_
 import 'package:hishab/features/debts/domain/split.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
+import 'package:hishab/features/debts/presentation/widgets/split_scene.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_calculator_sheet.dart';
 
@@ -63,6 +65,9 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
 
   /// The parts are the equal ones until someone types in one of them.
   bool _equal = true;
+  final _totalFocus = FocusNode();
+  final _friendFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
 
@@ -85,6 +90,9 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
     _title.dispose();
     _total.dispose();
     _newFriend.dispose();
+    _totalFocus.dispose();
+    _friendFocus.dispose();
+    _scroll.dispose();
     for (final friend in [..._friends, ..._removed]) {
       friend.share.dispose();
     }
@@ -210,6 +218,42 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
     return total - theirs;
   }
 
+  /// What is still missing, in the order of the form.
+  FormStep? _next(List<AccountWithBalance> accounts) {
+    if (_totalPoisha == null) {
+      return FormStep(
+        tr('Write the bill total'),
+        () => goToField(_totalFocus, top: _scroll),
+        quiet: true,
+      );
+    }
+    if (_friends.isEmpty) {
+      return FormStep(tr('Add a friend'), () {
+        // A name that is typed but not added yet is the friend meant.
+        if (_newFriend.text.trim().isNotEmpty) {
+          _addFriend(_newFriend.text);
+        } else {
+          goToField(_friendFocus, top: _scroll);
+        }
+      });
+    }
+    if (_categoryId == null) {
+      return FormStep(tr('Choose a category'), _chooseCategory);
+    }
+    return null;
+  }
+
+  /// What saving does, in one sentence.
+  String? _sentence() {
+    final total = _totalPoisha;
+    final mine = _mine;
+    if (total == null || mine == null || mine < 0) return null;
+    return tr('{mine} is your spending, and friends owe you {theirs}.', {
+      'mine': formatPoisha(mine),
+      'theirs': formatPoisha(total - mine),
+    });
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final accountId = _accountId;
@@ -290,10 +334,22 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
             child: Form(
               key: _formKey,
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
+                  SplitScene(
+                    mine: mine,
+                    friends: [
+                      for (final friend in _friends)
+                        (
+                          name: friend.name,
+                          amount: parseTakaToPoisha(friend.share.text) ?? 0,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     tr(
                       'You paid the bill for everyone. Each friend owes you '
@@ -317,6 +373,7 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                   MoneyFormField(
                     key: const ValueKey('split-total'),
                     controller: _total,
+                    focusNode: _totalFocus,
                     label: tr('Bill total'),
                     autofocus: true,
                     onChanged: (_) => setState(_totalChanged),
@@ -329,57 +386,6 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                           : () => _calculate(_total, _totalChanged),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<int?>(
-                    key: ValueKey('split-account-$accountId'),
-                    initialValue: accountId,
-                    isExpanded: true,
-                    decoration: InputDecoration(labelText: tr('Paid from')),
-                    items: [
-                      for (final item in accounts)
-                        DropdownMenuItem<int?>(
-                          value: item.account.id,
-                          child: Text(item.account.name),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _accountId = value),
-                  ),
-                  const SizedBox(height: 16),
-                  InkWell(
-                    key: const ValueKey('split-category'),
-                    onTap: _chooseCategory,
-                    borderRadius: Corners.small,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: tr('Category of your part'),
-                        suffixIcon: const Icon(Icons.unfold_more),
-                      ),
-                      child: Row(
-                        children: [
-                          if (selected != null) ...[
-                            CategoryAvatar(
-                              icon: selected.icon,
-                              color: selected.color,
-                              radius: 12,
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                          Expanded(
-                            child: Text(
-                              selected == null
-                                  ? tr('Choose a category')
-                                  : categoryPathLabel(selected, byId),
-                              key: const ValueKey('split-category-value'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  DayField(label: tr('Date'), value: _day, onPick: _pickDay),
                   const SizedBox(height: 20),
                   Text(tr('Split with'), style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
@@ -389,6 +395,7 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                         child: TextField(
                           key: const ValueKey('split-friend-name'),
                           controller: _newFriend,
+                          focusNode: _friendFocus,
                           textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.done,
                           decoration: InputDecoration(
@@ -506,33 +513,69 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<int?>(
+                    key: ValueKey('split-account-$accountId'),
+                    initialValue: accountId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: tr('Paid from')),
+                    items: [
+                      for (final item in accounts)
+                        DropdownMenuItem<int?>(
+                          value: item.account.id,
+                          child: Text(item.account.name),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _accountId = value),
+                  ),
+                  const SizedBox(height: 16),
+                  InkWell(
+                    key: const ValueKey('split-category'),
+                    onTap: _chooseCategory,
+                    borderRadius: Corners.small,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: tr('Category of your part'),
+                        suffixIcon: const Icon(Icons.unfold_more),
+                      ),
+                      child: Row(
+                        children: [
+                          if (selected != null) ...[
+                            CategoryAvatar(
+                              icon: selected.icon,
+                              color: selected.color,
+                              radius: 12,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Text(
+                              selected == null
+                                  ? tr('Choose a category')
+                                  : categoryPathLabel(selected, byId),
+                              key: const ValueKey('split-category-value'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(height: 16),
+                  DayField(label: tr('Date'), value: _day, onPick: _pickDay),
                 ],
               ),
             ),
           ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const ValueKey('split-save'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(tr('Save split')),
-                ),
-              ),
-            ),
+          FormSaveBar(
+            next: _next(accounts),
+            sentence: _sentence(),
+            error: _error,
+            saving: _saving,
+            saveLabel: tr('Save split'),
+            saveKey: const ValueKey('split-save'),
+            onSave: _save,
           ),
         ],
       ),

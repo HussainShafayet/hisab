@@ -46,4 +46,7 @@ const bnForms = <String, String>{
       'প্রতি বছর {account} অ্যাকাউন্টে {amount} আসবে, পরেরটা {date}।',
   'Every year {amount} goes out of {account}, next on {date}.':
       'প্রতি বছর {account} থেকে {amount} যাবে, পরেরটা {date}।',
+  'Write the bill total': 'মোট বিল লিখুন',
+  '{mine} is your spending, and friends owe you {theirs}.':
+      '{mine} আপনার খরচ, আর বন্ধুদের কাছে আপনি {theirs} পাবেন।',
 };

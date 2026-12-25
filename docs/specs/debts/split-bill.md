@@ -43,3 +43,12 @@ your part is your spending, and each friend's part is money they owe you.
 - `test/features/debts/data/bill_splitter_test.dart`
 - `test/features/debts/presentation/split_bill_screen_test.dart`
 - `test/features/debts/presentation/split_bill_calculator_test.dart`
+
+## The form leads the way (2026-12-25)
+
+At the top (`SplitScene`) everyone at the table, me first, with their part under
+their face. The friends come right after the bill total; the account, the
+category and the date after them. One button names the next step (`FormSaveBar`):
+*Write the bill total*, *Add a friend* (adds a name that is typed but not added
+yet), *Choose a category*, then *Save split*, with one sentence above it: "৳400.00
+is your spending, and friends owe you ৳800.00."
