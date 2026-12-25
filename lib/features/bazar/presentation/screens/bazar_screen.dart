@@ -19,6 +19,7 @@ import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/swipe_background.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/bazar/data/form_inbox_gateway.dart';
 import 'package:hishab/features/bazar/data/form_inbox_service.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
@@ -27,7 +28,6 @@ import 'package:hishab/features/bazar/presentation/providers/bazar_providers.dar
 import 'package:hishab/features/bazar/presentation/widgets/bazar_item_dialog.dart';
 import 'package:hishab/features/bazar/presentation/widgets/form_link_dialog.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
-import 'package:intl/intl.dart';
 
 /// The bazar (shopping) list: add what is needed, tick what is bought, and
 /// turn the ticked items into one expense. Prices are remembered, so the next
@@ -778,13 +778,13 @@ class _TotalsBar extends StatelessWidget {
 
 /// A line under the app bar: the list takes what is written in a Google Form,
 /// and how the last sync went.
-class _FormNote extends StatelessWidget {
+class _FormNote extends ConsumerWidget {
   const _FormNote({required this.status});
 
   final FormInboxStatus status;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final problem = status.problem;
     final synced = status.lastSynced;
@@ -792,7 +792,7 @@ class _FormNote extends StatelessWidget {
         ? formProblemText(problem, status.detail)
         : synced != null
         ? tr('Synced {when}.', {
-            'when': localizeDigits(DateFormat('d MMM, h:mm a').format(synced)),
+            'when': formatDayAndTime(synced, ref.read(clockProvider)()),
           })
         : tr('Not synced yet.');
     final color = problem != null

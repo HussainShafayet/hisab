@@ -6,6 +6,7 @@ import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/backup/data/auto_backup_gateway.dart';
 import 'package:hishab/features/backup/data/auto_backup_service.dart';
 import 'package:hishab/features/backup/data/drive_backup_service.dart';
@@ -14,7 +15,6 @@ import 'package:hishab/features/backup/presentation/drive_texts.dart';
 import 'package:hishab/features/backup/presentation/providers/backup_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/settings_parts.dart';
-import 'package:intl/intl.dart';
 
 /// Backups, and deleting everything.
 class DataSettings extends ConsumerWidget {
@@ -132,13 +132,13 @@ class DataSettings extends ConsumerWidget {
 }
 
 /// What the automatic backup does, and how it went last time.
-class _AutoBackupNote extends StatelessWidget {
+class _AutoBackupNote extends ConsumerWidget {
   const _AutoBackupNote({required this.status});
 
   final AutoBackupStatus? status;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final problem = status?.problem;
     final saved = status?.lastSaved;
@@ -153,7 +153,7 @@ class _AutoBackupNote extends StatelessWidget {
           })
         : saved != null
         ? tr('Saved {when}.', {
-            'when': localizeDigits(DateFormat('d MMM, h:mm a').format(saved)),
+            'when': formatDayAndTime(saved, ref.read(clockProvider)()),
           })
         : tr('Not saved yet. It saves when you leave the app.');
     return Column(
@@ -196,13 +196,13 @@ Future<void> _toggleDrive(BuildContext context, WidgetRef ref, bool on) async {
 }
 
 /// What the backup to Google Drive does, and how it went last time.
-class _DriveBackupNote extends StatelessWidget {
+class _DriveBackupNote extends ConsumerWidget {
   const _DriveBackupNote({required this.status});
 
   final DriveBackupStatus? status;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final problem = status?.problem;
     final saved = status?.lastSaved;
@@ -216,9 +216,7 @@ class _DriveBackupNote extends StatelessWidget {
               if (email != null) tr('Signed in as {email}.', {'email': email}),
               if (saved != null)
                 tr('Saved {when}.', {
-                  'when': localizeDigits(
-                    DateFormat('d MMM, h:mm a').format(saved),
-                  ),
+                  'when': formatDayAndTime(saved, ref.read(clockProvider)()),
                 })
               else
                 tr('Not saved yet. It saves when you leave the app.'),

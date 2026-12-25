@@ -10,6 +10,10 @@ language can be changed at any time.
   Flutter texts (date pickers, OK, Cancel).
 - Amounts, counts, percentages and dates are written with Bengali digits
   (`৳১,২৩৪.৫০`, `২৫%`). What is typed into the amount field stays 0-9.
+- A clock time says the part of the day in front instead of AM/PM: *রাত ৮:১৫*,
+  *দুপুর ৩:৪৫* (ভোর from 4, সকাল from 6, দুপুর from 12, বিকাল from 16, সন্ধ্যা
+  from 18, রাত from 20). `formatClockTime` and `formatDayAndTime` write every
+  clock time in the app.
 - Names the person typed (accounts, categories, notes) are never translated.
   The accounts the app starts with are named in English.
 - The categories the app makes itself (the defaults, old and new, and the ones
@@ -48,6 +52,7 @@ language can be changed at any time.
 
 ## Tests
 - `test/core/l10n/translator_test.dart`
+- `test/core/widgets/time_picking_test.dart` (clock times)
 - `test/features/categories/domain/category_label_test.dart` and
   `test/features/categories/presentation/bangla_names_test.dart`
 - `test/core/l10n/bn_strings_test.dart` (placeholders, coverage of the source)

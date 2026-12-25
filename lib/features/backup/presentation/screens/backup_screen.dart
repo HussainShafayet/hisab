@@ -11,6 +11,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/backup/data/drive_gateway.dart';
 import 'package:hishab/features/backup/domain/backup_data.dart';
 import 'package:hishab/features/backup/presentation/drive_texts.dart';
@@ -194,8 +195,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   );
 
   Future<bool> _confirmRestore(BackupData data) async {
-    final made = DateFormat('d MMM yyyy, HH:mm')
-        .format(data.exportedAt.toLocal());
+    final made = formatDayAndTime(
+      data.exportedAt.toLocal(),
+      ref.read(clockProvider)(),
+    );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
