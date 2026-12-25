@@ -2,12 +2,12 @@ import 'package:drift/drift.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
-import 'package:hishab/features/categories/data/category_pack.dart';
 import 'package:hishab/features/categories/data/category_tidy.dart';
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/data/legacy_defaults.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_pack.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 
 /// Version 18: the default "Kids pocket money" sat straight inside
 /// "Family & gifts", next to "Children" instead of inside it. Moves it into

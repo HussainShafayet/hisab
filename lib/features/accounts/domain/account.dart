@@ -54,12 +54,6 @@ class Account {
 
   bool get isCreditCard => type == AccountType.creditCard;
 
-  /// A debit card: the old "Card" kind.
-  bool get isDebitCard => type == AccountType.card;
-
-  /// A card, debit or credit: the kinds that can have a dollar limit.
-  bool get isCard => isDebitCard || isCreditCard;
-
   /// How the dollar limit starts again, or null without a dollar limit. A
   /// credit card saved before allowances had one only as a credit line.
   DollarReset? get dollarReset => usdLimit == null

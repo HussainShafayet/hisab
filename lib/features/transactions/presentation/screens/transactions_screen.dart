@@ -13,6 +13,7 @@ import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/range_banner.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/swipe_background.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -650,13 +651,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Dismissible(
       key: ValueKey('transaction-${item.id}'),
-      background: _SwipeBackground(
+      background: SwipeBackground(
         color: scheme.primaryContainer,
         iconColor: scheme.onPrimaryContainer,
         icon: Icons.edit_outlined,
         alignment: Alignment.centerLeft,
       ),
-      secondaryBackground: _SwipeBackground(
+      secondaryBackground: SwipeBackground(
         color: scheme.errorContainer,
         iconColor: scheme.onErrorContainer,
         icon: Icons.delete_outline,
@@ -681,30 +682,6 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         onTap: () => _edit(item),
         onLongPress: () => _showActions(item),
       ),
-    );
-  }
-}
-
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground({
-    required this.color,
-    required this.iconColor,
-    required this.icon,
-    required this.alignment,
-  });
-
-  final Color color;
-  final Color iconColor;
-  final IconData icon;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: color,
-      alignment: alignment,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Icon(icon, color: iconColor),
     );
   }
 }

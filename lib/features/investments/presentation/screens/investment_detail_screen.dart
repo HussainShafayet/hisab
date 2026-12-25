@@ -9,7 +9,7 @@ import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
 import 'package:hishab/features/investments/presentation/providers/investments_providers.dart';
@@ -32,23 +32,17 @@ class InvestmentDetailScreen extends ConsumerWidget {
     final items = ref.watch(investmentsProvider);
 
     return items.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(investmentsProvider),
-        ),
+      loading: () => const LoadingPage(),
+      error: (error, _) => ErrorPage(
+        message: describeError(error),
+        onRetry: () => ref.invalidate(investmentsProvider),
       ),
       data: (list) {
         final item = list
             .where((i) => i.investment.id == investmentId)
             .firstOrNull;
         if (item == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: ErrorView(message: tr('Investment not found.')),
-          );
+          return ErrorPage(message: tr('Investment not found.'));
         }
         return _Detail(item: item);
       },

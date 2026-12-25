@@ -10,7 +10,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
@@ -40,21 +40,15 @@ class ChallengeFormScreen extends ConsumerWidget {
 
     final items = ref.watch(challengesProvider);
     return items.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(challengesProvider),
-        ),
+      loading: () => const LoadingPage(),
+      error: (error, _) => ErrorPage(
+        message: describeError(error),
+        onRetry: () => ref.invalidate(challengesProvider),
       ),
       data: (list) {
         final found = list.where((i) => i.challenge.id == id).firstOrNull;
         if (found == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: ErrorView(message: tr('Challenge not found.')),
-          );
+          return ErrorPage(message: tr('Challenge not found.'));
         }
         return _ChallengeForm(initial: found.challenge);
       },

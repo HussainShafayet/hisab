@@ -13,7 +13,7 @@ import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/progress_ring.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/domain/debt_charge.dart';
 import 'package:hishab/features/debts/presentation/providers/debts_providers.dart';
@@ -110,20 +110,14 @@ class DebtDetailScreen extends ConsumerWidget {
     final today = ref.watchNow();
 
     return item.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(debtProvider(debtId)),
-        ),
+      loading: () => const LoadingPage(),
+      error: (error, _) => ErrorPage(
+        message: describeError(error),
+        onRetry: () => ref.invalidate(debtProvider(debtId)),
       ),
       data: (debt) {
         if (debt == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: ErrorView(message: tr('This loan no longer exists.')),
-          );
+          return ErrorPage(message: tr('This loan no longer exists.'));
         }
         final theme = Theme.of(context);
         final colors = context.financeColors;

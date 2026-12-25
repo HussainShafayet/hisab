@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/features/accounts/data/usable_account.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/debts/data/debts_dao.dart';
@@ -84,13 +85,13 @@ class DebtsRepository {
       if (amount <= 0) {
         throw ValidationException(tr('The amount must be above zero.'));
       }
-      _validateNote(note);
+      requireNoteFits(note, max: maxNoteLength);
       if (dueOn != null && dateOnly(dueOn).isBefore(dateOnly(openedOn))) {
         throw ValidationException(
           tr('The due day cannot be before the day it was given.'),
         );
       }
-      await _requireUsableAccount(accountId);
+      await _db.requireUsableAccount(accountId);
 
       final transactionId = accountId == null
           ? null
@@ -166,13 +167,15 @@ class DebtsRepository {
           tr('The kind of loan cannot change once a charge is added.'),
         );
       }
-      _validateNote(note);
+      requireNoteFits(note, max: maxNoteLength);
       if (dueOn != null && dateOnly(dueOn).isBefore(dateOnly(openedOn))) {
         throw ValidationException(
           tr('The due day cannot be before the day it was given.'),
         );
       }
-      if (accountId != debt.accountId) await _requireUsableAccount(accountId);
+      if (accountId != debt.accountId) {
+        await _db.requireUsableAccount(accountId);
+      }
 
       var transactionId = debt.transactionId;
       final changesBalance =
@@ -243,8 +246,8 @@ class DebtsRepository {
       if (amount > item.remaining) {
         throw ValidationException(tr('That is more than what is left to pay.'));
       }
-      _validateNote(note);
-      await _requireUsableAccount(accountId);
+      requireNoteFits(note, max: maxNoteLength);
+      await _db.requireUsableAccount(accountId);
       if (fee < 0) {
         throw ValidationException(tr('The amount must be above zero.'));
       }
@@ -321,8 +324,8 @@ class DebtsRepository {
       if (amount <= 0) {
         throw ValidationException(tr('The amount must be above zero.'));
       }
-      _validateNote(note);
-      await _requireUsableAccount(accountId);
+      requireNoteFits(note, max: maxNoteLength);
+      await _db.requireUsableAccount(accountId);
 
       int? correctionId;
       int? expenseId;
@@ -590,29 +593,6 @@ class DebtsRepository {
       );
     }
     return name;
-  }
-
-  void _validateNote(String note) {
-    if (note.trim().length > maxNoteLength) {
-      throw ValidationException(
-        tr('The note must be {max} characters or fewer.', {
-          'max': maxNoteLength,
-        }),
-      );
-    }
-  }
-
-  Future<void> _requireUsableAccount(int? id) async {
-    if (id == null) return;
-    final account = await _db.accountsDao.getById(id);
-    if (account == null) {
-      throw ValidationException(tr('Account not found.'));
-    }
-    if (account.isArchived) {
-      throw ValidationException(
-        tr('The account "{name}" is archived.', {'name': account.name}),
-      );
-    }
   }
 
   DebtItem _toItem(DebtWithPaid row) =>

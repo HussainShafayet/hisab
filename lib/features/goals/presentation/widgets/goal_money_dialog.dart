@@ -5,6 +5,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/result_line.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -127,14 +128,12 @@ class _GoalMoneyDialogState extends ConsumerState<_GoalMoneyDialog> {
   }
 
   Future<void> _pickDay() async {
-    final today = dateOnly(widget.today);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day,
-      firstDate: DateTime(2000),
-      lastDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _day,
+      today: widget.today,
     );
-    if (picked != null && mounted) setState(() => _day = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   /// What the goal holds after this. Nothing when more is taken than it has:

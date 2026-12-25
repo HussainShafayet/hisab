@@ -49,7 +49,10 @@ void main() {
 
   test('durations come from Motion', () {
     final uses = _uses(RegExp(r'Duration\(milliseconds: [0-9]+\)'))
-      ..removeWhere((use) => _drawings.any(use.contains));
+      ..removeWhere((use) => _drawings.any(use.contains))
+      // Not an animation: how long to wait for a photo the camera app hands
+      // over late.
+      ..removeWhere((use) => use.contains('data/receipt_picker.dart'));
     expect(uses, isEmpty);
   });
 }

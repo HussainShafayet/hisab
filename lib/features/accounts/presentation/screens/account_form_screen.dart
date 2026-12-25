@@ -13,7 +13,8 @@ import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_suggestions.dart';
@@ -50,21 +51,16 @@ class AccountFormScreen extends ConsumerWidget {
               ?.account
         : null;
     return (known == null ? loaded : AsyncData<Account?>(known)).when(
-      loading: () => Scaffold(
-        appBar: AppBar(title: Text(tr('Edit account'))),
-        body: const LoadingView(),
-      ),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(title: Text(tr('Edit account'))),
-        body: ErrorView(
-          message: '$error',
-          onRetry: () => ref.invalidate(accountProvider(id)),
-        ),
+      loading: () => LoadingPage(title: Text(tr('Edit account'))),
+      error: (error, _) => ErrorPage(
+        title: Text(tr('Edit account')),
+        message: describeError(error),
+        onRetry: () => ref.invalidate(accountProvider(id)),
       ),
       data: (account) => account == null
-          ? Scaffold(
-              appBar: AppBar(title: Text(tr('Edit account'))),
-              body: ErrorView(message: tr('This account no longer exists.')),
+          ? ErrorPage(
+              title: Text(tr('Edit account')),
+              message: tr('This account no longer exists.'),
             )
           : _AccountForm(initial: account),
     );
@@ -161,12 +157,11 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   }
 
   Future<void> _pickEndorsedOn() async {
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _endorsedOn ?? today,
-      firstDate: DateTime(2000),
-      lastDate: today,
+    final today = ref.read(clockProvider)();
+    final picked = await pickPastDay(
+      context,
+      selected: _endorsedOn ?? today,
+      today: today,
       helpText: tr('The day the card was endorsed'),
     );
     if (picked != null) setState(() => _endorsedOn = picked);

@@ -14,7 +14,7 @@ import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/progress_ring.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/fun/presentation/celebrate.dart';
@@ -142,23 +142,18 @@ class GoalDetailScreen extends ConsumerWidget {
     final today = ref.watchNow();
 
     return goals.when(
-      loading: () => Scaffold(
-        appBar: AppBar(title: Text(tr('Savings goal'))),
-        body: const LoadingView(),
-      ),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(title: Text(tr('Savings goal'))),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(goalsProvider),
-        ),
+      loading: () => LoadingPage(title: Text(tr('Savings goal'))),
+      error: (error, _) => ErrorPage(
+        title: Text(tr('Savings goal')),
+        message: describeError(error),
+        onRetry: () => ref.invalidate(goalsProvider),
       ),
       data: (list) {
         final item = list.where((g) => g.goal.id == goalId).firstOrNull;
         if (item == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(tr('Savings goal'))),
-            body: ErrorView(message: tr('This goal no longer exists.')),
+          return ErrorPage(
+            title: Text(tr('Savings goal')),
+            message: tr('This goal no longer exists.'),
           );
         }
         return Scaffold(

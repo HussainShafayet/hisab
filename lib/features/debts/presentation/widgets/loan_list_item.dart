@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/widgets/card_flight.dart';
+import 'package:hishab/core/widgets/swipe_background.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_actions.dart';
 import 'package:hishab/features/debts/presentation/widgets/debt_tile.dart';
@@ -40,13 +41,13 @@ class LoanListItem extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Dismissible(
       key: ValueKey('swipe-${item.debt.id}'),
-      background: _SwipeBackground(
+      background: SwipeBackground(
         color: scheme.primaryContainer,
         iconColor: scheme.onPrimaryContainer,
         icon: Icons.add,
         alignment: Alignment.centerLeft,
       ),
-      secondaryBackground: _SwipeBackground(
+      secondaryBackground: SwipeBackground(
         color: scheme.tertiaryContainer,
         iconColor: scheme.onTertiaryContainer,
         icon: Icons.done_all,
@@ -62,30 +63,6 @@ class LoanListItem extends ConsumerWidget {
         return false;
       },
       child: tile,
-    );
-  }
-}
-
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground({
-    required this.color,
-    required this.iconColor,
-    required this.icon,
-    required this.alignment,
-  });
-
-  final Color color;
-  final Color iconColor;
-  final IconData icon;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: color,
-      alignment: alignment,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Icon(icon, color: iconColor),
     );
   }
 }

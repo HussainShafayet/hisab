@@ -60,3 +60,12 @@ String describeError(Object error) {
           'detail': detail,
         });
 }
+
+/// Throws when [note] is longer than [max] characters.
+void requireNoteFits(String note, {required int max}) {
+  if (note.trim().length > max) {
+    throw ValidationException(
+      tr('The note must be {max} characters or fewer.', {'max': max}),
+    );
+  }
+}

@@ -2,9 +2,9 @@ import 'package:hishab/core/l10n/bn_category_names.dart';
 import 'package:hishab/core/l10n/bn_strings.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
-import 'package:hishab/features/categories/data/parent_suggestion.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/parent_suggestion.dart';
 import 'package:hishab/features/transactions/domain/add_transaction_options.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 

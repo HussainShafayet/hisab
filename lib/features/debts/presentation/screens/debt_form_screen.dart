@@ -13,7 +13,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -56,18 +56,15 @@ class DebtFormScreen extends ConsumerWidget {
     return ref
         .watch(debtProvider(id))
         .when(
-          loading: () => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit loan'))),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit loan'))),
-            body: ErrorView(message: describeError(error)),
+          loading: () => LoadingPage(title: Text(tr('Edit loan'))),
+          error: (error, _) => ErrorPage(
+            title: Text(tr('Edit loan')),
+            message: describeError(error),
           ),
           data: (item) => item == null
-              ? Scaffold(
-                  appBar: AppBar(title: Text(tr('Edit loan'))),
-                  body: ErrorView(message: tr('This loan no longer exists.')),
+              ? ErrorPage(
+                  title: Text(tr('Edit loan')),
+                  message: tr('This loan no longer exists.'),
                 )
               : _DebtForm(initial: item.debt, paid: item.paid),
         );

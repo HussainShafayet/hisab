@@ -28,12 +28,6 @@ class BudgetsDao extends DatabaseAccessor<AppDatabase> with _$BudgetsDaoMixin {
 
   /// All budgets of a month (`YYYY-MM`): the overall one (null category) and
   /// the per-category ones.
-  Stream<List<BudgetRow>> watchForMonth(String month) =>
-      (select(budgets)
-            ..where((b) => b.month.equals(month))
-            ..orderBy([(b) => OrderingTerm.asc(b.id)]))
-          .watch();
-
   Future<List<BudgetRow>> getForMonth(String month) =>
       (select(budgets)
             ..where((b) => b.month.equals(month))

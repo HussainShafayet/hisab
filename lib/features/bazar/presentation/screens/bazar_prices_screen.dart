@@ -8,6 +8,7 @@ import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/swipe_background.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
 import 'package:hishab/features/bazar/presentation/providers/bazar_providers.dart';
 import 'package:hishab/features/bazar/presentation/widgets/bazar_price_dialog.dart';
@@ -125,12 +126,7 @@ class _PriceRow extends StatelessWidget {
     return Dismissible(
       key: ValueKey('price-dismiss-${price.key}'),
       direction: DismissDirection.endToStart,
-      background: Container(
-        color: theme.colorScheme.errorContainer,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        child: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-      ),
+      background: const DeleteBackground(),
       onDismissed: (_) => onDelete(),
       child: ListTile(
         onTap: onEdit,

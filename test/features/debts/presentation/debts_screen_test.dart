@@ -1006,6 +1006,7 @@ void main() {
 
       await enterField(tester, 'Name', '  Rahim  ');
       await enterField(tester, 'Amount', '500');
+      await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Add loan'));
       await tester.pumpAndSettle();
 
@@ -1046,6 +1047,7 @@ void main() {
       await tapKey(tester, 'direction-borrowed');
       await enterField(tester, 'Name', 'Karim');
       await enterField(tester, 'Amount', '250.50');
+      await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Add loan'));
       await tester.pumpAndSettle();
 
@@ -1233,6 +1235,7 @@ void main() {
       await openForm(tester);
       await enterField(tester, 'Name', 'Rahim');
       await enterField(tester, 'Amount', '100');
+      await tester.pump();
       final before = scheduler.permissionRequests;
 
       await tester.tap(find.widgetWithText(FilledButton, 'Add loan'));

@@ -632,6 +632,7 @@ void main() {
           find.widgetWithText(TextFormField, 'Name'),
           'Pets',
         );
+        await tester.pump();
         await tapText(tester, 'Add category');
 
         // Back on the form with what was typed still there, Pets chosen.
@@ -1284,16 +1285,18 @@ void main() {
       expect(saved.categoryId, b.food);
     });
 
-    testWithDatabase('has no grid while nothing has been used yet', (
+    testWithDatabase('shows the first groups while nothing is used yet', (
       tester,
       db,
     ) async {
       useTallScreen(tester);
-      await seedBasics(db);
+      final b = await seedBasics(db);
       await pumpAppWithDatabase(tester, db);
       await openAddForm(tester);
 
-      expect(find.byKey(const ValueKey('quick-categories')), findsNothing);
+      expect(find.byKey(const ValueKey('quick-categories')), findsOneWidget);
+      expect(find.byKey(ValueKey('quick-category-${b.food}')), findsOneWidget);
+      // "All" opens the whole list.
       expect(find.byKey(const ValueKey('category-field')), findsOneWidget);
     });
   });

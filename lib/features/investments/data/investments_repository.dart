@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/features/accounts/data/usable_account.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/investments/data/investments_dao.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
@@ -47,7 +48,7 @@ class InvestmentsRepository {
     required DateTime startedOn,
   }) async {
     final clean = _validatedName(name);
-    _validateNote(note);
+    requireNoteFits(note, max: maxNoteLength);
     return _db.investmentsDao.insertInvestment(
       InvestmentsCompanion.insert(
         name: clean,
@@ -65,7 +66,7 @@ class InvestmentsRepository {
   }) async {
     final current = await _requireInvestment(id);
     final clean = _validatedName(name);
-    _validateNote(note);
+    requireNoteFits(note, max: maxNoteLength);
     await _db.investmentsDao.updateInvestment(
       current.copyWith(
         name: clean,
@@ -133,7 +134,7 @@ class InvestmentsRepository {
       if (amount <= 0) {
         throw ValidationException(tr('The amount must be above zero.'));
       }
-      _validateNote(note);
+      requireNoteFits(note, max: maxNoteLength);
       if (kind == InvestmentEntryKind.putIn && item.investment.isClosed) {
         throw ValidationException(
           tr('This investment is closed. Open it again to put money in.'),
@@ -157,7 +158,7 @@ class InvestmentsRepository {
           kind == InvestmentEntryKind.othersBack) {
         await _checkOthers(item, kind, person: note, amount: amount);
       }
-      await _requireUsableAccount(accountId);
+      await _db.requireUsableAccount(accountId);
 
       final transactionId = accountId == null
           ? null
@@ -200,7 +201,7 @@ class InvestmentsRepository {
       if (amount <= 0) {
         throw ValidationException(tr('The amount must be above zero.'));
       }
-      _validateNote(note);
+      requireNoteFits(note, max: maxNoteLength);
       final shares = await _db.investmentsDao.getSharesOf(profitEntryId);
       final left = shares.fold(profit.amount, (sum, s) => sum - s.amount);
       if (amount > left) {
@@ -210,7 +211,7 @@ class InvestmentsRepository {
           }),
         );
       }
-      await _requireUsableAccount(accountId);
+      await _db.requireUsableAccount(accountId);
       final investment = await _requireInvestment(profit.investmentId);
 
       final held = await _holdBack(profit, amount);
@@ -427,19 +428,6 @@ class InvestmentsRepository {
     return row;
   }
 
-  Future<void> _requireUsableAccount(int? id) async {
-    if (id == null) return;
-    final account = await _db.accountsDao.getById(id);
-    if (account == null) {
-      throw ValidationException(tr('Account not found.'));
-    }
-    if (account.isArchived) {
-      throw ValidationException(
-        tr('The account "{name}" is archived.', {'name': account.name}),
-      );
-    }
-  }
-
   String _validatedName(String raw) {
     final name = raw.trim();
     if (name.isEmpty) throw ValidationException(tr('Enter a name.'));
@@ -451,16 +439,6 @@ class InvestmentsRepository {
       );
     }
     return name;
-  }
-
-  void _validateNote(String note) {
-    if (note.trim().length > maxNoteLength) {
-      throw ValidationException(
-        tr('The note must be {max} characters or fewer.', {
-          'max': maxNoteLength,
-        }),
-      );
-    }
   }
 
   InvestmentItem _toItem(InvestmentRowWithSums row) => InvestmentItem(

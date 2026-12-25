@@ -7,29 +7,23 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/net/rate_service.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
-import 'package:hishab/core/theme/tabular_figures.dart';
-import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
-import 'package:hishab/core/widgets/amount_shift.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_card.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
 import 'package:hishab/features/categories/domain/category.dart';
-import 'package:hishab/features/categories/domain/category_tree.dart';
-import 'package:hishab/features/categories/domain/system_categories.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
-import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
@@ -37,7 +31,6 @@ import 'package:hishab/features/settings/domain/app_preferences.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
-import 'package:hishab/features/tags/domain/tag.dart';
 import 'package:hishab/features/tags/presentation/providers/tags_providers.dart';
 import 'package:hishab/features/tags/presentation/widgets/tag_name_dialog.dart';
 import 'package:hishab/features/transactions/data/form_draft_store.dart';
@@ -46,28 +39,37 @@ import 'package:hishab/features/transactions/data/sms_memory.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/domain/balance_preview.dart';
 import 'package:hishab/features/transactions/domain/batch_rows.dart';
+import 'package:hishab/features/transactions/domain/entry_sentence.dart';
 import 'package:hishab/features/transactions/domain/entry_step.dart';
 import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/form_draft.dart';
 import 'package:hishab/features/transactions/domain/note_suggestion.dart';
+import 'package:hishab/features/transactions/domain/quick_categories.dart';
 import 'package:hishab/features/transactions/domain/quick_entry.dart';
 import 'package:hishab/features/transactions/domain/sms_duplicate.dart';
 import 'package:hishab/features/transactions/domain/sms_entry.dart';
 import 'package:hishab/features/transactions/domain/sms_plan.dart';
+import 'package:hishab/features/transactions/domain/sms_text.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/screens/add_several_screen.dart';
 import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
-import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
+import 'package:hishab/features/transactions/presentation/widgets/day_time_chips.dart';
+import 'package:hishab/features/transactions/presentation/widgets/dollar_box.dart';
+import 'package:hishab/features/transactions/presentation/widgets/entry_amount_input.dart';
+import 'package:hishab/features/transactions/presentation/widgets/entry_category.dart';
+import 'package:hishab/features/transactions/presentation/widgets/entry_details.dart';
+import 'package:hishab/features/transactions/presentation/widgets/entry_save_bar.dart';
 import 'package:hishab/features/transactions/presentation/widgets/entry_standing.dart';
 import 'package:hishab/features/transactions/presentation/widgets/money_path.dart';
+import 'package:hishab/features/transactions/presentation/widgets/note_suggestions.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
+import 'package:hishab/features/transactions/presentation/widgets/sms_already_added_dialog.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
-import 'package:intl/intl.dart';
 
 /// Adds a transaction, edits the one with [editId], or adds a copy of the one
 /// with [duplicateId] (same details, dated today). With [payCardId] it starts
@@ -127,16 +129,11 @@ class TransactionFormScreen extends ConsumerWidget {
           // the form. The form stays put (what was typed is kept) and just
           // gets the new options.
           skipLoadingOnReload: true,
-          loading: () => Scaffold(
-            appBar: AppBar(title: title),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: title),
-            body: ErrorView(
-              message: describeError(error),
-              onRetry: () => ref.invalidate(transactionFormDataProvider(args)),
-            ),
+          loading: () => LoadingPage(title: title),
+          error: (error, _) => ErrorPage(
+            title: title,
+            message: describeError(error),
+            onRetry: () => ref.invalidate(transactionFormDataProvider(args)),
           ),
           data: (data) => _TransactionForm(
             args: args,
@@ -575,55 +572,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     required bool exact,
   }) async {
     final now = ref.read(clockProvider)();
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('sms-already-added'),
-        title: Text(exact ? tr('Already added') : tr('Maybe already added')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              exact
-                  ? tr('This SMS is already in your records:')
-                  : tr('An entry like this is already there:'),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${formatPoisha(amount)} · ${dayLabel(date, now)} · '
-              '${_accountName(accountId)}',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            if (note.trim().isNotEmpty) Text(note),
-          ],
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('sms-cancel'),
-            onPressed: () => Navigator.pop(context, 'cancel'),
-            child: Text(tr('Cancel')),
-          ),
-          if (!exact)
-            TextButton(
-              key: const ValueKey('sms-add-anyway'),
-              onPressed: () => Navigator.pop(context, 'add'),
-              child: Text(tr('Add anyway')),
-            ),
-          FilledButton(
-            key: const ValueKey('sms-open-entry'),
-            onPressed: () => Navigator.pop(context, 'open'),
-            child: Text(tr('Open it')),
-          ),
-        ],
-      ),
+    final choice = await showSmsAlreadyAdded(
+      context,
+      entry:
+          '${formatPoisha(amount)} · ${dayLabel(date, now)} · '
+          '${_accountName(accountId)}',
+      note: note,
+      exact: exact,
     );
     if (!mounted) return null;
-    if (choice == 'open') {
+    if (choice == SmsAddedChoice.open) {
       await context.push(AppRoutes.editTransaction(id));
       return false;
     }
-    return choice == 'add';
+    return choice == SmsAddedChoice.addAnyway;
   }
 
   void _applySms(SmsEntry sms, SmsPlan plan) {
@@ -662,18 +624,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       TransactionType.transfer => tr('Transfer'),
     };
     final name = _accountName(plan.walletId);
-    final accountNote = switch (plan.accountSource) {
-      SmsAccountSource.named ||
-      SmsAccountSource.remembered ||
-      SmsAccountSource.matched => tr('Account: {name}.', {'name': name}),
-      SmsAccountSource.onlyOne => tr(
-        'Account: {name}, your only one of this kind. Check it.',
-        {'name': name},
-      ),
-      SmsAccountSource.unknown => tr(
-        'The SMS does not say which account. Choose the account below.',
-      ),
-    };
+    final accountNote = smsAccountText(plan.accountSource, name);
 
     setState(() {
       _type = plan.type;
@@ -683,7 +634,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _setAmountText(poishaToInput(plan.amount));
       _fee.text = plan.transferFee > 0 ? poishaToInput(plan.transferFee) : '';
       if (plan.transferFee > 0) _moreOpen = true;
-      _note.text = _smsNote(sms);
+      _note.text = smsNoteText(sms);
       final day = sms.date;
       if (day != null && !day.isAfter(dateOnly(now))) _day = day;
       _smsSource = sms.source;
@@ -700,34 +651,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       ].join(' ');
     });
     FocusScope.of(context).unfocus();
-  }
-
-  /// What is written in the note: what was done, with whom, and the id that
-  /// tells this message from the next one.
-  String _smsNote(SmsEntry sms) {
-    final what = switch (sms.kind) {
-      SmsKind.cashOut => tr('Cash out'),
-      SmsKind.cashIn => tr('Cash in'),
-      SmsKind.received => tr('Received'),
-      SmsKind.sent => tr('Sent'),
-      SmsKind.payment => tr('Payment'),
-      SmsKind.recharge => tr('Mobile recharge'),
-      SmsKind.bill => tr('Bill'),
-      SmsKind.debited => tr('Debited'),
-    };
-    final withFee =
-        sms.fee > 0 &&
-            sms.kind != SmsKind.cashOut &&
-            sms.kind != SmsKind.cashIn &&
-            sms.kind != SmsKind.received
-        ? tr('{fee} fee included', {'fee': formatPoisha(sms.fee)})
-        : null;
-    return [
-      what,
-      ?sms.counterparty,
-      ?withFee,
-      if (sms.trxId != null) 'TrxID ${sms.trxId}',
-    ].join(' · ');
   }
 
   @override
@@ -1050,15 +973,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   Future<void> _pickDate() async {
     _closeKeypad();
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day.isAfter(today) ? today : _day,
-      firstDate: DateTime(2000),
-      lastDate: today,
-      currentDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _day,
+      today: ref.read(clockProvider)(),
     );
-    if (picked != null && mounted) setState(() => _day = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   Future<void> _pickTime() async {
@@ -1104,41 +1024,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// Offers to make the fee category that is not there yet, while the
   /// category is still the one the form started with.
-  Widget _categorySuggestion(BuildContext context) {
+  Widget _categorySuggestion() {
     final name = _suggestCategory;
     if (name == null ||
         _type != TransactionType.expense ||
         _categoryId != widget.startCategoryId) {
       return const SizedBox.shrink();
     }
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Card.outlined(
-        key: const ValueKey('category-suggestion'),
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-          child: Row(
-            children: [
-              Icon(Icons.lightbulb_outline, color: theme.colorScheme.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  tr('There is no "{name}" category yet.', {'name': tr(name)}),
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-              TextButton(
-                key: const ValueKey('make-suggested-category'),
-                onPressed: _makeSuggestedCategory,
-                child: Text(tr('Make it')),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return SuggestedCategoryCard(name: name, onMake: _makeSuggestedCategory);
   }
 
   Future<void> _chooseCategory() async {
@@ -1318,43 +1211,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     TransactionType.expense => tr('Paid in dollars?'),
   };
 
-  /// The label and hint of the dollar field, by what is being entered.
-  ({String label, String? hint}) get _dollarTexts {
-    final account = _dollarAccount;
-    final creditLine =
-        account != null && account.isCreditCard && !account.hasDollarAllowance;
-    switch (_type) {
-      case TransactionType.income:
-        return (
-          label: tr('Refunded in dollars (optional)'),
-          hint: creditLine
-              ? tr('Lowers the dollars you owe on the card.')
-              : account != null && account.hasDollarAllowance
-              ? tr('Gives the dollars back to the allowance.')
-              : null,
-        );
-      case TransactionType.transfer:
-        return (
-          label: tr('Dollars this payment clears (optional)'),
-          hint: tr('Lowers the dollars you owe on the card.'),
-        );
-      case TransactionType.expense:
-        final amount = evaluateAmount(_amount.text);
-        final usd = parseTakaToPoisha(_usd.text);
-        final rate = amount == null || usd == null || usd <= 0
-            ? null
-            : amount / usd;
-        return (
-          label: tr('Spent in dollars (optional)'),
-          hint: rate == null
-              ? tr('The taka above stays what the bank charges.')
-              : tr('About {rate} for each dollar.', {
-                  'rate': localizeDigits('৳${rate.toStringAsFixed(2)}'),
-                }),
-        );
-    }
-  }
-
   /// What saving would do to the accounts, or null while the amount is empty.
   TransactionEffect? get _effect {
     final amount = evaluateAmount(_amount.text);
@@ -1429,7 +1285,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   }) {
     final account = _account(accountId);
     if (account == null) {
-      return _ChooseTile(
+      return ChooseTile(
         key: key,
         icon: Icons.account_balance_wallet_outlined,
         label: placeholder,
@@ -1591,7 +1447,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           child: MaskedAmount(onShow: () => setState(() => _masked = false)),
         )
       else
-        _AmountInput(
+        EntryAmountInput(
           controller: _amount,
           focusNode: _amountFocus,
           color: amountColor,
@@ -1609,30 +1465,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: account,
         ),
-      if (_notice != null)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.check_circle_outline,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  _notice!,
-                  key: const ValueKey('form-notice'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+      if (_notice case final notice?) EntryNotice(notice),
     ];
 
     final dollars =
@@ -1642,8 +1475,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ..._transferFields(context, balances)
       else ...[
         _moneyPath(amountColor, joined: accountOnTop && account != null),
-        _categoryArea(context),
-        _categorySuggestion(context),
+        _categoryArea(),
+        _categorySuggestion(),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),
           account,
@@ -1663,79 +1496,27 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             ),
         ],
       ),
-      if (dollars) ...[
-        if (_showDollars) ...[
-          const SizedBox(height: 16),
-          MoneyFormField(
-            key: const ValueKey('usd-field'),
-            controller: _usd,
-            focusNode: _usdFocus,
-            label: _dollarTexts.label,
-            prefix: '\$ ',
-            isRequired: false,
-            onChanged: (_) => setState(() {
-              _error = null;
-              _notice = null;
-              _followDollars();
-            }),
-            helperText: _dollarTexts.hint,
-            suffixIcon: IconButton(
-              key: const ValueKey('usd-close'),
-              tooltip: tr('Remove the dollars'),
-              icon: const Icon(Icons.close),
-              onPressed: _closeDollars,
-            ),
-          ),
-          if (_type == TransactionType.expense)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const ValueKey('usd-rate'),
-                onPressed: _fetchingRate ? null : _useTodaysRate,
-                icon: _fetchingRate
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.cloud_download_outlined, size: 18),
-                label: Text(tr('Use today\'s rate')),
-              ),
-            ),
-          if (_rateNote != null && _type == TransactionType.expense) ...[
-            Text(
-              _rateNote!,
-              key: const ValueKey('usd-rate-note'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const RateCredit(),
-          ],
-          if (_allowanceAfter case final after?)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                after < 0
-                    ? tr('Over the dollar allowance by {amount}', {
-                        'amount': formatUsd(-after),
-                      })
-                    : tr('Dollars left after this: {amount}', {
-                        'amount': formatUsd(after),
-                      }),
-                key: const ValueKey('usd-allowance-after'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: after < 0
-                      ? context.financeColors.expense
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-        ],
-      ],
+      if (dollars && _showDollars)
+        DollarBox(
+          controller: _usd,
+          focusNode: _usdFocus,
+          type: _type,
+          account: _dollarAccount,
+          amount: evaluateAmount(_amount.text),
+          fetchingRate: _fetchingRate,
+          rateNote: _rateNote,
+          allowanceAfter: _allowanceAfter,
+          onChanged: () => setState(() {
+            _error = null;
+            _notice = null;
+            _followDollars();
+          }),
+          onClose: _closeDollars,
+          onUseRate: _useTodaysRate,
+        ),
       const SizedBox(height: 16),
-      _SectionLabel(tr('Date')),
-      _dateChips(context),
+      FieldLabel(tr('Date')),
+      _dateChips(),
       const SizedBox(height: 16),
       TextField(
         key: const ValueKey('note-field'),
@@ -1744,7 +1525,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(labelText: tr('Note')),
       ),
-      _noteSuggestions(context),
+      if (_type != TransactionType.transfer && _noteFocus.hasFocus)
+        NoteSuggestions(controller: _note, type: _type, onUse: _useNote),
       // A transfer only has a fee to add, and only when it is new.
       if (_type != TransactionType.transfer ||
           (!_isEditing && _data.options.accounts.length >= 2))
@@ -1757,7 +1539,16 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
     // The path from the account card starts at the card itself.
     final fieldsTop = accountOnTop && account != null ? 0.0 : 8.0;
-    final saveBar = _saveBar(theme);
+    final saveBar = EntrySaveBar(
+      step: _step,
+      error: _error,
+      sentence: _sentence(),
+      saving: _saving,
+      isEditing: _isEditing,
+      onNext: () => _goTo(_step),
+      onSave: _saveAndClose,
+      onSaveAndNew: _saveAndAddAnother,
+    );
 
     // The calculator keypad and the Save buttons take about 300 dp. On a
     // short window (a phone turned sideways, split screen) nothing is left
@@ -1901,25 +1692,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     ];
   }
 
-  /// The categories to choose with one tap: the ones used often, and after them
-  /// the first groups of the list, so a new person has a grid too. The app's
-  /// own ones for loans and corrections are never picked by hand.
-  List<Category> _quickCategories() {
-    final usable = [
-      for (final c in _data.options.categoriesFor(_type))
-        if (!c.isArchived && !notPickedByHand.contains(c.name)) c,
-    ];
-    final byId = {for (final c in usable) c.id: c};
-    final often = [
-      for (final id in _data.options.frequentIdsFor(_type)) ?byId[id],
-    ];
-    final groups = [
-      for (final c in usable)
-        if (c.parentId == null && !often.contains(c)) c,
-    ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    return [...often, ...groups].take(7).toList();
-  }
-
   /// The way the money goes between the account and the category, in words.
   Widget _moneyPath(Color color, {required bool joined}) {
     final income = _type == TransactionType.income;
@@ -2026,133 +1798,25 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// The whole entry in one plain sentence, to read before saving.
   String? _sentence() {
     if (_masked || _step != EntryStep.ready) return null;
-    final names = {
-      for (final account in _data.options.accounts) account.id: account.name,
-    };
-    final args = {
-      'amount': formatPoisha(evaluateAmount(_amount.text) ?? 0),
-      'account': names[_accountId] ?? '',
-    };
-    if (_type == TransactionType.transfer) {
-      return tr('{amount} from {account} to {to}', {
-        ...args,
-        'to': names[_toAccountId] ?? '',
-      });
-    }
-    final split = _split;
-    if (_type == TransactionType.expense && split != null) {
-      return tr('{amount} from {account}, in {n} parts', {
-        ...args,
-        'n': split.length,
-      });
-    }
-    args['category'] =
-        _data.options
-            .categoriesFor(_type)
-            .where((c) => c.id == _categoryId)
-            .firstOrNull
-            ?.label ??
-        '';
-    return _type == TransactionType.income
-        ? tr('{amount} into {account}, from {category}', args)
-        : tr('{amount} from {account}, for {category}', args);
-  }
-
-  /// The bottom of the form: what went wrong or what will be saved, and the
-  /// buttons. While something is missing there is one button, which names it
-  /// and goes there.
-  Widget _saveBar(ThemeData theme) {
-    final step = _step;
-    final error = _error;
-    final sentence = _sentence();
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  error,
-                  key: const ValueKey('form-error'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-              )
-            else if (sentence != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  sentence,
-                  key: const ValueKey('entry-sentence'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.tabular.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            if (step != EntryStep.ready)
-              FilledButton.icon(
-                key: const ValueKey('entry-next'),
-                // Quiet while the amount is still to be typed.
-                style: step == EntryStep.amount
-                    ? FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.secondaryContainer,
-                        foregroundColor: theme.colorScheme.onSecondaryContainer,
-                      )
-                    : null,
-                onPressed: _saving ? null : () => _goTo(step),
-                iconAlignment: IconAlignment.end,
-                icon: const Icon(Icons.arrow_forward, size: 18),
-                label: Text(switch (step) {
-                  EntryStep.amount => tr('Write the amount'),
-                  EntryStep.account => tr('Choose account'),
-                  EntryStep.toAccount => tr('Choose where it goes'),
-                  EntryStep.category ||
-                  EntryStep.ready => tr('Choose a category'),
-                }),
-              )
-            else if (_isEditing)
-              FilledButton(
-                onPressed: _saving ? null : _saveAndClose,
-                child: Text(tr('Save changes')),
-              )
-            else
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey('save-and-new'),
-                      onPressed: _saving ? null : _saveAndAddAnother,
-                      child: Text(tr('Save & new')),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _saving ? null : _saveAndClose,
-                      child: Text(tr('Save')),
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
+    return entrySentence(
+      type: _type,
+      amount: evaluateAmount(_amount.text) ?? 0,
+      account: _account(_accountId)?.name ?? '',
+      toAccount: _account(_toAccountId)?.name ?? '',
+      category:
+          _data.options
+              .categoriesFor(_type)
+              .where((c) => c.id == _categoryId)
+              .firstOrNull
+              ?.label ??
+          '',
+      parts: _split?.length,
     );
   }
 
   /// The category: while none is chosen a grid of a few (and "All"), one tap
   /// each; then the tile with the chosen one.
-  Widget _categoryArea(BuildContext context) {
+  Widget _categoryArea() {
     final options = _data.options;
     if (_split case final split?) {
       return SplitSummary(
@@ -2163,98 +1827,22 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         onClear: () => setState(() => _split = null),
       );
     }
-    if (_categoryId != null) return _categoryTile(context);
-
-    final shown = _quickCategories();
-    if (shown.isEmpty) return _categoryTile(context);
-
-    final theme = Theme.of(context);
-    Widget tile({
-      required Key key,
-      required Widget avatar,
-      required String label,
-      required VoidCallback onTap,
-      bool dashed = false,
-    }) => Material(
-      color: dashed
-          ? Colors.transparent
-          : theme.colorScheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: Corners.small,
-        side: dashed
-            ? BorderSide(color: theme.colorScheme.outline)
-            : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: key,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              avatar,
-              const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    // Room for two lines of a name, also with big letters.
-    final tileHeight = 44 + MediaQuery.textScalerOf(context).scale(32);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GridView(
-          key: const ValueKey('quick-categories'),
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisExtent: tileHeight,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-          ),
-          children: [
-            for (final category in shown)
-              tile(
-                key: ValueKey('quick-category-${category.id}'),
-                avatar: CategoryAvatar(
-                  icon: category.icon,
-                  color: category.color,
-                  radius: 16,
-                ),
-                label: category.label,
-                onTap: () => _setCategory(category.id),
-              ),
-            tile(
-              key: const ValueKey('category-field'),
-              dashed: true,
-              avatar: CircleAvatar(
-                radius: 16,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.more_horiz,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              label: tr('All'),
-              onTap: _chooseCategory,
-            ),
-          ],
-        ),
-      ],
+    final quick = _categoryId == null
+        ? quickCategories(options, _type)
+        : const <Category>[];
+    if (quick.isNotEmpty) {
+      return QuickCategoryGrid(
+        categories: quick,
+        onChosen: _setCategory,
+        onAll: _chooseCategory,
+      );
+    }
+    return EntryCategoryTile(
+      categories: options.categoriesFor(_type),
+      selectedId: _categoryId,
+      change: _masked ? null : evaluateAmount(_amount.text) ?? 0,
+      standing: _standingNote(),
+      onTap: _chooseCategory,
     );
   }
 
@@ -2294,10 +1882,18 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
               helperText: tr('Saved as an expense on the "From" account.'),
             )
           else ...[
-            if (trips) _tagSection(context),
+            if (trips)
+              TagChips(
+                selectedId: _tagId,
+                onChanged: (id) => setState(() => _tagId = id),
+                onNew: _newTag,
+              ),
             if (feelings && _type == TransactionType.expense) ...[
               if (trips) const SizedBox(height: 16),
-              _feelingSection(),
+              FeelingChips(
+                selected: _feeling,
+                onChanged: (feeling) => setState(() => _feeling = feeling),
+              ),
             ],
           ],
         // One that is there can be seen also when the feature is off.
@@ -2317,79 +1913,6 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     );
   }
 
-  /// Three chips for how an expense felt. Tapping the one chosen clears it.
-  Widget _feelingSection() {
-    Widget chip(Feeling feeling, IconData icon, String label) => ChoiceChip(
-      key: ValueKey('feeling-${feeling.name}'),
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      selected: _feeling == feeling,
-      showCheckmark: false,
-      onSelected: (on) => setState(() => _feeling = on ? feeling : null),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionLabel(tr('How did it feel? (optional)')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            chip(Feeling.need, Icons.check_circle_outline, tr('Needed')),
-            chip(Feeling.want, Icons.favorite_border, tr('Wanted')),
-            chip(
-              Feeling.regret,
-              Icons.sentiment_dissatisfied_outlined,
-              tr('Regret'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// How many tags are shown as chips before the rest are left out. The one
-  /// chosen is always shown.
-  static const _shownTags = 8;
-
-  /// Chips for the trips and events, to tag an income or expense with one.
-  Widget _tagSection(BuildContext context) {
-    final all = ref.watch(tagsProvider).value ?? const <Tag>[];
-    final shown = [
-      for (final tag in all.take(_shownTags)) tag,
-      for (final tag in all.skip(_shownTags))
-        if (tag.id == _tagId) tag,
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionLabel(tr('Trip or event (optional)')),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final tag in shown)
-              FilterChip(
-                key: ValueKey('tag-${tag.id}'),
-                label: Text(tag.name),
-                selected: _tagId == tag.id,
-                onSelected: (on) => setState(() => _tagId = on ? tag.id : null),
-              ),
-            ActionChip(
-              key: const ValueKey('new-tag'),
-              avatar: const Icon(Icons.add, size: 18),
-              label: Text(tr('New trip or event')),
-              onPressed: _newTag,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// Looks up today's market rate for a dollar. With the taka amount still
-  /// empty it fills it in from the dollars; the bank's own rate is what is
-  /// charged, so the figure is only a start.
   /// Writes the taka of the dollars now typed, at the rate of this entry,
   /// unless the taka was typed by hand.
   void _followDollars() {
@@ -2414,6 +1937,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     _rateNote = null;
   }
 
+  /// Looks up today's market rate for a dollar. With the taka amount still
+  /// empty it fills it in from the dollars; the bank's own rate is what is
+  /// charged, so the figure is only a start.
   Future<void> _useTodaysRate() async {
     final usd = parseTakaToPoisha(_usd.text);
     if (usd == null || usd <= 0) {
@@ -2464,131 +1990,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     }
   }
 
-  Widget _categoryTile(BuildContext context) {
-    final theme = Theme.of(context);
-    final categories = _data.options.categoriesFor(_type);
-    final byId = {for (final c in categories) c.id: c};
-    final Category? selected = byId[_categoryId];
-    // On a small phone with big letters the pill would leave no room for the
-    // name; the line below says the same.
-    final media = MediaQuery.of(context);
-    final tight = media.size.width / media.textScaler.scale(1) < 260;
-    final scheme = theme.colorScheme;
-
-    return Material(
-      color: theme.colorScheme.surfaceContainerHigh,
-      borderRadius: Corners.card,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('category-field'),
-        onTap: _chooseCategory,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  if (selected != null)
-                    CategoryAvatar(icon: selected.icon, color: selected.color)
-                  else
-                    CircleAvatar(
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.category_outlined,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          selected == null
-                              ? tr('Choose a category')
-                              : selected.isArchived
-                              ? tr('{name} (archived)', {
-                                  'name': categoryPathLabel(selected, byId),
-                                })
-                              : categoryPathLabel(selected, byId),
-                          key: const ValueKey('category-value'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: selected == null
-                                ? theme.colorScheme.onSurfaceVariant
-                                : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (selected != null) ...[
-                    if (!tight && !_masked)
-                      ChangePill(
-                        change: evaluateAmount(_amount.text) ?? 0,
-                        color: scheme.onPrimaryContainer,
-                        ground: scheme.primaryContainer,
-                        textKey: const ValueKey('standing-change'),
-                      ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.unfold_more,
-                      color: scheme.onSurfaceVariant,
-                      semanticLabel: tr('Change'),
-                    ),
-                  ] else
-                    Icon(
-                      Icons.search,
-                      color: theme.colorScheme.onSurfaceVariant,
-                      semanticLabel: tr('Search categories'),
-                    ),
-                ],
-              ),
-              _standingNote(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Notes written before, to tap instead of typing them again. Tapping one
-  /// also fills the category and the amount of that earlier entry, but only
-  /// where the form has none yet.
-  Widget _noteSuggestions(BuildContext context) {
-    if (_type == TransactionType.transfer || !_noteFocus.hasFocus) {
-      return const SizedBox.shrink();
-    }
-    final past = ref.watch(pastNotesProvider).value;
-    if (past == null) return const SizedBox.shrink();
-    return ListenableBuilder(
-      listenable: _note,
-      builder: (context, _) {
-        final suggestions = suggestNotes(past, _note.text, type: _type);
-        if (suggestions.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Wrap(
-            key: const ValueKey('note-suggestions'),
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final (index, suggestion) in suggestions.indexed)
-                ActionChip(
-                  key: ValueKey('note-suggestion-$index'),
-                  label: Text(suggestion.note),
-                  onPressed: () => _useNote(suggestion),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
+  /// Takes an earlier note, and the category and the amount of that entry, but
+  /// only where the form has none yet.
   void _useNote(PastNote past) {
     setState(() {
       _note.text = past.note;
@@ -2606,253 +2009,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     });
   }
 
-  Widget _dateChips(BuildContext context) {
-    final today = dateOnly(ref.read(clockProvider)());
-    final yesterday = DateTime(today.year, today.month, today.day - 1);
-    final isOther = !isSameDay(_day, today) && !isSameDay(_day, yesterday);
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        ChoiceChip(
-          key: const ValueKey('date-today'),
-          showCheckmark: false,
-          label: Text(tr('Today')),
-          selected: isSameDay(_day, today),
-          onSelected: (_) => setState(() => _day = today),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-yesterday'),
-          showCheckmark: false,
-          label: Text(tr('Yesterday')),
-          selected: isSameDay(_day, yesterday),
-          onSelected: (_) => setState(() => _day = yesterday),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-other'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.calendar_today, size: 16),
-          label: Text(
-            isOther
-                ? DateFormat(_day.year == today.year ? 'd MMM' : 'd MMM yyyy')
-                      .format(_day)
-                : tr('Pick date'),
-          ),
-          selected: isOther,
-          onSelected: (_) => _pickDate(),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-time'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.schedule, size: 16),
-          tooltip: tr('Change the time'),
-          label: Text(
-            _time == null
-                ? tr('Now')
-                : formatClockTime(
-                    DateTime(2000, 1, 1, _time!.hour, _time!.minute),
-                  ),
-          ),
-          selected: _time != null,
-          onSelected: (_) => _pickTime(),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Text(text, style: Theme.of(context).textTheme.labelLarge),
-    );
-  }
-}
-
-/// A tile for something not chosen yet, which opens its chooser.
-class _ChooseTile extends StatelessWidget {
-  const _ChooseTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon),
-      label: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(label, overflow: TextOverflow.ellipsis),
-      ),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(64),
-        alignment: Alignment.centerLeft,
-        shape: RoundedRectangleBorder(borderRadius: Corners.card),
-        side: BorderSide(color: theme.colorScheme.outline),
-      ),
-    );
-  }
-}
-
-/// The amount: a big field typed on the keyboard, with a button beside it
-/// that switches to the calculator keypad. With the calculator the field only
-/// shows what the keypad builds, and the result of a sum is shown below it.
-class _AmountInput extends StatelessWidget {
-  const _AmountInput({
-    required this.controller,
-    required this.focusNode,
-    required this.color,
-    required this.calculator,
-    required this.keypadClosed,
-    required this.keypadHere,
-    required this.onTap,
-    required this.autofocus,
-    required this.onToggleCalculator,
-    required this.onChanged,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final Color color;
-  final bool calculator;
-
-  /// The calculator is on but its keypad is put away: show how to bring it
-  /// back.
-  final bool keypadClosed;
-
-  /// The keypad is on screen and types here.
-  final bool keypadHere;
-
-  /// A tap on the amount, which opens the keypad again.
-  final VoidCallback onTap;
-  final bool autofocus;
-  final VoidCallback onToggleCalculator;
-  final ValueChanged<String> onChanged;
-  final ValueChanged<String> onSubmitted;
-
-  static final _operator = RegExp(r'[+\-×÷]');
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.headlineLarge?.tabular.copyWith(
-      color: color,
-      fontWeight: FontWeight.w600,
-    );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Column(
-        children: [
-          // A ring says that this is where the keys type.
-          ListenableBuilder(
-            listenable: focusNode,
-            builder: (context, child) => Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHigh,
-                borderRadius: Corners.card,
-                border: Border.all(
-                  width: 2,
-                  color: keypadHere || (!calculator && focusNode.hasFocus)
-                      ? theme.colorScheme.primary
-                      : Colors.transparent,
-                ),
-              ),
-              padding: const EdgeInsets.only(left: 14, right: 2),
-              child: child,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('amount-field'),
-                    controller: controller,
-                    focusNode: focusNode,
-                    autofocus: autofocus,
-                    readOnly: calculator,
-                    showCursor: !calculator,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: calculator
-                        ? null
-                        : [AmountTextFormatter()],
-                    textInputAction: TextInputAction.done,
-                    onTap: onTap,
-                    onChanged: onChanged,
-                    onSubmitted: onSubmitted,
-                    style: style,
-                    decoration: InputDecoration(
-                      hintText: '0',
-                      hintStyle: style?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      prefixText: '৳ ',
-                      prefixStyle: style,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                  ),
-                ),
-                if (keypadClosed)
-                  IconButton(
-                    key: const ValueKey('amount-edit'),
-                    tooltip: tr('Edit'),
-                    onPressed: onTap,
-                    icon: const Icon(Icons.dialpad),
-                  ),
-                IconButton(
-                  key: const ValueKey('calculator-toggle'),
-                  tooltip: calculator
-                      ? tr('Type with the keyboard')
-                      : tr('Use the calculator'),
-                  isSelected: calculator,
-                  icon: const Icon(Icons.calculate_outlined),
-                  selectedIcon: const Icon(Icons.keyboard_alt_outlined),
-                  onPressed: onToggleCalculator,
-                ),
-              ],
-            ),
-          ),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: controller,
-            builder: (context, value, _) {
-              final result = evaluateAmount(value.text);
-              if (!_operator.hasMatch(value.text) || result == null) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '= ${formatPoisha(result)}',
-                  key: const ValueKey('amount-result'),
-                  style: theme.textTheme.titleMedium?.tabular.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _dateChips() => DayTimeChips(
+    day: _day,
+    time: _time,
+    today: dateOnly(ref.read(clockProvider)()),
+    onDay: (day) => setState(() => _day = day),
+    onPickDay: _pickDate,
+    onPickTime: _pickTime,
+  );
 }

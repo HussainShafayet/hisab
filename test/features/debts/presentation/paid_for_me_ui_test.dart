@@ -62,15 +62,25 @@ void main() {
 
   testWithDatabase('asks for a category first', (tester, db) async {
     useTallScreen(tester);
-    await seedBasics(db);
+    final b = await seedBasics(db);
     await pumpAppWithDatabase(tester, db);
     await openNewLoan(tester);
     await fillIn(tester);
 
     await tapKey(tester, 'paid-for-me');
-    await save(tester);
+    // It cannot be saved yet: the button asks for the category and opens the
+    // list.
+    expect(find.widgetWithText(FilledButton, 'Add loan'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('form-next')),
+        matching: find.text('Choose a category'),
+      ),
+      findsOneWidget,
+    );
+    await tapKey(tester, 'form-next');
 
-    expect(find.byKey(const ValueKey('form-error')), findsOneWidget);
+    expect(find.byKey(ValueKey('category-option-${b.food}')), findsOneWidget);
     expect(await db.debtsDao.getAllDebts(), isEmpty);
   });
 

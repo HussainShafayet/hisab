@@ -97,8 +97,6 @@ class BazarDao extends DatabaseAccessor<AppDatabase> with _$BazarDaoMixin {
     return select_.get();
   }
 
-  Future<int> deleteAllPrices() => delete(itemPrices).go();
-
   String _escape(String text) => text
       .replaceAll(r'\', r'\\')
       .replaceAll('%', r'\%')

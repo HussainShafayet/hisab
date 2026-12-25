@@ -9,7 +9,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/goals/domain/goal.dart';
 import 'package:hishab/features/goals/presentation/providers/goals_providers.dart';
@@ -49,20 +49,15 @@ class GoalFormScreen extends ConsumerWidget {
     return ref
         .watch(goalsProvider)
         .when(
-          loading: () => Scaffold(
-            appBar: AppBar(title: title),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: title),
-            body: ErrorView(message: describeError(error)),
-          ),
+          loading: () => LoadingPage(title: title),
+          error: (error, _) =>
+              ErrorPage(title: title, message: describeError(error)),
           data: (list) {
             final goal = list.where((g) => g.goal.id == id).firstOrNull;
             return goal == null
-                ? Scaffold(
-                    appBar: AppBar(title: title),
-                    body: ErrorView(message: tr('This goal no longer exists.')),
+                ? ErrorPage(
+                    title: title,
+                    message: tr('This goal no longer exists.'),
                   )
                 : _GoalForm(initial: goal.goal, saved: goal.saved);
           },

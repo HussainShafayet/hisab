@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 
 // Ride sharing is split by app (Pathao, Uber, Obhai, inDrive) and each app by
 // the kind of vehicle (bike, car, CNG).

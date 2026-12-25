@@ -16,6 +16,26 @@ String formatDayAndTime(DateTime when, DateTime now) => localizeDigits(
       .format(when),
 );
 
+/// Asks for a day from 2000 up to [today]. A [selected] day after today opens
+/// on today. Returns the day at midnight, or null when it is cancelled.
+Future<DateTime?> pickPastDay(
+  BuildContext context, {
+  required DateTime selected,
+  required DateTime today,
+  String? helpText,
+}) async {
+  final last = dateOnly(today);
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: selected.isAfter(last) ? last : selected,
+    firstDate: DateTime(2000),
+    lastDate: last,
+    currentDate: last,
+    helpText: helpText,
+  );
+  return picked == null ? null : dateOnly(picked);
+}
+
 /// Asks for a day (never after today) and then a time of that day. Returns
 /// null when either question is cancelled.
 Future<DateTime?> pickDayAndTime(
@@ -24,12 +44,10 @@ Future<DateTime?> pickDayAndTime(
   required DateTime now,
 }) async {
   final today = dateOnly(now);
-  final day = await showDatePicker(
-    context: context,
-    initialDate: initial.isAfter(now) ? today : dateOnly(initial),
-    firstDate: DateTime(2000),
-    lastDate: today,
-    currentDate: today,
+  final day = await pickPastDay(
+    context,
+    selected: dateOnly(initial),
+    today: today,
   );
   if (day == null || !context.mounted) return null;
   final time = await showTimePicker(

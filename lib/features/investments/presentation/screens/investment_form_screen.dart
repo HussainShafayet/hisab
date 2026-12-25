@@ -11,7 +11,8 @@ import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_preview.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
-import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/status_pages.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 import 'package:hishab/features/investments/data/investments_repository.dart';
 import 'package:hishab/features/investments/domain/investment.dart';
@@ -32,21 +33,15 @@ class InvestmentFormScreen extends ConsumerWidget {
 
     final items = ref.watch(investmentsProvider);
     return items.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingView()),
-      error: (error, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorView(
-          message: describeError(error),
-          onRetry: () => ref.invalidate(investmentsProvider),
-        ),
+      loading: () => const LoadingPage(),
+      error: (error, _) => ErrorPage(
+        message: describeError(error),
+        onRetry: () => ref.invalidate(investmentsProvider),
       ),
       data: (list) {
         final found = list.where((i) => i.investment.id == id).firstOrNull;
         if (found == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: ErrorView(message: tr('Investment not found.')),
-          );
+          return ErrorPage(message: tr('Investment not found.'));
         }
         return _InvestmentForm(initial: found.investment);
       },
@@ -86,15 +81,13 @@ class _InvestmentFormState extends ConsumerState<_InvestmentForm> {
   }
 
   Future<void> _pickDay() async {
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _startedOn.isAfter(today) ? today : _startedOn,
-      firstDate: DateTime(2000),
-      lastDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _startedOn,
+      today: ref.read(clockProvider)(),
     );
     if (picked != null && mounted) {
-      setState(() => _startedOn = dateOnly(picked));
+      setState(() => _startedOn = picked);
     }
   }
 

@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/features/categories/data/categories_table.dart';
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 
 part 'categories_dao.g.dart';
 

@@ -12,9 +12,6 @@ const festivalWindowDays = 120;
 /// A goal whose day is this close to a festival counts as its fund.
 const _sameFestivalDays = 3;
 
-/// The icon of a festival's fund.
-const festivalIcon = 'gift';
-
 /// The julian day number of a day of the tabular Islamic calendar.
 int _islamicToJdn(int year, int month, int day) =>
     day +

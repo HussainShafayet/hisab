@@ -338,6 +338,21 @@ class CategoryTidy {
     return total;
   }
 
+  /// How many entries each of [categories] has, by id.
+  Future<Map<int, int>> _usesOf(Iterable<Category> categories) async {
+    final uses = <int, int>{};
+    for (final category in categories) {
+      final row = await _db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
+            variables: [Variable.withInt(category.id)],
+          )
+          .getSingle();
+      uses[category.id] = row.read<int>('n');
+    }
+    return uses;
+  }
+
   /// Step 2. Folds every double into the one that stays; repeats while a fold
   /// made a new double (two doubled groups hold the same child).
   Future<TidyResult> mergeDoubles() async {
@@ -357,16 +372,7 @@ class CategoryTidy {
       var changed = false;
       for (final group in groups.values) {
         if (group.length < 2) continue;
-        final uses = <int, int>{};
-        for (final category in group) {
-          final row = await _db
-              .customSelect(
-                'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
-                variables: [Variable.withInt(category.id)],
-              )
-              .getSingle();
-          uses[category.id] = row.read<int>('n');
-        }
+        final uses = await _usesOf(group);
         group.sort((a, b) {
           final byUse = uses[b.id]!.compareTo(uses[a.id]!);
           return byUse != 0 ? byUse : a.id.compareTo(b.id);
@@ -552,16 +558,7 @@ class CategoryTidy {
       var changed = false;
       for (final group in groups.values) {
         if (group.length < 2) continue;
-        final uses = <int, int>{};
-        for (final category in group) {
-          final row = await _db
-              .customSelect(
-                'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
-                variables: [Variable.withInt(category.id)],
-              )
-              .getSingle();
-          uses[category.id] = row.read<int>('n');
-        }
+        final uses = await _usesOf(group);
         group.sort((a, b) {
           final byDepth = depth(a).compareTo(depth(b));
           if (byDepth != 0) return byDepth;

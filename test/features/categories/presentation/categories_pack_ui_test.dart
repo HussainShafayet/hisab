@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hishab/features/categories/data/category_pack.dart';
+import 'package:hishab/features/categories/domain/category_pack.dart';
 
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/test_database.dart';
