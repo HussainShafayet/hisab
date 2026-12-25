@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
-import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/choice_cell.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/icon_photo.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
@@ -163,7 +163,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
                 runSpacing: 8,
                 children: [
                   for (final entry in shown)
-                    _Cell(
+                    ChoiceCell(
                       key: ValueKey('icon-${entry.key}'),
                       label: entry.key.replaceAll('_', ' '),
                       selected: widget.value == entry.key,
@@ -198,7 +198,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
           runSpacing: 8,
           children: [
             for (final emoji in commonEmoji)
-              _Cell(
+              ChoiceCell(
                 key: ValueKey('emoji-$emoji'),
                 label: emoji,
                 selected: current == emoji,
@@ -244,49 +244,6 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _Cell extends StatelessWidget {
-  const _Cell({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Corners.small,
-        child: Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: Corners.small,
-            color: selected ? scheme.primaryContainer : null,
-            border: Border.all(
-              color: selected ? scheme.primary : scheme.outlineVariant,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: child,
-        ),
-      ),
     );
   }
 }

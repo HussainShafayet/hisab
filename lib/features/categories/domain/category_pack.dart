@@ -1,6 +1,6 @@
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 
 /// One category the defaults have and an install does not.
 class PlannedCategory {

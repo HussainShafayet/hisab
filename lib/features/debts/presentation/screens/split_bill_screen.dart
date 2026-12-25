@@ -12,6 +12,7 @@ import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -197,14 +198,12 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
   }
 
   Future<void> _pickDay() async {
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day,
-      firstDate: DateTime(2000),
-      lastDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _day,
+      today: ref.read(clockProvider)(),
     );
-    if (picked != null && mounted) setState(() => _day = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   /// What is left as your part, in poisha; null while the bill is empty.

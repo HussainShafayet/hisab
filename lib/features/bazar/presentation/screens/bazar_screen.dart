@@ -18,6 +18,7 @@ import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/swipe_background.dart';
 import 'package:hishab/features/bazar/data/form_inbox_gateway.dart';
 import 'package:hishab/features/bazar/data/form_inbox_service.dart';
 import 'package:hishab/features/bazar/domain/shopping.dart';
@@ -639,12 +640,7 @@ class _ItemRow extends StatelessWidget {
     return Dismissible(
       key: ValueKey('dismiss-${item.id}'),
       direction: DismissDirection.endToStart,
-      background: Container(
-        color: theme.colorScheme.errorContainer,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 24),
-        child: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-      ),
+      background: const DeleteBackground(),
       onDismissed: (_) => onDelete(),
       child: ListTile(
         onTap: onEdit,

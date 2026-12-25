@@ -157,13 +157,7 @@ class GoalsRepository {
       if (amount == 0) {
         throw ValidationException(tr('The amount cannot be zero.'));
       }
-      if (note.trim().length > maxNoteLength) {
-        throw ValidationException(
-          tr('The note must be {max} characters or fewer.', {
-            'max': maxNoteLength,
-          }),
-        );
-      }
+      requireNoteFits(note, max: maxNoteLength);
       if (goal.saved + amount < 0) {
         throw ValidationException(
           tr('Only {amount} is saved in this goal.', {

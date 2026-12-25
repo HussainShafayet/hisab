@@ -26,7 +26,7 @@ import 'package:hishab/features/transactions/domain/transaction_type.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_calculator_sheet.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
-import 'package:intl/intl.dart';
+import 'package:hishab/features/transactions/presentation/widgets/day_time_chips.dart';
 
 const TransactionFormArgs _args = (editId: null, duplicateId: null);
 
@@ -332,15 +332,12 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
   void _edited(_Row row) => setState(() => row.error = null);
 
   Future<void> _pickDate() async {
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day.isAfter(today) ? today : _day,
-      firstDate: DateTime(2000),
-      lastDate: today,
-      currentDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _day,
+      today: ref.read(clockProvider)(),
     );
-    if (picked != null && mounted) setState(() => _day = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   Future<void> _pickTime() async {
@@ -645,62 +642,14 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
     );
   }
 
-  Widget _dateChips() {
-    final today = dateOnly(ref.read(clockProvider)());
-    final yesterday = DateTime(today.year, today.month, today.day - 1);
-    final isOther = !isSameDay(_day, today) && !isSameDay(_day, yesterday);
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        ChoiceChip(
-          key: const ValueKey('date-today'),
-          showCheckmark: false,
-          label: Text(tr('Today')),
-          selected: isSameDay(_day, today),
-          onSelected: (_) => setState(() => _day = today),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-yesterday'),
-          showCheckmark: false,
-          label: Text(tr('Yesterday')),
-          selected: isSameDay(_day, yesterday),
-          onSelected: (_) => setState(() => _day = yesterday),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-other'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.calendar_today, size: 16),
-          label: Text(
-            isOther
-                ? localizeDigits(
-                    DateFormat(_day.year == today.year ? 'd MMM' : 'd MMM yyyy')
-                        .format(_day),
-                  )
-                : tr('Pick date'),
-          ),
-          selected: isOther,
-          onSelected: (_) => _pickDate(),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-time'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.schedule, size: 16),
-          tooltip: tr('Change the time'),
-          label: Text(
-            _time == null
-                ? tr('Now')
-                : formatClockTime(
-                    DateTime(2000, 1, 1, _time!.hour, _time!.minute),
-                  ),
-          ),
-          selected: _time != null,
-          onSelected: (_) => _pickTime(),
-        ),
-      ],
-    );
-  }
+  Widget _dateChips() => DayTimeChips(
+    day: _day,
+    time: _time,
+    today: dateOnly(ref.read(clockProvider)()),
+    onDay: (day) => setState(() => _day = day),
+    onPickDay: _pickDate,
+    onPickTime: _pickTime,
+  );
 
   /// A small tile for something to choose, which opens its chooser.
   Widget _tile({

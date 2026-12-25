@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hishab/core/l10n/app_language.dart';
 import 'package:hishab/core/l10n/bn_category_names.dart';
 import 'package:hishab/core/l10n/translator.dart';
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/data/legacy_defaults.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
 
 Category _category(int id, String name, [int? parentId]) => Category(

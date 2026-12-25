@@ -14,6 +14,7 @@ import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/gloss_badge.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
+import 'package:hishab/core/widgets/time_picking.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_suggestions.dart';
@@ -161,12 +162,11 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   }
 
   Future<void> _pickEndorsedOn() async {
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _endorsedOn ?? today,
-      firstDate: DateTime(2000),
-      lastDate: today,
+    final today = ref.read(clockProvider)();
+    final picked = await pickPastDay(
+      context,
+      selected: _endorsedOn ?? today,
+      today: today,
       helpText: tr('The day the card was endorsed'),
     );
     if (picked != null) setState(() => _endorsedOn = picked);

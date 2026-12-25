@@ -62,12 +62,12 @@ import 'package:hishab/features/transactions/presentation/screens/add_several_sc
 import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_keypad.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_text_formatter.dart';
+import 'package:hishab/features/transactions/presentation/widgets/day_time_chips.dart';
 import 'package:hishab/features/transactions/presentation/widgets/entry_standing.dart';
 import 'package:hishab/features/transactions/presentation/widgets/money_path.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/presentation/widgets/receipt_field.dart';
 import 'package:hishab/features/transactions/presentation/widgets/transaction_actions.dart';
-import 'package:intl/intl.dart';
 
 /// Adds a transaction, edits the one with [editId], or adds a copy of the one
 /// with [duplicateId] (same details, dated today). With [payCardId] it starts
@@ -1050,15 +1050,12 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   Future<void> _pickDate() async {
     _closeKeypad();
-    final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _day.isAfter(today) ? today : _day,
-      firstDate: DateTime(2000),
-      lastDate: today,
-      currentDate: today,
+    final picked = await pickPastDay(
+      context,
+      selected: _day,
+      today: ref.read(clockProvider)(),
     );
-    if (picked != null && mounted) setState(() => _day = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _day = picked);
   }
 
   Future<void> _pickTime() async {
@@ -1735,7 +1732,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       ],
       const SizedBox(height: 16),
       _SectionLabel(tr('Date')),
-      _dateChips(context),
+      _dateChips(),
       const SizedBox(height: 16),
       TextField(
         key: const ValueKey('note-field'),
@@ -2612,60 +2609,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     });
   }
 
-  Widget _dateChips(BuildContext context) {
-    final today = dateOnly(ref.read(clockProvider)());
-    final yesterday = DateTime(today.year, today.month, today.day - 1);
-    final isOther = !isSameDay(_day, today) && !isSameDay(_day, yesterday);
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: [
-        ChoiceChip(
-          key: const ValueKey('date-today'),
-          showCheckmark: false,
-          label: Text(tr('Today')),
-          selected: isSameDay(_day, today),
-          onSelected: (_) => setState(() => _day = today),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-yesterday'),
-          showCheckmark: false,
-          label: Text(tr('Yesterday')),
-          selected: isSameDay(_day, yesterday),
-          onSelected: (_) => setState(() => _day = yesterday),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-other'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.calendar_today, size: 16),
-          label: Text(
-            isOther
-                ? DateFormat(_day.year == today.year ? 'd MMM' : 'd MMM yyyy')
-                      .format(_day)
-                : tr('Pick date'),
-          ),
-          selected: isOther,
-          onSelected: (_) => _pickDate(),
-        ),
-        ChoiceChip(
-          key: const ValueKey('date-time'),
-          showCheckmark: false,
-          avatar: const Icon(Icons.schedule, size: 16),
-          tooltip: tr('Change the time'),
-          label: Text(
-            _time == null
-                ? tr('Now')
-                : formatClockTime(
-                    DateTime(2000, 1, 1, _time!.hour, _time!.minute),
-                  ),
-          ),
-          selected: _time != null,
-          onSelected: (_) => _pickTime(),
-        ),
-      ],
-    );
-  }
+  Widget _dateChips() => DayTimeChips(
+    day: _day,
+    time: _time,
+    today: dateOnly(ref.read(clockProvider)()),
+    onDay: (day) => setState(() => _day = day),
+    onPickDay: _pickDate,
+    onPickTime: _pickTime,
+  );
 }
 
 class _SectionLabel extends StatelessWidget {

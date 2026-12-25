@@ -1,7 +1,7 @@
-import 'package:hishab/features/categories/data/category_pack.dart';
-import 'package:hishab/features/categories/data/default_categories.dart';
 import 'package:hishab/features/categories/domain/category.dart';
+import 'package:hishab/features/categories/domain/category_pack.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/default_categories.dart';
 
 /// Everyday words that tell where a new category goes, for life in
 /// Bangladesh. Each row is the path of a default category ("Food > Kacha bazar

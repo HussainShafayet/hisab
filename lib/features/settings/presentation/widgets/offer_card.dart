@@ -13,12 +13,16 @@ class OfferCard extends StatelessWidget {
     required this.yesLabel,
     required this.onNo,
     required this.onYes,
+    this.titleIcon,
     this.noKey,
     this.yesKey,
     super.key,
   });
 
   final IconData icon;
+
+  /// The icon beside the title, when it is not [icon].
+  final IconData? titleIcon;
   final String title;
   final String body;
   final String noLabel;
@@ -46,7 +50,7 @@ class OfferCard extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Icon(icon, color: color),
+                  child: Icon(titleIcon ?? icon, color: color),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

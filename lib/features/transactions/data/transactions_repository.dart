@@ -3,6 +3,7 @@ import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/features/accounts/data/account_mapper.dart';
+import 'package:hishab/features/accounts/data/usable_account.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/domain/dollar_allowance.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
@@ -279,7 +280,7 @@ class TransactionsRepository {
   /// the account each one had, by id, for [restoreAccounts].
   Future<Map<int, int>> changeAccounts(Iterable<int> ids, int accountId) {
     return _db.transaction(() async {
-      await _requireUsableAccount(accountId);
+      await _db.requireUsableAccount(accountId);
       final before = <int, int>{};
       for (final id in ids) {
         final existing = await _db.transactionsDao.getById(id);
@@ -387,15 +388,9 @@ class TransactionsRepository {
     if (input.amount <= 0) {
       throw ValidationException(tr('The amount must be above zero.'));
     }
-    if (input.note.trim().length > maxNoteLength) {
-      throw ValidationException(
-        tr('The note must be {max} characters or fewer.', {
-          'max': maxNoteLength,
-        }),
-      );
-    }
+    requireNoteFits(input.note, max: maxNoteLength);
 
-    await _requireUsableAccount(
+    await _db.requireUsableAccount(
       input.accountId,
       unchanged: existing?.accountId,
     );
@@ -413,7 +408,7 @@ class TransactionsRepository {
       if (input.categoryId != null) {
         throw ValidationException(tr('A transfer has no category.'));
       }
-      await _requireUsableAccount(toId, unchanged: existing?.toAccountId);
+      await _db.requireUsableAccount(toId, unchanged: existing?.toAccountId);
       return;
     }
 
@@ -487,16 +482,6 @@ class TransactionsRepository {
 
   /// [unchanged] is the account the transaction already uses: an archived
   /// account is fine if it is still that one.
-  Future<void> _requireUsableAccount(int id, {int? unchanged}) async {
-    final account = await _db.accountsDao.getById(id);
-    if (account == null) throw ValidationException(tr('Account not found.'));
-    if (account.isArchived && id != unchanged) {
-      throw ValidationException(
-        tr('The account "{name}" is archived.', {'name': account.name}),
-      );
-    }
-  }
-
   TransactionsCompanion _toCompanion(TransactionInput input) =>
       TransactionsCompanion.insert(
         type: input.type,

@@ -5,15 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/choice_cell.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/widgets/form_preview.dart';
 import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/data/categories_repository.dart';
-import 'package:hishab/features/categories/data/parent_suggestion.dart';
 import 'package:hishab/features/categories/domain/category.dart';
 import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
+import 'package:hishab/features/categories/domain/parent_suggestion.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
@@ -442,7 +443,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                     runSpacing: 8,
                     children: [
                       for (final color in categoryColors)
-                        _PickerCell(
+                        ChoiceCell(
                           key: ValueKey('color-${color.toRadixString(16)}'),
                           label: 'Color ${color.toRadixString(16)}',
                           selected: _color == color,
@@ -471,50 +472,6 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             onSave: _save,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// One square in the icon or color picker.
-class _PickerCell extends StatelessWidget {
-  const _PickerCell({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Corners.small,
-        child: Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: Corners.small,
-            color: selected ? scheme.primaryContainer : null,
-            border: Border.all(
-              color: selected ? scheme.primary : scheme.outlineVariant,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: child,
-        ),
       ),
     );
   }
