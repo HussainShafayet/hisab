@@ -10,6 +10,7 @@ import 'package:hishab/features/categories/domain/category_tree.dart';
 import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/domain/default_categories.dart';
 import 'package:hishab/features/categories/domain/system_categories.dart';
+import 'package:hishab/features/debts/domain/debt_charge.dart';
 
 Category _category(int id, String name, [int? parentId]) => Category(
   id: id,
@@ -76,6 +77,12 @@ void main() {
     expect(categoryLabel('Soft drinks'), 'কোমল পানীয়');
     setAppLanguage(AppLanguage.english);
     expect(categoryLabel('Street Food'), 'Street Food');
+  });
+
+  test('the categories charges make have a Bangla name', () {
+    for (final kind in DebtChargeKind.values) {
+      expect(knownBanglaName(kind.category), isNotNull, reason: kind.category);
+    }
   });
 
   test('a common name is lower case and not one of the app itself', () {
