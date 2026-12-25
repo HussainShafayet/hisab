@@ -67,6 +67,24 @@ void main() {
     }
   });
 
+  testWithDatabase('the icon search stays when the field comes and goes', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await openCategories(tester, db, AppLanguage.english);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('icon-search')), 'mosq');
+    await tester.pump();
+    for (final name in ['Forgot to budget', 'Food']) {
+      await tester.enterText(find.byType(TextFormField).first, name);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('icon-mosque')), findsOneWidget);
+      expect(find.byKey(const ValueKey('icon-restaurant')), findsNothing);
+    }
+  });
+
   testWithDatabase('a new category is listed by its Bangla name', (
     tester,
     db,

@@ -389,38 +389,47 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
                         ? tr('Enter a name')
                         : null,
                   ),
-                  if (_asksBangla)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: TextFormField(
-                        key: const ValueKey('category-bangla-name'),
-                        controller: _bangla,
-                        textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {}),
-                        inputFormatters: [
-                          LengthLimitingTextInputFormatter(
-                            CategoriesRepository.maxNameLength,
+                  // One place in the list for what comes and goes: a child
+                  // more would move the icon picker and empty its search.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_asksBangla)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: TextFormField(
+                            key: const ValueKey('category-bangla-name'),
+                            controller: _bangla,
+                            textInputAction: TextInputAction.done,
+                            onChanged: (_) => setState(() {}),
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(
+                                CategoriesRepository.maxNameLength,
+                              ),
+                            ],
+                            decoration: InputDecoration(
+                              labelText: tr('Name in Bangla (optional)'),
+                              helperText: tr(
+                                'Shown when the app is in Bangla.',
+                              ),
+                              helperMaxLines: 2,
+                            ),
                           ),
-                        ],
-                        decoration: InputDecoration(
-                          labelText: tr('Name in Bangla (optional)'),
-                          helperText: tr('Shown when the app is in Bangla.'),
-                          helperMaxLines: 2,
                         ),
-                      ),
-                    ),
-                  if (_suggestion case final suggested?)
-                    _ParentSuggestionBanner(
-                      parent: suggested,
-                      onApply: () => setState(() {
-                        _parentId = suggested.id;
-                        // A new category looks like the group it joins.
-                        if (_icon == 'category') _icon = suggested.icon;
-                        if (_color == defaultCategoryColor) {
-                          _color = suggested.color;
-                        }
-                      }),
-                    ),
+                      if (_suggestion case final suggested?)
+                        _ParentSuggestionBanner(
+                          parent: suggested,
+                          onApply: () => setState(() {
+                            _parentId = suggested.id;
+                            // A new category looks like the group it joins.
+                            if (_icon == 'category') _icon = suggested.icon;
+                            if (_color == defaultCategoryColor) {
+                              _color = suggested.color;
+                            }
+                          }),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 20),
                   SegmentedButton<CategoryType>(
                     showSelectedIcon: false,
