@@ -362,6 +362,17 @@ void main() {
 
       await longPressLoan(tester, id);
       await tapKey(tester, 'loan-action-payment');
+      // The amount filled in is selected, so typing replaces it.
+      expect(
+        tester.widget<TextFormField>(loanField('Amount')).controller!.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      );
+      await enterField(tester, 'Amount', '1001');
+      await tester.pumpAndSettle();
+      expect(
+        textOf(tester, 'result-line'),
+        'That is more than what is left to pay.',
+      );
       await enterField(tester, 'Amount', '400');
       await tester.pumpAndSettle();
       expect(textOf(tester, 'result-line'), '৳600.00 will be left after this.');

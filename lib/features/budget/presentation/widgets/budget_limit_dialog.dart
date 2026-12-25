@@ -58,10 +58,8 @@ class BudgetLimitDialog extends StatefulWidget {
 
 class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _amount = TextEditingController(
-    text: widget.initialAmount == null
-        ? ''
-        : poishaToInput(widget.initialAmount!),
+  late final _amount = filledIn(
+    widget.initialAmount == null ? '' : poishaToInput(widget.initialAmount!),
   );
   late int? _categoryId = widget.categoryChoices
       ?.where((choice) => choice.id == widget.initialCategoryId)

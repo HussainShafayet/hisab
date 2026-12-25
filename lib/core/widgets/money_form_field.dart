@@ -4,6 +4,17 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/transactions/presentation/widgets/amount_calculator_sheet.dart';
 
+/// A controller that starts with [text] all selected, for a field that has the
+/// cursor from the start: the first digit typed replaces what was filled in.
+TextEditingController filledIn(String text) =>
+    TextEditingController.fromValue(allSelected(text));
+
+/// [text] with all of it selected.
+TextEditingValue allSelected(String text) => TextEditingValue(
+  text: text,
+  selection: TextSelection(baseOffset: 0, extentOffset: text.length),
+);
+
 /// A text field for an amount in taka (or dollars, with [prefix]). Typed text
 /// is read back with `parseTakaToPoisha`, which reads any amount with two
 /// decimals. A calculator button after the number adds things up, unless the

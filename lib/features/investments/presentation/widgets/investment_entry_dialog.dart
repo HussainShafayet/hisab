@@ -92,14 +92,14 @@ class _EntryDialogState extends ConsumerState<_EntryDialog> {
   void _useOwner(OthersMoney owner) {
     _owner = owner;
     _note.text = owner.person;
-    _amount.text = poishaToInput(owner.held);
+    _amount.value = allSelected(poishaToInput(owner.held));
   }
 
   /// Starts the share at all that is left of [source], paid from the account
   /// the profit came into.
   void _useSource(ShareableProfit source) {
     _source = source;
-    _amount.text = poishaToInput(source.left);
+    _amount.value = allSelected(poishaToInput(source.left));
     _accountId = source.entry.accountId;
   }
 
@@ -426,8 +426,8 @@ class _ValueDialog extends ConsumerStatefulWidget {
 
 class _ValueDialogState extends ConsumerState<_ValueDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _value = TextEditingController(
-    text: widget.item.investment.currentValue == null
+  late final _value = filledIn(
+    widget.item.investment.currentValue == null
         ? ''
         : poishaToInput(widget.item.investment.currentValue!),
   );

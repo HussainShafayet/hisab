@@ -352,7 +352,9 @@ class TransactionsRepository {
       final usage = await _db.transactionsDao.categoryUsage(type, since: since);
       final frequent = [
         for (final category in sortCategoriesByUsage(tree, usage))
-          if (usage.containsKey(category.id)) category.id,
+          if (usage.containsKey(category.id) &&
+              !notPickedByHand.contains(category.name))
+            category.id,
       ].take(maxFrequentCategories).toList();
       return (tree: tree, frequent: frequent);
     }

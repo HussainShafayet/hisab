@@ -1905,15 +1905,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// the first groups of the list, so a new person has a grid too. The app's
   /// own ones for loans and corrections are never picked by hand.
   List<Category> _quickCategories() {
-    const notByHand = {
-      balanceAdjustmentCategoryName,
-      loanCategoryName,
-      investmentCategoryName,
-      investmentProfitCategoryName,
-    };
     final usable = [
       for (final c in _data.options.categoriesFor(_type))
-        if (!c.isArchived && !notByHand.contains(c.name)) c,
+        if (!c.isArchived && !notPickedByHand.contains(c.name)) c,
     ];
     final byId = {for (final c in usable) c.id: c};
     final often = [

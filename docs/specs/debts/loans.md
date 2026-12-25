@@ -166,4 +166,6 @@ Under a person's name the loan list says who owes whom, the day it was given and
 - **What comes of it** (`ResultLine`, `lib/core/widgets/result_line.dart`): under the amount of *Add a payment*, what will be
   left ("৳600.00 will be left after this." / "This clears the loan."), with the
   chips *All of it* and *Half* (whole taka, rounded up). Under a late fee, what I
-  will owe in all. Nothing when the payment is more than what is left.
+  will owe in all. A payment that is more
+  than what is left says so at once, in red. The amount filled in is selected, so
+  typing replaces it.

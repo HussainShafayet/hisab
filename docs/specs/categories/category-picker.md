@@ -11,6 +11,8 @@ search, the ones used most, and the tree.
 - Search field on top. Typing filters the whole tree to the categories whose
   path contains the text (case-insensitive), as a flat list with the path
   under each name. Searching "food" therefore also lists what is inside Food.
+- (The app's own ones for loans, investments and corrections are never among
+  them: `notPickedByHand`.)
 - "Frequently used": up to six categories used most in the last 90 days, as
   chips. Hidden while searching and when nothing was used.
 - "All categories": the tree. Categories with others inside have an arrow
