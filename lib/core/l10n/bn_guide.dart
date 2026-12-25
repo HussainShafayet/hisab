@@ -139,6 +139,7 @@ const bnGuide = <String, String>{
   'Spending by category lists the biggest first, each with a bar of its share, a bar chart compares income and expense over the last months, and a list shows the biggest expenses. The Expense / Income choice on that card also changes the list of categories below it. With nothing in the period before, no comparison is shown.': 'ক্যাটাগরি অনুযায়ী খরচের তালিকায় বড়টা আগে থাকে, প্রতিটার সঙ্গে তার ভাগের একটি বার। আরেকটি বার চার্টে গত কয়েক মাসের আয়-খরচের তুলনা, আর একটি তালিকায় সবচেয়ে বড় খরচগুলো দেখা যায়। ওই কার্ডের খরচ / আয় বাছাই নিচের ক্যাটাগরি তালিকাও বদলায়। আগের সময়ে কিছু না থাকলে তুলনা দেখানো হয় না।',
   'The category tree card shows each group with everything inside it added up.':
       'ক্যাটাগরি-গাছের কার্ডে প্রতিটি গ্রুপ তার ভেতরের সবকিছু যোগ করে দেখায়।',
+  'Total balance over time (in Standard and Full) is a line through the last six months: it tells whether your money grows or shrinks. Touch a point to see the amount.': 'মোট ব্যালান্সের ওঠানামা (মাঝারি আর পুরো মোডে) গত ছয় মাসের একটি রেখা: আপনার টাকা বাড়ছে না কমছে তা বলে। কোনো বিন্দুতে চাপলে সেই অঙ্ক দেখায়।',
   'Transfers and balance corrections are left out, so they never inflate your income or expense.': 'ট্রান্সফার ও ব্যালেন্স মেলানোর হিসাব বাদ যায়, তাই আয় বা খরচ ফুলে ওঠে না।',
   'Dhar and baki: money you lent and money you borrowed.':
       'ধার ও বাকি: যা ধার দিয়েছেন আর যা ধার নিয়েছেন।',

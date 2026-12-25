@@ -416,6 +416,12 @@ void main() {
 
       final rent = find.byKey(ValueKey('top-${d.rentExpense}'));
       final transport = find.byKey(ValueKey('top-${d.transportExpense}'));
+      await tester.scrollUntilVisible(
+        transport,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
       expect(
         find.descendant(of: rent, matching: find.text('4 Oct · Cash')),
         findsOneWidget,

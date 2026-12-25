@@ -16,6 +16,7 @@ import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/core/widgets/year_switcher.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
+import 'package:hishab/features/reports/presentation/widgets/balance_history_card.dart';
 import 'package:hishab/features/reports/presentation/widgets/year_cards.dart';
 import 'package:hishab/features/reports/domain/report_data.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
@@ -286,6 +287,7 @@ class _ReportContentState extends State<_ReportContent> {
         if (widget.extras)
           AccountBreakdownCard(accounts: data.accounts, range: data.range),
         if (!isYear) IncomeExpenseBarCard(months: data.months),
+        if (widget.extras) const BalanceHistoryCard(),
         TopExpensesCard(items: data.topExpenses),
       ].indexed)
         arriving(index, card),

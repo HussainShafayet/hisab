@@ -114,7 +114,8 @@ String featureHelp(AppFeature feature) => switch (feature) {
   AppFeature.creditCards => tr('Card limit, bill day and bill reminders.'),
   AppFeature.zakat => tr('How much zakat is due'),
   AppFeature.reportsExtras => tr(
-    'The year view, spending by account, income by category, savings rate.',
+    'The year view, total balance over time, spending by account, income by '
+    'category, savings rate.',
   ),
   AppFeature.moneyLasts => tr('How many days your money lasts at this pace.'),
   AppFeature.homeShortcuts => tr('A row of quick buttons on Home.'),

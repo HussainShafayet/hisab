@@ -1,7 +1,9 @@
 import 'package:hishab/core/database/app_database.dart';
 import 'package:hishab/core/utils/dates.dart';
+import 'package:hishab/features/accounts/data/accounts_repository.dart';
 import 'package:hishab/features/categories/data/category_mapper.dart';
 import 'package:hishab/features/reports/domain/account_total.dart';
+import 'package:hishab/features/reports/domain/balance_point.dart';
 import 'package:hishab/features/reports/domain/category_branch.dart';
 import 'package:hishab/features/reports/domain/category_total.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
@@ -29,6 +31,33 @@ class ReportsRepository {
       range.end,
     );
     return PeriodTotals(income: sums.income, expense: sums.expense);
+  }
+
+  /// The total balance at the end of each of the last [count] months, oldest
+  /// first; the last one is the balance now, the same as on Home. It starts at
+  /// the first month with an entry. Counted back from today's accounts, so an
+  /// account put away since is not in it.
+  Future<List<BalancePoint>> balanceHistory(
+    DateTime now, {
+    int count = chartMonths,
+  }) async {
+    final first = await firstEntryDate();
+    if (first == null) return const [];
+    final total = await AccountsRepository(_db).totalBalance();
+    final current = monthStart(now);
+    final oldest = monthStart(first.toLocal());
+    return [
+      for (var i = count - 1; i >= 0; i--)
+        if (addMonths(current, -i) case final month
+            when !month.isBefore(oldest))
+          BalancePoint(
+            month: month,
+            balance: i == 0
+                ? total
+                : total -
+                      await _db.reportsDao.netChangeSince(addMonths(month, 1)),
+          ),
+    ];
   }
 
   /// The day of the oldest income or expense written down, or null.

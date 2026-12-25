@@ -105,8 +105,7 @@ const bnModes = <String, String>{
       'যা বাকি থাকে তা পরের মাসে নেওয়া, খরচের গতি, "কিনতে পারব?"।',
   'Card limit, bill day and bill reminders.':
       'কার্ডের লিমিট, বিলের দিন আর বিলের রিমাইন্ডার।',
-  'The year view, spending by account, income by category, savings rate.':
-      'বছরের হিসাব, অ্যাকাউন্ট ধরে খরচ, ক্যাটেগরি ধরে আয়, সঞ্চয়ের হার।',
+  'The year view, total balance over time, spending by account, income by category, savings rate.': 'বছরের হিসাব, মোট ব্যালান্সের ওঠানামা, অ্যাকাউন্ট ধরে খরচ, ক্যাটেগরি ধরে আয়, সঞ্চয়ের হার।',
   'How many days your money lasts at this pace.':
       'এই হারে খরচ করলে টাকা কত দিন চলবে।',
   'A row of quick buttons on Home.': 'হোমে দ্রুত বোতামের একটি সারি।',

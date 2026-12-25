@@ -57,6 +57,30 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     return row.readNullable<DateTime>('first_date');
   }
 
+  /// By how much everything dated [from] or later changed the total balance:
+  /// income and expense, balance corrections, and money moved between an
+  /// account that counts in the total and one that does not.
+  Future<int> netChangeSince(DateTime from) async {
+    final income = TransactionType.income.name;
+    final expense = TransactionType.expense.name;
+    final transfer = TransactionType.transfer.name;
+    const counted =
+        '(SELECT id FROM accounts WHERE include_in_total = 1 '
+        'AND is_archived = 0)';
+    final row = await customSelect(
+      'SELECT COALESCE(SUM('
+      "CASE WHEN type = '$income' AND account_id IN $counted THEN amount "
+      "WHEN type IN ('$expense', '$transfer') AND account_id IN $counted "
+      'THEN -amount ELSE 0 END + '
+      "CASE WHEN type = '$transfer' AND to_account_id IN $counted "
+      'THEN amount ELSE 0 END), 0) AS net '
+      'FROM transactions WHERE date >= ?',
+      variables: [Variable.withDateTime(from)],
+      readsFrom: {transactions, attachedDatabase.accounts},
+    ).getSingle();
+    return row.read<int>('net');
+  }
+
   /// Expenses grouped by top-level category, biggest first. The spending of
   /// a sub-category, at any depth, counts for the top-level category it is in.
   Future<List<CategoryTotalRow>> expenseByCategory(
