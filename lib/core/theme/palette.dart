@@ -52,4 +52,9 @@ abstract final class Palette {
   static const badgeGold = Color(0xFFB26A00);
   static const badgeRed = Color(0xFFC62828);
   static const badgeSlate = Color(0xFF546E7A);
+
+  /// Ink on the white paper of a report made into a PDF.
+  static const printInk = Color(0xFF1B2420);
+  static const printSoft = Color(0xFF5B6661);
+  static const printLine = Color(0xFFD9DEDB);
 }

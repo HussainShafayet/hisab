@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/date_range_picker.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/motion.dart';
@@ -20,12 +22,14 @@ import 'package:hishab/features/reports/presentation/widgets/balance_history_car
 import 'package:hishab/features/reports/presentation/widgets/year_cards.dart';
 import 'package:hishab/features/reports/domain/report_data.dart';
 import 'package:hishab/features/reports/presentation/providers/reports_providers.dart';
+import 'package:hishab/features/reports/presentation/report_pdf.dart';
 import 'package:hishab/features/reports/presentation/widgets/category_tree_card.dart';
 import 'package:hishab/features/reports/presentation/widgets/highlights_card.dart';
 import 'package:hishab/features/reports/presentation/widgets/report_cards.dart';
 import 'package:hishab/features/help/presentation/widgets/help_button.dart';
 import 'package:hishab/features/settings/domain/app_features.dart';
 import 'package:hishab/features/settings/presentation/providers/feature_providers.dart';
+import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 
 /// Where the money went: totals, spending by category, income against expense
 /// over the last months, and the biggest expenses. For a month, or any range
@@ -59,6 +63,41 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     if (picked != null && mounted) setState(() => _custom = picked);
   }
 
+  /// While the PDF is being made; a second tap waits for it.
+  bool _making = false;
+
+  /// Makes the report that is on the screen into a PDF and opens the share
+  /// sheet. Income that is hidden on the screen stays out of the file.
+  Future<void> _sharePdf(DateRange range, String period) async {
+    if (_making) return;
+    setState(() => _making = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final data = await ref.read(reportProvider(range).future);
+      final bytes = await buildReportPdf(
+        data,
+        period: period,
+        madeAt: ref.read(clockProvider)(),
+        withIncome: !ref.read(incomeHiddenProvider),
+      );
+      final start = range.start;
+      String two(int n) => '$n'.padLeft(2, '0');
+      await ref
+          .read(fileGatewayProvider)
+          .share(
+            fileName:
+                'taka-gelo-koi-${start.year}-${two(start.month)}-'
+                '${two(start.day)}.pdf',
+            bytes: bytes,
+            mimeType: 'application/pdf',
+          );
+    } on Object {
+      messenger.showError(tr('The PDF could not be made. Try again.'));
+    } finally {
+      if (mounted) setState(() => _making = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
@@ -83,6 +122,22 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         title: Text(tr('Reports')),
         actions: [
           const HelpButton('reports'),
+          if (extras)
+            IconButton(
+              key: const ValueKey('report-pdf'),
+              tooltip: tr('Share as PDF'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: _making || !report.hasValue
+                  ? null
+                  : () => _sharePdf(
+                      range,
+                      _custom != null
+                          ? rangeLabel(range)
+                          : yearMode
+                          ? localizeDigits('$_year')
+                          : monthLabel(_month),
+                    ),
+            ),
           IconButton(
             tooltip: tr('Custom date range'),
             icon: const Icon(Icons.date_range),

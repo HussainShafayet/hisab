@@ -248,6 +248,7 @@ const guideTopics = <GuideTopic>[
         'Tap Year, above the date, to see a whole year. A bar chart shows each month, and a list gives every month its income, expense and what was left. Tap a month in the list to open it.',
         'Under the list: your average per month, the month you spent most and the month you kept most. Averages count only the months that have entries, so a year you began in October is not pulled down by empty months. The year is compared with the year before.',
         'Total balance over time (in Standard and Full) is a line through the last six months: it tells whether your money grows or shrinks. Touch a point to see the amount.',
+        'The PDF button at the top (in Standard and Full) makes the report on the screen into a PDF and opens the share sheet: totals, categories, accounts and the biggest expenses. Income that is hidden on the screen stays out of it.',
         'Transfers and balance corrections are left out, so they never inflate your income or expense.',
       ]),
     ],

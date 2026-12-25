@@ -37,6 +37,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [dashboard](dashboard/) | [Loans up front (Home shortcuts)](dashboard/home-shortcuts.md) | 22 |
 | [metals](metals/) | [Gold & silver](metals/gold-and-silver.md) | 23 |
 | [goals](goals/) | [Eid and festival funds](goals/festival-funds.md) | 24 |
+| [reports](reports/) | [Report as a PDF](reports/pdf-report.md) | 57 |
 | [transactions](transactions/) | [Split an expense over categories](transactions/split-over-categories.md) | 57 |
 | [transactions](transactions/) | [Photo of the receipt](transactions/receipt-photo.md) | 57 |
 | [transactions](transactions/) | [How it felt](transactions/feelings-and-regret.md) | 25 |
