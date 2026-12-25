@@ -1,15 +1,17 @@
-# Bangla font
+# The app's font
 
-Bangla letters, Bangla digits and the taka sign are drawn with **Noto Sans
-Bengali** (Google Fonts), bundled in `assets/fonts/` in four weights (400, 500,
-600, 700).
+All text is drawn with **Anek Bangla** (Ek Type, from Google Fonts), bundled in
+`assets/fonts/` in four weights (400, 500, 600, 700). Until 2026-12-25 only
+Bangla had a font of its own (Noto Sans Bengali) and English used the phone's.
 
 ## Rules
-- It is a fallback: Latin text keeps the phone's own font, and only what that
-  font lacks comes from Noto Sans Bengali (`AppTheme`, `banglaFont`).
-- Every phone shows the same Bangla, whatever its system font is. Nothing is
-  downloaded while the app runs.
+- Bangla, English, both kinds of digits and the taka sign come from the same
+  family (`appFont`, set in `AppTheme`), so a mixed line looks like one hand.
+- Every phone shows the same letters. Nothing is downloaded while the app runs.
+- What the font lacks (emoji, arrows) comes from the phone.
 - Text painted by hand (Takka's coin) names the family itself.
+- The files are fixed weights cut from the variable font at normal width, with
+  only the Bangla, Latin and punctuation letters kept, about 235 KB each.
 - The SIL Open Font License is listed under Open-source licenses.
 
 ## Tests

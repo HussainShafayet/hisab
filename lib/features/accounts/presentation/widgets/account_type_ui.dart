@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 
 extension AccountTypeUi on AccountType {
@@ -13,11 +14,11 @@ extension AccountTypeUi on AccountType {
 
   /// The color of the account's card. Dark enough for white text on it.
   Color get color => switch (this) {
-    AccountType.cash => const Color(0xFF2E7D32),
-    AccountType.mobileBanking => const Color(0xFFAD1457),
-    AccountType.bank => const Color(0xFF1565C0),
-    AccountType.card => const Color(0xFF5E35B1),
-    AccountType.creditCard => const Color(0xFFD84315),
+    AccountType.cash => Palette.cash,
+    AccountType.mobileBanking => Palette.mobileBanking,
+    AccountType.bank => Palette.bank,
+    AccountType.card => Palette.debitCard,
+    AccountType.creditCard => Palette.creditCard,
   };
 
   IconData get icon => switch (this) {

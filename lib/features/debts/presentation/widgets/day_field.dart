@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:intl/intl.dart';
 
 /// A day that can be picked, and cleared when it is optional.
@@ -25,7 +26,7 @@ class DayField extends StatelessWidget {
     final day = value;
     return InkWell(
       onTap: onPick,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: Corners.small,
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,

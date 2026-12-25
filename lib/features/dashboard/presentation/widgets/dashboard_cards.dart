@@ -10,6 +10,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/percent.dart';
 import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
@@ -327,18 +328,22 @@ class WalletStrip extends ConsumerWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         itemCount: accounts.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) => SizedBox(
           width: walletCardWidth(MediaQuery.sizeOf(context).width),
-          child: AccountCard(
-            account: accounts[index].account,
-            balance: accounts[index].balance,
-            hideBalance: hideBalances,
-            // The strip has a fixed height, and the allowance is on the
-            // account's page.
-            showAllowance: false,
-            onTap: () =>
-                context.push(AppRoutes.editAccount(accounts[index].account.id)),
+          child: CardFlight(
+            tag: 'account-${accounts[index].account.id}',
+            child: AccountCard(
+              account: accounts[index].account,
+              balance: accounts[index].balance,
+              hideBalance: hideBalances,
+              // The strip has a fixed height, and the allowance is on the
+              // account's page.
+              showAllowance: false,
+              onTap: () => context.push(
+                AppRoutes.editAccount(accounts[index].account.id),
+              ),
+            ),
           ),
         ),
       ),

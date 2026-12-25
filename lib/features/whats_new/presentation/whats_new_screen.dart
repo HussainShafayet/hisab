@@ -58,7 +58,7 @@ class _WhatsNewScreenState extends ConsumerState<WhatsNewScreen> {
                               size: 20,
                               color: theme.colorScheme.primary,
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Expanded(child: Text(line)),
                           ],
                         ),

@@ -90,7 +90,7 @@ class GoalTile extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               GrowingBar(
                 value: item.fraction,
                 minHeight: 6,

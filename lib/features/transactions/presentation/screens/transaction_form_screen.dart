@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
@@ -1458,7 +1459,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
                 size: 18,
                 color: theme.colorScheme.primary,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
                   _notice!,
@@ -1800,7 +1801,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
           ? Colors.transparent
           : theme.colorScheme.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: Corners.small,
         side: dashed
             ? BorderSide(color: theme.colorScheme.outline)
             : BorderSide.none,
@@ -2079,7 +2080,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
     return Material(
       color: theme.colorScheme.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: Corners.card,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('category-field'),
@@ -2297,7 +2298,7 @@ class _ChooseTile extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(64),
         alignment: Alignment.centerLeft,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: Corners.card),
         side: BorderSide(color: theme.colorScheme.outline),
       ),
     );
@@ -2354,7 +2355,7 @@ class _AmountInput extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: Corners.card,
             ),
             padding: const EdgeInsets.only(left: 16, right: 4),
             child: Row(

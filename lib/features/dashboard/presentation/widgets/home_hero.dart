@@ -4,37 +4,41 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
 import 'package:hishab/core/theme/hero_gradient.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
+import 'package:hishab/core/utils/percent.dart';
 import 'package:hishab/core/widgets/card_art.dart';
 import 'package:hishab/core/widgets/motion.dart';
+import 'package:hishab/core/widgets/stream_river.dart';
 import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_cards.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
+import 'package:hishab/features/reports/domain/category_total.dart';
 import 'package:hishab/features/reports/domain/period_totals.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/hidden_income.dart';
-import 'package:intl/intl.dart';
 
-const _soft = Color(0xCCFFFFFF);
+const _soft = Palette.heroSoft;
 
 /// The ring's color on the card's dark teal, which is the same in both themes.
 Color heroRingColor(BudgetLevel level) => switch (level) {
-  BudgetLevel.ok => const Color(0xFFFFD166),
-  BudgetLevel.warning => const Color(0xFFFFB74D),
-  BudgetLevel.over => const Color(0xFFFF9E94),
+  BudgetLevel.ok => Palette.gold,
+  BudgetLevel.warning => Palette.heroWarning,
+  BudgetLevel.over => Palette.heroOver,
 };
 
 /// The top of Home: what all accounts hold, what came and went this month, the
-/// budget as a ring, and the spending of each day as a line.
+/// budget as a ring, and where the money went as a river.
 class HomeHeroCard extends ConsumerWidget {
   const HomeHeroCard({
     required this.balance,
     required this.totals,
     required this.budget,
-    required this.dailyExpense,
-    required this.month,
+    required this.categories,
     super.key,
   });
 
@@ -42,11 +46,8 @@ class HomeHeroCard extends ConsumerWidget {
   final PeriodTotals totals;
   final BudgetItem? budget;
 
-  /// Spent on each day of the month up to today, in poisha.
-  final List<int> dailyExpense;
-
-  /// The first day of the month.
-  final DateTime month;
+  /// The categories with the most spending this month, the most first.
+  final List<CategoryTotal> categories;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +56,7 @@ class HomeHeroCard extends ConsumerWidget {
     final incomeHidden = ref.watch(incomeHiddenProvider);
     final big = theme.textTheme.displaySmall?.tabular.copyWith(
       fontWeight: FontWeight.w700,
-      color: balance < 0 && !hidden ? const Color(0xFFFFE082) : Colors.white,
+      color: balance < 0 && !hidden ? Palette.heroLow : Colors.white,
     );
     final flowStyle = theme.textTheme.titleSmall?.tabular.copyWith(
       fontWeight: FontWeight.w600,
@@ -80,7 +81,7 @@ class HomeHeroCard extends ConsumerWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: _soft),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             fit(
               hidden
                   ? Text(
@@ -107,7 +108,7 @@ class HomeHeroCard extends ConsumerWidget {
         sheen: true,
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: Corners.hero,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => context.push(AppRoutes.accounts),
@@ -160,7 +161,7 @@ class HomeHeroCard extends ConsumerWidget {
                                     )
                                   : AnimatedAmount(poisha: balance, style: big),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Wrap(
                               spacing: 16,
                               runSpacing: 4,
@@ -168,7 +169,7 @@ class HomeHeroCard extends ConsumerWidget {
                                 flow(
                                   tr('In'),
                                   totals.income,
-                                  const Color(0xFFC8F5CE),
+                                  Palette.heroIncome,
                                   covered: incomeHidden
                                       ? HiddenIncome(
                                           spent: spentShare(
@@ -184,7 +185,7 @@ class HomeHeroCard extends ConsumerWidget {
                                 flow(
                                   tr('Out'),
                                   totals.expense,
-                                  const Color(0xFFFFD0CB),
+                                  Palette.heroExpense,
                                 ),
                               ],
                             ),
@@ -195,11 +196,14 @@ class HomeHeroCard extends ConsumerWidget {
                       _BudgetRing(budget: budget),
                     ],
                   ),
-                  if (dailyExpense.length > 1 &&
-                      dailyExpense.any((amount) => amount > 0))
+                  if (totals.expense > 0 && categories.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 12, right: 12),
-                      child: _SpendingLine(days: dailyExpense, month: month),
+                      child: _MoneyRiver(
+                        spent: totals.expense,
+                        categories: categories,
+                        hidden: hidden,
+                      ),
                     ),
                 ],
               ),
@@ -230,7 +234,7 @@ class _BudgetRing extends StatelessWidget {
       child: MergeSemantics(
         child: InkWell(
           key: const ValueKey('budget-ring'),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Corners.card,
           onTap: () => context.go(AppRoutes.budget),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -261,7 +265,7 @@ class _BudgetRing extends StatelessWidget {
                                       value: value,
                                       strokeWidth: 8,
                                       color: heroRingColor(item.progress.level),
-                                      backgroundColor: const Color(0x33FFFFFF),
+                                      backgroundColor: Palette.heroTrack,
                                     ),
                               ),
                             ),
@@ -303,116 +307,66 @@ class _BudgetRing extends StatelessWidget {
   }
 }
 
-/// The spending of each day of the month as a line.
-class _SpendingLine extends StatelessWidget {
-  const _SpendingLine({required this.days, required this.month});
+/// Where the month's money went, as a river: the biggest categories and the
+/// rest together. Without the shares while the balances are hidden.
+class _MoneyRiver extends StatelessWidget {
+  const _MoneyRiver({
+    required this.spent,
+    required this.categories,
+    required this.hidden,
+  });
 
-  final List<int> days;
-  final DateTime month;
+  final int spent;
+  final List<CategoryTotal> categories;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.labelSmall?.copyWith(color: _soft);
+    final named = [
+      for (final category in categories)
+        if (category.total > 0) category,
+    ];
+    final rest = spent - named.fold<int>(0, (sum, c) => sum + c.total);
+
+    RiverArm arm(int amount, Color color, String label, Widget mark) =>
+        RiverArm(
+          amount: amount,
+          color: Color.lerp(color, Colors.white, 0.35)!,
+          label: label,
+          mark: mark,
+          note: hidden ? null : formatPercent(amount, spent),
+        );
+
     return Semantics(
-      label: tr('Spending of each day this month'),
-      child: Column(
-        children: [
-          SizedBox(
-            key: const ValueKey('hero-line'),
-            height: 44,
-            width: double.infinity,
-            child: AnimatedFraction(
-              value: 1,
-              builder: (context, drawn) =>
-                  CustomPaint(painter: _LinePainter(days, drawn)),
+      key: const ValueKey('hero-river'),
+      container: true,
+      label: tr('Where this month\'s money went'),
+      child: StreamRiver(
+        arms: [
+          for (final category in named)
+            arm(
+              category.total,
+              Color(category.color),
+              category.name,
+              CategoryAvatar(
+                icon: category.icon,
+                color: category.color,
+                radius: 10,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          ExcludeSemantics(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              // The middle one is the long one. Each may shorten, so the three
-              // fit with big letters.
-              children: [
-                for (final (flex, align, text) in [
-                  (1, TextAlign.start, DateFormat('d MMM').format(month)),
-                  (2, TextAlign.center, tr('Spending each day')),
-                  (1, TextAlign.end, tr('Today')),
-                ])
-                  Expanded(
-                    flex: flex,
-                    child: Text(
-                      localizeDigits(text),
-                      textAlign: align,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: small,
-                    ),
-                  ),
-              ],
+          if (rest > 0)
+            arm(
+              rest,
+              Palette.silverMetal,
+              tr('Others'),
+              const CircleAvatar(
+                radius: 10,
+                backgroundColor: Palette.heroTrack,
+                child: Icon(Icons.more_horiz, size: 12, color: Colors.white),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
-}
-
-class _LinePainter extends CustomPainter {
-  const _LinePainter(this.days, this.drawn);
-
-  final List<int> days;
-
-  /// How much of the line is there, from the left: 0 (none) to 1 (all).
-  final double drawn;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final top = days.reduce((a, b) => a > b ? a : b);
-    if (drawn <= 0 || top <= 0 || days.length < 2) return;
-    // Room for the dot of today at the edge.
-    const edge = 4.0;
-    Offset point(int i) => Offset(
-      edge + (size.width - 2 * edge) * i / (days.length - 1),
-      size.height - edge - (size.height - 2 * edge) * days[i] / top,
-    );
-    final path = Path()..moveTo(point(0).dx, point(0).dy);
-    for (var i = 1; i < days.length; i++) {
-      path.lineTo(point(i).dx, point(i).dy);
-    }
-    final metric = path.computeMetrics().first;
-    final length = metric.length * drawn;
-    // The dot runs ahead of the line and stops at today.
-    final tip = metric.getTangentForOffset(length)?.position ?? point(0);
-    final line = metric.extractPath(0, length);
-    final ground = Path.from(line)
-      ..lineTo(tip.dx, size.height)
-      ..lineTo(point(0).dx, size.height)
-      ..close();
-    canvas
-      ..drawPath(
-        ground,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x4D8FE8D8), Color(0x008FE8D8)],
-          ).createShader(Offset.zero & size),
-      )
-      ..drawPath(
-        line,
-        Paint()
-          ..color = const Color(0xFF8FE8D8)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawCircle(tip, edge, Paint()..color = const Color(0xFFFFD166));
-  }
-
-  @override
-  bool shouldRepaint(_LinePainter old) =>
-      old.days != days || old.drawn != drawn;
 }

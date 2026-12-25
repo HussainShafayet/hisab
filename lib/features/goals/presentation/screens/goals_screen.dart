@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
@@ -100,13 +101,16 @@ class GoalsScreen extends ConsumerWidget {
             var index = 0;
             Widget tile(GoalWithSaved item) => arriving(
               ++index,
-              GoalTile(
-                key: ValueKey('goal-${item.goal.id}'),
-                item: item,
-                today: today,
-                onTap: () => context.push(AppRoutes.goal(item.goal.id)),
-                onEdit: () => context.push(AppRoutes.editGoal(item.goal.id)),
-                onDelete: () => deleteGoalWithUndo(context, ref, item),
+              CardFlight(
+                tag: 'goal-${item.goal.id}',
+                child: GoalTile(
+                  key: ValueKey('goal-${item.goal.id}'),
+                  item: item,
+                  today: today,
+                  onTap: () => context.push(AppRoutes.goal(item.goal.id)),
+                  onEdit: () => context.push(AppRoutes.editGoal(item.goal.id)),
+                  onDelete: () => deleteGoalWithUndo(context, ref, item),
+                ),
               ),
             );
             return ListView(

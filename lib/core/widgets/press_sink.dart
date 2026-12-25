@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/motion.dart';
 
 /// [child] sinks a little under the finger and comes back when it lifts, so a
@@ -42,7 +43,7 @@ class _PressSinkState extends State<PressSink> {
       onPointerCancel: (_) => _release(),
       child: AnimatedScale(
         scale: _downAt == null ? 1 : 0.96,
-        duration: const Duration(milliseconds: 120),
+        duration: Motion.quick,
         curve: Curves.easeOut,
         child: widget.child,
       ),

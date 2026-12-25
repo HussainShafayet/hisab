@@ -1,3 +1,4 @@
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/core/widgets/motion.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
@@ -134,7 +135,7 @@ class OverallBudgetCard extends StatelessWidget {
                           value: value,
                           strokeWidth: 12,
                           color: ring,
-                          backgroundColor: const Color(0x33FFFFFF),
+                          backgroundColor: Palette.heroTrack,
                         ),
                       ),
                     ),
@@ -172,7 +173,7 @@ class OverallBudgetCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         const Icon(
                           Icons.edit_outlined,
                           size: 16,
@@ -202,7 +203,7 @@ class OverallBudgetCard extends StatelessWidget {
                       style: small,
                     ),
                     if (pace != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       HeroChip(
                         Text(
                           switch (pace) {
@@ -212,7 +213,7 @@ class OverallBudgetCard extends StatelessWidget {
                           },
                           key: const ValueKey('overall-pace'),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: const Color(0xFF3A2A00),
+                            color: Palette.onPill,
                           ),
                         ),
                         background: pace == BudgetPace.fast
@@ -398,7 +399,7 @@ class CategoryBudgetTile extends StatelessWidget {
                       key: ValueKey('carried-${item.categoryId}'),
                       style: muted,
                     ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   BudgetProgressBar(progress: progress),
                   Row(
                     children: [
@@ -532,7 +533,7 @@ class UnbudgetedCard extends StatelessWidget {
       key: const ValueKey('budget-unbudgeted'),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       // Amber, so it reads as something still to do.
-      color: dark ? const Color(0xFF3A2E14) : const Color(0xFFFFF4D6),
+      color: dark ? Palette.noteDark : Palette.noteLight,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

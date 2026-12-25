@@ -141,7 +141,7 @@ class _TakkaPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontFamily: banglaFont,
+          fontFamily: appFont,
           fontSize: fontSize,
           fontWeight: FontWeight.w800,
           color: Color(argb),

@@ -165,7 +165,7 @@ class _Figures extends StatelessWidget {
             minHeight: 6,
             color: safe.isOverToday ? expense : null,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             tr('{share} a day · {spent} spent today', {
               'share': formatPoisha(safe.perDay),

@@ -677,7 +677,7 @@ class _FormNote extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.sync, size: 16, color: color),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               '${tr('Google Form')} · $text',

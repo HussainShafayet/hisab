@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/motion.dart';
 
 /// A progress bar with rounded ends that fills up to [value] when it first
@@ -32,7 +33,7 @@ class GrowingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedFraction(
       value: value,
-      duration: const Duration(milliseconds: 700),
+      duration: Motion.grow,
       builder: (context, shown) => ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: LinearProgressIndicator(

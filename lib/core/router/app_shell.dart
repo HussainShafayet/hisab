@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
+import 'package:hishab/core/widgets/haptics.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 
 /// Frame around the five main tabs: bottom navigation plus the global
@@ -32,11 +33,14 @@ class AppShell extends StatelessWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // Tapping the active tab again returns to that tab's root screen.
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        onDestinationSelected: (index) {
+          Haptics.pick();
+          navigationShell.goBranch(
+            index,
+            // Tapping the active tab again returns to that tab's root screen.
+            initialLocation: index == navigationShell.currentIndex,
+          );
+        },
         destinations: [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

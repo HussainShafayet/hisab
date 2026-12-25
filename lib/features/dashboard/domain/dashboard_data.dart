@@ -14,7 +14,6 @@ class DashboardData {
     required this.weekExpense,
     required this.topCategories,
     required this.recent,
-    this.dailyExpense = const [],
     this.recentSpent = 0,
     this.historyDays = 0,
   });
@@ -37,9 +36,6 @@ class DashboardData {
 
   /// The three categories with the most spending this month.
   final List<CategoryTotal> topCategories;
-
-  /// Spent on each day of this month up to today, in poisha.
-  final List<int> dailyExpense;
 
   /// What was spent over the [historyDays] full days before today (at most
   /// 30, and not before the first entry), in poisha: the base of "how long

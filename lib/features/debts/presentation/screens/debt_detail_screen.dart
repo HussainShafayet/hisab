@@ -8,6 +8,7 @@ import 'package:hishab/core/theme/tabular_figures.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 import 'package:hishab/core/widgets/art_card.dart';
@@ -91,7 +92,17 @@ class DebtDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(debtProvider(debtId));
+    final loaded = ref.watch(debtProvider(debtId));
+    // The page opens with what the list behind it knows, until its own data is
+    // there, so the card can fly over.
+    final known = loaded.isLoading && !loaded.hasValue
+        ? ref
+              .watch(debtsProvider)
+              .value
+              ?.where((d) => d.debt.id == debtId)
+              .firstOrNull
+        : null;
+    final item = known == null ? loaded : AsyncData<DebtItem?>(known);
     final payments =
         ref.watch(debtPaymentsProvider(debtId)).value ?? const <DebtPayment>[];
     final charges =
@@ -152,85 +163,93 @@ class DebtDetailScreen extends ConsumerWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              ArtCard(
-                icon: Icons.handshake,
-                tone: BadgeTone.teal,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        debtDirectionText(debt.debt.direction),
-                        style: theme.textTheme.labelLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          formatPoisha(debt.remaining),
-                          key: const ValueKey('remaining'),
-                          style: theme.textTheme.displaySmall?.tabular.copyWith(
-                            color: color,
-                            fontWeight: FontWeight.w700,
+              CardFlight(
+                tag: 'loan-$debtId',
+                child: ArtCard(
+                  icon: Icons.handshake,
+                  tone: BadgeTone.teal,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          debtDirectionText(debt.debt.direction),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            formatPoisha(debt.remaining),
+                            key: const ValueKey('remaining'),
+                            style: theme.textTheme.displaySmall?.tabular
+                                .copyWith(
+                                  color: color,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
-                      ),
-                      Text(
-                        lent ? tr('left to get back') : tr('left to pay back'),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 12),
-                      GrowingBar(
-                        value: debt.progress,
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor:
-                            theme.colorScheme.surfaceContainerHighest,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        tr('Paid {paid} of {total}', {
-                          'paid': formatPoisha(debt.paid),
-                          'total': formatPoisha(debt.total),
-                        }),
-                        key: const ValueKey('paid-of-total'),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      if (debt.charged > 0)
                         Text(
-                          tr('Includes {amount} of charges', {
-                            'amount': formatPoisha(debt.charged),
-                          }),
-                          key: const ValueKey('charged-text'),
+                          lent
+                              ? tr('left to get back')
+                              : tr('left to pay back'),
                           style: theme.textTheme.bodySmall,
                         ),
-                      const SizedBox(height: 8),
-                      Text(
-                        (lent ? tr('Lent on {date}') : tr('Borrowed on {date}'))
-                            .replaceAll(
-                              '{date}',
-                              DateFormat('d MMM yyyy')
-                                  .format(debt.debt.openedOn),
-                            ),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                      if (due != null)
-                        Text(
-                          due,
-                          key: const ValueKey('due-text'),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: debt.isOverdue(today)
-                                ? colors.expense
-                                : null,
-                          ),
+                        const SizedBox(height: 12),
+                        GrowingBar(
+                          value: debt.progress,
+                          minHeight: 8,
+                          color: color,
+                          backgroundColor:
+                              theme.colorScheme.surfaceContainerHighest,
                         ),
-                      if (debt.debt.note.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(debt.debt.note),
+                        Text(
+                          tr('Paid {paid} of {total}', {
+                            'paid': formatPoisha(debt.paid),
+                            'total': formatPoisha(debt.total),
+                          }),
+                          key: const ValueKey('paid-of-total'),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (debt.charged > 0)
+                          Text(
+                            tr('Includes {amount} of charges', {
+                              'amount': formatPoisha(debt.charged),
+                            }),
+                            key: const ValueKey('charged-text'),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        const SizedBox(height: 8),
+                        Text(
+                          (lent
+                                  ? tr('Lent on {date}')
+                                  : tr('Borrowed on {date}'))
+                              .replaceAll(
+                                '{date}',
+                                DateFormat('d MMM yyyy')
+                                    .format(debt.debt.openedOn),
+                              ),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        if (due != null)
+                          Text(
+                            due,
+                            key: const ValueKey('due-text'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: debt.isOverdue(today)
+                                  ? colors.expense
+                                  : null,
+                            ),
+                          ),
+                        if (debt.debt.note.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(debt.debt.note),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

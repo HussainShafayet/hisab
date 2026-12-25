@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -86,10 +87,7 @@ class TransactionStatsRow extends StatelessWidget {
 
     Widget fact(Key key, IconData icon, String text) => DecoratedBox(
       key: key,
-      decoration: BoxDecoration(
-        color: heroTile,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: heroTile, borderRadius: Corners.small),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         child: Row(

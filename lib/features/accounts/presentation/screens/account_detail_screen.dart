@@ -10,6 +10,7 @@ import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/month_switcher.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -73,7 +74,10 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
     final now = ref.watchNow();
     final month = _month ?? monthStart(now);
     final accounts = ref.watch(accountsProvider(true));
-    final item = accounts.value
+    // The page opens with what the list behind it knows, until its own data is
+    // there, so the card can fly over.
+    final known = accounts.value ?? ref.watch(accountsProvider(false)).value;
+    final item = known
         ?.where((a) => a.account.id == widget.accountId)
         .firstOrNull;
 
@@ -148,11 +152,14 @@ class _AccountDetailScreenState extends ConsumerState<AccountDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AccountCard(
-                  key: const ValueKey('detail-card'),
-                  account: account,
-                  balance: item.balance,
-                  hideBalance: hidden,
+                CardFlight(
+                  tag: 'account-${account.id}',
+                  child: AccountCard(
+                    key: const ValueKey('detail-card'),
+                    account: account,
+                    balance: item.balance,
+                    hideBalance: hidden,
+                  ),
                 ),
                 if (account.hasDollarAllowance)
                   DollarAllowanceDetails(account: account, today: now),

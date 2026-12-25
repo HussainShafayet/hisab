@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/palette.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
@@ -23,7 +24,7 @@ class DollarAllowanceBar extends ConsumerWidget {
   /// On the screen's own ground instead of a coloured card.
   final bool plain;
 
-  static const _amber = Color(0xFFFFE082);
+  static const _amber = Palette.heroLow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +45,7 @@ class DollarAllowanceBar extends ConsumerWidget {
           ? warn
           : plain
           ? theme.colorScheme.onSurfaceVariant
-          : const Color(0xCCFFFFFF),
+          : Palette.heroSoft,
     );
     final days = allowance.daysUntilReset(ref.read(clockProvider)());
 
@@ -58,7 +59,7 @@ class DollarAllowanceBar extends ConsumerWidget {
           color: strong,
           backgroundColor: plain
               ? theme.colorScheme.surfaceContainerHighest
-              : const Color(0x33FFFFFF),
+              : Palette.heroTrack,
         ),
         const SizedBox(height: 4),
         // Two short texts: side by side when there is room, else the second

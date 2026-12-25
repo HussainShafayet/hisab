@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/palette.dart';
+import 'package:hishab/core/theme/tokens.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/scroll_aware_fab.dart';
 import 'package:hishab/core/widgets/wide_columns.dart';
 import 'package:hishab/features/accounts/domain/balance_audit.dart';
@@ -192,8 +195,8 @@ class _LastCount extends ConsumerWidget {
           FilledButton(
             key: ValueKey('card-count-${account.id}'),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFFFE7B0),
-              foregroundColor: const Color(0xFF3A2A00),
+              backgroundColor: Palette.pill,
+              foregroundColor: Palette.onPill,
             ),
             onPressed: () => context.push(AppRoutes.auditAccount(account.id)),
             child: Text(tr('Count')),
@@ -210,7 +213,7 @@ class _TotalCard extends ConsumerWidget {
   final List<AccountWithBalance> accounts;
 
   static const _white = Colors.white;
-  static const _whiteSoft = Color(0xCCFFFFFF);
+  static const _whiteSoft = Palette.heroSoft;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -267,7 +270,7 @@ class _TotalCard extends ConsumerWidget {
                         textKey: const ValueKey('total-balance'),
                         style: theme.textTheme.displaySmall?.tabular.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: total < 0 ? const Color(0xFFFFE082) : _white,
+                          color: total < 0 ? Palette.heroLow : _white,
                         ),
                       ),
               ),
@@ -284,9 +287,7 @@ class _TotalCard extends ConsumerWidget {
                           }),
                     key: const ValueKey('total-change'),
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: change > 0
-                          ? const Color(0xFF0B3D14)
-                          : const Color(0xFF3A2A00),
+                      color: change > 0 ? Palette.onPillGood : Palette.onPill,
                     ),
                   ),
                   // Green when the month added, as in the design.
@@ -352,13 +353,13 @@ class _ShareBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: ClipRRect(
         key: const ValueKey('share-bar'),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: Corners.tiny,
         child: SizedBox(
           height: 12,
           child: Row(
             children: [
               for (final (index, entry) in slices.indexed) ...[
-                if (index > 0) const SizedBox(width: 3),
+                if (index > 0) const SizedBox(width: 4),
                 Expanded(
                   flex: entry.value,
                   child: ColoredBox(
@@ -465,42 +466,45 @@ class _AccountCardTile extends ConsumerWidget {
                     hidden: hidden,
                   ),
           );
-    return AccountCard(
-      key: ValueKey('account-card-${_account.id}'),
-      account: _account,
-      balance: item.balance,
-      hideBalance: hidden,
-      plain: true,
-      footer: footer,
-      onTap: () => context.push(AppRoutes.accountDetails(_account.id)),
-      trailing: PopupMenuButton<_AccountAction>(
-        icon: Icon(
-          Icons.more_vert,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        onSelected: (action) => _onAction(context, ref, action),
-        itemBuilder: (context) => [
-          PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
-          PopupMenuItem(
-            value: _AccountAction.adjust,
-            // A card owes money, so there is nothing to count on it.
-            child: Text(
-              _account.isCreditCard
-                  ? tr('Adjust balance')
-                  : tr('Check the balance'),
-            ),
+    return CardFlight(
+      tag: 'account-${_account.id}',
+      child: AccountCard(
+        key: ValueKey('account-card-${_account.id}'),
+        account: _account,
+        balance: item.balance,
+        hideBalance: hidden,
+        plain: true,
+        footer: footer,
+        onTap: () => context.push(AppRoutes.accountDetails(_account.id)),
+        trailing: PopupMenuButton<_AccountAction>(
+          icon: Icon(
+            Icons.more_vert,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          if (_account.isArchived)
+          onSelected: (action) => _onAction(context, ref, action),
+          itemBuilder: (context) => [
+            PopupMenuItem(value: _AccountAction.edit, child: Text(tr('Edit'))),
             PopupMenuItem(
-              value: _AccountAction.restore,
-              child: Text(tr('Restore')),
-            )
-          else
-            PopupMenuItem(
-              value: _AccountAction.archive,
-              child: Text(tr('Archive')),
+              value: _AccountAction.adjust,
+              // A card owes money, so there is nothing to count on it.
+              child: Text(
+                _account.isCreditCard
+                    ? tr('Adjust balance')
+                    : tr('Check the balance'),
+              ),
             ),
-        ],
+            if (_account.isArchived)
+              PopupMenuItem(
+                value: _AccountAction.restore,
+                child: Text(tr('Restore')),
+              )
+            else
+              PopupMenuItem(
+                value: _AccountAction.archive,
+                child: Text(tr('Archive')),
+              ),
+          ],
+        ),
       ),
     );
   }

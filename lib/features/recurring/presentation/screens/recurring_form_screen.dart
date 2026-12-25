@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 import 'package:hishab/features/settings/presentation/widgets/masked_amount.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -354,7 +355,7 @@ class _RecurringFormState extends ConsumerState<_RecurringForm> {
                   InkWell(
                     key: const ValueKey('recurring-category'),
                     onTap: _chooseCategory,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: Corners.small,
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: tr('Category'),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/date_labels.dart';
 import 'package:hishab/core/utils/dates.dart';
@@ -246,7 +247,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                   children: [
                     for (var i = 0; i < pages.length; i++)
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: Motion.normal,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         width: i == _page ? 18 : 8,
                         height: 8,
@@ -254,7 +255,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                           color: i == _page
                               ? Theme.of(context).colorScheme.primary
                               : Theme.of(context).colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: Corners.tiny,
                         ),
                       ),
                   ],
@@ -317,7 +318,7 @@ class _Card extends StatelessWidget {
                               end: Alignment.bottomRight,
                               colors: [tint, colors.surface],
                             ),
-                            borderRadius: BorderRadius.circular(28),
+                            borderRadius: Corners.hero,
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(24),
@@ -364,7 +365,7 @@ class _Card extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       Text(
                         tr('Taka Gelo Koi'),
                         style: theme.textTheme.labelLarge?.copyWith(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
 import 'package:hishab/core/theme/tabular_figures.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
@@ -347,7 +348,7 @@ class _SplitBillScreenState extends ConsumerState<SplitBillScreen> {
                   InkWell(
                     key: const ValueKey('split-category'),
                     onTap: _chooseCategory,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: Corners.small,
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: tr('Category of your part'),

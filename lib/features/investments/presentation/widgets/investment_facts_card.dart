@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/theme/finance_colors.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/growing_bar.dart';
@@ -63,7 +64,7 @@ class InvestmentFactsCard extends StatelessWidget {
                 minHeight: 8,
                 color: colors.income,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 facts.recoveredPercent >= 100
                     ? tr('All the money put in is back.')
@@ -143,7 +144,7 @@ class InvestmentFactsCard extends StatelessWidget {
                                       color: month.amount == 0
                                           ? theme.colorScheme.outlineVariant
                                           : colors.income,
-                                      borderRadius: BorderRadius.circular(3),
+                                      borderRadius: Corners.tiny,
                                     ),
                                   ),
                                 ),

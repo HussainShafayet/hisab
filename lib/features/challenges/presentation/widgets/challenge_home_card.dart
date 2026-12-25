@@ -81,7 +81,7 @@ class ChallengeHomeCard extends ConsumerWidget {
                 color: color,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 challengeStatusLine(item, today),
                 key: const ValueKey('challenge-home-status'),

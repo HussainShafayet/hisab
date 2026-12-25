@@ -51,7 +51,7 @@ class _ShotApp extends ConsumerWidget {
   const _ShotApp();
 
   ThemeData _withFallback(ThemeData theme) {
-    const fallback = ['NotoSansBengali'];
+    const fallback = ['AnekBangla'];
     return theme.copyWith(
       textTheme: theme.textTheme.apply(fontFamilyFallback: fallback),
       primaryTextTheme: theme.primaryTextTheme.apply(

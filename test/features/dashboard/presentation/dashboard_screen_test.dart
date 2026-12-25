@@ -102,9 +102,26 @@ void main() {
       // Budget ring: 2,120 of 20,000 is 10%.
       expect(inside('budget-ring', '10%'), findsOneWidget);
       expect(inside('budget-ring', '৳17,880.00 left'), findsOneWidget);
-      expect(find.byKey(const ValueKey('hero-line')), findsOneWidget);
+      // Where it went: Food 1,750 and Transport 370 of 2,120.
+      expect(inside('hero-river', 'Food'), findsOneWidget);
+      expect(inside('hero-river', '83%'), findsOneWidget);
+      expect(inside('hero-river', '17%'), findsOneWidget);
+      expect(inside('hero-river', 'Others'), findsNothing);
     },
   );
+
+  testWithDatabase('hidden balances hide the shares of the river too', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    await seedMonth(db);
+    await pumpAppWithDatabase(tester, db);
+    await tester.tap(find.byKey(const ValueKey('toggle-balances')));
+    await tester.pumpAndSettle();
+    expect(inside('hero-river', 'Food'), findsOneWidget);
+    expect(inside('hero-river', '83%'), findsNothing);
+  });
 
   testWithDatabase('lists the top categories of the month with their share', (
     tester,

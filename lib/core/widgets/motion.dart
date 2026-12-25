@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/features/settings/presentation/providers/settings_providers.dart';
 
@@ -47,7 +48,7 @@ class AnimatedAmount extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedFraction(
       value: poisha.toDouble(),
-      duration: const Duration(milliseconds: 700),
+      duration: Motion.grow,
       builder: (context, value) =>
           Text(formatPoisha(value.round()), key: textKey, style: style),
     );
@@ -134,7 +135,7 @@ class AnimatedFraction extends StatefulWidget {
   const AnimatedFraction({
     required this.value,
     required this.builder,
-    this.duration = const Duration(milliseconds: 900),
+    this.duration = Motion.grow,
     super.key,
   });
 

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/theme/palette.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/transactions/presentation/providers/transactions_providers.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/widgets/hero_panel.dart';
@@ -144,7 +146,7 @@ class ReportSummaryCard extends ConsumerWidget {
                                 }),
                           key: const ValueKey('savings-rate'),
                           style: theme.textTheme.labelMedium?.copyWith(
-                            color: const Color(0xFF3A2A00),
+                            color: Palette.onPill,
                           ),
                         ),
                         background: totals.net >= 0 ? heroAmber : heroExpense,
@@ -153,7 +155,7 @@ class ReportSummaryCard extends ConsumerWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -332,10 +334,8 @@ class _DailyBars extends ConsumerWidget {
                           margin: const EdgeInsets.symmetric(horizontal: 1),
                           height: math.max(2, 52 * share),
                           decoration: BoxDecoration(
-                            color: i == top
-                                ? heroAmber
-                                : const Color(0xFF8FE8D8),
-                            borderRadius: BorderRadius.circular(3),
+                            color: i == top ? heroAmber : Palette.heroMint,
+                            borderRadius: Corners.tiny,
                           ),
                         ),
                       ),
@@ -720,7 +720,7 @@ class IncomeExpenseBarCard extends ConsumerWidget {
       toY: poisha / poishaPerTaka,
       color: color,
       width: 10,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+      borderRadius: const BorderRadius.vertical(top: Corners.tinyRadius),
     );
 
     return Card(
@@ -799,9 +799,7 @@ class IncomeExpenseBarCard extends ConsumerWidget {
                   ),
                   // The bars ease to the new figures, unless the phone or Fun
                   // mode asks for no motion.
-                  duration: motionOff(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 350),
+                  duration: motionOff(context) ? Duration.zero : Motion.normal,
                   curve: Curves.easeOutCubic,
                 ),
               ),
@@ -840,7 +838,7 @@ class _LegendDot extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     );

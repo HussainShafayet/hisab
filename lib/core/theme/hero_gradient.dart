@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hishab/core/theme/palette.dart';
+import 'package:hishab/core/theme/tokens.dart';
 
 /// The ground of the big cards with white text on them (the total balance on
 /// Home, the total on Accounts). White needs a dark ground in both themes, but
@@ -6,7 +8,7 @@ import 'package:flutter/material.dart';
 /// teal instead.
 LinearGradient heroGradient(ThemeData theme) {
   final base = theme.brightness == Brightness.dark
-      ? const Color(0xFF00695C)
+      ? Palette.deepTeal
       : theme.colorScheme.primary;
   return LinearGradient(
     begin: Alignment.topLeft,
@@ -20,7 +22,7 @@ LinearGradient heroGradient(ThemeData theme) {
 BoxDecoration heroDecoration(ThemeData theme) {
   final gradient = heroGradient(theme);
   return BoxDecoration(
-    borderRadius: BorderRadius.circular(28),
+    borderRadius: Corners.hero,
     gradient: gradient,
     boxShadow: theme.brightness == Brightness.dark
         ? null

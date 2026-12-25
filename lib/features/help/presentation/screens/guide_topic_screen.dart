@@ -77,7 +77,7 @@ class GuideTopicScreen extends ConsumerWidget {
               _Point(text: tr(point), number: section.steps ? i + 1 : null),
           ],
           if (away) ...[
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             Card(
               key: const ValueKey('guide-off'),
               color: colors.secondaryContainer,
@@ -106,7 +106,7 @@ class GuideTopicScreen extends ConsumerWidget {
               ),
             ),
           ] else if (route != null) ...[
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             FilledButton.tonalIcon(
               key: const ValueKey('guide-open'),
               icon: const Icon(Icons.open_in_new),

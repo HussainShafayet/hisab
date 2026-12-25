@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:hishab/core/theme/fonts.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/motion.dart';
 
 /// The drawings that can sit in the corner of a colored card. None of them
@@ -52,7 +53,7 @@ class ArtBackdrop extends StatelessWidget {
             child: RepaintBoundary(
               child: AnimatedFraction(
                 value: 1,
-                duration: const Duration(milliseconds: 1100),
+                duration: Motion.scene,
                 builder: (context, t) => CustomPaint(
                   painter: CardArtPainter(
                     art,
@@ -182,7 +183,7 @@ class CardArtPainter extends CustomPainter {
       text: TextSpan(
         text: '৳',
         style: TextStyle(
-          fontFamily: banglaFont,
+          fontFamily: appFont,
           fontSize: r * 1.05,
           height: 1,
           fontWeight: FontWeight.w700,

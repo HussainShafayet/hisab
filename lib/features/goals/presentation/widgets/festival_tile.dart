@@ -210,7 +210,7 @@ class FestivalTile extends ConsumerWidget {
                   menu,
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               if (fund != null)
                 ..._fund(context, theme, fund)
               else
@@ -249,7 +249,7 @@ class FestivalTile extends ConsumerWidget {
     GoalWithSaved fund,
   ) => [
     GrowingBar(radius: 6, value: fund.fraction, minHeight: 8),
-    const SizedBox(height: 6),
+    const SizedBox(height: 8),
     Text(
       tr('{saved} of {target}', {
         'saved': formatPoisha(fund.saved),

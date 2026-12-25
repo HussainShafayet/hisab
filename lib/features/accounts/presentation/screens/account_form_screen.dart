@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/utils/clock.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/accounts/data/accounts_repository.dart';
@@ -35,29 +37,36 @@ class AccountFormScreen extends ConsumerWidget {
     final id = accountId;
     if (id == null) return const _AccountForm();
 
-    return ref
-        .watch(accountProvider(id))
-        .when(
-          loading: () => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit account'))),
-            body: const LoadingView(),
-          ),
-          error: (error, _) => Scaffold(
-            appBar: AppBar(title: Text(tr('Edit account'))),
-            body: ErrorView(
-              message: '$error',
-              onRetry: () => ref.invalidate(accountProvider(id)),
-            ),
-          ),
-          data: (account) => account == null
-              ? Scaffold(
-                  appBar: AppBar(title: Text(tr('Edit account'))),
-                  body: ErrorView(
-                    message: tr('This account no longer exists.'),
-                  ),
-                )
-              : _AccountForm(initial: account),
-        );
+    final loaded = ref.watch(accountProvider(id));
+    // The page opens with what the screen behind it knows, until its own data
+    // is there, so the card can fly over.
+    final known = loaded.isLoading && !loaded.hasValue
+        ? ref
+              .watch(accountsProvider(false))
+              .value
+              ?.where((a) => a.account.id == id)
+              .firstOrNull
+              ?.account
+        : null;
+    return (known == null ? loaded : AsyncData<Account?>(known)).when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(tr('Edit account'))),
+        body: const LoadingView(),
+      ),
+      error: (error, _) => Scaffold(
+        appBar: AppBar(title: Text(tr('Edit account'))),
+        body: ErrorView(
+          message: '$error',
+          onRetry: () => ref.invalidate(accountProvider(id)),
+        ),
+      ),
+      data: (account) => account == null
+          ? Scaffold(
+              appBar: AppBar(title: Text(tr('Edit account'))),
+              body: ErrorView(message: tr('This account no longer exists.')),
+            )
+          : _AccountForm(initial: account),
+    );
   }
 }
 
@@ -390,10 +399,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                 children: [
                   // How the account will look. Editing shows no balance: the
                   // opening balance is only part of it.
-                  AccountCard(
-                    key: const ValueKey('account-preview'),
-                    account: _preview,
-                    balance: _isEditing ? null : _preview.openingBalance,
+                  CardFlight(
+                    tag: 'account-${widget.initial?.id}',
+                    child: AccountCard(
+                      key: const ValueKey('account-preview'),
+                      account: _preview,
+                      balance: _isEditing ? null : _preview.openingBalance,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -482,7 +494,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                         color: Theme.of(context)
                             .colorScheme
                             .surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: Corners.small,
                       ),
                       child: Text(
                         tr(
@@ -633,11 +645,11 @@ class _TypeTile extends StatelessWidget {
       child: InkWell(
         key: ValueKey('type-${type.name}'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Corners.card,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: Corners.card,
             color: selected ? scheme.primaryContainer : null,
             border: Border.all(
               color: selected ? scheme.primary : scheme.outlineVariant,
@@ -651,7 +663,7 @@ class _TypeTile extends StatelessWidget {
                 radius: 18,
                 child: Icon(type.icon, color: Colors.white, size: 20),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   type.label,

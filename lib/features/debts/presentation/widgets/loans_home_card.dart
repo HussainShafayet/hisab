@@ -130,7 +130,7 @@ class LoansHomeCard extends ConsumerWidget {
                   child: Row(
                     children: [
                       Icon(Icons.schedule, size: 16, color: colors.expense),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           warning,

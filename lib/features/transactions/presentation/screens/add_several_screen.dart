@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/save_tick.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
 import 'package:hishab/core/l10n/translator.dart';
@@ -250,7 +251,7 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
       if (!_scroll.hasClients) return;
       _scroll.animateTo(
         _scroll.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 200),
+        duration: Motion.normal,
         curve: Curves.easeOut,
       );
     });
@@ -729,7 +730,7 @@ class _AddSeveralFormState extends ConsumerState<_AddSeveralForm> {
         minimumSize: const Size.fromHeight(48),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.centerLeft,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: Corners.small),
         side: BorderSide(color: theme.colorScheme.outline),
       ),
     );

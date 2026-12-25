@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hishab/core/widgets/haptics.dart';
 
 /// How long a message stays, and an error a little longer to be read.
 const messageDuration = Duration(seconds: 4);
@@ -20,24 +21,30 @@ extension AppSnackBars on ScaffoldMessengerState {
     String text, {
     SnackBarAction? action,
     Duration duration = messageDuration,
-  }) => _show(Text(text), action: action, duration: duration);
+  }) {
+    if (action != null) Haptics.undoable();
+    _show(Text(text), action: action, duration: duration);
+  }
 
   /// What went wrong, in words the person can read, with a warning icon.
-  void showError(String text) => _show(
-    Builder(
-      builder: (context) {
-        final color = DefaultTextStyle.of(context).style.color;
-        return Row(
-          children: [
-            Icon(Icons.error_outline, size: 20, color: color),
-            const SizedBox(width: 12),
-            Expanded(child: Text(text)),
-          ],
-        );
-      },
-    ),
-    duration: errorDuration,
-  );
+  void showError(String text) {
+    Haptics.problem();
+    _show(
+      Builder(
+        builder: (context) {
+          final color = DefaultTextStyle.of(context).style.color;
+          return Row(
+            children: [
+              Icon(Icons.error_outline, size: 20, color: color),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text)),
+            ],
+          );
+        },
+      ),
+      duration: errorDuration,
+    );
+  }
 
   void _show(
     Widget content, {

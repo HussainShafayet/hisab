@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hishab/core/widgets/card_flight.dart';
 import 'package:hishab/features/fun/presentation/celebrate.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/router/app_routes.dart';
@@ -182,7 +183,10 @@ class GoalDetailScreen extends ConsumerWidget {
           body: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
-              _Header(item: item, today: today),
+              CardFlight(
+                tag: 'goal-${item.goal.id}',
+                child: _Header(item: item, today: today),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Row(
@@ -256,7 +260,7 @@ class _Header extends StatelessWidget {
                     size: 28,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,14 +291,14 @@ class _Header extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             GrowingBar(
               radius: 6,
               value: item.fraction,
               minHeight: 10,
               color: item.isReached ? colors.income : null,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               goalHint(item, today),
               key: const ValueKey('goal-hint'),
@@ -365,7 +369,7 @@ class _WhereItIs extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(tr('Where it is'), style: theme.textTheme.titleSmall),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             for (final MapEntry(key: id, value: amount) in held.entries)
               _Line(
                 key: ValueKey('goal-where-$id'),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/core/widgets/art_card.dart';
 import 'package:hishab/core/widgets/icon_badge.dart';
 import 'package:hishab/core/widgets/state_views.dart';
@@ -98,33 +99,36 @@ class InsightRow extends StatelessWidget {
     final linked = insight.link != null;
     return InkWell(
       key: ValueKey('insight-row-${insight.kind.name}'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: Corners.small,
       onTap: linked ? () => openInsight(context, insight) : null,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              insightIcon(insight.kind),
-              size: 20,
-              color: insightColor(context, insight.tone),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                insightText(insight),
-                key: ValueKey('insight-${insight.kind.name}'),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-            if (linked)
+      // One line of text is less than a finger needs.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
               Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: theme.colorScheme.onSurfaceVariant,
+                insightIcon(insight.kind),
+                size: 20,
+                color: insightColor(context, insight.tone),
               ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  insightText(insight),
+                  key: ValueKey('insight-${insight.kind.name}'),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              if (linked)
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+            ],
+          ),
         ),
       ),
     );

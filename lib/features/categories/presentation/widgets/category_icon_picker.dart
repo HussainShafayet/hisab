@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hishab/core/files/file_gateway.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/theme/tokens.dart';
 import 'package:hishab/features/categories/presentation/category_style.dart';
 import 'package:hishab/features/categories/presentation/icon_photo.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
+import 'package:hishab/features/categories/presentation/widgets/category_mark.dart';
 
 enum _Kind { icons, emoji, photo }
 
@@ -166,7 +168,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
                       label: entry.key.replaceAll('_', ' '),
                       selected: widget.value == entry.key,
                       onTap: () => widget.onChanged(entry.key),
-                      child: Icon(entry.value),
+                      child: CategoryMark(entry.key),
                     ),
                 ],
               ),
@@ -224,7 +226,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
                 : tr('Change photo'),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           tr('A photo from your phone, made small. Backups keep it.'),
           style: theme.textTheme.bodySmall?.copyWith(
@@ -232,7 +234,7 @@ class _CategoryIconPickerState extends ConsumerState<CategoryIconPicker> {
           ),
         ),
         if (_photoError != null) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             _photoError!,
             key: const ValueKey('photo-error'),
@@ -269,13 +271,13 @@ class _Cell extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Corners.small,
         child: Container(
           width: 48,
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Corners.small,
             color: selected ? scheme.primaryContainer : null,
             border: Border.all(
               color: selected ? scheme.primary : scheme.outlineVariant,
