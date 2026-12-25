@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/core/database/app_database.dart';
+
+import '../../../helpers/fixtures.dart';
+import '../../../helpers/form_actions.dart';
+import '../../../helpers/pump_app.dart';
+
+Finder key(String name) => find.byKey(ValueKey(name));
+
+Future<void> tapKey(WidgetTester tester, String name) async {
+  await tester.ensureVisible(key(name));
+  await tester.tap(key(name));
+  await tester.pumpAndSettle();
+}
+
+Future<List<TransactionRow>> rows(AppDatabase db) =>
+    db.select(db.transactions).get();
+
+Future<void> choosePart(WidgetTester tester, int index, int id) async {
+  await tapKey(tester, 'split-category-$index');
+  await tapKey(tester, 'category-option-$id');
+}
+
+void main() {
+  testWithDatabase('one expense is shared over two categories', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    await typeAmount(tester, '1000');
+    await tapKey(tester, 'split-open');
+
+    await choosePart(tester, 0, b.food);
+    await tester.enterText(key('split-amount-0'), '650');
+    await tester.pump();
+    expect(find.text('৳350.00 left to give'), findsOneWidget);
+    expect(tester.widget<FilledButton>(key('split-done')).onPressed, isNull);
+
+    await choosePart(tester, 1, b.transport);
+    await tapKey(tester, 'split-rest-1');
+    expect(find.text('It adds up.'), findsOneWidget);
+    await tapKey(tester, 'split-done');
+
+    expect(key('split-summary'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = await rows(db);
+    expect([for (final r in saved) r.amount], [65000, 35000]);
+    expect([for (final r in saved) r.categoryId], [b.food, b.transport]);
+    expect(saved.first.date, saved.last.date);
+  });
+
+  testWithDatabase('an amount changed after the split is not saved', (
+    tester,
+    db,
+  ) async {
+    useTallScreen(tester);
+    final b = await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    // Without an amount the parts make it.
+    await tapKey(tester, 'split-open');
+    await choosePart(tester, 0, b.food);
+    await tester.enterText(key('split-amount-0'), '60');
+    await choosePart(tester, 1, b.transport);
+    await tester.enterText(key('split-amount-1'), '40');
+    await tester.pump();
+    await tapKey(tester, 'split-done');
+    expect(find.text('100'), findsWidgets);
+
+    await typeAmount(tester, '90');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('The parts add up to'), findsOneWidget);
+    expect(await rows(db), isEmpty);
+
+    // Back to one category, it saves as one.
+    await tapKey(tester, 'split-clear');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await rows(db)).single.amount, 9000);
+  });
+
+  testWithDatabase('an income has no split', (tester, db) async {
+    useTallScreen(tester);
+    await seedBasics(db);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    expect(key('split-open'), findsOneWidget);
+
+    await tester.tap(find.text('Income').last);
+    await tester.pumpAndSettle();
+    expect(key('split-open'), findsNothing);
+  });
+
+  testWithDatabase('the page fits a small phone with big letters', (
+    tester,
+    db,
+  ) async {
+    await seedBasics(db);
+    useTallScreen(tester);
+    await pumpAppWithDatabase(tester, db);
+    await openAddForm(tester);
+    await typeAmount(tester, '123456789');
+    await tapKey(tester, 'split-open');
+    tester.view.physicalSize =
+        const Size(320, 640) * tester.view.devicePixelRatio;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}

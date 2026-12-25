@@ -90,6 +90,7 @@ const bnGuide = <String, String>{
   'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Taka Gelo Koi widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.': 'প্রথম ধাপগুলো (একটি লেনদেন, বাজেট, ব্যাকআপ, গুগল ড্রাইভ) শেষ না হওয়া পর্যন্ত হোমে "শুরু করুন" তালিকা থাকে। হোমের উপরের স্লাইডার বোতামে বেছে নেওয়া যায় হোমে কোন অংশ দেখাবে। ওয়ালেটে কত আছে লেখাও এই ধাপগুলোর একটি। ফোনের উইজেট তালিকা থেকে টাকা গেল কই-এর উইজেট বসালে হোম স্ক্রিন থেকেই খরচ বা আয় লেখা, কিংবা অ্যাকাউন্ট খোলা যায়।',
   'The search button at the top of Home looks through all your transactions, accounts, categories and loans at once. Tap a result to open it.': 'হোমের উপরের খোঁজার বোতামে একসঙ্গে সব লেনদেন, অ্যাকাউন্ট, ক্যাটাগরি ও ধার-বাকিতে খোঁজা যায়। কোনো ফলাফল চাপলে সেটি খোলে।',
   'Press and hold the Taka Gelo Koi icon on your phone to add an expense, add income or search without opening the app first.': 'ফোনে টাকা গেল কই আইকনটি চেপে ধরলে অ্যাপ না খুলেই খরচ যোগ, আয় যোগ বা খোঁজা যায়।',
+  'One receipt with food, soap and a toy on it? Tap Split over categories under the category, give each part its category and amount, and it is saved as one expense for each. An entry saved earlier can be split from its edit screen.': 'এক রসিদে খাবার, সাবান আর খেলনা? ক্যাটাগরির নিচে "কয়েক ক্যাটাগরিতে ভাগ"-এ চাপ দিন, প্রতি ভাগের ক্যাটাগরি আর অঙ্ক দিন, প্রতিটির জন্য আলাদা খরচ সেভ হবে। আগে সেভ করা এন্ট্রিও তার সম্পাদনা পাতা থেকে ভাগ করা যায়।',
   'Needed, Wanted or Regret on an expense lets Home show how the month felt. Tap one of the three there to see its entries.': 'খরচে "দরকারি", "শখের" বা "পস্তাচ্ছি" দিলে হোম দেখাতে পারে মাসটা কেমন গেল। সেখানে তিনটির একটিতে চাপ দিলে তার এন্ট্রিগুলো দেখা যায়।',
   'A tag (Trips & events) groups the expenses of a trip or an occasion.': 'ট্যাগ (ভ্রমণ ও অনুষ্ঠান) দিয়ে কোনো ভ্রমণ বা অনুষ্ঠানের খরচ একসাথে রাখা যায়।',
   'Finding and fixing': 'খোঁজা ও ঠিক করা',
@@ -397,16 +398,12 @@ const bnGuide = <String, String>{
   'Find entries that may be mistakes and put things in order, in one place.':
       'এক জায়গা থেকে ভুল হতে পারে এমন এন্ট্রি খুঁজুন আর সব গুছিয়ে রাখুন।',
   'The tools at the top': 'ওপরের কাজগুলো',
-  'Balance check: choose an account, count the money in it and see whether the app agrees.':
-      'হিসাব মেলানো: একটি অ্যাকাউন্ট বাছুন, তাতে কত টাকা আছে গুনুন আর দেখুন অ্যাপের সঙ্গে মেলে কি না।',
-  'Merge categories: two categories with the same name in the same place become one. No transaction is lost.':
-      'ক্যাটাগরি মেলানো: একই জায়গায় একই নামের দুটি ক্যাটাগরি একটি হয়ে যায়। কোনো লেনদেন হারায় না।',
-  'Choose several entries: opens the list with ticks, to change the category of many or delete them at once.':
-      'কয়েকটি এন্ট্রি বাছা: টিক দেওয়ার তালিকা খোলে, একসঙ্গে অনেকগুলোর ক্যাটাগরি বদলাতে বা মুছতে।',
-  'A tool shows here while its feature is on. Choose features in Settings, then Modes.':
-      'যে ফিচার চালু আছে শুধু সেটির কাজ এখানে দেখা যায়। ফিচার বাছুন সেটিংস থেকে মোড-এ।',
+  'Balance check: choose an account, count the money in it and see whether the app agrees.': 'হিসাব মেলানো: একটি অ্যাকাউন্ট বাছুন, তাতে কত টাকা আছে গুনুন আর দেখুন অ্যাপের সঙ্গে মেলে কি না।',
+  'Merge categories: two categories with the same name in the same place become one. No transaction is lost.': 'ক্যাটাগরি মেলানো: একই জায়গায় একই নামের দুটি ক্যাটাগরি একটি হয়ে যায়। কোনো লেনদেন হারায় না।',
+  'Choose several entries: opens the list with ticks, to change the category of many or delete them at once.': 'কয়েকটি এন্ট্রি বাছা: টিক দেওয়ার তালিকা খোলে, একসঙ্গে অনেকগুলোর ক্যাটাগরি বদলাতে বা মুছতে।',
+  'A tool shows here while its feature is on. Choose features in Settings, then Modes.': 'যে ফিচার চালু আছে শুধু সেটির কাজ এখানে দেখা যায়। ফিচার বাছুন সেটিংস থেকে মোড-এ।',
   'What it looks for': 'কী খোঁজে',
-  'Entered twice: the same day, kind, amount, account and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.': 'দুবার লেখা: একই দিন, ধরন, অঙ্ক, অ্যাকাউন্ট আর নোট, ৳৫০০ থেকে। বাড়তিগুলো মুছুন, দুটোই সত্যি হলে রেখে দিন। ফিরিয়ে আনা ৮ সেকেন্ড থাকে।',
+  'Entered twice: the same day, kind, amount, account, category and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.': 'দুবার লেখা: একই দিন, ধরন, অঙ্ক, অ্যাকাউন্ট, ক্যাটাগরি আর নোট, ৳৫০০ থেকে। বাড়তিগুলো মুছুন, দুটোই সত্যি হলে রেখে দিন। ফিরিয়ে আনা ৮ সেকেন্ড থাকে।',
   'Dated in the future: often a wrong year, or a day and month the wrong way round.':
       'ভবিষ্যতের তারিখ: প্রায়ই ভুল বছর, বা দিন আর মাস উল্টে যাওয়া।',
   'Far above the usual: at least 10 times the usual amount of its category and ৳1,000 or more, like a slip of a zero.': 'স্বাভাবিকের চেয়ে অনেক বেশি: ক্যাটাগরির স্বাভাবিক অঙ্কের অন্তত ১০ গুণ আর ৳১,০০০ বা বেশি, যেমন একটা শূন্য বেশি পড়ে যাওয়া।',

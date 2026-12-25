@@ -131,6 +131,7 @@ const guideTopics = <GuideTopic>[
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
         'In Add several, every row uses the date at the top. Tap Same date as above on a row to give that row its own day and time.',
         'The clock chip next to the date sets the time. It says Now until you pick one.',
+        'One receipt with food, soap and a toy on it? Tap Split over categories under the category, give each part its category and amount, and it is saved as one expense for each. An entry saved earlier can be split from its edit screen.',
         'Needed, Wanted or Regret on an expense lets Home show how the month felt. Tap one of the three there to see its entries.',
         'A tag (Trips & events) groups the expenses of a trip or an occasion.',
       ]),
@@ -540,7 +541,7 @@ const guideTopics = <GuideTopic>[
         'A tool shows here while its feature is on. Choose features in Settings, then Modes.',
       ]),
       GuideSection('What it looks for', [
-        'Entered twice: the same day, kind, amount, account and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.',
+        'Entered twice: the same day, kind, amount, account, category and note, from ৳500. Delete the extra ones, or keep them if both are real. Undo stays for 8 seconds.',
         'Dated in the future: often a wrong year, or a day and month the wrong way round.',
         'Far above the usual: at least 10 times the usual amount of its category and ৳1,000 or more, like a slip of a zero.',
         'In Other: spending that has no real category yet.',

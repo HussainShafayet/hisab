@@ -142,7 +142,8 @@ List<DuplicateGroup> _duplicates(List<TransactionItem> items) {
     final day = dateOnly(item.date);
     final key =
         '${day.year}-${day.month}-${day.day}|${item.type.name}|${item.amount}|'
-        '${item.accountId}|${item.toAccountId ?? ''}|${normalizeName(item.note)}';
+        '${item.accountId}|${item.toAccountId ?? ''}|${item.categoryId ?? ''}|'
+        '${normalizeName(item.note)}';
     groups.putIfAbsent(key, () => []).add(item);
   }
   final found = [

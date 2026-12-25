@@ -18,7 +18,8 @@ screen finds the likely ones and leaves the choice to the person.
   looks fine*. Otherwise it says *N things to look at* and shows a card for each
   kind that has something:
   1. **Entered twice?** Entries on the same day (any hour) with the same kind,
-     amount, account(s) and note (case and spaces ignored), from ৳500
+     amount, account(s), category (equal parts of a split are no mistake) and
+     note (case and spaces ignored), from ৳500
      (`duplicateMinAmount`): rickshaw twice for ৳20 is a day, not a mistake.
      Each group says *N times, amount, date*, lists its entries (a tap opens
      one to edit) and has **Delete the extra N**: after a question, the first

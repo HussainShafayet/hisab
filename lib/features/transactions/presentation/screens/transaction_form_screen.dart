@@ -37,7 +37,9 @@ import 'package:hishab/features/tags/presentation/providers/tags_providers.dart'
 import 'package:hishab/features/tags/presentation/widgets/tag_name_dialog.dart';
 import 'package:hishab/features/transactions/domain/amount_calculator.dart';
 import 'package:hishab/features/transactions/domain/balance_preview.dart';
+import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
+import 'package:hishab/features/transactions/presentation/screens/split_expense_screen.dart';
 import 'package:hishab/features/transactions/domain/quick_entry.dart';
 import 'package:hishab/features/transactions/presentation/widgets/quick_type_bar.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
@@ -216,6 +218,9 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
 
   /// How an expense felt afterwards, if the person says.
   Feeling? _feeling;
+
+  /// The parts, when this expense is split over categories.
+  List<SplitPart>? _split;
   late DateTime _day;
 
   /// The clock time chosen by hand. Null means "now" for a new transaction.
@@ -665,6 +670,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _notice = null;
       // Categories differ between income and expense.
       _categoryId = null;
+      _split = null;
     });
   }
 
@@ -773,6 +779,20 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       }
     }
 
+    final split = _type == TransactionType.expense ? _split : null;
+    if (split != null && splitTotal(split) != amount) {
+      setState(
+        () => _error = tr(
+          'The parts add up to {parts}, not {amount}. Tap the split to fix it.',
+          {
+            'parts': formatPoisha(splitTotal(split)),
+            'amount': formatPoisha(amount),
+          },
+        ),
+      );
+      return false;
+    }
+
     final isTransfer = _type == TransactionType.transfer;
     final picked = _time;
     final time = picked != null
@@ -799,7 +819,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     });
     final repository = ref.read(transactionsRepositoryProvider);
     try {
-      if (_isEditing) {
+      if (split != null) {
+        await repository.saveSplit(
+          input,
+          split,
+          editId: _isEditing ? widget.args.editId : null,
+        );
+        if (!_isEditing) await _rememberSmsAccount();
+      } else if (_isEditing) {
         await repository.updateTransaction(widget.args.editId!, input);
       } else {
         await repository.addTransaction(input, fee: fee);
@@ -851,7 +878,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
             _fee.text.trim().isNotEmpty ||
             _usd.text.trim().isNotEmpty ||
             _tagId != null ||
-            _feeling != null,
+            _feeling != null ||
+            _split != null,
         onSaved: _emptyAfterMove,
       ),
     );
@@ -864,6 +892,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
     setState(() {
       _setAmountText('');
       _categoryId = null;
+      _split = null;
       _tagId = null;
       _feeling = null;
       _note.clear();
@@ -903,6 +932,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       _setAmountText('');
       _masked = false;
       _categoryId = null;
+      _split = null;
       _saving = false;
       _smsSource = null;
       _notice = tr('Saved {amount}. Add the next one.', {'amount': saved});
@@ -1030,6 +1060,50 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
       case CategoryTopLevelChosen() || null:
         break;
     }
+  }
+
+  /// Shares the expense over several categories on a page of its own. Without
+  /// an amount on the form, the parts make it.
+  Future<void> _openSplit() async {
+    _amountFocus.unfocus();
+    _closeKeypad();
+    final amount = evaluateAmount(_amount.text);
+    final options = _data.options;
+    final parts = await showSplitExpense(
+      context,
+      total: amount == null || amount <= 0 ? null : amount,
+      categories: options.categoriesFor(TransactionType.expense),
+      frequentIds: options.frequentIdsFor(TransactionType.expense),
+      parts: _split ?? const [],
+      firstCategoryId: _categoryId,
+    );
+    if (parts == null || !mounted) return;
+    setState(() {
+      _split = parts;
+      _categoryId = parts.first.categoryId;
+      _error = null;
+      if (amount == null || amount <= 0) {
+        _setAmountText(poishaToInput(splitTotal(parts)));
+      }
+    });
+  }
+
+  /// Under the category: shares the expense over several.
+  Widget _splitButton(Set<AppFeature> on) {
+    if (_type != TransactionType.expense ||
+        _split != null ||
+        !on.contains(AppFeature.splitEntry)) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: const ValueKey('split-open'),
+        onPressed: _openSplit,
+        icon: const Icon(Icons.call_split, size: 18),
+        label: Text(tr('Split over categories')),
+      ),
+    );
   }
 
   /// Opens the account sheet and hands the chosen id to [onChosen].
@@ -1479,6 +1553,7 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         ..._transferFields(context, balances)
       else ...[
         _categoryArea(context),
+        _splitButton(on),
         _categorySuggestion(context),
         _standingNote(),
         if (!accountOnTop && account != null) ...[
@@ -1779,6 +1854,14 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
   /// those (and "All"), one tap each; otherwise the tile with the chosen one.
   Widget _categoryArea(BuildContext context) {
     final options = _data.options;
+    if (_split case final split?) {
+      return SplitSummary(
+        parts: split,
+        categories: options.categoriesFor(TransactionType.expense),
+        onTap: _openSplit,
+        onClear: () => setState(() => _split = null),
+      );
+    }
     final frequent = options.frequentIdsFor(_type);
     if (_categoryId != null || frequent.isEmpty) return _categoryTile(context);
 

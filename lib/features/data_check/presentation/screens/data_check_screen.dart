@@ -247,7 +247,7 @@ class _Findings extends ConsumerWidget {
             icon: Icons.content_copy_outlined,
             title: tr('Entered twice?'),
             note: tr(
-              'The same day, kind, amount, account and note, from ৳500. '
+              'The same day, kind, amount, account, category and note, from ৳500. '
               'Look, and delete the extra ones if it was a mistake.',
             ),
             children: [

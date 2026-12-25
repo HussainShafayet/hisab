@@ -14,6 +14,7 @@ import 'package:hishab/features/transactions/data/transactions_dao.dart';
 import 'package:hishab/features/transactions/domain/add_transaction_options.dart';
 import 'package:hishab/features/transactions/domain/category_usage.dart';
 import 'package:hishab/features/transactions/domain/feeling.dart';
+import 'package:hishab/features/transactions/domain/expense_split.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
 import 'package:hishab/features/transactions/domain/transaction_item.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
@@ -92,6 +93,26 @@ class TransactionsRepository {
         );
       }
       return id;
+    });
+  }
+
+  /// Saves [whole] as one expense for each of [parts], all or none. With
+  /// [editId], that entry becomes the first part and the others are added.
+  Future<void> saveSplit(
+    TransactionInput whole,
+    List<SplitPart> parts, {
+    int? editId,
+  }) {
+    return _db.transaction(() async {
+      final inputs = splitInputs(whole, parts);
+      if (editId == null) {
+        await addTransaction(inputs.first);
+      } else {
+        await updateTransaction(editId, inputs.first);
+      }
+      for (final input in inputs.skip(1)) {
+        await addTransaction(input);
+      }
     });
   }
 
