@@ -13,6 +13,15 @@ class Release {
 List<Release> releases() => [
   Release('1.19.0', [
     tr(
+      'A new look: colors of khata paper and dark ink, a font of its own for '
+      'Bangla and English, and category icons drawn for the app, a rickshaw '
+      'and a bowl of rice among them.',
+    ),
+    tr(
+      'Where the money went, as a river on the top card of Home: the wider '
+      'the arm, the more went there.',
+    ),
+    tr(
       'Simple, Standard and Full: three modes for how much of the app you '
       'see. A new install starts in Simple. If you had the app before, nothing '
       'was put away: you keep Full. Pick yours under Settings, Modes.',
