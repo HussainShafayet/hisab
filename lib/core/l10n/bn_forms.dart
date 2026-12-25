@@ -14,4 +14,36 @@ const bnForms = <String, String>{
       '{account} থেকে {amount} যাবে, আর {name}-এর কাছে আপনি তা পাবেন।',
   '{amount} goes into {account}, and you owe {name}.':
       '{account}-এ {amount} আসবে, আর {name} আপনার কাছে তা পাবেন।',
+  'Say what it is for': 'কিসের জন্য, লিখুন',
+  'Write the target': 'লক্ষ্যের অঙ্ক লিখুন',
+  'Your goal': 'আপনার লক্ষ্য',
+  'Next, write how much you put in.': 'এরপর লিখবেন কত টাকা দিয়েছেন।',
+  'Your investment': 'আপনার বিনিয়োগ',
+  'Growing since {date}': '{date} থেকে চলছে',
+  'Your challenge': 'আপনার চ্যালেঞ্জ',
+  'Write the limit': 'সীমার অঙ্ক লিখুন',
+  'Spend at most {amount} in {days}.': '{days}-এ সর্বোচ্চ {amount} খরচ।',
+  'Spend at most {amount} on {category} in {days}.':
+      '{days}-এ {category} খাতে সর্বোচ্চ {amount} খরচ।',
+  'Spend nothing for {days}.': '{days} কোনো খরচ নয়।',
+  'Spend nothing on {category} for {days}.':
+      '{days} {category} খাতে কোনো খরচ নয়।',
+  '{name} becomes a group of its own.': '{name} নিজেই একটি গ্রুপ হবে।',
+  '{name} goes inside {place}.': '{name} থাকবে {place}-এর ভেতরে।',
+  '{name} starts with nothing owed.': '{name} শুরু হবে কোনো বকেয়া ছাড়া।',
+  '{name} starts with {amount} owed.': '{name} শুরু হবে {amount} বকেয়া নিয়ে।',
+  '{name} starts with {amount}.': '{name} শুরু হবে {amount} নিয়ে।',
+  'What comes again?': 'কী বারবার আসে?',
+  'Every week {amount} comes into {account}, next on {date}.':
+      'প্রতি সপ্তাহে {account} অ্যাকাউন্টে {amount} আসবে, পরেরটা {date}।',
+  'Every week {amount} goes out of {account}, next on {date}.':
+      'প্রতি সপ্তাহে {account} থেকে {amount} যাবে, পরেরটা {date}।',
+  'Every month {amount} comes into {account}, next on {date}.':
+      'প্রতি মাসে {account} অ্যাকাউন্টে {amount} আসবে, পরেরটা {date}।',
+  'Every month {amount} goes out of {account}, next on {date}.':
+      'প্রতি মাসে {account} থেকে {amount} যাবে, পরেরটা {date}।',
+  'Every year {amount} comes into {account}, next on {date}.':
+      'প্রতি বছর {account} অ্যাকাউন্টে {amount} আসবে, পরেরটা {date}।',
+  'Every year {amount} goes out of {account}, next on {date}.':
+      'প্রতি বছর {account} থেকে {amount} যাবে, পরেরটা {date}।',
 };

@@ -109,10 +109,23 @@ void main() {
 
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
-      await tapKey(tester, 'goal-save');
-
-      expect(find.text('Enter a name.'), findsOneWidget);
-      expect(find.text('Enter an amount'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Say what it is for'),
+        ),
+        findsOneWidget,
+      );
+      await enter(tester, 'goal-name', 'New phone');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('form-next')),
+          matching: find.text('Write the target'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('goal-save')), findsNothing);
       expect(await db.goalsDao.getAllGoals(), isEmpty);
     });
   });
