@@ -333,10 +333,16 @@ void main() {
       await pumpIn(tester, db, 'simple');
       await openCustomizeHome(tester);
 
-      for (final name in ['quick', 'safeToSpend', 'topSpending', 'recent']) {
+      for (final name in ['quick', 'safeToSpend', 'recent']) {
         expect(homeSwitch(name), findsOneWidget, reason: name);
       }
-      for (final name in ['shortcuts', 'moneyLasts', 'plans', 'extras']) {
+      for (final name in [
+        'shortcuts',
+        'moneyLasts',
+        'topSpending',
+        'plans',
+        'extras',
+      ]) {
         expect(homeSwitch(name), findsNothing, reason: name);
       }
     });

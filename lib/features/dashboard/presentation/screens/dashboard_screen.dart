@@ -125,8 +125,13 @@ class _DashboardContent extends ConsumerWidget {
     final hidden = ref.watch(homeHiddenProvider).value ?? const <HomeSection>{};
     // What the mode offers, and what the person has not put away.
     final features = ref.watch(featuresProvider);
+    // Before the first entry there is nothing to sum up: the cards that would
+    // stand empty wait, and what to do first comes right under the wallets.
+    final isNew = ref.watch(hasNoEntriesProvider).value ?? false;
     bool shows(HomeSection section) =>
-        !hidden.contains(section) && section.isOffered(features);
+        !hidden.contains(section) &&
+        section.isOffered(features) &&
+        !(isNew && section.needsEntries);
 
     // What matters first: where the money stands, how the month goes, and
     // what can be spent. What needs doing comes after.
@@ -143,7 +148,9 @@ class _DashboardContent extends ConsumerWidget {
       const WalletStrip(),
       // Above the long card, so a tap reaches them without scrolling.
       if (shows(HomeSection.quick)) const QuickEntryRow(),
-      if (shows(HomeSection.safeToSpend))
+      // Without a budget it only invites to set one, and for a new person the
+      // setup list does that already.
+      if (shows(HomeSection.safeToSpend) && !(isNew && budget == null))
         SafeToSpendCard(
           figures: safeToSpend,
           totalBalance: data.totalBalance,
@@ -159,10 +166,12 @@ class _DashboardContent extends ConsumerWidget {
       const SetupChecklistCard(),
       if (features.contains(AppFeature.wrapped)) const WrappedHomeCard(),
       if (shows(HomeSection.shortcuts)) const HomeShortcuts(),
-      DashboardHeading(
-        tr('This month · {month}', {'month': monthLabel(data.month)}),
-      ),
-      SpendingTiles(today: data.todayExpense, week: data.weekExpense),
+      if (!isNew) ...[
+        DashboardHeading(
+          tr('This month · {month}', {'month': monthLabel(data.month)}),
+        ),
+        SpendingTiles(today: data.todayExpense, week: data.weekExpense),
+      ],
       if (shows(HomeSection.plans)) ...[
         DashboardHeading(tr('Plans and loans')),
         if (features.contains(AppFeature.loans)) const LoansHomeCard(),

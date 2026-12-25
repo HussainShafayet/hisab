@@ -83,6 +83,7 @@ const guideTopics = <GuideTopic>[
     sections: [
       GuideSection('What the cards show', [
         'The top card shows the total balance, what came and went this month, the budget ring (tap it for Budget) and a line of each day\'s spending. Below it: Takka, the wallets, One tap, what you can spend today, what needs you, shortcuts, today and this week, plans and loans, top spending and recent entries. When more than one thing needs you, one bar holds them: tap it to open them. One tap lists what you write again and again (three times or more): a tap writes it today, with an Undo.',
+        'Before your first entry Home shows only your balance, the wallets and what to do first. The other cards come by themselves once you write something. Simple mode leaves out top spending; it is in Reports, or turn it on under Modes.',
         'On a tablet held sideways, Home, Transactions, Budget, Reports and Accounts show two columns.',
         'Habits, tips and fun is closed until you open it: your streak, how the month felt and tips. Tap its bar to open or close it. Home remembers.',
         'Takka, the coin, sits under the top card of Home while Fun mode is on. It says something short and sometimes funny. Tap it for another line.',

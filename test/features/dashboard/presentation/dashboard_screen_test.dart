@@ -149,14 +149,22 @@ void main() {
 
   testWithDatabase('has sensible empty states', (tester, db) async {
     useTallScreen(tester);
-    await seedBasics(db);
+    // Something was written last month, nothing in this one.
+    final b = await seedBasics(db);
+    await addTransaction(
+      db,
+      type: TransactionType.expense,
+      amount: 1000,
+      accountId: b.cash,
+      categoryId: b.food,
+      date: DateTime(2026, 9, 5),
+    );
     await pumpAppWithDatabase(tester, db);
 
-    // The balance, what came in and what went out.
-    expect(inside('total-balance', '৳0.00'), findsNWidgets(3));
+    // What came in and what went out.
+    expect(inside('total-balance', '৳0.00'), findsNWidgets(2));
     expect(find.text('No monthly budget'), findsOneWidget);
     expect(find.text('No spending this month yet.'), findsOneWidget);
-    expect(find.text('No transactions yet.'), findsOneWidget);
     expect(inside('spent-today', '৳0.00'), findsOneWidget);
   });
 
@@ -207,7 +215,8 @@ void main() {
     useTallScreen(tester);
     final b = await seedBasics(db);
     await pumpAppWithDatabase(tester, db);
-    expect(inside('spent-today', '৳0.00'), findsOneWidget);
+    // Nothing to sum up before the first entry.
+    expect(find.byKey(const ValueKey('spent-today')), findsNothing);
 
     await addTransaction(
       db,
@@ -242,9 +251,9 @@ void main() {
       await pumpAppWithDatabase(tester, db);
 
       expect(inside('total-balance', '৳200.00'), findsOneWidget);
-      // Income and expense stay at zero; the balance cell is zero too, and
-      // so is the other wallet in the strip.
-      expect(find.text('৳0.00'), findsNWidgets(5));
+      // Income and expense stay at zero, and so is the other wallet in the
+      // strip. A correction is no entry, so nothing is summed up yet.
+      expect(find.text('৳0.00'), findsNWidgets(3));
     },
   );
 
@@ -299,7 +308,7 @@ void main() {
       expect(appBarTitle('Edit transaction'), findsOneWidget);
     });
 
-    testWithDatabase('the empty state can start a transaction', (
+    testWithDatabase('the setup list can start the first entry', (
       tester,
       db,
     ) async {
@@ -307,7 +316,7 @@ void main() {
       await seedBasics(db);
       await pumpAppWithDatabase(tester, db);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add transaction'));
+      await tester.tap(find.byKey(const ValueKey('setup-firstEntry')));
       await tester.pumpAndSettle();
 
       expect(appBarTitle('Add transaction'), findsOneWidget);

@@ -30,7 +30,8 @@ enum HomeSection {
   /// The features behind the section. It is offered when one of them is on.
   Set<AppFeature> get features => switch (this) {
     shortcuts => {AppFeature.homeShortcuts},
-    quick || safeToSpend || topSpending || recent => {AppFeature.homeBasics},
+    quick || safeToSpend || recent => {AppFeature.homeBasics},
+    topSpending => {AppFeature.homeTopSpending},
     moneyLasts => {AppFeature.moneyLasts},
     plans => {
       AppFeature.loans,
@@ -39,6 +40,13 @@ enum HomeSection {
       AppFeature.goals,
     },
     extras => {AppFeature.badges, AppFeature.feelings, AppFeature.insights},
+  };
+
+  /// Whether the section only sums up entries, so it would stand empty before
+  /// the first one.
+  bool get needsEntries => switch (this) {
+    topSpending || recent => true,
+    _ => false,
   };
 
   /// Whether the mode offers the section, given the features that are [on].

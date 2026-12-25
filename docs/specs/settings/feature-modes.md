@@ -88,7 +88,7 @@ the ones in the app already.
 | Transactions list, month switch, search | Tab | Simple |
 | Budget: month budget and category budgets; budget alerts (nearly used, crossed) | Tab, alerts | Simple |
 | Reports: where the money went, month by month | Tab | Simple |
-| Home: balance, wallet strip, quick entries, safe to spend, top spending, recent, Get started | Home | Simple |
+| Home: balance, wallet strip, quick entries, safe to spend, today and this week, recent, Get started | Home | Simple |
 | Backup and export, automatic backup, Google Drive backup and its first question | More, Home | Simple |
 | Settings, Help & guide, What's new, language, theme, text size | More | Simple |
 | Launcher shortcuts and the home-screen widget | Phone | Simple |
@@ -102,6 +102,7 @@ the ones in the app already.
 | Reports extras: by account, income by category, savings rate, the year view | Reports | Medium |
 | How long your money lasts | Home | Medium |
 | Home shortcuts row | Home | Medium |
+| Top spending on Home (`homeTopSpending`; in Reports in every mode) | Home | Medium |
 | Bazar list with remembered prices | More | Medium |
 | Zakat and its yearly reminder | More, alerts | Medium |
 | CSV import | Backup | Medium |

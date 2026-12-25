@@ -57,6 +57,7 @@ enum AppFeature {
   reportsExtras(FeatureGroup.reports, FeatureMode.medium),
   moneyLasts(FeatureGroup.home, FeatureMode.medium),
   homeShortcuts(FeatureGroup.home, FeatureMode.medium),
+  homeTopSpending(FeatureGroup.home, FeatureMode.medium),
   reminders(FeatureGroup.alerts, FeatureMode.medium),
 
   // Advanced.
