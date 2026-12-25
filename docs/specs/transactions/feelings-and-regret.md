@@ -1,4 +1,4 @@
-# How it felt, and the regret meter
+# How it felt
 
 ## Goal
 Make people look at their spending without a lecture: mark an expense as
@@ -9,10 +9,12 @@ Needed, Wanted or Regret, and see on Home how the month felt.
   *How did it feel? (optional)* - **Needed**, **Wanted**, **Regret**. Tapping the
   chosen one again clears it. Income and transfers have no chips.
 - A regretted expense says *Regret* in its list line.
-- **Home**, under the spending tiles: *How your spending felt*, a bar of the
+- **Home**, under the spending tiles: *How it felt* (the same name as in the
+  filter, Modes and Month wrapped), a bar of the
   month split into the three, their amounts, what Takka says, and *N days
   since your last regret*. The card is not there until something is marked
-  this month.
+  this month. A tap on Needed, Wanted
+  or Regret opens this month's entries marked so.
 
 ## Rules
 - Stored in `transactions.feeling` (`need` / `want` / `regret`, nullable), schema

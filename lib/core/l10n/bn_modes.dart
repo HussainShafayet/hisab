@@ -115,8 +115,8 @@ const bnModes = <String, String>{
       'কার্ডে ডলারে খরচ করুন; রেট সেটাকে টাকায় বদলে দেয়।',
   'Read the bazar list from a Google Form.':
       'গুগল ফর্ম থেকে বাজারের তালিকা পড়া।',
-  'Write how an entry felt, and see the regret meter.':
-      'এন্ট্রি কেমন লেগেছে লিখুন, আর আফসোস মিটার দেখুন।',
+  'Mark an expense Needed, Wanted or Regret, and see the month on Home.':
+      'খরচে "দরকারি", "শখের" বা "পস্তাচ্ছি" দিন, আর হোমে মাসটা দেখুন।',
   'Count the cash and check the app agrees, with a weekly nudge.': 'হাতের নগদ গুনে অ্যাপের সাথে মিলিয়ে দেখুন, সাপ্তাহিক মনে করিয়ে দেওয়াসহ।',
   'Tick many entries in a list and change them together.':
       'তালিকায় অনেক এন্ট্রিতে টিক দিয়ে একসাথে বদলান।',

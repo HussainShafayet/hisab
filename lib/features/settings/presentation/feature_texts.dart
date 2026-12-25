@@ -134,7 +134,7 @@ String featureHelp(AppFeature feature) => switch (feature) {
   AppFeature.splitBill => tr('Share a bill with friends'),
   AppFeature.bazarForm => tr('Read the bazar list from a Google Form.'),
   AppFeature.feelings => tr(
-    'Write how an entry felt, and see the regret meter.',
+    'Mark an expense Needed, Wanted or Regret, and see the month on Home.',
   ),
   AppFeature.insights => tr('What your spending says'),
   AppFeature.wrapped => tr('Your month as a short story'),

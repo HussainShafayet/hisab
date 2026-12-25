@@ -33,7 +33,7 @@ import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_more_section.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/quick_entry_row.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_shortcuts.dart';
-import 'package:hishab/features/fun/presentation/widgets/regret_meter_card.dart';
+import 'package:hishab/features/fun/presentation/widgets/feelings_card.dart';
 import 'package:hishab/features/fun/presentation/widgets/streak_card.dart';
 import 'package:hishab/features/fun/presentation/widgets/wrapped_home_card.dart';
 import 'package:hishab/features/goals/presentation/widgets/festival_home_card.dart';
@@ -201,7 +201,7 @@ class _DashboardContent extends ConsumerWidget {
         HomeMoreSection(
           children: [
             if (features.contains(AppFeature.badges)) const StreakCard(),
-            if (features.contains(AppFeature.feelings)) const RegretMeterCard(),
+            if (features.contains(AppFeature.feelings)) const FeelingsCard(),
             if (features.contains(AppFeature.insights)) const InsightsCard(),
           ],
         ),

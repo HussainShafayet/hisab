@@ -5,6 +5,8 @@ import 'package:hishab/features/transactions/domain/feeling.dart';
 import 'package:hishab/features/transactions/domain/transaction_input.dart';
 import 'package:hishab/features/transactions/domain/transaction_type.dart';
 
+import 'package:hishab/features/transactions/presentation/widgets/transaction_tile.dart';
+
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/form_actions.dart';
 import '../../../helpers/pump_app.dart';
@@ -79,7 +81,7 @@ void main() {
     expect(chip(Feeling.need), findsNothing);
   });
 
-  group('the regret meter on Home', () {
+  group('the How it felt card on Home', () {
     testWithDatabase('is not there until something is marked', (
       tester,
       db,
@@ -87,7 +89,7 @@ void main() {
       useTallScreen(tester);
       await pumpAppWithDatabase(tester, db);
 
-      expect(find.byKey(const ValueKey('regret-meter')), findsNothing);
+      expect(find.byKey(const ValueKey('feelings-card')), findsNothing);
     });
 
     testWithDatabase('shows the month and what Takka thinks', (
@@ -111,11 +113,11 @@ void main() {
           .then((_) {});
       await spend(90000, Feeling.need, 3);
       await spend(10000, Feeling.regret, 8);
-      // The regret meter sits in the part of Home that starts closed.
+      // The card sits in the part of Home that starts closed.
       await showHomeExtras(db);
       await pumpAppWithDatabase(tester, db);
       await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('regret-meter')),
+        find.byKey(const ValueKey('feelings-card')),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -126,6 +128,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('3 days since your last regret.'), findsOneWidget);
+
+      // A tap on one of the three opens its entries.
+      await tester.tap(find.byKey(const ValueKey('felt-regret')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TransactionTile), findsOneWidget);
     });
   });
 }

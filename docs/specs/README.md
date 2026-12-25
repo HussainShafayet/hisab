@@ -37,7 +37,7 @@ lists the tests that check it. Change the spec, and the matching topic of the
 | [dashboard](dashboard/) | [Loans up front (Home shortcuts)](dashboard/home-shortcuts.md) | 22 |
 | [metals](metals/) | [Gold & silver](metals/gold-and-silver.md) | 23 |
 | [goals](goals/) | [Eid and festival funds](goals/festival-funds.md) | 24 |
-| [transactions](transactions/) | [How it felt, and the regret meter](transactions/feelings-and-regret.md) | 25 |
+| [transactions](transactions/) | [How it felt](transactions/feelings-and-regret.md) | 25 |
 | [core](core/) | [Streaks and badges](core/badges-and-streaks.md) | 26 |
 | [budget](budget/) | [Can I afford it?](budget/can-i-afford-it.md) | 27 |
 | [core](core/) | [Month wrapped](core/month-wrapped.md) | 27 |

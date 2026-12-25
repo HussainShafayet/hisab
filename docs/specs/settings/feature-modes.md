@@ -112,7 +112,7 @@ the ones in the app already.
 | Gold & silver | More | Advanced |
 | Trips & events (tags); Split a bill | More, Add form | Advanced |
 | Bazar list from a Google Form | Bazar | Advanced |
-| How it felt and the regret meter | Add form, Home | Advanced |
+| How it felt: the marks and the card | Add form, Home | Advanced |
 | Insights & habits, Month wrapped, Challenges, Badges and streaks; habit and wrapped alerts | More, Home, alerts | Advanced |
 | Check the balance and its weekly nudge, Entries to check | More, alerts | Advanced |
 | Choosing several transactions, bulk edit, merge and tidy categories, CSV import tools | Lists, Categories, Backup | Advanced |

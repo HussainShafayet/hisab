@@ -131,7 +131,7 @@ const guideTopics = <GuideTopic>[
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
         'In Add several, every row uses the date at the top. Tap Same date as above on a row to give that row its own day and time.',
         'The clock chip next to the date sets the time. It says Now until you pick one.',
-        'Needed, Wanted or Regret on an expense lets Home show how the month felt.',
+        'Needed, Wanted or Regret on an expense lets Home show how the month felt. Tap one of the three there to see its entries.',
         'A tag (Trips & events) groups the expenses of a trip or an occasion.',
       ]),
       GuideSection('Finding and fixing', [
