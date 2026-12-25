@@ -47,6 +47,9 @@ const bnModes = <String, String>{
   'Loans (dhar / baki)': 'ধার / বাকি',
   'More reports': 'আরও রিপোর্ট',
   'Home shortcuts': 'হোমের শর্টকাট',
+  'Top spending on Home': 'হোমে বেশি খরচের তালিকা',
+  'The three categories that took the most this month. Reports has them all.':
+      'এ মাসে সবচেয়ে বেশি খরচের তিনটি ক্যাটেগরি। রিপোর্টে সবগুলো আছে।',
   'Daily reminder and sounds': 'দৈনিক রিমাইন্ডার ও শব্দ',
   'Dollar spending on a card': 'কার্ডে ডলার খরচ',
   'Gold and silver': 'সোনা ও রুপা',

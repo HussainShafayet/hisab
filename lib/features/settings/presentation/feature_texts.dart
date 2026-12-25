@@ -72,6 +72,7 @@ String featureTitle(AppFeature feature) => switch (feature) {
   AppFeature.reportsExtras => tr('More reports'),
   AppFeature.moneyLasts => tr('How long your money lasts'),
   AppFeature.homeShortcuts => tr('Home shortcuts'),
+  AppFeature.homeTopSpending => tr('Top spending on Home'),
   AppFeature.reminders => tr('Daily reminder and sounds'),
   AppFeature.dollars => tr('Dollar spending on a card'),
   AppFeature.investments => tr('Investments'),
@@ -117,6 +118,9 @@ String featureHelp(AppFeature feature) => switch (feature) {
   ),
   AppFeature.moneyLasts => tr('How many days your money lasts at this pace.'),
   AppFeature.homeShortcuts => tr('A row of quick buttons on Home.'),
+  AppFeature.homeTopSpending => tr(
+    'The three categories that took the most this month. Reports has them all.',
+  ),
   AppFeature.reminders => tr(
     'A daily nudge to write the day down, and alert sounds.',
   ),

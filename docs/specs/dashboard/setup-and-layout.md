@@ -19,6 +19,13 @@ were not already there.
   recent, and the Takka/streak/insights section (`home-section-<name>`), saved as
   `home_hidden`. The total balance, what needs doing and this month's summary
   always stay.
+- **Before the first entry** (2026-12-25, every mode) Home shows only the
+  balance, Takka, the wallets, the welcome and *Get started*. What only sums up
+  entries (`HomeSection.needsEntries`: top spending, recent; and today / this
+  week) waits for the first entry instead of standing empty. Safe to spend waits
+  too, unless there is a budget already.
+- **Simple** has no *Top spending* on Home: Reports shows it. It is a switch
+  under Modes for who wants it.
 
 ## Not done
 A screen-by-screen audit of empty states, global search and a home-screen widget

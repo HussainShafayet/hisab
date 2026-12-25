@@ -226,7 +226,15 @@ void main() {
       tester,
       db,
     ) async {
-      await seedBasics(db);
+      final b = await seedBasics(db);
+      await addTransaction(
+        db,
+        type: TransactionType.expense,
+        amount: 1000,
+        accountId: b.cash,
+        categoryId: b.food,
+        date: DateTime(2026, 9, 5),
+      );
       await pumpIn(tester, db, 'simple');
       expect(key('afford-button'), findsNothing);
 

@@ -101,7 +101,15 @@ void main() {
     db,
   ) async {
     useTallScreen(tester);
-    await seedBasics(db);
+    final b = await seedBasics(db);
+    await addTransaction(
+      db,
+      type: TransactionType.expense,
+      amount: 1000,
+      accountId: b.cash,
+      categoryId: b.food,
+      date: DateTime(2026, 9, 5),
+    );
     await pumpAppWithDatabase(tester, db);
 
     expect(find.byKey(const ValueKey('safe-no-budget')), findsOneWidget);

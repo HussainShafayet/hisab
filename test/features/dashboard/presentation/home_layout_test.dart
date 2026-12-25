@@ -48,7 +48,15 @@ void main() {
       'this month, plans and loans, top spending, in that order',
       (tester, db) async {
         useTallScreen(tester);
-        await seedBasics(db);
+        final b = await seedBasics(db);
+        await addTransaction(
+          db,
+          type: TransactionType.expense,
+          amount: 1000,
+          accountId: b.cash,
+          categoryId: b.food,
+          date: DateTime(2026, 9, 5),
+        );
         await pumpAppWithDatabase(tester, db);
 
         final month = top(tester, find.textContaining('This month'));
@@ -133,7 +141,15 @@ void main() {
 
     testWithDatabase('is the last thing on Home', (tester, db) async {
       useTallScreen(tester);
-      await seedBasics(db);
+      final b = await seedBasics(db);
+      await addTransaction(
+        db,
+        type: TransactionType.expense,
+        amount: 1000,
+        accountId: b.cash,
+        categoryId: b.food,
+        date: DateTime(2026, 9, 5),
+      );
       await pumpAppWithDatabase(tester, db);
 
       expect(
