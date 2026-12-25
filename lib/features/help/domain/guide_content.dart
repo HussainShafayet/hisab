@@ -128,6 +128,7 @@ const guideTopics = <GuideTopic>[
         'Home has a Get started list until the first steps are done (your wallets, an entry, a budget, a backup, Google Drive). The slider button at the top of Home chooses which parts Home shows. Add the Taka Gelo Koi widget from the widgets of your phone to write an expense or income, or open Accounts, straight from the home screen.',
         'Note suggestions: as you type a note, notes from earlier entries appear under it. Tap one to fill the note, and the category and amount of that entry if they are still empty.',
         'The calculator button is in every box for an amount, in all forms: it adds up a sum like 1200+350 or 450×3 and puts the result in the box.',
+        'In every form the button at the bottom names what is still missing and takes you there. Once it says Add or Save, the line above it tells what will be saved.',
         'Add several: enter a handful of transactions on one screen and save them together. Paste lines turns lines like rickshaw 50 into rows.',
         'In Add several, every row uses the date at the top. Tap Same date as above on a row to give that row its own day and time.',
         'The clock chip next to the date sets the time. It says Now until you pick one.',

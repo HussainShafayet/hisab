@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/accounts/presentation/widgets/account_picker_sheet.dart';
@@ -161,7 +162,18 @@ class _LoanChargeDialogState extends ConsumerState<LoanChargeDialog> {
                 controller: _amount,
                 label: tr('Amount'),
                 autofocus: true,
+                onChanged: (_) => setState(() {}),
               ),
+              ResultLine(switch (parseTakaToPoisha(_amount.text)) {
+                final charge? when charge > 0 => tr(
+                  'You will owe {name} {amount}.',
+                  {
+                    'name': widget.item.debt.person,
+                    'amount': formatPoisha(widget.item.remaining + charge),
+                  },
+                ),
+                _ => null,
+              }),
               if (account != null) ...[
                 const SizedBox(height: 4),
                 SwitchListTile(

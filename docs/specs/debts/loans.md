@@ -162,3 +162,8 @@ More → **Loans** (বাংলা: ধার ও বাকি).
 
 ## Change (December 2026)
 Under a person's name the loan list says who owes whom, the day it was given and the note ("Owes you · 23 Dec · transportation"), so two loans of one person can be told apart. See core/ux-pass-phone-review.md.
+
+- **What comes of it** (`ResultLine`, `lib/core/widgets/result_line.dart`): under the amount of *Add a payment*, what will be
+  left ("৳600.00 will be left after this." / "This clears the loan."), with the
+  chips *All of it* and *Half* (whole taka, rounded up). Under a late fee, what I
+  will owe in all. Nothing when the payment is more than what is left.

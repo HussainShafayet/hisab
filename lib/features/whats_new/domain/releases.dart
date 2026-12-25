@@ -31,8 +31,7 @@ List<Release> releases() => [
       'and the balance of an account day by day.',
     ),
     tr(
-      'An entry form that leads the way: the button at the bottom says what '
-      'is still missing, and what will be saved is written in one sentence.',
+      'Forms that lead the way: the button at the bottom says what is still missing, a picture at the top takes shape as you type, and what will be saved is written in one sentence.',
     ),
     tr("In Bangla, the app's own categories now have Bangla names."),
     tr(

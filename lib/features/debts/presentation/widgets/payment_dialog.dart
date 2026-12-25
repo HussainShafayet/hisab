@@ -6,6 +6,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
 import 'package:hishab/features/debts/domain/debt.dart';
@@ -83,6 +84,25 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
     }
   }
 
+  /// What is left of the loan after this payment. Nothing when it is more than
+  /// what is left: saving says so.
+  String? get _result {
+    final paying = parseTakaToPoisha(_amount.text);
+    if (paying == null || paying <= 0) return null;
+    final left = widget.item.remaining - paying;
+    if (left < 0) return null;
+    return left == 0
+        ? tr('This clears the loan.')
+        : tr('{amount} will be left after this.', {
+            'amount': formatPoisha(left),
+          });
+  }
+
+  void _pay(int amount) => setState(() {
+    _amount.text = poishaToInput(amount);
+    _amount.selection = TextSelection.collapsed(offset: _amount.text.length);
+  });
+
   @override
   Widget build(BuildContext context) {
     final all =
@@ -124,6 +144,25 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
               ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ActionChip(
+                    key: const ValueKey('payment-all'),
+                    label: Text(tr('All of it')),
+                    onPressed: () => _pay(widget.item.remaining),
+                  ),
+                  ActionChip(
+                    key: const ValueKey('payment-half'),
+                    label: Text(tr('Half')),
+                    // Whole taka, rounded up.
+                    onPressed: () =>
+                        _pay((widget.item.remaining / 200).ceil() * 100),
+                  ),
+                ],
+              ),
+              ResultLine(_result),
               const SizedBox(height: 4),
               LoanAccountField(
                 switchKey: const ValueKey('payment-account-switch'),

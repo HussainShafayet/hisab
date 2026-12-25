@@ -58,3 +58,6 @@ At the top `GoalScene`: the goal's icon in the ring that will fill up (with what
 is saved, when editing), its name and the target. Steps: *Say what it is for*,
 *Write the target*. The sentence is the goal's own hint: with a day, how much to
 put aside each month.
+
+Putting money in or taking it out says what the goal holds after it (`ResultLine`, `lib/core/widgets/result_line.dart`):
+"৳5,000.00 of ৳80,000.00 after this." or "Goal reached".

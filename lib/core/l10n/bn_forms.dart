@@ -49,4 +49,14 @@ const bnForms = <String, String>{
   'Write the bill total': 'মোট বিল লিখুন',
   '{mine} is your spending, and friends owe you {theirs}.':
       '{mine} আপনার খরচ, আর বন্ধুদের কাছে আপনি {theirs} পাবেন।',
+  'This clears the loan.': 'এতে ধার পুরো শোধ হয়ে যাবে।',
+  '{amount} will be left after this.': 'এরপর {amount} বাকি থাকবে।',
+  'All of it': 'পুরোটা',
+  'Half': 'অর্ধেক',
+  '{saved} of {target} after this.': 'এরপর {target}-এর মধ্যে {saved} জমবে।',
+  'About {amount} a day.': 'দিনে প্রায় {amount}।',
+  '{amount} will be in it after this.': 'এরপর এতে {amount} থাকবে।',
+  'The same as it cost.': 'যা লেগেছিল তা-ই।',
+  '{amount} more than it cost.': 'যা লেগেছিল তার চেয়ে {amount} বেশি।',
+  '{amount} less than it cost.': 'যা লেগেছিল তার চেয়ে {amount} কম।',
 };

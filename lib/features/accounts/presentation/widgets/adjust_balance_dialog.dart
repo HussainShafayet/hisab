@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_balance.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -89,6 +90,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
     }
 
     return AlertDialog(
+      scrollable: true,
       title: Text(tr('Adjust balance')),
       content: Form(
         key: _formKey,
@@ -110,10 +112,7 @@ class _AdjustBalanceDialogState extends ConsumerState<AdjustBalanceDialog> {
               autofocus: true,
               onChanged: (_) => setState(() {}),
             ),
-            if (previewText != null) ...[
-              const SizedBox(height: 8),
-              Text(previewText, style: theme.textTheme.bodySmall),
-            ],
+            ResultLine(previewText),
             if (_error != null) ...[
               const SizedBox(height: 8),
               Text(

@@ -67,6 +67,7 @@ class GoalDetailScreen extends ConsumerWidget {
       putIn: putIn,
       today: ref.read(clockProvider)(),
       goal: item.goal,
+      saved: item.saved,
       held: heldByPlace(
         ref.read(goalEntriesProvider(goalId)).value ?? const [],
       ),

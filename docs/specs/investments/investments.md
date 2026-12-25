@@ -63,3 +63,6 @@ one sentence above it that says what saving does. Errors show in the same place.
 
 At the top a young plant with the name and "Growing since". Step: *Write the
 name*. The sentence says that the money is written next.
+
+Under the amount (`ResultLine`, `lib/core/widgets/result_line.dart`): how much will be in it after putting in or taking back,
+and on *What is it worth now?* how much more or less than it cost.

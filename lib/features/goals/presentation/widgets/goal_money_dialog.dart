@@ -4,6 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/accounts/domain/account.dart';
 import 'package:hishab/features/accounts/domain/account_type.dart';
 import 'package:hishab/features/accounts/presentation/providers/accounts_providers.dart';
@@ -26,19 +27,25 @@ typedef GoalMoney = ({
 
 /// Asks how much to put into [goal] ([putIn]) or take out of it, on which
 /// day, with an optional note, and whether the money moves between accounts.
-/// [held] is how much of the goal is in each account it was moved to. Null
+/// [saved] is what the goal holds now, and [held] how much of the goal is in each account it was moved to. Null
 /// when cancelled.
 Future<GoalMoney?> showGoalMoneyDialog(
   BuildContext context, {
   required bool putIn,
   required DateTime today,
   required SavingsGoal goal,
+  required int saved,
   Map<int, int> held = const {},
 }) {
   return showDialog<GoalMoney>(
     context: context,
-    builder: (context) =>
-        _GoalMoneyDialog(putIn: putIn, today: today, goal: goal, held: held),
+    builder: (context) => _GoalMoneyDialog(
+      putIn: putIn,
+      today: today,
+      goal: goal,
+      saved: saved,
+      held: held,
+    ),
   );
 }
 
@@ -47,12 +54,14 @@ class _GoalMoneyDialog extends ConsumerStatefulWidget {
     required this.putIn,
     required this.today,
     required this.goal,
+    required this.saved,
     required this.held,
   });
 
   final bool putIn;
   final DateTime today;
   final SavingsGoal goal;
+  final int saved;
   final Map<int, int> held;
 
   @override
@@ -128,6 +137,20 @@ class _GoalMoneyDialogState extends ConsumerState<_GoalMoneyDialog> {
     if (picked != null && mounted) setState(() => _day = dateOnly(picked));
   }
 
+  /// What the goal holds after this. Nothing when more is taken than it has:
+  /// saving says so.
+  String? get _result {
+    final amount = parseTakaToPoisha(_amount.text);
+    if (amount == null || amount <= 0) return null;
+    final after = widget.saved + (widget.putIn ? amount : -amount);
+    if (after < 0) return null;
+    if (after >= widget.goal.target) return tr('Goal reached');
+    return tr('{saved} of {target} after this.', {
+      'saved': formatPoisha(after),
+      'target': formatPoisha(widget.goal.target),
+    });
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final amount = parseTakaToPoisha(_amount.text);
@@ -166,7 +189,9 @@ class _GoalMoneyDialogState extends ConsumerState<_GoalMoneyDialog> {
                 controller: _amount,
                 label: tr('Amount'),
                 autofocus: true,
+                onChanged: (_) => setState(() {}),
               ),
+              ResultLine(_result),
               const SizedBox(height: 12),
               if (accounts.length >= 2) ...[
                 if (widget.putIn)

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:hishab/core/l10n/translator.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
+import 'package:hishab/core/widgets/result_line.dart';
 import 'package:hishab/features/metals/domain/metals.dart';
 
 /// What the sheet gives back when a piece is saved.
@@ -322,24 +323,19 @@ class _HoldingSheetState extends State<_HoldingSheet> {
                 decoration: InputDecoration(labelText: tr('Grams')),
                 onChanged: (_) => setState(() => _error = null),
               ),
-            if (milligrams > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  [
-                    gramText(milligrams),
-                    bhoriText(milligrams),
-                    if (value != null)
-                      tr('Worth about {amount}', {
-                        'amount': formatPoisha(value),
-                      }),
-                  ].join(' · '),
-                  key: const ValueKey('holding-preview'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+            ResultLine(
+              milligrams > 0
+                  ? [
+                      gramText(milligrams),
+                      bhoriText(milligrams),
+                      if (value != null)
+                        tr('Worth about {amount}', {
+                          'amount': formatPoisha(value),
+                        }),
+                    ].join(' · ')
+                  : null,
+              textKey: const ValueKey('holding-preview'),
+            ),
             const SizedBox(height: 12),
             MoneyFormField(
               key: const ValueKey('holding-cost'),

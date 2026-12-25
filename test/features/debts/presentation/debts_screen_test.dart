@@ -363,6 +363,13 @@ void main() {
       await longPressLoan(tester, id);
       await tapKey(tester, 'loan-action-payment');
       await enterField(tester, 'Amount', '400');
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'result-line'), '৳600.00 will be left after this.');
+      await tapKey(tester, 'payment-all');
+      expect(textOf(tester, 'result-line'), 'This clears the loan.');
+      await tapKey(tester, 'payment-half');
+      expect(fieldText(tester, 'Amount'), '500');
+      await enterField(tester, 'Amount', '400');
       await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
 
