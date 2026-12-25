@@ -358,9 +358,16 @@ class SplitSummary extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(child: Text(byId[part.categoryId]?.name ?? '')),
                       const SizedBox(width: 8),
-                      Text(
-                        formatPoisha(part.amount),
-                        style: theme.textTheme.bodyMedium?.tabular,
+                      // A long amount in big letters shrinks to fit.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            formatPoisha(part.amount),
+                            style: theme.textTheme.bodyMedium?.tabular,
+                          ),
+                        ),
                       ),
                     ],
                   ),

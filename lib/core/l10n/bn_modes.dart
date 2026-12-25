@@ -30,7 +30,7 @@ const bnModes = <String, String>{
   'Plan bills, loans and goals too.': 'বিল, ধার আর লক্ষ্যের পরিকল্পনাও করুন।',
   'Everything the app can do.': 'অ্যাপ যা যা পারে, সবকিছু।',
   'Accounts, categories, a budget, reports and a backup.':
-      'অ্যাকাউন্ট, ক্যাটেগরি, বাজেট, রিপোর্ট আর ব্যাকআপ।',
+      'অ্যাকাউন্ট, ক্যাটাগরি, বাজেট, রিপোর্ট আর ব্যাকআপ।',
   'Adds recurring bills, loans, savings goals, credit cards, zakat, the bazar list, SMS paste and more reports.': 'যোগ হয়: নিয়মিত বিল, ধার, সঞ্চয়ের লক্ষ্য, ক্রেডিট কার্ড, যাকাত, বাজারের তালিকা, SMS পেস্ট আর আরও রিপোর্ট।',
   'Adds investments, gold and silver, trips, split a bill, insights, challenges, badges and checks.': 'যোগ হয়: বিনিয়োগ, সোনা ও রুপা, ভ্রমণ, বিল ভাগ, ইনসাইট, চ্যালেঞ্জ, ব্যাজ আর যাচাই।',
   'Always there': 'সবসময় থাকে',
@@ -49,7 +49,7 @@ const bnModes = <String, String>{
   'Home shortcuts': 'হোমের শর্টকাট',
   'Top spending on Home': 'হোমে বেশি খরচের তালিকা',
   'The three categories that took the most this month. Reports has them all.':
-      'এ মাসে সবচেয়ে বেশি খরচের তিনটি ক্যাটেগরি। রিপোর্টে সবগুলো আছে।',
+      'এ মাসে সবচেয়ে বেশি খরচের তিনটি ক্যাটাগরি। রিপোর্টে সবগুলো আছে।',
   'Daily reminder and sounds': 'দৈনিক রিমাইন্ডার ও শব্দ',
   'Dollar spending on a card': 'কার্ডে ডলার খরচ',
   'Gold and silver': 'সোনা ও রুপা',
@@ -59,7 +59,7 @@ const bnModes = <String, String>{
   'Badges and streaks': 'ব্যাজ ও ধারা',
   'Balance check': 'ব্যালেন্স মিলিয়ে দেখা',
   'Choose several entries': 'কয়েকটি এন্ট্রি বাছা',
-  'Merge categories': 'ক্যাটেগরি মেলানো',
+  'Merge categories': 'ক্যাটাগরি মেলানো',
   'CSV tools': 'CSV টুল',
   '{name} starts in {mode}. It is off now.':
       '{name} {mode}-এ শুরু হয়। এখন এটা বন্ধ আছে।',
@@ -67,7 +67,7 @@ const bnModes = <String, String>{
   'Choose how much of the app you see.': 'অ্যাপের কতটা দেখবেন, বেছে নিন।',
   'What a mode is': 'মোড কী',
   'A mode decides how much of Taka Gelo Koi you see. It only shows or puts away. It never deletes what you wrote, and a bill or a loan reminder still comes if you already have one.': 'মোড ঠিক করে টাকা গেল কই-এর কতটা আপনি দেখবেন। এটা শুধু দেখায় বা সরিয়ে রাখে। আপনার লেখা কিছুই মোছে না, আর বিল বা ধারের রিমাইন্ডার আগে থেকে থাকলে তা ঠিকই আসে।',
-  'Simple is for writing down what you spend and earn: accounts, categories, a budget, reports and a backup. A new install starts here.': 'সহজ মোড খরচ আর আয় লিখে রাখার জন্য: অ্যাকাউন্ট, ক্যাটেগরি, বাজেট, রিপোর্ট আর ব্যাকআপ। নতুন ইনস্টল এখান থেকেই শুরু হয়।',
+  'Simple is for writing down what you spend and earn: accounts, categories, a budget, reports and a backup. A new install starts here.': 'সহজ মোড খরচ আর আয় লিখে রাখার জন্য: অ্যাকাউন্ট, ক্যাটাগরি, বাজেট, রিপোর্ট আর ব্যাকআপ। নতুন ইনস্টল এখান থেকেই শুরু হয়।',
   'Standard adds recurring bills, loans, savings goals, credit cards, zakat, the bazar list, SMS paste and more reports.': 'মাঝারি মোডে যোগ হয় নিয়মিত বিল, ধার, সঞ্চয়ের লক্ষ্য, ক্রেডিট কার্ড, যাকাত, বাজারের তালিকা, SMS পেস্ট আর আরও রিপোর্ট।',
   'Full is everything: investments, gold and silver, trips, split a bill, insights, challenges, badges and checks. A phone that had the app before modes keeps Full.': 'পুরো মোডে সবকিছু: বিনিয়োগ, সোনা ও রুপা, ভ্রমণ, বিল ভাগ, ইনসাইট, চ্যালেঞ্জ, ব্যাজ আর যাচাই। মোড আসার আগে যে ফোনে অ্যাপ ছিল, সেটা পুরো মোডেই থাকে।',
   'Changing it': 'বদলানো',
@@ -94,7 +94,7 @@ const bnModes = <String, String>{
   '1 feature you can turn on': 'চালু করার মতো ১টি ফিচার',
   '{n} features you can turn on': 'চালু করার মতো {n}টি ফিচার',
   'Narrow a search by account, category, amount or date.':
-      'অ্যাকাউন্ট, ক্যাটেগরি, অঙ্ক বা তারিখ দিয়ে খোঁজা ছোট করুন।',
+      'অ্যাকাউন্ট, ক্যাটাগরি, অঙ্ক বা তারিখ দিয়ে খোঁজা ছোট করুন।',
   'Paste a bank or bKash message and the entry fills itself.':
       'ব্যাংক বা বিকাশের মেসেজ পেস্ট করুন, এন্ট্রি নিজেই ভরে যাবে।',
   'Write many entries on one screen, save once.':
@@ -105,7 +105,7 @@ const bnModes = <String, String>{
       'যা বাকি থাকে তা পরের মাসে নেওয়া, খরচের গতি, "কিনতে পারব?"।',
   'Card limit, bill day and bill reminders.':
       'কার্ডের লিমিট, বিলের দিন আর বিলের রিমাইন্ডার।',
-  'The year view, total balance over time, spending by account, income by category, savings rate.': 'বছরের হিসাব, মোট ব্যালান্সের ওঠানামা, অ্যাকাউন্ট ধরে খরচ, ক্যাটেগরি ধরে আয়, সঞ্চয়ের হার।',
+  'The year view, total balance over time, spending by account, income by category, savings rate.': 'বছরের হিসাব, মোট ব্যালান্সের ওঠানামা, অ্যাকাউন্ট ধরে খরচ, ক্যাটাগরি ধরে আয়, সঞ্চয়ের হার।',
   'How many days your money lasts at this pace.':
       'এই হারে খরচ করলে টাকা কত দিন চলবে।',
   'A row of quick buttons on Home.': 'হোমে দ্রুত বোতামের একটি সারি।',
@@ -121,7 +121,7 @@ const bnModes = <String, String>{
   'Tick many entries in a list and change them together.':
       'তালিকায় অনেক এন্ট্রিতে টিক দিয়ে একসাথে বদলান।',
   'Join two categories that mean the same into one.':
-      'একই অর্থের দুটি ক্যাটেগরি জুড়ে একটি করুন।',
+      'একই অর্থের দুটি ক্যাটাগরি জুড়ে একটি করুন।',
   'Extra tools for the CSV import.': 'CSV ইমপোর্টের বাড়তি টুল।',
   'Rules that add themselves keep adding. Their reminders stop.': 'যে নিয়ম নিজে থেকে এন্ট্রি যোগ করে সেগুলো যোগ করতেই থাকবে। তাদের রিমাইন্ডার বন্ধ হবে।',
   'Its reminders stop.': 'এর রিমাইন্ডার বন্ধ হবে।',
