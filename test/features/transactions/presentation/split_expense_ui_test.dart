@@ -46,6 +46,8 @@ void main() {
     await tapKey(tester, 'split-done');
 
     expect(key('split-summary'), findsOneWidget);
+    // The note about one category would count the whole amount on it.
+    expect(find.textContaining('this month:'), findsNothing);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

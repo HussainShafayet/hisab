@@ -1575,7 +1575,8 @@ class _TransactionFormState extends ConsumerState<_TransactionForm> {
         _categoryArea(context),
         _splitButton(on),
         _categorySuggestion(context),
-        _standingNote(),
+        // It is about one category, and a split has several.
+        if (_split == null) _standingNote(),
         if (!accountOnTop && account != null) ...[
           const SizedBox(height: 12),
           account,
