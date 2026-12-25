@@ -4,7 +4,7 @@ import 'package:hishab/core/l10n/translator.dart';
 typedef PolicySection = ({String title, List<String> paragraphs});
 
 /// When the text below last changed.
-final privacyPolicyDate = DateTime(2026, 12, 19);
+final privacyPolicyDate = DateTime(2026, 12, 25);
 
 /// The privacy policy, in the chosen language. The same English text is in
 /// docs/play-store/privacy-policy.md, which Google Play links to; a test keeps
@@ -139,10 +139,6 @@ List<PolicySection> privacyPolicy() => [
       tr(
         'Privacy questions and any other message: '
         'support.takagelokoi@gmail.com',
-      ),
-      tr(
-        'Questions, problems and ideas: '
-        'https://github.com/HussainShafayet/hisab/issues',
       ),
     ],
   ),
