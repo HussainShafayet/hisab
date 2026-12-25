@@ -120,7 +120,9 @@ String featureHelp(AppFeature feature) => switch (feature) {
   AppFeature.reminders => tr(
     'A daily nudge to write the day down, and alert sounds.',
   ),
-  AppFeature.dollars => tr('Dollar spending on a card, with the rate.'),
+  AppFeature.dollars => tr(
+    'Spend in dollars on a card; the rate turns it into taka.',
+  ),
   AppFeature.investments => tr('Money put into a business'),
   AppFeature.metals => tr('Your gold and silver, valued today'),
   AppFeature.trips => tr('What a trip or an occasion cost'),
@@ -137,8 +139,12 @@ String featureHelp(AppFeature feature) => switch (feature) {
     'Count the cash and check the app agrees, with a weekly nudge.',
   ),
   AppFeature.dataCheck => tr('Duplicates, odd dates and amounts'),
-  AppFeature.bulkEdit => tr('Choose several entries and change them together.'),
-  AppFeature.categoryTidy => tr('Merge categories that mean the same.'),
+  AppFeature.bulkEdit => tr(
+    'Tick many entries in a list and change them together.',
+  ),
+  AppFeature.categoryTidy => tr(
+    'Join two categories that mean the same into one.',
+  ),
   AppFeature.csvTools => tr('Extra tools for the CSV import.'),
   _ => '',
 };
