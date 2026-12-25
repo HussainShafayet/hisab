@@ -125,7 +125,8 @@ class _BudgetLimitDialogState extends State<BudgetLimitDialog> {
             MoneyFormField(
               controller: _amount,
               label: tr('Monthly limit'),
-              autofocus: choices == null,
+              // Also when the category is chosen already.
+              autofocus: choices == null || _categoryId != null,
               onChanged: (_) => setState(() => _error = null),
             ),
             ResultLine(switch (parseTakaToPoisha(_amount.text)) {

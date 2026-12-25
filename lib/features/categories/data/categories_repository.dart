@@ -317,7 +317,7 @@ class CategoriesRepository {
       if (all.any((c) => c.parentId == fromId && !c.isArchived)) {
         throw ValidationException(
           tr('"{name}" has sub-categories. Move or merge them first.', {
-            'name': from.name,
+            'name': categoryLabel(from.name),
           }),
         );
       }
@@ -421,10 +421,10 @@ class CategoriesRepository {
               ? tr(
                   'An archived category named "{name}" exists here. '
                   'Restore it instead.',
-                  {'name': other.name},
+                  {'name': categoryLabel(other.name)},
                 )
               : tr('A category named "{name}" already exists here.', {
-                  'name': other.name,
+                  'name': categoryLabel(other.name),
                 }),
         );
       }

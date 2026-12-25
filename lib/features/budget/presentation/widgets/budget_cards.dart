@@ -19,6 +19,7 @@ import 'package:hishab/features/budget/domain/budget_item.dart';
 import 'package:hishab/features/budget/domain/budget_placement.dart';
 import 'package:hishab/features/budget/domain/budget_progress.dart';
 import 'package:hishab/features/budget/presentation/widgets/budget_progress_bar.dart';
+import 'package:hishab/features/categories/domain/category_label.dart';
 import 'package:hishab/features/categories/presentation/widgets/category_avatar.dart';
 import 'package:hishab/features/dashboard/presentation/widgets/home_hero.dart';
 
@@ -601,7 +602,8 @@ class UnbudgetedCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${group.name} · ${formatPoisha(group.total)}',
+                        '${categoryLabel(group.name)} · '
+                        '${formatPoisha(group.total)}',
                         key: ValueKey('unbudgeted-${group.categoryId}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
