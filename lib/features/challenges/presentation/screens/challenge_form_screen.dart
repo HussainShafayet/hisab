@@ -8,6 +8,7 @@ import 'package:hishab/core/utils/dates.dart';
 import 'package:hishab/core/utils/money.dart';
 import 'package:hishab/core/utils/validation_exception.dart';
 import 'package:hishab/core/widgets/discard_guard.dart';
+import 'package:hishab/core/widgets/form_save_bar.dart';
 import 'package:hishab/core/widgets/money_form_field.dart';
 import 'package:hishab/core/widgets/state_views.dart';
 import 'package:hishab/features/categories/domain/category.dart';
@@ -16,6 +17,7 @@ import 'package:hishab/features/categories/domain/category_type.dart';
 import 'package:hishab/features/categories/presentation/providers/categories_providers.dart';
 import 'package:hishab/features/challenges/domain/challenge.dart';
 import 'package:hishab/features/challenges/presentation/providers/challenges_providers.dart';
+import 'package:hishab/features/challenges/presentation/widgets/challenge_days.dart';
 import 'package:hishab/features/debts/presentation/widgets/day_field.dart';
 
 /// The lengths offered as buttons, in days.
@@ -89,6 +91,9 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   /// Once the person types a name, it is no longer made from the choices.
   late bool _titleEdited = widget.initial != null;
   late bool _repeats = widget.initial?.repeats ?? false;
+  final _titleFocus = FocusNode();
+  final _limitFocus = FocusNode();
+  final _scroll = ScrollController();
   bool _saving = false;
   String? _error;
   List<({int id, String label, String name, String shown})> _choices = const [];
@@ -119,6 +124,9 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
   void dispose() {
     _title.dispose();
     _limit.dispose();
+    _titleFocus.dispose();
+    _limitFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -259,6 +267,44 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
     ];
   }
 
+  /// What is still missing, in the order of the form.
+  FormStep? get _next {
+    if (_kind == ChallengeKind.limit &&
+        (parseTakaToPoisha(_limit.text) ?? 0) <= 0) {
+      return FormStep(
+        tr('Write the limit'),
+        () => goToField(_limitFocus, top: _scroll),
+      );
+    }
+    if (_title.text.trim().isEmpty) {
+      return FormStep(tr('Write the name'), _toTitle);
+    }
+    return null;
+  }
+
+  /// The name is the last field, so the form goes to its end for it.
+  void _toTitle() {
+    if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    goToField(_titleFocus);
+  }
+
+  /// The promise, in one sentence.
+  String _sentence() {
+    final values = {
+      'amount': formatPoisha(parseTakaToPoisha(_limit.text) ?? 0),
+      'days': plural(_days, '1 day', '{n} days'),
+      'category': _categoryName ?? '',
+    };
+    if (_kind == ChallengeKind.limit) {
+      return _categoryName == null
+          ? tr('Spend at most {amount} in {days}.', values)
+          : tr('Spend at most {amount} on {category} in {days}.', values);
+    }
+    return _categoryName == null
+        ? tr('Spend nothing for {days}.', values)
+        : tr('Spend nothing on {category} for {days}.', values);
+  }
+
   /// What the text fields held on opening, to tell if anything was typed.
   late final _snapshot = TextSnapshot([_title, _limit]);
 
@@ -295,8 +341,19 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
           children: [
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.all(16),
                 children: [
+                  ChallengeDays(
+                    title: _title.text,
+                    start: _start,
+                    end: _end,
+                    days: _days,
+                    icon: _kind == ChallengeKind.noSpend
+                        ? Icons.block
+                        : Icons.speed,
+                  ),
+                  const SizedBox(height: 16),
                   if (!_isEditing) ...[
                     Text(tr('Quick start'), style: theme.textTheme.labelLarge),
                     const SizedBox(height: 8),
@@ -325,6 +382,10 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
                   ],
                   SegmentedButton<ChallengeKind>(
                     key: const ValueKey('challenge-kind'),
+                    // One above the other when the text is large.
+                    direction: MediaQuery.textScalerOf(context).scale(10) > 14
+                        ? Axis.vertical
+                        : Axis.horizontal,
                     showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
@@ -377,6 +438,7 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
                     MoneyFormField(
                       key: const ValueKey('challenge-limit'),
                       controller: _limit,
+                      focusNode: _limitFocus,
                       label: tr('Spend at most'),
                       onChanged: (_) => _changed(() {}),
                     ),
@@ -431,44 +493,30 @@ class _ChallengeFormState extends ConsumerState<_ChallengeForm> {
                   TextFormField(
                     key: const ValueKey('challenge-title'),
                     controller: _title,
+                    focusNode: _titleFocus,
                     textCapitalization: TextCapitalization.sentences,
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(maxChallengeTitleLength),
                     ],
                     decoration: InputDecoration(labelText: tr('Name')),
-                    onChanged: (_) => _titleEdited = true,
+                    onChanged: (_) => setState(() => _titleEdited = true),
                     validator: (value) => (value?.trim().isEmpty ?? true)
                         ? tr('Enter a name')
                         : null,
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      key: const ValueKey('form-error'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const ValueKey('challenge-save'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _isEditing ? tr('Save changes') : tr('Start challenge'),
-                    ),
-                  ),
-                ),
-              ),
+            FormSaveBar(
+              next: _next,
+              sentence: _sentence(),
+              error: _error,
+              saving: _saving,
+              saveLabel: _isEditing
+                  ? tr('Save changes')
+                  : tr('Start challenge'),
+              saveKey: const ValueKey('challenge-save'),
+              onSave: _save,
             ),
           ],
         ),
