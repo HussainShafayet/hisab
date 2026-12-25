@@ -16,6 +16,8 @@ The app is known at a glance, and every page is built from the same few parts.
 - **Letters**: see `bangla-font.md`.
 - **The river** (`StreamRiver`), the app's own picture for "taka gelo koi": one
   stream splits into arms, each as wide as its real share. On Home's top card.
+- A drawing under figures has no outlines (`ArtBackdrop.quiet`, all top cards): a
+  line behind a figure reads as if it were struck out.
 - **Category icons**: `CategoryMark` shows the app's own two-shade drawing for
   the common kinds (`categoryDrawings`), else the Material icon. The keys saved
   in the database are the same as before.

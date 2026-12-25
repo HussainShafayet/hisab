@@ -30,6 +30,7 @@ class ArtBackdrop extends StatelessWidget {
     this.atTop = false,
     this.sheen = false,
     this.maxSize = 150,
+    this.quiet = false,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class ArtBackdrop extends StatelessWidget {
   /// Whether a band of light passes over the card once as it shows.
   final bool sheen;
   final double maxSize;
+
+  /// Only soft shapes, no outlines, for a card with figures over the drawing:
+  /// a line behind a figure reads as if it were struck out.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -61,6 +66,7 @@ class ArtBackdrop extends StatelessWidget {
                     atTop: atTop,
                     sheen: sheen,
                     maxSize: maxSize,
+                    quiet: quiet,
                   ),
                 ),
               ),
@@ -82,6 +88,7 @@ class CardArtPainter extends CustomPainter {
     this.atTop = false,
     this.sheen = false,
     this.maxSize = 150,
+    this.quiet = false,
   });
 
   final CardArt art;
@@ -91,6 +98,7 @@ class CardArtPainter extends CustomPainter {
   final bool atTop;
   final bool sheen;
   final double maxSize;
+  final bool quiet;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +117,7 @@ class CardArtPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..color = Colors.white.withValues(alpha: 0.20 * t);
+      ..color = Colors.white.withValues(alpha: quiet ? 0 : 0.20 * t);
     final fill = Paint()..color = Colors.white.withValues(alpha: 0.09 * t);
     switch (art) {
       case CardArt.coin:
@@ -346,5 +354,6 @@ class CardArtPainter extends CustomPainter {
       old.t != t ||
       old.atTop != atTop ||
       old.sheen != sheen ||
-      old.maxSize != maxSize;
+      old.maxSize != maxSize ||
+      old.quiet != quiet;
 }

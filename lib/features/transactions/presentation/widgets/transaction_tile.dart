@@ -307,7 +307,7 @@ class TransactionSummary extends ConsumerWidget {
     const white = TextStyle(color: Colors.white);
 
     return HeroPanel(
-      art: CardArt.receipt,
+      art: CardArt.coin,
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       child: Column(
         children: [
