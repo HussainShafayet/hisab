@@ -142,8 +142,7 @@ const bnGuide = <String, String>{
   'The category tree card shows each group with everything inside it added up.':
       'ক্যাটাগরি-গাছের কার্ডে প্রতিটি গ্রুপ তার ভেতরের সবকিছু যোগ করে দেখায়।',
   'Total balance over time (in Standard and Full) is a line through the last six months: it tells whether your money grows or shrinks. Touch a point to see the amount.': 'মোট ব্যালান্সের ওঠানামা (মাঝারি আর পুরো মোডে) গত ছয় মাসের একটি রেখা: আপনার টাকা বাড়ছে না কমছে তা বলে। কোনো বিন্দুতে চাপলে সেই অঙ্ক দেখায়।',
-  'The PDF button at the top (in Standard and Full) makes the report on the screen into a PDF and opens the share sheet: totals, categories, accounts and the biggest expenses. Income that is hidden on the screen stays out of it.':
-      'ওপরের PDF বোতাম (স্ট্যান্ডার্ড ও ফুল মোডে) পর্দার হিসাবটির PDF বানিয়ে শেয়ার করার পাতা খোলে: মোট, ক্যাটাগরি, অ্যাকাউন্ট আর সবচেয়ে বড় খরচগুলো। পর্দায় আয় লুকানো থাকলে PDF-এও থাকে না।',
+  'The PDF button at the top (in Standard and Full) makes the report on the screen into a PDF and opens the share sheet: totals, categories, accounts and the biggest expenses. Income that is hidden on the screen stays out of it.': 'ওপরের PDF বোতাম (মাঝারি ও পুরো মোডে) পর্দার হিসাবটির PDF বানিয়ে শেয়ার করার পাতা খোলে: মোট, ক্যাটাগরি, অ্যাকাউন্ট আর সবচেয়ে বড় খরচগুলো। পর্দায় আয় লুকানো থাকলে PDF-এও থাকে না।',
   'Transfers and balance corrections are left out, so they never inflate your income or expense.': 'ট্রান্সফার ও ব্যালেন্স মেলানোর হিসাব বাদ যায়, তাই আয় বা খরচ ফুলে ওঠে না।',
   'Dhar and baki: money you lent and money you borrowed.':
       'ধার ও বাকি: যা ধার দিয়েছেন আর যা ধার নিয়েছেন।',

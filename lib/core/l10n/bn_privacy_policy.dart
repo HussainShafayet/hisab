@@ -14,6 +14,9 @@ const bnPrivacyPolicy = <String, String>{
   'All of these connections are encrypted on the way (HTTPS).':
       'এই সব সংযোগে তথ্য যাওয়া-আসার সময় এনক্রিপ্ট করা থাকে (HTTPS)।',
   'Text messages': 'এসএমএস',
+  'Photos of receipts': 'রসিদের ছবি',
+  'A photo you add to an entry or a category is saved in the app on your phone, and goes into your backups. The app sees only the photo you take or choose, not your other photos.':
+      'এন্ট্রি বা ক্যাটাগরিতে আপনি যে ছবি দেন তা আপনার ফোনে অ্যাপের ভেতরেই থাকে, আর আপনার ব্যাকআপেও যায়। অ্যাপ শুধু আপনার তোলা বা বাছা ছবিটিই দেখে, অন্য ছবি নয়।',
   'If you paste the text of a bank or bKash message, the app reads only what you pasted, on your phone. It cannot read your messages.': 'ব্যাংক বা বিকাশের মেসেজের লেখা পেস্ট করলে অ্যাপ ফোনেই শুধু সেই লেখাটুকু পড়ে। আপনার মেসেজ পড়ার ক্ষমতা এর নেই।',
   'App lock': 'অ্যাপ লক',
   'If you switch on App lock, your phone asks for your fingerprint, face, PIN or pattern. Android does the check. The app only learns whether it passed, and never sees your fingerprint, face or PIN.': 'অ্যাপ লক চালু করলে ফোন আপনার আঙুলের ছাপ, চেহারা, পিন বা প্যাটার্ন চায়। যাচাই করে অ্যান্ড্রয়েড। অ্যাপ শুধু জানে যাচাই সফল হলো কি না; আপনার আঙুলের ছাপ, চেহারা বা পিন কখনো দেখে না।',

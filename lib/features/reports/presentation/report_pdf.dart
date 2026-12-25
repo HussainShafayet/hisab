@@ -273,7 +273,7 @@ class _Pages {
     _put(_painter(name, maxWidth: _width - right.width - 12), _margin, _y);
     _put(right, _margin + _width - right.width, _y);
     final track = Rect.fromLTWH(_margin, _y + 18, _width, 5);
-    const round = Radius.circular(2.5);
+    const round = Corners.tinyRadius;
     _canvas
       ..drawRRect(RRect.fromRectAndRadius(track, round), Paint()..color = _line)
       ..drawRRect(

@@ -55,6 +55,12 @@ All of these connections are encrypted on the way (HTTPS).
 If you paste the text of a bank or bKash message, the app reads only what you
 pasted, on your phone. It cannot read your messages.
 
+## Photos of receipts
+
+A photo you add to an entry or a category is saved in the app on your phone, and
+goes into your backups. The app sees only the photo you take or choose, not your
+other photos.
+
 ## App lock
 
 If you switch on App lock, your phone asks for your fingerprint, face, PIN or

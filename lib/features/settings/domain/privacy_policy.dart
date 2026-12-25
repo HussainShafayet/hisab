@@ -88,6 +88,16 @@ List<PolicySection> privacyPolicy() => [
     ],
   ),
   (
+    title: tr('Photos of receipts'),
+    paragraphs: [
+      tr(
+        'A photo you add to an entry or a category is saved in the app on '
+        'your phone, and goes into your backups. The app sees only the photo '
+        'you take or choose, not your other photos.',
+      ),
+    ],
+  ),
+  (
     title: tr('App lock'),
     paragraphs: [
       tr(
