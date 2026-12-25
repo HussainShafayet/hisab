@@ -21,10 +21,10 @@ void main() {
         expect(page, contains(_plain(paragraph)));
       }
     }
-    expect(page, contains(feedbackUrl));
+    expect(page, contains(supportEmail));
   });
 
-  testWithDatabase('opens from Settings, with the contact link', (
+  testWithDatabase('opens from Settings, with the contact address', (
     tester,
     db,
   ) async {
@@ -39,7 +39,7 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text(feedbackUrl), findsOneWidget);
+    expect(find.text(supportEmail), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('privacy-policy')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('privacy-policy')));

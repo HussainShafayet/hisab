@@ -55,10 +55,9 @@ words say what a button does. It has to hold on every phone: a small one
 - A new add button goes inside a `ScrollAwareFabScope` and is wrapped in
   `ScrollAwareFab`.
 
+Since then: a lighter fresh Home and an email contact (both 2026-12-25).
+
 ## Not done (needs a decision)
-- Fewer cards on a fresh Home (it is three screens long): which cards go behind
-  *Choose what Home shows*.
-- A contact that is not a GitHub issues link (an e-mail or a form).
 - ".00" on whole amounts (every amount and test in the app uses it) and visible
   labels for the icon-only buttons (they all have a tooltip for a screen
   reader).

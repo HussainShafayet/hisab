@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hishab/core/l10n/translator.dart';
+import 'package:hishab/core/net/open_link.dart';
 import 'package:hishab/core/widgets/app_snack_bar.dart';
 
 /// The credit the dollar rate service (open.er-api.com) asks for on every
@@ -12,19 +13,10 @@ class RateCredit extends StatelessWidget {
   static const label = 'Rates By Exchange Rate API';
   static const url = 'https://www.exchangerate-api.com';
 
-  /// See MainActivity: opens an https address in the browser.
-  static const channel = MethodChannel('hishab/links');
-
   /// A phone that cannot open the site gets its address copied instead.
   Future<void> _open(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    var opened = false;
-    try {
-      opened = await channel.invokeMethod<bool>('open', {'url': url}) ?? false;
-    } on Object {
-      opened = false;
-    }
-    if (opened) return;
+    if (await openLink(url)) return;
     await Clipboard.setData(const ClipboardData(text: url));
     messenger.showMessage(tr('Link copied.'));
   }

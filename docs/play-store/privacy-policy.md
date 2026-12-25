@@ -1,6 +1,6 @@
 # Taka Gelo Koi privacy policy
 
-Last updated: 19 December 2026
+Last updated: 25 December 2026
 
 Taka Gelo Koi ("the app") is a personal money tracker for Android. The same text is
 in the app under Settings > About > Privacy policy.
@@ -87,5 +87,3 @@ address, with a new date.
 Taka Gelo Koi is made by Shafayet Hussain, an independent developer.
 
 Privacy questions and any other message: support.takagelokoi@gmail.com
-
-Questions, problems and ideas: https://github.com/HussainShafayet/hisab/issues

@@ -57,15 +57,18 @@ class MainActivity : FlutterActivity() {
                     return@setMethodCallHandler
                 }
                 val url = call.argument<String>("url")
-                if (url == null || !url.startsWith("https://")) {
+                val mail = url != null && url.startsWith("mailto:")
+                if (url == null || !(mail || url.startsWith("https://"))) {
                     result.success(false)
                     return@setMethodCallHandler
                 }
                 try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    // SENDTO reaches email apps only.
+                    val action = if (mail) Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+                    startActivity(Intent(action, Uri.parse(url)))
                     result.success(true)
                 } catch (e: Exception) {
-                    // No browser on the phone.
+                    // No browser or no email app on the phone.
                     result.success(false)
                 }
             }

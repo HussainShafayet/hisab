@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hishab/core/net/open_link.dart';
 import 'package:hishab/core/widgets/rate_credit.dart';
 
 void main() {
@@ -10,13 +11,11 @@ void main() {
   }) async {
     final calls = <MethodCall>[];
     final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(RateCredit.channel, (call) async {
+    messenger.setMockMethodCallHandler(linksChannel, (call) async {
       calls.add(call);
       return opens;
     });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(RateCredit.channel, null),
-    );
+    addTearDown(() => messenger.setMockMethodCallHandler(linksChannel, null));
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: RateCredit())),
     );

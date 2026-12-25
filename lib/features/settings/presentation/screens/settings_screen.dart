@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hishab/core/app_info.dart';
+import 'package:hishab/core/net/open_link.dart';
 import 'package:hishab/features/lock/data/lock_gateway.dart';
 import 'package:hishab/features/lock/presentation/app_lock_controller.dart';
 import 'package:hishab/features/settings/presentation/providers/income_privacy_providers.dart';
@@ -742,11 +743,16 @@ class SettingsScreen extends ConsumerWidget {
                 ListTile(
                   key: const ValueKey('feedback'),
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.feedback_outlined),
+                  leading: const Icon(Icons.mail_outline),
                   title: Text(tr('Contact and feedback')),
-                  subtitle: const Text(feedbackUrl),
-                  trailing: const Icon(Icons.copy, size: 18),
-                  onTap: () => copyFeedbackLink(context),
+                  subtitle: const Text(supportEmail),
+                  trailing: IconButton(
+                    key: const ValueKey('feedback-copy'),
+                    tooltip: tr('Copy the address'),
+                    icon: const Icon(Icons.copy, size: 18),
+                    onPressed: () => copySupportEmail(context),
+                  ),
+                  onTap: () => writeToSupport(context),
                 ),
                 ListTile(
                   key: const ValueKey('licenses'),
